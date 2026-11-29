@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
-    "@opennextjs/cloudflare": "^1.20.18",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4",
     "@types/hast": "^3.0.5",
