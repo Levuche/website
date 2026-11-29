@@ -2,7 +2,6 @@
 
 import { useSaaSAuth } from '@buildbase/sdk/react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { useReferralHref } from '@/components/referral-capture';
 import { buttonVariants } from '@/components/ui/button';
 import { isAuthConfigured } from '@/lib/buildbase-config';
@@ -10,18 +9,16 @@ import { goal } from '@/lib/goals';
 import { appUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
-/** Where sign-in and sign-up come back to: it sends them to the dashboard. */
+/** Where sign-up and sign-in come back to: it sends them to the dashboard. */
 const DASHBOARD_PATH = '/dashboard';
 
-const textLink =
-  'text-lv-link min-h-control inline-flex cursor-pointer items-center border-0 bg-transparent p-0 text-body font-semibold no-underline';
-
 /**
- * The header's sign-in links. Signed out: "Sign in" and "Get started", both
- * through Buildbase's hosted page and on to the dashboard. Signed in:
- * "Sign out" and the "Dashboard" button. Signing out ends the session at
- * Buildbase and clears the shared cookie, so it signs out of the app too. Until sign-in is set up in the environment, only
- * "Get started" shows, as a plain link to the dashboard.
+ * The header's one action. Signed out: "Get started", which opens
+ * Buildbase's hosted page (sign up, or sign in for someone who has an
+ * account) and comes back to the dashboard. Signed in: the "Dashboard"
+ * button. Signing out is in the app's account menu; the sign-in is shared,
+ * so that signs out of this site too. Until sign-in is set up in the
+ * environment, "Get started" is a plain link to the dashboard.
  */
 export function AuthButtons() {
   if (!isAuthConfigured) return <GetStarted />;
@@ -29,60 +26,18 @@ export function AuthButtons() {
 }
 
 function AuthButtonsInner() {
-  const { isAuthenticated, isLoading, signIn, signOut } = useSaaSAuth();
-  const [signingOut, setSigningOut] = useState(false);
-  // An affiliate's code goes along into the app, and through sign-in.
+  const { isAuthenticated } = useSaaSAuth();
+  // An affiliate's code goes along into the app.
   const dashboardHref = useReferralHref(appUrl);
-  const afterSignIn = useReferralHref(DASHBOARD_PATH);
 
   if (isAuthenticated) {
     return (
-      <>
-        <button
-          type="button"
-          className={textLink}
-          disabled={signingOut}
-          onClick={async () => {
-            setSigningOut(true);
-            try {
-              // Revokes the session at Buildbase, then calls
-              // /api/auth/signout, which clears the shared cookie.
-              await signOut();
-            } catch (error: unknown) {
-              console.error('Sign-out failed:', error);
-            } finally {
-              setSigningOut(false);
-            }
-          }}
-        >
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </button>
-        <a href={dashboardHref} className={buttonVariants()}>
-          Dashboard
-        </a>
-      </>
+      <a href={dashboardHref} className={buttonVariants()}>
+        Dashboard
+      </a>
     );
   }
-
-  return (
-    <>
-      {!isLoading && (
-        <button
-          type="button"
-          className={textLink}
-          onClick={() =>
-            // The SDK logs a refused sign-in only in development builds.
-            signIn(afterSignIn).catch((error: unknown) => {
-              console.error('Sign-in refused:', error);
-            })
-          }
-        >
-          Sign in
-        </button>
-      )}
-      <GetStarted />
-    </>
-  );
+  return <GetStarted />;
 }
 
 type GetStartedProps = {

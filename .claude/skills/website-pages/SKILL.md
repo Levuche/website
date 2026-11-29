@@ -25,6 +25,12 @@ the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
+The header has one action (`AuthButtons`): **Get started** signed out (it
+opens Buildbase's hosted page, which also signs people in) and
+**Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
+single button, and Sign out lives in the app's account menu (the sign-in
+is shared, so it signs out of this site too).
+
 ## Copy comes from Buildbase, not code
 
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`
