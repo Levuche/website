@@ -117,7 +117,7 @@ body {
   gap: 1rem;
   padding: 1.25rem;
   border: 2px solid var(--lv-border);
-  border-radius: var(--radius-card, 20px);
+  border-radius: var(--radius-card, 16px);
   background: var(--lv-card);
   color: var(--lv-text);
   box-shadow: var(--lv-shadow);
