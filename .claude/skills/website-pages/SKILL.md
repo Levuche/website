@@ -103,6 +103,11 @@ stable`).
 - Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
+- Focus rings use `--lv-primary` (navy on light, amber on dark), as the app
+  does. Amber on white is 1.75:1, under the 3:1 a ring needs (design audit,
+  29 Nov). Field edges use `--input`, set in `globals.css` to 3:1 or better.
+- Buttons default to `min-h-control-md` (44 px, 48 on touch): marketing
+  controls stand 44 to 52 px.
 
 ## When you learn something
 
