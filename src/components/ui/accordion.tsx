@@ -30,7 +30,7 @@ function AccordionItem({
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn('bg-muted rounded-2xl px-4', className)}
+      className={cn('bg-muted rounded-card px-4', className)}
       {...props}
     />
   );
@@ -70,7 +70,7 @@ function AccordionContent({
     <AccordionPrimitive.Content
       data-slot="accordion-content"
       forceMount
-      className="data-[state=open]:animate-accordion-down overflow-hidden text-sm data-[state=closed]:hidden motion-reduce:animate-none"
+      className="data-[state=open]:animate-accordion-down text-body overflow-hidden data-[state=closed]:hidden motion-reduce:animate-none"
       {...props}
     >
       <div className={cn('text-lv-text-2 pb-3.5', className)}>{children}</div>

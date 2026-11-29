@@ -36,11 +36,11 @@ export function EntryList({
               className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col gap-2 border p-6 no-underline"
             >
               {date ? (
-                <span className="text-lv-text-3 text-sm">{date}</span>
+                <span className="text-lv-text-3 text-small">{date}</span>
               ) : null}
-              <span className="text-lg font-bold">{item.title}</span>
+              <span className="text-lead font-bold">{item.title}</span>
               {item.description ? (
-                <span className="text-lv-text-2 text-base leading-relaxed">
+                <span className="text-lv-text-2 text-body leading-relaxed">
                   {item.description}
                 </span>
               ) : null}

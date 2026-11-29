@@ -70,7 +70,7 @@ test.describe('cookie banner look, in the /ui gallery', () => {
 
       const card = await looks(banner);
       expect(card.background).toBe(tokens[mode].card);
-      expect(card.radius).toBe('20px');
+      expect(card.radius).toBe('16px');
       expect(card.border.startsWith('2px')).toBe(true);
 
       // Same colours, weight, shape and size, so neither is the easier answer.

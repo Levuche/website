@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 const DASHBOARD_PATH = '/dashboard';
 
 const textLink =
-  'text-lv-link min-h-control inline-flex cursor-pointer items-center border-0 bg-transparent p-0 text-sm font-semibold no-underline';
+  'text-lv-link min-h-control inline-flex cursor-pointer items-center border-0 bg-transparent p-0 text-body font-semibold no-underline';
 
 /**
  * The header's sign-in links. Signed out: "Sign in" and "Get started", both

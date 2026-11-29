@@ -25,11 +25,11 @@ export default function ErrorPage({
     <SiteShell>
       <div className="max-w-article px-gutter mx-auto flex flex-col gap-4 py-16">
         <h1 className="text-h1 m-0">Something went wrong</h1>
-        <p className="text-lv-text-2 m-0 text-base">
+        <p className="text-lv-text-2 text-body m-0">
           This page didn’t load. Please try again in a moment.
         </p>
         {error.digest && (
-          <p className="text-lv-text-2 m-0 text-sm">
+          <p className="text-lv-text-2 text-small m-0">
             Reference: <code>{error.digest}</code>
           </p>
         )}

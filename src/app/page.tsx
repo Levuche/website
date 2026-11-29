@@ -140,7 +140,7 @@ export default async function HomePage() {
             <SectionHeading>
               Pay once. Then only for what you use.
             </SectionHeading>
-            <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+            <p className="text-lv-text-2 text-body m-0 leading-relaxed">
               No monthly fee just to keep your page online.
             </p>
           </div>
@@ -151,7 +151,7 @@ export default async function HomePage() {
                   <strong className="text-price">
                     {offer.once || offer.monthly || offer.yearly}
                   </strong>
-                  <span className="text-lv-text-2 text-base">
+                  <span className="text-lv-text-2 text-body">
                     {offer.once
                       ? offer.payerType === 'workspace'
                         ? 'once per page'
@@ -169,7 +169,7 @@ export default async function HomePage() {
                 )}
               </>
             ) : (
-              <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+              <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                 See the plans and what each one includes.
               </p>
             )}

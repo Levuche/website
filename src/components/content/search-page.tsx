@@ -76,12 +76,12 @@ export function SearchPage({
                   href={`${base}/${entry.path}`}
                   className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex flex-col gap-1.5 border p-5 no-underline"
                 >
-                  <span className="text-lg font-bold">{entry.title}</span>
+                  <span className="text-lead font-bold">{entry.title}</span>
                   {date ? (
-                    <span className="text-lv-text-3 text-sm">{date}</span>
+                    <span className="text-lv-text-3 text-small">{date}</span>
                   ) : null}
                   {entry.snippet ? (
-                    <span className="text-lv-text-2 text-base leading-relaxed">
+                    <span className="text-lv-text-2 text-body leading-relaxed">
                       {entry.snippet}
                     </span>
                   ) : null}

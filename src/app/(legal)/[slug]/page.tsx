@@ -60,12 +60,12 @@ export default async function LegalPage({ params }: Props) {
 
   return (
     <article className="max-w-measure flex flex-col gap-4.5">
-      <p className="text-lv-text-3 m-0 text-sm">
+      <p className="text-lv-text-3 text-small m-0">
         {page.group} / {page.title}
       </p>
       <h1 className="text-h1 m-0">{entry?.title || page.title}</h1>
       {updated ? (
-        <p className="text-lv-text-2 m-0 text-sm">Last updated {updated}</p>
+        <p className="text-lv-text-2 text-small m-0">Last updated {updated}</p>
       ) : null}
       <p className="text-lv-text-2 text-body m-0">
         Levuche is operated by{' '}
@@ -80,7 +80,7 @@ export default async function LegalPage({ params }: Props) {
       ) : (
         <p
           role="note"
-          className="bg-lv-accent-soft text-lv-on-accent-soft m-0 rounded-xl px-4 py-3 text-sm font-semibold"
+          className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
         >
           This page is still being written. Until it is published, write to{' '}
           <a href={`mailto:${address}`} className="underline">
