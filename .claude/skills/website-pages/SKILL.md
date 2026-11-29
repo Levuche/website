@@ -1,0 +1,105 @@
+---
+name: website-pages
+description: levuche.com in the website repo - routes and page structure, Buildbase content slugs (home, FAQs, testimonials, blog, docs, legal), seed content, the contact form and captcha, marketing components and shadcn UI, pricing display, SEO (indexing only on levuche.com, metadata, share images, sitemap, JSON-LD), Lighthouse, and the website's traps. Use before changing any page, copy source, component, metadata or SEO on levuche.com.
+---
+
+# levuche.com pages
+
+Start with README "Start here", then `docs/BUILDBASE.md`, `docs/DEPLOY.md`,
+`docs/BRANCHES.md`, `docs/TESTING.md`. Launch checklist: issue #83.
+Brand and look: `levuche-brand`, `levuche-design-system`. Sign-in and
+prices: `levuche-sign-in-billing`.
+
+## Routes (`src/app/`)
+
+Home `page.tsx` (hero with `PhoneFrame` showing real `@levuche/ui` blocks,
+steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
+`pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
+`docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
+`ui/` (component gallery, noindex, not linked), `dashboard/route.ts` (307 to
+the app with `?ref=`), `robots.ts`, `sitemap.ts`,
+`.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
+`api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
+`api/webhooks/content`.
+
+Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
+`<main>`, footer). One h1 per page.
+
+## Copy comes from Buildbase, not code
+
+`src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`
+(content-reader role). Slugs are the contract:
+
+| Where                      | Type                | Slug                                                                                                                 |
+| -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Home "Live in three steps" | Collection          | `home-steps`                                                                                                         |
+| Home features              | Collection          | `home-features`                                                                                                      |
+| Home testimonials          | Testimonials        | all published                                                                                                        |
+| Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                            |
+| Blog, docs                 | Blogs, Docs         | folder tree                                                                                                          |
+| Legal pages at `/<slug>`   | Docs folder `legal` | terms, privacy, cookies, pack-terms, refunds, fees, creator-rules, copyright, security, subprocessors, accessibility |
+
+- Without a token, seed content in `content/buildbase/` shows (placeholders
+  in `[brackets]`); legal pages have no seed on purpose.
+- Collections need a published version; records sort by `order`.
+- Content edits need no deploy; the webhook clears the cache, otherwise
+  about a minute.
+- Failures log a warning and leave the section out; never crash a page.
+- Legal text is never written in code; it's a reviewed Buildbase doc.
+- Don't make a top-level blog or docs folder named `search`.
+- Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
+  new tab.
+
+## Contact form
+
+`contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
+(`CONTACT_LIMITER` 5/min), kit `forwardForm` (name ≤200, email ≤320,
+message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
+`/api/contact/challenge`. Turn the console captcha on only after this code
+is deployed in that environment.
+
+## Components
+
+- `src/components/marketing.tsx`: `Container`, `Section` (tone plain,
+  surface, brand), `SectionHeading`, `StepList`, `FeatureList`,
+  `QuoteCard`, `QuoteGrid`; plus `phone-frame`, `logo`, `faq-list`,
+  `testimonials`, `json-ld`.
+- shadcn in `src/components/ui/` (`npx shadcn@latest add <name>`, then
+  pill buttons, 12 px fields, `min-h-control`). `cn` from `@levuche/kit`.
+- Use kit's page presets (`text-display`, `text-h1`…, `py-section`,
+  `max-w-layout`) instead of pixels.
+- No page scrolls sideways on phone, tablet or desktop; no lone card on a
+  row; on phones the article comes before its menu.
+- Header must not shift when the scrollbar appears (`scrollbar-gutter:
+stable`).
+
+## SEO
+
+- Only `https://levuche.com` is indexable (`isIndexable` in
+  `src/lib/site.ts`, mirrored in `next.config.ts` and
+  `scripts/write-asset-headers.mjs`). Anything else gets noindex headers
+  and meta, a disallow-all robots.txt, no sitemap, and a generated
+  `public/_headers` (never commit it). Never build non-production with
+  `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
+- `pageMetadata({ path, title, description })` for every page (Next doesn't
+  deep-merge openGraph/twitter/alternates). Title `%s | Levuche`.
+- Share images 1200×630 in `public/og/`, made by
+  `python3 scripts/share-images/make.py`; re-run when a title or legal page
+  changes. Tests check every page has one.
+- Sitemap is dynamic (pages, legal, blog and docs).
+- Checks: `npm run check:indexing -- <base> production|private`;
+  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9).
+
+## Pitfalls
+
+- The preview build has no Buildbase sign-in values yet (#81): sign-in and
+  cookie banner are off there and tests skip.
+- No `media-src` in the CSP: outside video in markdown is blocked on
+  levuche.com.
+- Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
+- Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
+- `/api/auth/session` must never be rate-limited.
+
+## When you learn something
+
+Add it here in the same PR (see `levuche-skills`).
