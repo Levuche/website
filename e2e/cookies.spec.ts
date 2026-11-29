@@ -117,8 +117,10 @@ test.describe('cookie banner look, in the /ui gallery', () => {
       await expect(switches.first()).toBeFocused();
       await page.keyboard.press('Space');
       await expect(switches.first()).toHaveAttribute('aria-checked', 'true');
-      const on = await looks(switches.first());
-      expect(on.background).toBe(tokens[mode].primary);
+      // The switch fades to its new colour, so wait for it to settle.
+      await expect
+        .poll(async () => (await looks(switches.first())).background)
+        .toBe(tokens[mode].primary);
 
       // Off is text-3 against the card (over 3:1), and big enough to see.
       const off = await looks(switches.last());
