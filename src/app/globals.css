@@ -187,6 +187,24 @@ body {
   line-height: 1.25;
   white-space: normal;
 }
+/* Filled buttons in the tokens themselves: the SDK's hsl(var(--primary))
+   comes from the rounded triplets above and misses them by a shade.
+   Hover lifts like the site's own buttons. */
+.saas-os-ui .lv-cookie-banner button:not([role='switch'], .border-input),
+.saas-os-ui .lv-cookie-banner button:not([role='switch'], .border-input):hover {
+  background-color: var(--lv-primary);
+  color: var(--lv-on-primary);
+}
+.saas-os-ui .lv-cookie-banner button:not([role='switch'], .border-input):hover {
+  box-shadow: 0 6px 16px rgba(20, 21, 74, 0.28);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saas-os-ui
+    .lv-cookie-banner
+    button:not([role='switch'], .border-input):hover {
+    transform: translateY(-1px);
+  }
+}
 .saas-os-ui .lv-cookie-banner button.border-input {
   border: 2px solid var(--lv-border);
   background: transparent;
@@ -225,6 +243,9 @@ body {
 }
 .saas-os-ui .lv-cookie-banner [role='switch'][data-state='unchecked'] {
   background-color: var(--lv-text-3);
+}
+.saas-os-ui .lv-cookie-banner [role='switch'][data-state='checked'] {
+  background-color: var(--lv-primary);
 }
 .saas-os-ui .lv-cookie-banner [role='switch'] > span {
   width: 1.5rem;

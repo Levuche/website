@@ -117,6 +117,8 @@ test.describe('cookie banner look, in the /ui gallery', () => {
       await expect(switches.first()).toBeFocused();
       await page.keyboard.press('Space');
       await expect(switches.first()).toHaveAttribute('aria-checked', 'true');
+      const on = await looks(switches.first());
+      expect(on.background).toBe(tokens[mode].primary);
 
       // Off is text-3 against the card (over 3:1), and big enough to see.
       const off = await looks(switches.last());
