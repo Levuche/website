@@ -1,10 +1,14 @@
+import type { Locator, Page } from '@playwright/test';
+import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
 
 /*
  * The cookie banner shows while something needs consent: Buildbase web
  * analytics (NEXT_PUBLIC_BUILDBASE_ANALYTICS=on) or a tag attached in the
- * Buildbase console, with sign-in set up. These tests cover web analytics,
- * as on the dev site once it is turned on there; elsewhere they are skipped.
+ * Buildbase console, with sign-in set up. The site's tests cover web
+ * analytics, as on the dev site; elsewhere they are skipped. Its look
+ * (Levuche/design#6) is tested everywhere, CI included, on the copy in the
+ * /ui gallery, which needs no Buildbase values.
  */
 const analyticsOn = process.env.NEXT_PUBLIC_BUILDBASE_ANALYTICS === 'on';
 // The banner lives inside the Buildbase provider, which mounts only once the
@@ -14,6 +18,121 @@ const signInSetUp = Boolean(
     process.env.NEXT_PUBLIC_BUILDBASE_ORG_ID?.trim() ?? ''
   ) && process.env.NEXT_PUBLIC_BUILDBASE_CLIENT_ID?.trim()
 );
+
+// Token values (design tokens v1.1), as computed colours.
+const tokens = {
+  light: {
+    card: 'rgb(255, 255, 255)',
+    primary: 'rgb(36, 37, 122)',
+    switchOff: 'rgb(91, 93, 126)',
+  },
+  dark: {
+    card: 'rgb(24, 26, 66)',
+    primary: 'rgb(255, 182, 39)',
+    switchOff: 'rgb(163, 166, 214)',
+  },
+} as const;
+
+const bannerIn = (scope: Page | Locator) =>
+  scope.getByRole('region', { name: 'Cookie consent' });
+
+/** What a visitor sees of an element: its colours, shape and size. */
+function looks(el: Locator) {
+  return el.evaluate((node) => {
+    const s = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    return {
+      background: s.backgroundColor,
+      color: s.color,
+      border: `${s.borderTopWidth} ${s.borderTopColor}`,
+      weight: s.fontWeight,
+      radius: s.borderTopLeftRadius,
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+    };
+  });
+}
+
+test.describe('cookie banner look, in the /ui gallery', () => {
+  test.beforeEach(async ({ page }) => {
+    const response = await page.goto('/ui');
+    expect(response?.status(), 'the gallery should load').toBe(200);
+  });
+
+  for (const mode of ['light', 'dark'] as const) {
+    test(`${mode}: a Levuche card, Reject all and Accept all alike`, async ({
+      page,
+      isMobile,
+    }) => {
+      const panel = page.getByTestId(`gallery-${mode}`);
+      const banner = bannerIn(panel);
+      await expect(banner).toBeVisible();
+
+      const card = await looks(banner);
+      expect(card.background).toBe(tokens[mode].card);
+      expect(card.radius).toBe('20px');
+      expect(card.border.startsWith('2px')).toBe(true);
+
+      // Same colours, weight, shape and size, so neither is the easier answer.
+      const reject = await looks(
+        banner.getByRole('button', { name: 'Reject all' })
+      );
+      const accept = await looks(
+        banner.getByRole('button', { name: 'Accept all' })
+      );
+      expect(accept).toEqual(reject);
+      expect(reject.background).toBe(tokens[mode].primary);
+      // 40 px with a mouse; 44 px on touch screens, like the site's buttons.
+      expect(reject.height).toBeGreaterThanOrEqual(isMobile ? 44 : 40);
+      const choose = await looks(
+        banner.getByRole('button', { name: 'Choose' })
+      );
+      expect(choose.height).toBe(reject.height);
+    });
+
+    test(`${mode}: works from the keyboard, with the site's focus ring`, async ({
+      page,
+    }) => {
+      const panel = page.getByTestId(`gallery-${mode}`);
+      const banner = bannerIn(panel);
+      await banner.getByRole('link', { name: /privacy/i }).focus();
+
+      await page.keyboard.press('Tab');
+      const reject = banner.getByRole('button', { name: 'Reject all' });
+      await expect(reject).toBeFocused();
+      const ring = await reject.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return `${s.outlineStyle} ${s.outlineWidth}`;
+      });
+      expect(ring).toBe('solid 3px');
+
+      await page.keyboard.press('Tab');
+      const choose = banner.getByRole('button', { name: 'Choose' });
+      await expect(choose).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(choose).toHaveAttribute('aria-expanded', 'true');
+
+      // The SDK moves focus to the first switch; Space turns it on.
+      const switches = banner.getByRole('switch');
+      await expect(switches.first()).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(switches.first()).toHaveAttribute('aria-checked', 'true');
+
+      // Off is text-3 against the card (over 3:1), and big enough to see.
+      const off = await looks(switches.last());
+      expect(off.background).toBe(tokens[mode].switchOff);
+      expect(off.height).toBeGreaterThanOrEqual(24);
+
+      // Nothing was answered: the banner is still asking.
+      await expect(banner).toBeVisible();
+      await expectNoA11yViolations(
+        page,
+        `[data-testid="gallery-${mode}"] .lv-cookie-banner`,
+        { buildbase: true }
+      );
+    });
+  }
+});
 
 test.describe('cookie banner', () => {
   test.skip(!analyticsOn, 'Web analytics is off for this build.');
@@ -50,6 +169,51 @@ test.describe('cookie banner', () => {
     await expect(
       page.getByRole('region', { name: 'Cookie consent' })
     ).toBeVisible();
+  });
+
+  test('sits as a card at the bottom and never hides the page', async ({
+    page,
+  }) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/');
+      const banner = bannerIn(page);
+      await expect(banner).toBeVisible();
+      expect((await looks(banner)).background).toBe(tokens[colorScheme].card);
+
+      // Inside the window, a gutter (16 px or more) from its edges.
+      const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+      const box = await banner.boundingBox();
+      expect(box?.x ?? 0).toBeGreaterThanOrEqual(15);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+        viewport.width - 15
+      );
+      await expect
+        .poll(async () => {
+          const b = await banner.boundingBox();
+          return (b?.y ?? 0) + (b?.height ?? 0);
+        })
+        .toBeLessThanOrEqual(viewport.height - 15);
+
+      // At the end of the page the footer scrolls clear of the banner.
+      await expect
+        .poll(async () => {
+          await page.evaluate(() =>
+            window.scrollTo({
+              top: document.documentElement.scrollHeight,
+              behavior: 'instant',
+            })
+          );
+          const footer = await page.getByRole('contentinfo').boundingBox();
+          const b = await banner.boundingBox();
+          return (b?.y ?? 0) - ((footer?.y ?? 0) + (footer?.height ?? 0));
+        })
+        .toBeGreaterThanOrEqual(0);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
   });
 });
 

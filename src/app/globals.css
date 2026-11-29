@@ -92,6 +92,154 @@ body {
   --ring: 40 100% 58%;
 }
 
+/*
+ * Cookie banner (Levuche/design#6): Buildbase's CookieBanner as a small
+ * Levuche card, drawn by components/cookie-banner.tsx. The SDK's own classes
+ * make it a full-width strip with 32-36 px buttons, a 1 px border and a faint
+ * switch; these rules give it the site's card, buttons, focus ring and type,
+ * straight from the --lv-* tokens, so light and dark follow data-lv.
+ *
+ * They hang on our classes (.lv-cookie-banner, --pinned) and on the banner's
+ * markup in @buildbase/sdk 1.9 (text block first, buttons last, Choose and
+ * Save as outline buttons, the switches' Radix data-state). Check them when
+ * the SDK is updated: e2e/cookies.spec.ts tests the look in the /ui gallery.
+ * Selectors start with `.saas-os-ui` so they outrank the SDK's own
+ * `.saas-os-ui .<utility>` rules.
+ */
+.saas-os-ui > [role='region'].lv-cookie-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 2px solid var(--lv-border);
+  border-radius: var(--radius-card, 20px);
+  background: var(--lv-card);
+  color: var(--lv-text);
+  box-shadow: var(--lv-shadow);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* At the bottom of the window, on the start side, a gutter from the edges.
+   The page keeps --lv-cookie-banner-space free below its content. */
+.saas-os-ui > [role='region'].lv-cookie-banner--pinned {
+  position: fixed;
+  left: auto;
+  right: auto;
+  inset-inline-start: var(--spacing-gutter, 16px);
+  bottom: var(--spacing-gutter, 16px);
+  width: min(34rem, 100% - 2 * var(--spacing-gutter, 16px));
+  max-height: calc(100vh - 2 * var(--spacing-gutter, 16px));
+  max-height: calc(100dvh - 2 * var(--spacing-gutter, 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saas-os-ui > [role='region'].lv-cookie-banner--pinned {
+    animation: lv-cookie-banner-in 240ms ease-out;
+  }
+}
+@keyframes lv-cookie-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+html {
+  scroll-padding-bottom: var(--lv-cookie-banner-space, 0px);
+}
+body {
+  padding-bottom: var(--lv-cookie-banner-space, 0px);
+}
+/* The words: a bold title, the description in text-2, the privacy link. */
+.saas-os-ui > .lv-cookie-banner > div:first-child {
+  max-width: none;
+}
+.saas-os-ui > .lv-cookie-banner > div:first-child > p:first-child {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--lv-text);
+}
+.saas-os-ui .lv-cookie-banner p {
+  color: var(--lv-text-2);
+}
+.saas-os-ui .lv-cookie-banner a {
+  color: var(--lv-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Buttons in equal columns: Reject all and Accept all the same size and
+   style, as many to a row as fit (two on a phone, three on wider screens). */
+.saas-os-ui > .lv-cookie-banner > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.5rem;
+}
+.saas-os-ui .lv-cookie-banner button:not([role='switch']) {
+  height: auto;
+  min-height: var(--levuche-control, 2.75rem);
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+}
+.saas-os-ui .lv-cookie-banner button.border-input {
+  border: 2px solid var(--lv-border);
+  background: transparent;
+  color: var(--lv-link);
+  font-weight: 600;
+}
+.saas-os-ui .lv-cookie-banner button.border-input:hover {
+  border-color: var(--lv-link);
+  background: transparent;
+}
+.saas-os-ui .lv-cookie-banner :is(a, button):focus-visible {
+  outline: 3px solid var(--lv-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* Choose: one row per kind of cookie, with a switch big enough to see and
+   press. Off is text-3 (over 3:1 against the card), on is the primary. */
+.saas-os-ui .lv-cookie-banner [id$='-choices'] > div {
+  align-items: center;
+  border: 2px solid var(--lv-border);
+  border-radius: 12px;
+}
+.saas-os-ui .lv-cookie-banner [id$='-choices'] label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--lv-text);
+}
+.saas-os-ui .lv-cookie-banner [id$='-choices'] p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.saas-os-ui .lv-cookie-banner [role='switch'] {
+  width: 3rem;
+  height: 1.75rem;
+}
+.saas-os-ui .lv-cookie-banner [role='switch'][data-state='unchecked'] {
+  background-color: var(--lv-text-3);
+}
+.saas-os-ui .lv-cookie-banner [role='switch'] > span {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.saas-os-ui .lv-cookie-banner [role='switch'][data-state='checked'] > span {
+  transform: translateX(1.25rem);
+}
+.saas-os-ui
+  .lv-cookie-banner[dir='rtl']
+  [role='switch'][data-state='checked']
+  > span {
+  transform: translateX(-1.25rem);
+}
+
 /* Long-form text from Buildbase (legal pages, blog posts, docs). The HTML is
    sanitised in src/lib/markdown.ts; these rules give it the site's type. */
 .lv-prose {

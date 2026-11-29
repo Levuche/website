@@ -1,7 +1,8 @@
 'use client';
 
 import { ApiVersion } from '@buildbase/sdk';
-import { CookieBanner, SaaSOSProvider } from '@buildbase/sdk/react';
+import { SaaSOSProvider } from '@buildbase/sdk/react';
+import { CookieBanner } from '@/components/cookie-banner';
 import { useConsentCategories } from '@/hooks/use-consent-categories';
 import { buildbase, isAuthConfigured } from '@/lib/buildbase-config';
 
@@ -83,10 +84,11 @@ export function SaaSProvider({ children }: { children: React.ReactNode }) {
  * or a tag attached in the console. It shows once, remembers the answer in
  * the bb_consent cookie, and "Cookie settings" in the footer opens it again.
  * It asks only about the kinds of tag that are really on the page, so the
- * Marketing switch appears once an ad pixel is attached.
+ * Marketing switch appears once an ad pixel is attached. Its look is ours:
+ * see components/cookie-banner.tsx.
  */
 function ConsentBanner() {
   const categories = useConsentCategories();
   if (categories.length === 0) return null;
-  return <CookieBanner privacyHref="/privacy" categories={categories} />;
+  return <CookieBanner categories={categories} />;
 }
