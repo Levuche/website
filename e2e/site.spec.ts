@@ -120,6 +120,37 @@ test('signing out clears a cookie for this host only off levuche.com', async ({
   }
 });
 
+test('the session check prefers the shared cookie over an old per-host one', async ({
+  request,
+  baseURL,
+}) => {
+  // The cookie's name, from what signing out clears.
+  const signedOut = await request.post('/api/auth/signout', {
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: new URL(baseURL!).origin,
+    },
+    data: {},
+  });
+  const cleared = signedOut
+    .headersArray()
+    .find(
+      (h) => /^set-cookie$/i.test(h.name) && /^bb-session-id/.test(h.value)
+    );
+  const name = cleared!.value.split('=')[0];
+
+  // A browser sends the older per-host cookie first, then the shared one.
+  const response = await request.get('/api/auth/session', {
+    headers: { Cookie: `${name}=old-per-host; ${name}=shared` },
+  });
+  expect(await response.json()).toEqual({ sessionId: 'shared' });
+
+  const none = await request.get('/api/auth/session', {
+    headers: { Cookie: 'other=1' },
+  });
+  expect(await none.json()).toEqual({ sessionId: null });
+});
+
 test('footer links lead to real pages', async ({ page, request }) => {
   await page.goto('/');
   const footer = page.getByRole('navigation', { name: 'Footer' });
