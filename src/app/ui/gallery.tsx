@@ -14,6 +14,7 @@ import {
   Undo2Icon,
 } from 'lucide-react';
 import { useId } from 'react';
+import { CookieBanner } from '@/components/cookie-banner';
 import { LevucheIcon } from '@/components/logo';
 import { FeatureList, QuoteCard, StepList } from '@/components/marketing';
 import {
@@ -300,6 +301,12 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
             <AccordionContent>Yes, as an add-on.</AccordionContent>
           </AccordionItem>
         </Accordion>
+      </Group>
+
+      <Group id={g('cookies')} title="Cookie banner">
+        {/* Buildbase's banner in our look, in place rather than pinned. It
+            hides once this browser has answered it, here or on the site. */}
+        <CookieBanner categories={['analytics', 'marketing']} pinned={false} />
       </Group>
 
       <Group id={g('marketing')} title="Marketing sections">
