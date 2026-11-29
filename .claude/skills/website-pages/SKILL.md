@@ -72,6 +72,9 @@ is deployed in that environment.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
+  only while `useConsentCategories()` has something to ask; coloured by the
+  `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
 
 ## SEO
 
