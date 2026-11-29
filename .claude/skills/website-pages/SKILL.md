@@ -95,7 +95,8 @@ stable`).
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
 - No `media-src` in the CSP: outside video in markdown is blocked on
-  levuche.com.
+  levuche.com. Buildbase assets are images only, so find the video's real
+  host before adding it (`nextjs`).
 - Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
