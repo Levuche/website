@@ -31,11 +31,11 @@ commit.
 
 ## What each feature needs
 
-- **Sign in and Get started** (header and home): org id, client id,
+- **Get started** (header and home): org id, client id,
   redirect URL and client secret. The routes are `/api/auth/token`,
   `/api/auth/session` and `/api/auth/signout`; the session lives in an
-  httpOnly cookie. Both open Buildbase's hosted page, where new creators
-  sign up, and come back to `/dashboard`, which sends them on to the app at
+  httpOnly cookie. It opens Buildbase's hosted page, where new creators
+  sign up and others sign in, and comes back to `/dashboard`, which sends them on to the app at
   `NEXT_PUBLIC_APP_URL`. Signed in, the header shows **Dashboard**.
   The sign-in is shared with the app: see
   [Shared sign-in with the app](#shared-sign-in-with-the-app).
@@ -65,8 +65,9 @@ commit.
 The website and the Levuche app share one sign-in. `/api/auth/token` sets
 the session cookie with `Domain=levuche.com` (`src/lib/session-cookie.ts`),
 so it reaches levuche.com, app.levuche.com and every other host under it:
-sign in on either and the other shows you signed in; sign out on either (the
-header's Sign out here, the account menu in the app) and both sign out. The
+sign in on either and the other shows you signed in; sign out in the app's
+account menu and both sign out (the header here has no Sign out: one action,
+Get started or Dashboard). The
 sign-out route also ends the session at Buildbase, so a copy of the cookie
 stops working too. `/api/auth/session` drops the per-host cookie this site
 set before the cookie was shared, and reads the shared one if both arrive. On any other host (localhost, a preview link) the cookie
@@ -95,7 +96,7 @@ Buildbase's `captureReferral()` (`src/lib/referral.ts`) and kept in this
 browser for the program's window; the Buy button sends it with checkout.
 Buildbase keeps it in local storage, which only the site that wrote it can
 read, so the app cannot see the website's copy. Links into the app carry
-the code along instead: **Dashboard**, **Get started** and **Sign in** add
+the code along instead: **Dashboard** and **Get started** add
 `?ref=<code>`, and `/dashboard` passes it on to the app, which must call
 `captureReferral()` on landing too. The parameter, the code check and the
 environment id come from `@levuche/kit` (`withReferral()`,

@@ -15,7 +15,7 @@ export function SiteHeader({ current = null }: { current?: Current }) {
         aria-label="Main"
         className="text-body flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
       >
-        {/* Phones get Pricing, Sign in and Get started on one row; the
+        {/* Phones get Pricing and the one action on one row; the
             home page's own sections are a scroll away. */}
         <Link href="/#how" className={cn(link, 'max-sm:hidden')}>
           How it works
