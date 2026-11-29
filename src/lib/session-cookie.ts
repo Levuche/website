@@ -15,7 +15,10 @@ import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
  */
 
 /** Removes the per-host cookie from before the cookie was shared. */
-function clearHostOnlyCookie(response: NextResponse, request: NextRequest) {
+export function clearHostOnlyCookie(
+  response: NextResponse,
+  request: NextRequest
+) {
   const old = expireHostOnlySessionCookie(SESSION_COOKIE_NAME, request.nextUrl);
   // After cookies.set, which rewrites the Set-Cookie headers it manages.
   if (old) response.headers.append('Set-Cookie', old);
@@ -46,4 +49,27 @@ export function clearSessionCookie(
     sessionCookieOptions(request.nextUrl, 0)
   );
   clearHostOnlyCookie(response, request);
+}
+
+/**
+ * Every value of the session cookie in the request, in the browser's order
+ * (oldest first for the same path). Usually one; two when an old per-host
+ * cookie from before the cookie was shared is still there. Read from the raw
+ * header: `request.cookies` keeps only the last value of a name.
+ */
+export function sessionIdsIn(request: Request): string[] {
+  const header = request.headers.get('cookie') ?? '';
+  const ids: string[] = [];
+  for (const part of header.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq < 0 || part.slice(0, eq).trim() !== SESSION_COOKIE_NAME) continue;
+    const value = part.slice(eq + 1).trim();
+    if (!value) continue;
+    try {
+      ids.push(decodeURIComponent(value));
+    } catch {
+      ids.push(value);
+    }
+  }
+  return ids;
 }
