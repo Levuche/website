@@ -17,6 +17,19 @@
 /* Let Tailwind see the classes the page blocks use. */
 @source '../../node_modules/@levuche/ui/src';
 
+/*
+ * Field edges at 3:1 or better against the page and the surface bands
+ * (--lv-border is 1.3:1, too faint for an input's only outline). Moves into
+ * @levuche/kit with the R2 look rollout.
+ */
+:root:not([data-lv]),
+[data-lv='light'] {
+  --input: #7b7da3;
+}
+[data-lv='dark'] {
+  --input: #6a6ca8;
+}
+
 html {
   scroll-behavior: smooth;
   /* Keep room for the scrollbar on short pages too, so the header and the
@@ -28,12 +41,19 @@ html {
     scroll-behavior: auto;
   }
 }
+html,
+body {
+  overflow-x: clip;
+}
 body {
   background: var(--lv-bg);
   color: var(--lv-text);
 }
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
 :focus-visible {
-  outline: 3px solid var(--lv-accent);
+  outline: 3px solid var(--lv-primary);
   outline-offset: 2px;
 }
 
@@ -216,7 +236,7 @@ body {
   background: transparent;
 }
 .saas-os-ui .lv-cookie-banner :is(a, button):focus-visible {
-  outline: 3px solid var(--lv-accent);
+  outline: 3px solid var(--lv-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
