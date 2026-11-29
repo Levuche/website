@@ -124,9 +124,12 @@ for an environment:
 3. Set the variable to `on` and deploy. Check visits arrive as Buildbase's
    _Verify and troubleshoot_ page describes.
 
-With it on, the site shows Buildbase's `CookieBanner` (analytics only, with a
-link to `/privacy`) and a **Cookie settings** button in the footer that opens
-it again. Before an answer, the default for the visitor's region applies (set
+With it on, the site shows Buildbase's `CookieBanner` (with a link to
+`/privacy`) and a **Cookie settings** button in the footer that opens it
+again. The banner is Buildbase's component in our look: a small card at the
+bottom of the window with Accept all and Reject all alike, styled in
+`src/app/globals.css` ("Cookie banner") and rendered by
+`src/components/cookie-banner.tsx`. Before an answer, the default for the visitor's region applies (set
 on the sign-in client's **Consent** block in the console): in the EEA, the UK
 and Switzerland a visit is counted without an ID or cookie until they say yes.
 Saying no deletes `bb_vid` and `bb_sid`. The cookies to list on the Cookies

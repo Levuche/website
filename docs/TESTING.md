@@ -67,12 +67,13 @@ only used for the phone preview on the home page.
 
 Playwright tests in `e2e/`, run in Chromium at desktop and phone sizes:
 
-| File                 | What it checks                                                                                                                                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site.spec.ts`       | Home page structure, one h1, skip link, header and footer links, legal page, 404, robots and sitemap (none off levuche.com), accessibility in light and dark                                                                  |
-| `components.spec.ts` | The website's shadcn components at `/ui`, light and dark: button states and tap size, field hint and error, email validation, tabs, segmented control, checkboxes and accordion from the keyboard, alert roles, accessibility |
-| `contact.spec.ts`    | Contact form: required fields, a successful send, and the error message (the API is intercepted)                                                                                                                              |
-| `a11y.ts`            | axe check, WCAG 2.2 AA, fails on serious or critical problems                                                                                                                                                                 |
+| File                 | What it checks                                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.spec.ts`       | Home page structure, one h1, skip link, header and footer links, legal page, 404, robots and sitemap (none off levuche.com), accessibility in light and dark                                                                                                   |
+| `components.spec.ts` | The website's shadcn components at `/ui`, light and dark: button states and tap size, field hint and error, email validation, tabs, segmented control, checkboxes and accordion from the keyboard, alert roles, accessibility                                  |
+| `cookies.spec.ts`    | Cookie banner: its look in the `/ui` gallery, light and dark (card, equal Accept and Reject, tap size, focus ring, switches, keyboard, accessibility); on a site with web analytics on, asking once, Cookie settings, and that the banner never hides the page |
+| `contact.spec.ts`    | Contact form: required fields, a successful send, and the error message (the API is intercepted)                                                                                                                                                               |
+| `a11y.ts`            | axe check, WCAG 2.2 AA, fails on serious or critical problems                                                                                                                                                                                                  |
 
 They check structure and behaviour, not copy, because the copy comes from
 Buildbase and editors change it. No test sends a real message or sign-up.
