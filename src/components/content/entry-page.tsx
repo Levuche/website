@@ -18,7 +18,7 @@ export interface Crumb {
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-sm">
+      <ol className="text-small m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
         {crumbs.map((crumb, i) => (
           <li key={crumb.href} className="m-0 flex items-center gap-1.5">
             {i > 0 ? (
@@ -78,9 +78,9 @@ export function EntryPage({
       <JsonLd data={jsonLd} />
       <Breadcrumbs crumbs={crumbs} />
       <h1 className="text-h1 m-0">{item.title}</h1>
-      {date ? <p className="text-lv-text-3 m-0 text-sm">{date}</p> : null}
+      {date ? <p className="text-lv-text-3 text-small m-0">{date}</p> : null}
       {item.description ? (
-        <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+        <p className="text-lv-text-2 text-body m-0 leading-relaxed">
           {item.description}
         </p>
       ) : null}

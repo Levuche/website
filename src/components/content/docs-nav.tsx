@@ -45,8 +45,8 @@ function FolderSection({
         className={cn(
           'no-underline',
           depth === 0
-            ? 'text-lv-text-3 hover:text-lv-text mb-2 text-xs font-bold tracking-wide uppercase'
-            : 'text-lv-text-2 hover:text-lv-text mt-1 px-3 py-1.5 text-sm font-semibold',
+            ? 'text-lv-text-3 hover:text-lv-text text-body mb-2 font-semibold'
+            : 'text-lv-text-2 hover:text-lv-text text-body mt-1 px-3 py-1.5 font-semibold',
           active && 'text-lv-text'
         )}
       >

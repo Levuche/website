@@ -68,12 +68,12 @@ export default async function PricingPage() {
                 Pick a plan when you’re ready to sell
               </h1>
               {onlyOnce && (
-                <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+                <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   Pay once. No monthly fee.
                 </p>
               )}
               {offers.length === 0 && (
-                <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+                <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   Plans are being finalised. Get started now and pick one when
                   you’re ready to sell.
                 </p>
@@ -90,9 +90,9 @@ export default async function PricingPage() {
         >
           {compare && (
             <section className="flex flex-col gap-3">
-              <h2 className="m-0 text-xl font-bold">Compare plans</h2>
+              <h2 className="text-title m-0">Compare plans</h2>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-sm">
+                <table className="text-body w-full border-collapse">
                   <thead>
                     <tr className="text-lv-text-3 text-left">
                       <th scope="col" className="px-2 py-2.5 font-semibold">

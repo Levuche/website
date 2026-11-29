@@ -7,7 +7,7 @@ function Empty({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="empty"
       className={cn(
-        'border-border flex flex-col items-center gap-2.5 rounded-2xl border-2 border-dashed p-6 text-center',
+        'border-border rounded-card flex flex-col items-center gap-2.5 border-2 border-dashed p-6 text-center',
         className
       )}
       {...props}
@@ -29,7 +29,7 @@ function EmptyDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="empty-description"
-      className={cn('text-lv-text-2 m-0 text-sm', className)}
+      className={cn('text-lv-text-2 text-small m-0', className)}
       {...props}
     />
   );

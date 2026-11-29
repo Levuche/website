@@ -2,6 +2,7 @@
 
 import { useSaaSAuth } from '@buildbase/sdk/react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useReferralHref } from '@/components/referral-capture';
 import { buttonVariants } from '@/components/ui/button';
 import { isAuthConfigured } from '@/lib/buildbase-config';
@@ -13,12 +14,13 @@ import { cn } from '@/lib/utils';
 const DASHBOARD_PATH = '/dashboard';
 
 const textLink =
-  'text-lv-link min-h-control inline-flex cursor-pointer items-center border-0 bg-transparent p-0 text-sm font-semibold no-underline';
+  'text-lv-link min-h-control inline-flex cursor-pointer items-center border-0 bg-transparent p-0 text-body font-semibold no-underline';
 
 /**
  * The header's sign-in links. Signed out: "Sign in" and "Get started", both
- * through Buildbase's hosted page and on to the dashboard. Signed in: one
- * "Dashboard" button. Until sign-in is set up in the environment, only
+ * through Buildbase's hosted page and on to the dashboard. Signed in:
+ * "Sign out" and the "Dashboard" button. Signing out ends the session at
+ * Buildbase and clears the shared cookie, so it signs out of the app too. Until sign-in is set up in the environment, only
  * "Get started" shows, as a plain link to the dashboard.
  */
 export function AuthButtons() {
@@ -27,16 +29,38 @@ export function AuthButtons() {
 }
 
 function AuthButtonsInner() {
-  const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
+  const { isAuthenticated, isLoading, signIn, signOut } = useSaaSAuth();
+  const [signingOut, setSigningOut] = useState(false);
   // An affiliate's code goes along into the app, and through sign-in.
   const dashboardHref = useReferralHref(appUrl);
   const afterSignIn = useReferralHref(DASHBOARD_PATH);
 
   if (isAuthenticated) {
     return (
-      <a href={dashboardHref} className={buttonVariants()}>
-        Dashboard
-      </a>
+      <>
+        <button
+          type="button"
+          className={textLink}
+          disabled={signingOut}
+          onClick={async () => {
+            setSigningOut(true);
+            try {
+              // Revokes the session at Buildbase, then calls
+              // /api/auth/signout, which clears the shared cookie.
+              await signOut();
+            } catch (error: unknown) {
+              console.error('Sign-out failed:', error);
+            } finally {
+              setSigningOut(false);
+            }
+          }}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+        <a href={dashboardHref} className={buttonVariants()}>
+          Dashboard
+        </a>
+      </>
     );
   }
 

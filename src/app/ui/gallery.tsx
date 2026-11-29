@@ -117,7 +117,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
       data-lv={mode}
       data-testid={`gallery-${mode}`}
       aria-labelledby={g('title')}
-      className="bg-lv-bg text-lv-text border-lv-border p-gutter flex min-w-0 flex-col gap-10 rounded-3xl border"
+      className="bg-lv-bg text-lv-text border-lv-border p-gutter rounded-card flex min-w-0 flex-col gap-10 border"
     >
       <h2 id={g('title')} className="text-h2 m-0">
         {label}
@@ -212,7 +212,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
           <Badge>Handled</Badge>
           <Badge variant="destructive">Failed</Badge>
           <Avatar className="size-8" aria-hidden>
-            <AvatarFallback className="bg-lv-accent text-lv-on-accent text-xs">
+            <AvatarFallback className="bg-lv-accent text-lv-on-accent text-small">
               {initials('Desi Origins')}
             </AvatarFallback>
           </Avatar>
@@ -283,7 +283,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
             Add a contact form to your site to start receiving them.
           </EmptyDescription>
           <EmptyContent>
-            <Button asChild className="text-sm">
+            <Button asChild className="text-small">
               <a href="#top">Add contact page</a>
             </Button>
           </EmptyContent>

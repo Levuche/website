@@ -1,0 +1,100 @@
+name: Design audit
+
+# Runs Hallmark's design linter (sloplint, MIT, github.com/nutlope/hallmark)
+# in its render tier against the live pages: contrast, focus, motion and
+# phone layout at widths from 320 to 1920 px, with screenshots. It reads
+# public pages only and needs no secrets. Run it by hand from the Actions
+# tab, or it runs when this file changes. It reports and never blocks.
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: Addresses to check, separated by spaces
+        required: false
+  pull_request:
+    branches: [dev]
+    paths: ['.github/workflows/design-audit.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned so an upstream change can't alter what runs here.
+  HALLMARK_SHA: 04977e15f3dfd6ee4b74c887dac3eb52665d6c92
+  DEFAULT_URLS: >-
+    https://levuche.com/
+    https://levuche.com/pricing
+    https://levuche.com/contact
+    https://levuche.com/terms
+    https://app.levuche.com/
+    https://levuche.page/
+    https://test.levuche.page/
+
+jobs:
+  audit:
+    name: Design audit (render)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get Hallmark at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nutlope/hallmark
+          ref: ${{ env.HALLMARK_SHA }}
+          path: hallmark
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install puppeteer-core (uses the runner's own Chrome)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pptr"
+          cd "$RUNNER_TEMP/pptr"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund puppeteer-core@24
+
+      - name: Run sloplint on each page
+        env:
+          INPUT_URLS: ${{ inputs.urls }}
+        run: |
+          export HALLMARK_PUPPETEER="$RUNNER_TEMP/pptr"
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          mkdir -p "$RUNNER_TEMP/audit"
+          cd "$RUNNER_TEMP/audit"
+          urls="${INPUT_URLS:-$DEFAULT_URLS}"
+          for u in $urls; do
+            case "$u" in https://*) ;; *) echo "::warning::skipped $u (https only)"; continue ;; esac
+            slug=$(echo "$u" | sed -E 's#^https://##; s#[^A-Za-z0-9.-]+#-#g; s#-+$##')
+            echo "::group::$u"
+            node "$GITHUB_WORKSPACE/hallmark/skills/hallmark/scripts/sloplint.mjs" --url "$u" --json > "$slug.json" || true
+            node -e '
+              const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+              const s = r.summary;
+              console.log(`${process.argv[2]}: ${s.fails} FAIL, ${s.reflex} REFLEX, ${s.warns} WARN, render ${s.render}`);
+              for (const f of r.findings) console.log(`  ${f.grade} ${f.gate} ${f.file}:${f.line} ${String(f.evidence).slice(0, 160)} | fix: ${String(f.fix).slice(0, 120)}`);
+            ' "$slug.json" "$u" | tee -a summary.txt
+            echo "::endgroup::"
+          done
+          {
+            echo '## Design audit'
+            echo
+            echo '```'
+            cat summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: design-audit
+          path: ${{ runner.temp }}/audit
+          retention-days: 14
+          include-hidden-files: true

@@ -13,7 +13,7 @@ export function SiteHeader({ current = null }: { current?: Current }) {
       <LevucheLogo />
       <nav
         aria-label="Main"
-        className="flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2 text-sm"
+        className="text-body flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
       >
         {/* Phones get Pricing, Sign in and Get started on one row; the
             home page's own sections are a scroll away. */}

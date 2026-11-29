@@ -49,7 +49,7 @@ function ItemDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="item-description"
-      className={cn('text-lv-text-2 m-0 truncate text-sm', className)}
+      className={cn('text-lv-text-2 text-small m-0 truncate', className)}
       {...props}
     />
   );

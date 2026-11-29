@@ -33,7 +33,7 @@ export function ContactForm() {
 
   if (send.isSuccess) {
     return (
-      <Alert variant="success" className="p-5 text-base">
+      <Alert variant="success" className="text-body p-5">
         <CheckIcon aria-hidden />
         <AlertDescription>
           Thanks, your message is on its way. We’ll reply by email.

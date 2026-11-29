@@ -153,7 +153,7 @@ function BuyWithBuildbase({
         {opening ? 'Opening checkout…' : label}
       </button>
       {noWorkspace && (
-        <p className="text-lv-text-2 m-0 text-sm">
+        <p className="text-lv-text-2 text-small m-0">
           Create your page first, then come back to buy it.
         </p>
       )}

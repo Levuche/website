@@ -65,8 +65,11 @@ commit.
 The website and the Levuche app share one sign-in. `/api/auth/token` sets
 the session cookie with `Domain=levuche.com` (`src/lib/session-cookie.ts`),
 so it reaches levuche.com, app.levuche.com and every other host under it:
-sign in on either and the other shows you signed in; sign out on either and
-both sign out. On any other host (localhost, a preview link) the cookie
+sign in on either and the other shows you signed in; sign out on either (the
+header's Sign out here, the account menu in the app) and both sign out. The
+sign-out route also ends the session at Buildbase, so a copy of the cookie
+stops working too. `/api/auth/session` drops the per-host cookie this site
+set before the cookie was shared, and reads the shared one if both arrive. On any other host (localhost, a preview link) the cookie
 stays on that host, as before. Creators' storefronts are on levuche.page
 and their own domains, so they never receive it.
 

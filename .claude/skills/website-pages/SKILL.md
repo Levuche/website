@@ -66,8 +66,11 @@ is deployed in that environment.
   `testimonials`, `json-ld`.
 - shadcn in `src/components/ui/` (`npx shadcn@latest add <name>`, then
   pill buttons, 12 px fields, `min-h-control`). `cn` from `@levuche/kit`.
-- Use kit's page presets (`text-display`, `text-h1`…, `py-section`,
-  `max-w-layout`) instead of pixels.
+- Use kit's one scale (look A, `levuche-design-system`): `text-display`
+  for the home hero only, `text-title` for page and section heads,
+  `text-lead` (bold for card titles), `text-body`, `text-small`; plus
+  `py-section`, `max-w-layout`, `rounded-tile` and `rounded-card`. No
+  Tailwind `text-sm`/`text-base`/`text-lg` or `rounded-xl`/`2xl`.
 - No page scrolls sideways on phone, tablet or desktop; no lone card on a
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
@@ -103,6 +106,14 @@ stable`).
 - Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
+- Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
+  and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
+  set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+- `globals.css` imports @levuche/ui's tokens before kit's theme: both set
+  `--levuche-control`, and the last one wins. Keep kit last until the
+  website's ui pin matches kit's control heights.
+- Buttons default to `min-h-control-md` (48 px, 52 on touch): controls
+  stand 44 to 56 px.
 
 ## When you learn something
 
