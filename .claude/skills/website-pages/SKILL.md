@@ -92,6 +92,10 @@ stable`).
 - Sitemap is dynamic (pages, legal, blog and docs).
 - Checks: `npm run check:indexing -- <base> production|private`;
   Lighthouse on previews (performance, accessibility, SEO ≥ 0.9).
+- Design audit: the Design audit workflow (Actions tab, Run workflow) runs
+  Hallmark's sloplint render tier on live pages: contrast, focus, motion and
+  layout from 320 to 1920 px, with screenshots in the run's artifact. This
+  cloud machine can't download a browser, so run it there.
 
 ## Pitfalls
 
