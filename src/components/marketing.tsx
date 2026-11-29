@@ -75,13 +75,13 @@ export function StepList({
         >
           <span
             aria-hidden
-            className="bg-lv-brand text-lv-on-brand flex size-9 items-center justify-center rounded-full text-sm font-bold"
+            className="bg-lv-brand text-lv-on-brand text-small flex size-9 items-center justify-center rounded-full font-bold"
           >
             {i + 1}
           </span>
-          <h3 className="m-0 text-lg font-bold">{step.title}</h3>
+          <h3 className="text-lead m-0 font-bold">{step.title}</h3>
           {step.body ? (
-            <p className="text-lv-text-2 m-0 text-base leading-relaxed">
+            <p className="text-lv-text-2 text-body m-0 leading-relaxed">
               {step.body}
             </p>
           ) : null}
@@ -110,7 +110,7 @@ export function FeatureList({
     >
       {features.map((feature, i) => (
         <div key={i} className="border-lv-border border-b py-4">
-          <dt className="text-base font-bold">{feature.title}</dt>
+          <dt className="text-lead font-bold">{feature.title}</dt>
           {feature.body ? (
             <dd className="text-lv-text-2 text-ui mx-0 mt-1 leading-relaxed">
               {feature.body}
@@ -134,7 +134,7 @@ export type Quote = {
 export function QuoteCard({ quote, name, role, avatar }: Quote) {
   return (
     <figure className="bg-lv-card border-lv-border rounded-card m-0 flex h-full flex-col gap-4 border p-7">
-      <blockquote className="text-lv-text-2 m-0 text-base leading-relaxed">
+      <blockquote className="text-lv-text-2 text-body m-0 leading-relaxed">
         “{quote}”
       </blockquote>
       <figcaption className="mt-auto flex items-center gap-3">
@@ -144,7 +144,9 @@ export function QuoteCard({ quote, name, role, avatar }: Quote) {
         </Avatar>
         <span className="flex flex-col">
           <span className="text-lv-text font-bold">{name}</span>
-          {role ? <span className="text-lv-text-3 text-sm">{role}</span> : null}
+          {role ? (
+            <span className="text-lv-text-3 text-small">{role}</span>
+          ) : null}
         </span>
       </figcaption>
     </figure>

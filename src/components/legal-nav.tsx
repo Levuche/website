@@ -21,7 +21,7 @@ export function LegalNav() {
         <div key={group} className="flex flex-col gap-0.5">
           <p
             className={cn(
-              'text-lv-text-3 mb-2 text-xs font-bold tracking-wide',
+              'text-lv-text-3 text-small mb-2 font-bold tracking-wide',
               i > 0 && 'mt-3.5'
             )}
           >

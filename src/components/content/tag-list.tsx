@@ -18,7 +18,7 @@ export function TagList({
         <li key={tag.id} className="m-0">
           <Link
             href={`${base}/search?tag=${encodeURIComponent(tag.slug)}`}
-            className="bg-lv-surface-2 text-lv-text-2 hover:text-lv-text inline-flex rounded-full px-3 py-1 text-sm font-semibold no-underline"
+            className="bg-lv-surface-2 text-lv-text-2 hover:text-lv-text text-small inline-flex rounded-full px-3 py-1 font-semibold no-underline"
           >
             #{tag.title}
           </Link>

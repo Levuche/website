@@ -24,7 +24,7 @@ export function FaqList({
           <AccordionContent>
             <ArticleHtml
               html={renderMarkdown(item.answer).html}
-              className="text-sm [&_p]:my-2"
+              className="text-body [&_p]:my-2"
             />
           </AccordionContent>
         </AccordionItem>

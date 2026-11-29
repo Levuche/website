@@ -1,14 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 /*
- * The product theme: design tokens v1.1 (--lv-*, light and dark), their
- * shadcn/ui and Tailwind names, the dark: variant and the size presets. It
- * comes from @levuche/kit (github.com/Levuche/kit), so the website and the
- * app share one copy.
- */
-@import '@levuche/kit/theme.css';
-
-/*
  * --site-* is a creator's brand on their levuche.page site. Those tokens and
  * the page blocks (profile, links, packs, video) come from @levuche/ui
  * (github.com/Levuche/ui), used here for the phone preview on the home page.
@@ -18,17 +10,14 @@
 @source '../../node_modules/@levuche/ui/src';
 
 /*
- * Field edges at 3:1 or better against the page and the surface bands
- * (--lv-border is 1.3:1, too faint for an input's only outline). Moves into
- * @levuche/kit with the R2 look rollout.
+ * The product theme: design tokens v1.2 (--lv-*, light and dark), their
+ * shadcn/ui and Tailwind names, the dark: variant, the one scale (look A)
+ * and the focus ring. It comes from @levuche/kit (github.com/Levuche/kit),
+ * so the website and the app share one copy. It comes after @levuche/ui's
+ * tokens because both set the control heights, and kit's are the current
+ * ones until the website moves to a ui release that matches.
  */
-:root:not([data-lv]),
-[data-lv='light'] {
-  --input: #7b7da3;
-}
-[data-lv='dark'] {
-  --input: #6a6ca8;
-}
+@import '@levuche/kit/theme.css';
 
 html {
   scroll-behavior: smooth;
@@ -52,11 +41,6 @@ body {
 :is(h1, h2, h3) {
   text-wrap: balance;
 }
-:focus-visible {
-  outline: 3px solid var(--lv-primary);
-  outline-offset: 2px;
-}
-
 /*
  * Buildbase SDK components (sign-in dialogs, account screens)
  * in Levuche's colours. The SDK reads HSL triplets on its own .saas-os-ui
@@ -236,7 +220,7 @@ body {
   background: transparent;
 }
 .saas-os-ui .lv-cookie-banner :is(a, button):focus-visible {
-  outline: 3px solid var(--lv-primary);
+  outline: 3px solid var(--lv-focus);
   outline-offset: 2px;
   box-shadow: none;
 }

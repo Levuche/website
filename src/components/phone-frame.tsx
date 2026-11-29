@@ -28,7 +28,7 @@ export function PhoneFrame({
     >
       {children}
       {caption ? (
-        <figcaption className="text-site-text-2 text-center text-xs">
+        <figcaption className="text-site-text-2 text-small text-center">
           {caption}
         </figcaption>
       ) : null}

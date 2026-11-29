@@ -86,7 +86,7 @@ export function EmailSignupDemo() {
         </Button>
       </form>
       {sent ? (
-        <p role="status" className="text-lv-text-2 m-0 text-sm">
+        <p role="status" className="text-lv-text-2 text-small m-0">
           Signed up {sent}
         </p>
       ) : null}
@@ -112,14 +112,14 @@ export function TabsDemo() {
         {INBOX.map((tab) => (
           <TabsTrigger key={tab.id} value={tab.id}>
             {tab.label}
-            <span className="bg-secondary text-lv-text-2 rounded-full px-2 py-0.5 text-xs tabular-nums">
+            <span className="bg-secondary text-lv-text-2 text-small rounded-full px-2 py-0.5 tabular-nums">
               {tab.count}
             </span>
           </TabsTrigger>
         ))}
       </TabsList>
       {INBOX.map((tab) => (
-        <TabsContent key={tab.id} value={tab.id} className="text-sm">
+        <TabsContent key={tab.id} value={tab.id} className="text-small">
           {tab.panel}
         </TabsContent>
       ))}
