@@ -19,13 +19,17 @@ const DASHBOARD_PATH = '/dashboard';
  * button. Signing out is in the app's account menu; the sign-in is shared,
  * so that signs out of this site too. Until sign-in is set up in the
  * environment, "Get started" is a plain link to the dashboard.
+ *
+ * `signedOut={false}` leaves the signed-out button out, for a page whose
+ * own Get started is in view right below the header (the home page's
+ * hero), so the screen offers it once.
  */
-export function AuthButtons() {
-  if (!isAuthConfigured) return <GetStarted />;
-  return <AuthButtonsInner />;
+export function AuthButtons({ signedOut = true }: { signedOut?: boolean }) {
+  if (!isAuthConfigured) return signedOut ? <GetStarted /> : null;
+  return <AuthButtonsInner signedOut={signedOut} />;
 }
 
-function AuthButtonsInner() {
+function AuthButtonsInner({ signedOut }: { signedOut: boolean }) {
   const { isAuthenticated } = useSaaSAuth();
   // An affiliate's code goes along into the app.
   const dashboardHref = useReferralHref(appUrl);
@@ -37,7 +41,7 @@ function AuthButtonsInner() {
       </a>
     );
   }
-  return <GetStarted />;
+  return signedOut ? <GetStarted /> : null;
 }
 
 type GetStartedProps = {
