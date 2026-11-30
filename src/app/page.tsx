@@ -73,7 +73,9 @@ export default async function HomePage() {
     addOns.map(addOnOffer).find((o): o is Offer => o !== null) ?? null;
 
   return (
-    <SiteShell>
+    // Get started shows once at a time: the hero's (so not the header's
+    // too, right above it), then the pricing card's further down.
+    <SiteShell getStarted={false}>
       <JsonLd data={organization} />
 
       <section className="pt-hero pb-section">
@@ -189,15 +191,6 @@ export default async function HomePage() {
           </Container>
         </Section>
       )}
-
-      <Section tone="brand">
-        <Container className="flex flex-wrap items-center justify-between gap-7">
-          <SectionHeading className="text-lv-on-brand text-h1">
-            Say “I’ll take it.”
-          </SectionHeading>
-          <GetStarted variant="accent" size="lg" />
-        </Container>
-      </Section>
     </SiteShell>
   );
 }

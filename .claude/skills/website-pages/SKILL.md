@@ -31,6 +31,14 @@ opens Buildbase's hosted page, which also signs people in) and
 single button, and Sign out lives in the app's account menu (the sign-in
 is shared, so it signs out of this site too).
 
+Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
+`levuche-design-system`, "Screen layout"). The home page passes
+`getStarted={false}` to `SiteShell`, so its header leaves the signed-out
+button out because the hero's is right below; signed in, the header still
+shows Dashboard. Home's only other Get started is in the pricing card. The
+navy closing band ("Say I'll take it") was dropped for the same reason;
+don't add a closing call to action back.
+
 ## Copy comes from Buildbase, not code
 
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`

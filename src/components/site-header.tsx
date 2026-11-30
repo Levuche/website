@@ -6,7 +6,14 @@ import { cn } from '@/lib/utils';
 type Current = 'pricing' | null;
 
 /** The levuche.com header from the Main and MarketingPages boards. */
-export function SiteHeader({ current = null }: { current?: Current }) {
+export function SiteHeader({
+  current = null,
+  getStarted = true,
+}: {
+  current?: Current;
+  /** False when the page's own Get started is right below (home hero). */
+  getStarted?: boolean;
+}) {
   const link = 'text-lv-text-2 no-underline hover:text-lv-text';
   return (
     <header className="max-w-layout px-gutter mx-auto flex w-full flex-wrap items-center justify-between gap-4 py-3.5">
@@ -34,7 +41,7 @@ export function SiteHeader({ current = null }: { current?: Current }) {
         >
           Pricing
         </Link>
-        <AuthButtons />
+        <AuthButtons signedOut={getStarted} />
       </nav>
     </header>
   );

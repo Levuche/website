@@ -5,9 +5,12 @@ import { SiteHeader } from '@/components/site-header';
 export function SiteShell({
   children,
   current,
+  getStarted,
 }: {
   children: React.ReactNode;
   current?: 'pricing' | null;
+  /** False leaves Get started out of the header (see SiteHeader). */
+  getStarted?: boolean;
 }) {
   return (
     <div className="bg-lv-bg text-lv-text flex min-h-screen flex-col">
@@ -17,7 +20,7 @@ export function SiteShell({
       >
         Skip to content
       </a>
-      <SiteHeader current={current} />
+      <SiteHeader current={current} getStarted={getStarted} />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
