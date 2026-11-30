@@ -42,7 +42,7 @@ jobs:
             fi
           elif [ "$BASE" = "dev" ]; then
             if ! printf '%s' "$HEAD" | grep -Eq '^(feature|fix|hotfix|chore|docs|ci|dependabot)/[a-z0-9._/-]+$'; then
-              echo "::error::Name the branch type/short-name, for example feature/beta-signup or fix/contact-form. Types: feature, fix, hotfix, chore, docs, ci."
+              echo "::error::Name the branch type/short-name, for example feature/pricing-page or fix/contact-form. Types: feature, fix, hotfix, chore, docs, ci."
               exit 1
             fi
           fi

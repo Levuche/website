@@ -20,8 +20,8 @@ test.describe('home page', () => {
     await expect(
       page.getByRole('figure', { name: 'Example creator site on Levuche' })
     ).toBeVisible();
-    // Every "Get started" opens sign-up and lands in the dashboard; the old
-    // beta form is gone.
+    // Every "Get started" opens sign-up and lands in the dashboard. Levuche
+    // is live, so there's no beta link or form.
     const getStarted = page.getByRole('link', { name: 'Get started' });
     await expect(getStarted.first()).toBeVisible();
     for (const link of await getStarted.all()) {

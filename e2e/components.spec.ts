@@ -81,10 +81,10 @@ for (const mode of ['light', 'dark'] as const) {
       const forms = panel.getByTestId('forms');
       const email = forms.getByRole('textbox', { name: 'Email' });
       await email.fill('not-an-email');
-      await forms.getByRole('button', { name: 'Join the beta' }).click();
+      await forms.getByRole('button', { name: 'Sign up' }).click();
       await expect(email).toHaveJSProperty('validity.valid', false);
       await email.fill('creator@example.com');
-      await forms.getByRole('button', { name: 'Join the beta' }).click();
+      await forms.getByRole('button', { name: 'Sign up' }).click();
       await expect(forms.getByRole('status')).toHaveText(
         'Signed up creator@example.com'
       );
