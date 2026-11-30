@@ -39,6 +39,14 @@ shows Dashboard. Home's only other Get started is in the pricing card. The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
+## Levuche is live, not a beta
+
+The owner said on 30 Nov 2026: Levuche is a live product. Nothing on the
+site says beta or early access, and there's no beta or waitlist sign-up,
+beta login or beta terms. Don't add any, in copy, demos, examples or
+Buildbase content. (Creators' own waitlist forms, a page feature, are
+fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
+
 ## Copy comes from Buildbase, not code
 
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`

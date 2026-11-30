@@ -100,7 +100,7 @@ Each environment has its own users, sign-in client, content and forms, so set th
 | `dev`             | `dev.levuche.com` (Worker `levuche-com-dev`) |
 | `main`            | `levuche.com` (Worker `levuche-com`)         |
 
-1. Branch from `dev` with a name like `feature/beta-signup`. Types: `feature`, `fix`, `hotfix`, `chore`, `docs`, `ci`.
+1. Branch from `dev` with a name like `feature/pricing-page`. Types: `feature`, `fix`, `hotfix`, `chore`, `docs`, `ci`.
 2. Open a pull request into `dev`, fill in `.github/pull_request_template.md` and write `Closes #N` for the issue it finishes.
 3. Wait for every check to pass, then **squash and merge**. The push deploys `dev.levuche.com`.
 4. To release, open a pull request from `dev` into `main` and merge it with a **merge commit**, not squash, so the two branches stay in step. The push deploys `levuche.com` (issue #80).
