@@ -117,15 +117,23 @@ stable`).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
+- Website is on `@levuche/ui#v0.7.1`. To move it, run
+  `npm install @levuche/ui@github:Levuche/ui#vX.Y.Z`: editing the tag in
+  `package.json` and running `npm install` leaves the old commit in the
+  lockfile. Dependabot's ui bumps have left packages out of the lockfile
+  (#106: "Missing: ajv ... from lock file"), so move ui by hand instead.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
   and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
   set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+- `tsconfig.json` targets ES2022, as the app does: ui ships TypeScript
+  source with the regex `s` flag (ui v0.7), which fails `tsc` below ES2018.
+  After changing the target, delete `tsconfig.tsbuildinfo` and `.next`, or
+  the old error comes back from the cache.
 - `globals.css` imports @levuche/ui's tokens before kit's theme: both set
-  `--levuche-control`, and the last one wins. Keep kit last until the
-  website's ui pin matches kit's control heights.
+  `--levuche-control`, and the last one wins. Since ui v0.7.0 they agree;
+  keep kit last so the product theme wins if they drift.
 - Buttons default to `min-h-control-md` (48 px, 52 on touch): controls
   stand 44 to 56 px.
 

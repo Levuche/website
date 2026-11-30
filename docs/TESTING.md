@@ -53,7 +53,7 @@ creator site app and the page editor use the same package. Here they are
 only used for the phone preview on the home page.
 
 - It is installed from GitHub at a release tag
-  (`"@levuche/ui": "github:Levuche/ui#v0.1.0"` in `package.json`), so the
+  (`"@levuche/ui": "github:Levuche/ui#v0.7.1"` in `package.json`), so the
   site only changes version in a pull request here.
 - `next.config.ts` lists it in `transpilePackages` (it ships TypeScript).
 - `src/app/globals.css` imports its `--site-*` tokens
@@ -61,7 +61,8 @@ only used for the phone preview on the home page.
   `@source`.
 - To change a block: change it in Levuche/ui (its own pull request, gallery
   and tests), release a new tag there, then move this site to it in a pull
-  request here: `npm install github:Levuche/ui#v0.2.0`.
+  request here: `npm install @levuche/ui@github:Levuche/ui#vX.Y.Z` (plain `npm install`
+  keeps the old commit in the lockfile).
 
 ## End-to-end tests
 
