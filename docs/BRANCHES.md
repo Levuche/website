@@ -10,8 +10,8 @@
 
 1. **Start a branch** from `dev`, named `type/short-name` in lower case:
    `feature/`, `fix/`, `hotfix/`, `chore/`, `docs/` or `ci/`, for example
-   `feature/beta-signup` or `fix/contact-form`.
-   (`git switch -c feature/beta-signup origin/dev`)
+   `feature/pricing-page` or `fix/contact-form`.
+   (`git switch -c feature/pricing-page origin/dev`)
 2. **Open a pull request into `dev`.** CI runs on it, and a comment on it
    gives the pull request's own preview link
    (`https://pr-<number>-levuche-com-dev.<subdomain>.workers.dev`).

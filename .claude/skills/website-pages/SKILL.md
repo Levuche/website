@@ -25,6 +25,28 @@ the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
+The header has one action (`AuthButtons`): **Get started** signed out (it
+opens Buildbase's hosted page, which also signs people in) and
+**Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
+single button, and Sign out lives in the app's account menu (the sign-in
+is shared, so it signs out of this site too).
+
+Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
+`levuche-design-system`, "Screen layout"). The home page passes
+`getStarted={false}` to `SiteShell`, so its header leaves the signed-out
+button out because the hero's is right below; signed in, the header still
+shows Dashboard. Home's only other Get started is in the pricing card. The
+navy closing band ("Say I'll take it") was dropped for the same reason;
+don't add a closing call to action back.
+
+## Levuche is live, not a beta
+
+The owner said on 30 Nov 2026: Levuche is a live product. Nothing on the
+site says beta or early access, and there's no beta or waitlist sign-up,
+beta login or beta terms. Don't add any, in copy, demos, examples or
+Buildbase content. (Creators' own waitlist forms, a page feature, are
+fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
+
 ## Copy comes from Buildbase, not code
 
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`
@@ -103,15 +125,23 @@ stable`).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on `@levuche/ui#v0.2.0`; issue #20 may be stale.
+- Website is on `@levuche/ui#v0.7.1`. To move it, run
+  `npm install @levuche/ui@github:Levuche/ui#vX.Y.Z`: editing the tag in
+  `package.json` and running `npm install` leaves the old commit in the
+  lockfile. Dependabot's ui bumps have left packages out of the lockfile
+  (#106: "Missing: ajv ... from lock file"), so move ui by hand instead.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
   and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
   set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+- `tsconfig.json` targets ES2022, as the app does: ui ships TypeScript
+  source with the regex `s` flag (ui v0.7), which fails `tsc` below ES2018.
+  After changing the target, delete `tsconfig.tsbuildinfo` and `.next`, or
+  the old error comes back from the cache.
 - `globals.css` imports @levuche/ui's tokens before kit's theme: both set
-  `--levuche-control`, and the last one wins. Keep kit last until the
-  website's ui pin matches kit's control heights.
+  `--levuche-control`, and the last one wins. Since ui v0.7.0 they agree;
+  keep kit last so the product theme wins if they drift.
 - Buttons default to `min-h-control-md` (48 px, 52 on touch): controls
   stand 44 to 56 px.
 

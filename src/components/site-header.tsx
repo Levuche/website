@@ -6,7 +6,14 @@ import { cn } from '@/lib/utils';
 type Current = 'pricing' | null;
 
 /** The levuche.com header from the Main and MarketingPages boards. */
-export function SiteHeader({ current = null }: { current?: Current }) {
+export function SiteHeader({
+  current = null,
+  getStarted = true,
+}: {
+  current?: Current;
+  /** False when the page's own Get started is right below (home hero). */
+  getStarted?: boolean;
+}) {
   const link = 'text-lv-text-2 no-underline hover:text-lv-text';
   return (
     <header className="max-w-layout px-gutter mx-auto flex w-full flex-wrap items-center justify-between gap-4 py-3.5">
@@ -15,7 +22,7 @@ export function SiteHeader({ current = null }: { current?: Current }) {
         aria-label="Main"
         className="text-body flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
       >
-        {/* Phones get Pricing, Sign in and Get started on one row; the
+        {/* Phones get Pricing and the one action on one row; the
             home page's own sections are a scroll away. */}
         <Link href="/#how" className={cn(link, 'max-sm:hidden')}>
           How it works
@@ -34,7 +41,7 @@ export function SiteHeader({ current = null }: { current?: Current }) {
         >
           Pricing
         </Link>
-        <AuthButtons />
+        <AuthButtons signedOut={getStarted} />
       </nav>
     </header>
   );

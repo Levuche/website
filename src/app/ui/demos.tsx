@@ -82,7 +82,7 @@ export function EmailSignupDemo() {
           className="flex-[1_1_200px] rounded-full px-4"
         />
         <Button type="submit" variant="accent">
-          Join the beta
+          Sign up
         </Button>
       </form>
       {sent ? (

@@ -14,8 +14,8 @@
  * shadcn/ui and Tailwind names, the dark: variant, the one scale (look A)
  * and the focus ring. It comes from @levuche/kit (github.com/Levuche/kit),
  * so the website and the app share one copy. It comes after @levuche/ui's
- * tokens because both set the control heights, and kit's are the current
- * ones until the website moves to a ui release that matches.
+ * tokens: both set the control heights (the same values since ui v0.7.0),
+ * and kit's should win if they ever drift apart.
  */
 @import '@levuche/kit/theme.css';
 

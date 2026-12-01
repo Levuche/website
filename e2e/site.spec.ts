@@ -8,7 +8,7 @@ import { legalPages } from '../src/lib/legal';
  */
 
 test.describe('home page', () => {
-  test('shows the hero, the header and the closing call to action', async ({
+  test('shows the hero and the header, with Get started once in view', async ({
     page,
   }) => {
     const response = await page.goto('/');
@@ -20,14 +20,22 @@ test.describe('home page', () => {
     await expect(
       page.getByRole('figure', { name: 'Example creator site on Levuche' })
     ).toBeVisible();
-    // Every "Get started" opens sign-up and lands in the dashboard; the old
-    // beta form is gone.
+    // Every "Get started" opens sign-up and lands in the dashboard. Levuche
+    // is live, so there's no beta link or form.
     const getStarted = page.getByRole('link', { name: 'Get started' });
     await expect(getStarted.first()).toBeVisible();
     for (const link of await getStarted.all()) {
       await expect(link).toHaveAttribute('href', '/dashboard');
     }
     await expect(page.getByRole('link', { name: /beta/i })).toHaveCount(0);
+    // The hero's Get started is the one at the top, so the header leaves
+    // its own out; the pricing card has the only other one.
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Get started' })
+    ).toHaveCount(0);
+    await expect(getStarted).toHaveCount(2);
     // Only one h1: the creator name in the phone preview is not a heading.
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
