@@ -53,7 +53,7 @@ creator site app and the page editor use the same package. Here they are
 only used for the phone preview on the home page.
 
 - It is installed from GitHub at a release tag
-  (`"@levuche/ui": "github:Levuche/ui#v0.7.1"` in `package.json`), so the
+  (`"@levuche/ui": "github:Levuche/ui#<tag or sha>"` in `package.json`), so the
   site only changes version in a pull request here.
 - `next.config.ts` lists it in `transpilePackages` (it ships TypeScript).
 - `src/app/globals.css` imports its `--site-*` tokens

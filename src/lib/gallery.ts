@@ -1,0 +1,552 @@
+import {
+  BLOCKS,
+  LOOK_SETTINGS,
+  type BlockInfo,
+  type SettingField,
+} from '@levuche/ui';
+
+/*
+ * The component gallery (/components): every section a creator can add to a
+ * page in the Levuche editor, with a sample of each, its variations and a
+ * link to copy and paste into the editor (componentLink in @levuche/ui).
+ *
+ * The list is the editor's: the blocks the app offers (EDITOR_BLOCKS and
+ * LINK_BLOCKS in the app's src/lib/blocks.ts), with the names the editor
+ * gives them. When the app offers a new block, add it here with a sample.
+ * Samples use example.com links and the pictures in public/gallery, never
+ * anyone's real page; pictures never go into a copied link.
+ */
+
+export type GalleryGroup =
+  | 'profile'
+  | 'links'
+  | 'offers'
+  | 'media'
+  | 'words'
+  | 'contact';
+
+export const GALLERY_GROUPS: { id: GalleryGroup; title: string }[] = [
+  { id: 'profile', title: 'Profile' },
+  { id: 'links', title: 'Links' },
+  { id: 'offers', title: 'Offers and bookings' },
+  { id: 'media', title: 'Pictures, video and music' },
+  { id: 'words', title: 'Words and trust' },
+  { id: 'contact', title: 'Contact and places' },
+];
+
+export type GalleryEntry = {
+  /** The block's id in @levuche/ui, as in a component link. */
+  id: string;
+  /** Its name in the editor. */
+  name: string;
+  group: GalleryGroup;
+  /** What the sample shows: the block's settings. */
+  sample: Record<string, unknown>;
+};
+
+const pic = (name: string) => `/gallery/${name}.jpg`;
+
+export const GALLERY: GalleryEntry[] = [
+  {
+    id: 'creator-header',
+    name: 'Profile',
+    group: 'profile',
+    sample: {
+      name: 'Asha Rao',
+      tagline:
+        'Home cooking, slow mornings and the recipes my readers ask for.',
+      highlight: 'slow mornings',
+      avatar: pic('avatar'),
+      verified: true,
+      badge: 'New recipes every Friday',
+    },
+  },
+  {
+    id: 'social-icons',
+    name: 'Social icons',
+    group: 'profile',
+    sample: {
+      links: [
+        { href: 'https://www.instagram.com/example', label: 'Instagram' },
+        { href: 'https://www.youtube.com/@example', label: 'YouTube' },
+        { href: 'https://www.tiktok.com/@example', label: 'TikTok' },
+        { href: 'mailto:hello@example.com', label: 'Email' },
+      ],
+      iconStyle: 'filled',
+    },
+  },
+  {
+    id: 'social-card',
+    name: 'Social card',
+    group: 'profile',
+    sample: {
+      platform: 'instagram',
+      handle: 'example',
+      href: 'https://www.instagram.com/example',
+      name: 'Asha Rao',
+      avatar: pic('avatar'),
+      followers: 48200,
+      verified: true,
+    },
+  },
+  {
+    id: 'save-contact',
+    name: 'Save contact',
+    group: 'profile',
+    sample: {
+      contact: {
+        name: 'Asha Rao',
+        org: 'Asha’s Kitchen',
+        title: 'Recipe writer',
+        email: 'hello@example.com',
+        url: 'https://example.com',
+      },
+      title: 'Keep my details',
+      detail: 'Save my number and email to your phone in one tap.',
+    },
+  },
+  {
+    id: 'link-list',
+    name: 'Links',
+    group: 'links',
+    sample: {
+      links: [
+        {
+          label: 'My new cookbook',
+          href: 'https://example.com/cookbook',
+          detail: 'Out now',
+        },
+        {
+          label: 'Weekly newsletter',
+          href: 'https://example.com/newsletter',
+        },
+        {
+          label: 'Kitchen tools I use',
+          href: 'https://example.com/tools',
+        },
+      ],
+      look: 'text',
+    },
+  },
+  {
+    id: 'link-card',
+    name: 'Link card',
+    group: 'links',
+    sample: {
+      href: 'https://example.com/cookbook',
+      title: 'My new cookbook',
+      detail: '60 recipes for slow mornings',
+      image: pic('sunrise'),
+    },
+  },
+  {
+    id: 'featured-link',
+    name: 'Featured link',
+    group: 'links',
+    sample: {
+      href: 'https://example.com/workshop',
+      title: 'Bread workshop, this Saturday',
+      detail: 'Three hours, all flour included. Twelve places left.',
+      image: pic('desk'),
+    },
+  },
+  {
+    id: 'logo-tile',
+    name: 'Logo tile',
+    group: 'links',
+    sample: {
+      href: 'https://example.com/podcast',
+      title: 'The Slow Kitchen podcast',
+      image: pic('studio'),
+    },
+  },
+  {
+    id: 'link-chip',
+    name: 'Link chip',
+    group: 'links',
+    sample: {
+      href: 'https://example.com/shop',
+      title: 'Shop',
+      look: 'text',
+      tint: '#c2410c',
+    },
+  },
+  {
+    id: 'app-badges',
+    name: 'App badges',
+    group: 'links',
+    sample: {
+      apps: [
+        { store: 'app-store', href: 'https://apps.apple.com/app/id000000' },
+        {
+          store: 'google-play',
+          href: 'https://play.google.com/store/apps/details?id=com.example',
+        },
+      ],
+    },
+  },
+  {
+    id: 'booking-card',
+    name: 'Booking',
+    group: 'offers',
+    sample: {
+      title: 'A 30-minute recipe call',
+      detail: 'Bring your questions, and I’ll help you plan a week of meals.',
+      duration: '30 min',
+      price: '$25',
+      image: pic('sunrise'),
+      href: 'https://example.com/book',
+    },
+  },
+  {
+    id: 'membership-card',
+    name: 'Membership',
+    group: 'offers',
+    sample: {
+      title: 'Kitchen club',
+      price: '$6',
+      period: 'a month',
+      perks: [
+        'A new recipe card every week',
+        'Live cook-along once a month',
+        'Ask me anything in the members’ chat',
+      ],
+      href: 'https://example.com/join',
+      featured: true,
+      featuredLabel: 'Most loved',
+    },
+  },
+  {
+    id: 'booking-embed',
+    name: 'Booking page',
+    group: 'offers',
+    sample: {
+      src: 'https://example.com/book',
+      title: 'Book a cooking lesson',
+      detail: 'Pick a time that suits you.',
+      duration: '45 min',
+    },
+  },
+  {
+    id: 'calendar-embed',
+    name: 'Calendar',
+    group: 'offers',
+    sample: {
+      src: 'https://calendar.google.com/calendar/embed?src=c_8f1e2d3c4b5a%40group.calendar.google.com',
+      title: 'Upcoming classes',
+      detail: 'Every class I teach, in your time zone.',
+    },
+  },
+  {
+    id: 'ticket-embed',
+    name: 'Tickets',
+    group: 'offers',
+    sample: {
+      src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',
+      title: 'Summer bread workshop',
+      detail: 'Saturday mornings in June.',
+    },
+  },
+  {
+    id: 'site-image',
+    name: 'Picture',
+    group: 'media',
+    sample: {
+      src: pic('forest'),
+      alt: 'Green hills under a soft sky',
+      caption: 'Where I go to think up new recipes',
+      ratio: 'video',
+    },
+  },
+  {
+    id: 'image-grid',
+    name: 'Picture grid',
+    group: 'media',
+    sample: {
+      images: [
+        { src: pic('sunrise'), alt: 'A pink and orange sunrise' },
+        { src: pic('ocean'), alt: 'Blue waves' },
+        { src: pic('forest'), alt: 'Green hills' },
+        { src: pic('studio'), alt: 'Soft lilac circles' },
+        { src: pic('desk'), alt: 'A tidy desk' },
+        { src: pic('night'), alt: 'A starry night' },
+      ],
+      columns: 3,
+    },
+  },
+  {
+    id: 'youtube-video',
+    name: 'Video',
+    group: 'media',
+    sample: {
+      video: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+      title: 'How I fold dumplings',
+      poster: pic('studio'),
+    },
+  },
+  {
+    id: 'spotify-embed',
+    name: 'Spotify',
+    group: 'media',
+    sample: {
+      url: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
+      title: 'What I cook to',
+      showTitle: true,
+      poster: pic('night'),
+    },
+  },
+  {
+    id: 'soundcloud-embed',
+    name: 'SoundCloud',
+    group: 'media',
+    sample: {
+      url: 'https://soundcloud.com/desi-origins/chai-at-dawn',
+      title: 'Chai at dawn',
+      showTitle: true,
+      poster: pic('sunrise'),
+    },
+  },
+  {
+    id: 'apple-music-embed',
+    name: 'Apple Music',
+    group: 'media',
+    sample: {
+      url: 'https://music.apple.com/us/album/monsoon-songs/1440857781',
+      title: 'Monsoon songs',
+      showTitle: true,
+      poster: pic('ocean'),
+    },
+  },
+  {
+    id: 'deezer-embed',
+    name: 'Deezer',
+    group: 'media',
+    sample: {
+      url: 'https://www.deezer.com/en/playlist/908622995',
+      title: 'Sunday kitchen playlist',
+      showTitle: true,
+      poster: pic('studio'),
+    },
+  },
+  {
+    id: 'tiktok-video',
+    name: 'TikTok video',
+    group: 'media',
+    sample: {
+      url: 'https://www.tiktok.com/@chef/video/7212345678901234567',
+      title: 'One-pan dal in a minute',
+      poster: pic('desk'),
+    },
+  },
+  {
+    id: 'instagram-post',
+    name: 'Instagram post',
+    group: 'media',
+    sample: {
+      url: 'https://www.instagram.com/reel/C1a2B3c4D5e/',
+      title: 'Morning bake',
+      poster: pic('sunrise'),
+    },
+  },
+  {
+    id: 'link-embed',
+    name: 'Player',
+    group: 'media',
+    sample: {
+      url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+      title: 'Kitchen tour',
+      showTitle: true,
+      poster: pic('forest'),
+    },
+  },
+  {
+    id: 'section-heading',
+    name: 'Heading',
+    group: 'words',
+    sample: {
+      title: 'Recipes',
+      detail: 'Everything I cooked this month, newest first.',
+    },
+  },
+  {
+    id: 'text-block',
+    name: 'Text',
+    group: 'words',
+    sample: {
+      text: 'I write about **simple food** for busy weeks.\n\n- One-pan dinners\n- Bread without a mixer\n- Lunches that travel\n\nNew here? Start with the *Sunday dal*.',
+    },
+  },
+  {
+    id: 'quote-block',
+    name: 'Quote',
+    group: 'words',
+    sample: {
+      quote: 'Cook what you love, and share it while it’s warm.',
+      name: 'My grandmother',
+      detail: 'Who taught me everything',
+    },
+  },
+  {
+    id: 'testimonials',
+    name: 'Testimonials',
+    group: 'words',
+    sample: {
+      items: [
+        {
+          quote: 'The workshop was the best Saturday I’ve had in months.',
+          name: 'Meera',
+          detail: 'Bread workshop',
+          rating: 5,
+        },
+        {
+          quote: 'Every recipe works the first time. That never happens!',
+          name: 'Jonas',
+          detail: 'Kitchen club member',
+          rating: 5,
+        },
+      ],
+      columns: 2,
+    },
+  },
+  {
+    id: 'faq-list',
+    name: 'Questions and answers',
+    group: 'words',
+    sample: {
+      items: [
+        {
+          question: 'Do I need any special tools?',
+          answer: 'No. A pot, a pan and a sharp knife are enough.',
+        },
+        {
+          question: 'Are the recipes vegetarian?',
+          answer: 'Most are, and each one says so at the top.',
+        },
+        {
+          question: 'Can I cancel the club?',
+          answer: 'Yes, any time, in one tap.',
+        },
+      ],
+      defaultOpen: 1,
+    },
+  },
+  {
+    id: 'spacer',
+    name: 'Space',
+    group: 'words',
+    sample: { rows: 2, line: true },
+  },
+  {
+    id: 'message-card',
+    name: 'Message button',
+    group: 'contact',
+    sample: {
+      channel: 'whatsapp',
+      to: '+91 98765 43210',
+      name: 'Asha',
+      detail: 'Questions about a recipe? Send me a message.',
+      message: 'Hi Asha, I have a question about',
+      showTarget: false,
+    },
+  },
+  {
+    id: 'map-card',
+    name: 'Map',
+    group: 'contact',
+    sample: {
+      place: 'Asha’s Kitchen studio',
+      address: '12 Market Street\nBengaluru',
+      lat: 12.9716,
+      lng: 77.5946,
+      image: pic('desk'),
+      hours: [
+        { days: 'Mon to Fri', time: '9 am to 6 pm' },
+        { days: 'Sat', time: '10 am to 2 pm' },
+      ],
+    },
+  },
+  {
+    id: 'qr-code',
+    name: 'QR code',
+    group: 'contact',
+    sample: {
+      value: 'https://example.com',
+      title: 'Scan to open my page',
+      caption: 'example.com',
+    },
+  },
+];
+
+/** The gallery's entry for a block, or undefined. */
+export function galleryEntry(id: string): GalleryEntry | undefined {
+  return GALLERY.find((entry) => entry.id === id);
+}
+
+/** The block's registry entry from @levuche/ui. */
+export function galleryInfo(id: string): BlockInfo | undefined {
+  return BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
+}
+
+/** One way a block can look: a setting and the values to show it with. */
+export type Variation = {
+  name: string;
+  label: string;
+  /** True for the shared look every block has. */
+  look: boolean;
+  options: { value: string | number | boolean; label: string }[];
+};
+
+/** Settings that change where a link goes or how it's counted, not looks. */
+const NOT_A_LOOK = new Set(['newTab', 'sponsored', 'nofollow', 'editable']);
+
+/** The shared look settings shown as variations, in this order. */
+const LOOK_VARIATIONS = ['tone', 'size', 'radius', 'shadow', 'align'];
+
+const words = (value: string) => {
+  const spaced = value.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1).replace(/-/g, ' ');
+};
+
+function optionsOf(field: SettingField): Variation['options'] | null {
+  if (field.type === 'toggle')
+    return [
+      { value: true, label: 'On' },
+      { value: false, label: 'Off' },
+    ];
+  if (field.type === 'choice' && !field.multiple) {
+    const labels = (field.optionLabels ?? {}) as Record<string, string>;
+    return field.options.map((option) => ({
+      value: option,
+      label: labels[String(option)] ?? words(String(option)),
+    }));
+  }
+  return null;
+}
+
+/**
+ * Every setting of a block that changes how it looks and has a few values:
+ * its own choices and on/off settings, then the shared look (colours, size,
+ * corners, shadow, alignment).
+ */
+export function variations(id: string): Variation[] {
+  const info = galleryInfo(id);
+  if (!info) return [];
+  const own = info.settings
+    .filter((field) => !NOT_A_LOOK.has(field.name) && !field.forApp)
+    .flatMap((field) => {
+      const options = optionsOf(field);
+      return options && options.length > 1
+        ? [{ name: field.name, label: field.label, look: false, options }]
+        : [];
+    });
+  const look = LOOK_VARIATIONS.flatMap((name) => {
+    const field = LOOK_SETTINGS.find((setting) => setting.name === name) as
+      | SettingField
+      | undefined;
+    const options = field ? optionsOf(field) : null;
+    return field && options
+      ? [{ name, label: field.label, look: true, options }]
+      : [];
+  });
+  return [...own, ...look];
+}

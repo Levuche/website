@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { notFound } from 'next/navigation';
 import { allFolders, getContentTree } from '@/lib/content';
+import { GALLERY } from '@/lib/gallery';
 import { legalPages } from '@/lib/legal';
 import { absoluteUrl, isIndexable } from '@/lib/site';
 
@@ -23,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/blog',
     '/docs',
     '/contact',
+    '/agents',
+    '/components',
+    ...GALLERY.map((entry) => `/components/${entry.id}`),
     ...legalPages.map((page) => `/${page.slug}`),
   ].map((path) => ({
     url: absoluteUrl(path),

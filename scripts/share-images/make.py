@@ -36,6 +36,8 @@ PAGES = [
     ("pricing", "Pricing", "Pick a plan when you’re ready to sell", "Levuche plans for creators who sell packs, prompts and guides from their link in bio."),
     ("blog", "Blog", "News, guides and stories from Levuche.", ""),
     ("docs", "Docs", "How to set up and run your Levuche site.", ""),
+    ("components", "Components", "Every section for your page", "See every section you can add to a Levuche page, in every look and colour."),
+    ("agents", "AI agents", "Connect your AI agent", "Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and have it build your page."),
     ("contact", "Contact", "Questions about Levuche, your site or your data?", "Write to us."),
     ("terms", "Legal", "Terms of service", "The terms for using Levuche, operated by Jagodana LLC."),
     ("privacy", "Legal", "Privacy policy", "How Levuche, operated by Jagodana LLC, collects and uses personal data."),
