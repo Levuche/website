@@ -4,7 +4,7 @@ import { absoluteUrl } from '@/lib/site';
 export const dynamic = 'force-static';
 
 /**
- * /.well-known/security.txt (RFC 9116). The contact is hello@levuche.com
+ * /.well-known/security.txt (RFC 9116). The contact is security@levuche.com
  * unless NEXT_PUBLIC_SECURITY_EMAIL names another levuche.com address.
  */
 export function GET() {
