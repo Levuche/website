@@ -42,8 +42,9 @@ there is no sitemap. The dev site always shows the `dev` branch.
 1. In the Cloudflare dashboard, add `levuche.com` and `levuche.page` as
    domains (zones) on the account that will own the site.
 2. Before you change nameservers, check that Cloudflare copied every existing
-   DNS record, above all the mail records (MX, SPF, DKIM, DMARC) for
-   `hello@levuche.com`. Mail records stay DNS-only (grey cloud).
+   DNS record, above all the mail records (MX, SPF, DKIM, DMARC) for the
+   `@levuche.com` mailboxes (see `src/lib/contact.ts`). Mail records stay
+   DNS-only (grey cloud).
 3. At the registrar, switch each domain to the two nameservers Cloudflare
    shows. Wait until the zone reads **Active**.
 
