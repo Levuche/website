@@ -319,7 +319,7 @@ export function llmsTxt(): string {
     '',
     '> Levuche turns a creator’s link in bio into a small website that sells their packs, prompts and guides. Creators, and AI agents they connect, build a page from sections.',
     '',
-    `An AI agent connects to Levuche’s MCP server at ${MCP_URL} (MCP over HTTP, OAuth sign-in) and edits the creator’s draft with add_section, update_section, remove_section and reorder_sections. Nothing goes live until the creator publishes.`,
+    `An AI agent connects to Levuche’s MCP server at ${MCP_URL} (MCP over HTTP, OAuth sign-in) and edits the creator’s draft with add_section, update_section, remove_section and reorder_sections. Anything beyond the draft, such as publish_draft, asks the creator first in Levuche unless they allow it without asking; buying always waits for them.`,
     '',
     '## Docs',
     '',
