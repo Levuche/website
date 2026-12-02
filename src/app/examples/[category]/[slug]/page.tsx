@@ -1,11 +1,10 @@
-import { SparklesIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GetStarted } from '@/components/auth-buttons';
+import { CopyPrompt } from '@/components/examples/copy-prompt';
 import { ExampleCard } from '@/components/examples/example-card';
 import { ExamplePage } from '@/components/examples/example-page';
-import { CopyText } from '@/components/gallery/copy-link';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
@@ -140,14 +139,7 @@ export default async function ExampleDetailPage({
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <GetStarted />
-                <CopyText
-                  text={prompt}
-                  name={`a prompt to build a page like ${example.name}`}
-                  label="Copy prompt for your AI agent"
-                  icon={SparklesIcon}
-                  copiedTitle="Prompt copied"
-                  copied="Paste it into an AI app connected to Levuche."
-                />
+                <CopyPrompt prompt={prompt} name={example.name} />
               </div>
               <p className="text-small text-lv-text-2 m-0">
                 Not connected yet?{' '}
