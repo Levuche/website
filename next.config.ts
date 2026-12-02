@@ -4,7 +4,7 @@ import { TAG_SCRIPT_ORIGINS } from '@buildbase/sdk/tracking';
 import {
   NEW_RELIC_CONNECT_ORIGINS,
   NEW_RELIC_SCRIPT_ORIGIN,
-} from './src/lib/new-relic.ts';
+} from './src/lib/new-relic';
 
 /** Only the production host is indexed; previews and staging send noindex. */
 const isIndexable =
