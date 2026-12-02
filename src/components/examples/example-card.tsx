@@ -15,7 +15,7 @@ import { ExampleDrawn } from './example-page';
  */
 
 /** The width the small page is drawn at before it is scaled down. */
-const PHONE = 390;
+export const PHONE = 390;
 
 /** True once the element has come within a screen of being seen. */
 function useNear<T extends Element>() {
@@ -40,7 +40,7 @@ function useNear<T extends Element>() {
 }
 
 /** How much to shrink a 390px page to fit the box's width. */
-function useScale<T extends HTMLElement>() {
+export function useScale<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [scale, setScale] = useState(0.6);
   useEffect(() => {

@@ -239,3 +239,61 @@ test('the example pages pass the accessibility checks', async ({ page }) => {
   ).toBeAttached();
   await expectNoA11yViolations(page, '#examples');
 });
+
+test.describe('the home page hero', () => {
+  test('turns through five example pages, with dots and a pause button', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const hero = page.getByRole('region', {
+      name: 'Example pages made with Levuche',
+    });
+    await expect(hero.locator('[data-hero-phone]')).toHaveCount(5);
+    // The front phone draws its whole page.
+    await expect(
+      hero.locator('[data-place="0"] [data-example-block]').first()
+    ).toBeAttached();
+    // The name under the phones opens that example's page.
+    await expect(hero.getByRole('link')).toHaveAttribute(
+      'href',
+      /^\/examples\/[a-z]+\/[a-z0-9-]+$/
+    );
+    // A dot brings its example to the front.
+    const dots = hero.getByRole('group', { name: 'Choose an example' });
+    await expect(dots.getByRole('button')).toHaveCount(5);
+    const third = dots.getByRole('button').nth(2);
+    await third.click();
+    await expect(third).toHaveAttribute('aria-current', 'true');
+    const name = (await third.getAttribute('aria-label'))?.replace('Show ', '');
+    await expect(hero.getByRole('link')).toHaveText(name ?? '');
+    // Pause stops it moving by itself.
+    await hero.getByRole('button', { name: 'Pause the examples' }).click();
+    await expect(hero).toHaveAttribute('data-playing', 'false');
+    await expect(
+      hero.getByRole('button', { name: 'Play the examples' })
+    ).toBeVisible();
+  });
+
+  test('stays still with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const hero = page.getByTestId('hero-examples');
+    await expect(hero.locator('[data-hero-phone]')).toHaveCount(5);
+    await expect(hero).toHaveAttribute('data-playing', 'false');
+    await expect(
+      hero.getByRole('button', { name: /the examples$/ })
+    ).toHaveCount(0);
+  });
+
+  test('does not make a phone page scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/');
+    await expect(
+      page.getByTestId('hero-examples').locator('[data-hero-phone]')
+    ).toHaveCount(5);
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth
+    );
+    expect(width).toBeLessThanOrEqual(375);
+  });
+});

@@ -12,7 +12,7 @@ prices: `levuche-sign-in-billing`.
 
 ## Routes (`src/app/`)
 
-Home `page.tsx` (hero with `PhoneFrame` showing real `@levuche/ui` blocks,
+Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
 steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
@@ -274,6 +274,20 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   whose theme then layout the row has shown least (19 themes in 20 cards,
   no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
   covers it.
+- The home hero is `HeroExamplesLazy` (`hero-examples.tsx`): five
+  examples picked in `src/lib/examples/hero.ts` (`HERO_EXAMPLES`; a prompt
+  shop first, as the hero's words promise), worked out on the server with
+  `exampleCard` and passed as plain data. A fan of phones: the front one
+  scrolls its page top to bottom with the Web Animations API (`animate()`,
+  so pause freezes it mid-scroll), then the next comes forward. It pauses
+  on mouse hover, focus inside, off screen, a hidden tab and its pause
+  button (needed: it moves for more than 5 seconds). With reduced motion
+  nothing moves by itself and there is no pause button; the dots still
+  work. Phones are `aria-hidden` with an `inert` screen, the name under
+  them is the one link. The hero `<section>` has `overflow-x-clip` because
+  the side phones reach past the column on a phone screen. Its loading
+  stand-in has the same size, so the hero doesn't move. The old
+  `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.
 - `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
   `ExamplesBrowser`, reads the filters from the address
   (`?category=&goal=&style=&q=`) with `useSearchParams`, so it sits in

@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import {
-  CreatorHeader,
-  PackRow,
-  ReelGrid,
-  siteButtonClasses,
-} from '@levuche/ui';
 import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
+import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
 import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
@@ -23,7 +18,6 @@ import {
   SectionHeading,
   StepList,
 } from '@/components/marketing';
-import { PhoneFrame } from '@/components/phone-frame';
 import { addOnOffer, getAddOns, type Offer } from '@/lib/billing';
 import {
   CONTENT,
@@ -32,6 +26,8 @@ import {
   getTestimonials,
 } from '@/lib/content';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
+import { exampleCard } from '@/lib/examples/cards';
+import { heroExamples } from '@/lib/examples/hero';
 import { pageMetadata } from '@/lib/metadata';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -88,7 +84,7 @@ export default async function HomePage() {
     <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn}>
       <JsonLd data={organization} />
 
-      <section className="pt-hero pb-section">
+      <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
           <div className="flex flex-col gap-5">
             <h1 className="text-display m-0">Your link in bio, now a shop.</h1>
@@ -101,7 +97,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="flex justify-center">
-            <PhonePreview />
+            <HeroExamplesLazy examples={heroExamples().map(exampleCard)} />
           </div>
         </Container>
       </section>
@@ -228,31 +224,5 @@ export default async function HomePage() {
         </Section>
       )}
     </SiteShell>
-  );
-}
-
-/** The sample creator site ("Desi Origins") in a phone frame. */
-function PhonePreview() {
-  return (
-    <PhoneFrame
-      label="Example creator site on Levuche"
-      caption="desiorigins.levuche.page"
-    >
-      <CreatorHeader
-        name="Desi Origins"
-        tagline="How everyday things began"
-        headingAs="p"
-        className="pt-1.5"
-      />
-      <PackRow
-        title="Origins reel pack"
-        detail="100 prompts, 1 guide"
-        price="$20"
-      />
-      <p className={siteButtonClasses({ fullWidth: true, className: 'm-0' })}>
-        I’ll take it
-      </p>
-      <ReelGrid reels={[{}, {}, {}]} />
-    </PhoneFrame>
   );
 }
