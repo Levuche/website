@@ -440,6 +440,13 @@ stable`).
   `npm run format` after `npm ci`, or derive such a type from a list
   (`(typeof LIST)[number]['id']`).
 
+- The example pages' pictures (`public/examples/<category>-1..4.jpg`,
+  1200x800, and `<category>-avatar.jpg`, 400x400) are flat illustrations
+  drawn by `scripts/example-pictures/make.py` (Pillow, same output every
+  run). Never swap in photos of real people or another site's images. To
+  add a category, add its palette and a draw function there and run it;
+  keep each picture under 80 KB (all 50 come to about 1.1 MB).
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).
