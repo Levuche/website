@@ -147,12 +147,13 @@ page:
 
 Goals (`src/lib/goals.ts`), sent only while analytics is on:
 
-| Goal           | When                                   |
-| -------------- | -------------------------------------- |
-| `get_started`  | A Get started button is pressed        |
-| `pricing_view` | The pricing page opens                 |
-| `buy_add_on`   | A Buy button for the add-on is pressed |
-| `contact_sent` | The contact form sends a message       |
+| Goal              | When                                               |
+| ----------------- | -------------------------------------------------- |
+| `get_started`     | A Get started button is pressed                    |
+| `pricing_view`    | The pricing page opens                             |
+| `buy_add_on`      | A Buy button for the add-on is pressed             |
+| `contact_sent`    | The contact form sends a message                   |
+| `buildbase_badge` | The footer's Built with BuildBase badge is pressed |
 
 Sign-up, login, checkout and payment are counted by Buildbase itself.
 
