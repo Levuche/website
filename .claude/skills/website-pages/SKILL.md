@@ -22,7 +22,7 @@ sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
-the app with `?ref=`), `robots.ts`, `sitemap.ts`,
+the app with `?ref=`, to `/new?example=` for an example), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
 `api/webhooks/content`.
@@ -69,11 +69,11 @@ navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
 Header links (`LINKS` in `site-header.tsx`): How it works, Features,
-Components, AI agents, Pricing. Below `lg` only Pricing stays on the row and
+Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
 the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
 outside or a link closes it). The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
-(`'components'`, `'agents'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
@@ -173,8 +173,17 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   tool there. When the app can't be reached it shows
   `src/lib/agent-tools.json`, a saved copy: refresh it with
   `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
-  (then `npx prettier --write` it) when the app's tools change. `/agents`
-  keeps its short hand-written TOOLS table as a summary and links here
+  (then `npx prettier --write` it) when the app's tools change. Where
+  app.levuche.com or app-dev can't be reached (a cloud session's proxy
+  refuses them), make the same answer from the app's own code instead: in
+  the app repo, a throwaway `src/lib/agent/dump.mts` that imports
+  `../../test/load-ui.ts`, then `./catalog.ts`, and prints
+  `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
+  with `node`, then delete it. Keep the production address in it, as the
+  saved copy always names app.levuche.com. `/agents`
+  keeps its short hand-written TOOLS table as a summary (and says that
+  anything beyond the draft asks the creator first, unless they allow it
+  without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
@@ -194,6 +203,99 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
+## Example pages (milestone "Example pages gallery", plan #137)
+
+- The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
+  whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
+  hover, page background; through `fixContrast`), `content-a.ts` and
+  `content-b.ts` (10 categories: 20 made-up brands each plus their links,
+  offers, quotes, FAQs and picture names), `recipes.ts` (8 layouts: sections
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 200 pages built
+  the same way every time, so addresses stay put).
+- Everything is made up: no real names, handles or photos, links to
+  example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
+  a `<handle>.levuche.page` address on an example: a creator may claim it.
+- Only sections in `GALLERY`, with settings the block takes. A layout and
+  theme pair is never repeated within a category (`themeFor` moves the
+  theme on each time the layouts come round). To add a brand, append it to
+  its category: inserting one moves every later brand's layout and theme.
+- Check a change with a bundled node script (esbuild, as Playwright can't
+  import `@levuche/ui`): counts, unique slugs, every prop in the block's
+  settings or `LOOK_SETTINGS`, every choice a real option, every theme
+  through `contrastIssues` and `pageBackgroundIssues`. The catalog is about
+  23 KB gzipped without ui.
+- Pages hand the browser `exampleCard(example)` (`cards.ts`): plain data
+  with the theme already a `SiteTheme` and the names worked out, so no
+  page ships the catalog. `src/components/examples/`: `ExampleDrawn` (the
+  sections in the theme, browser only), `ExamplePage` (a phone or desktop
+  frame with a switch, scrolling on its own) and `ExampleCard` (a 390px
+  page scaled into a phone shape, drawn only once near the screen, `inert`
+  and `aria-hidden` so its links aren't reachable; the name is the one link,
+  stretched over the card). A block's own `<a>` inside a link card would be
+  a link in a link, so never wrap a drawn page in `<a>`.
+- The home page's `#examples` (after `#how`) is `HomeExamplesLazy`: browser
+  only, with the catalog in its own chunk, so the home page's server work
+  and HTML don't grow. `mixedExamples(2)` picks, per category, the example
+  whose theme then layout the row has shown least (19 themes in 20 cards,
+  no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
+  covers it.
+- `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
+  `ExamplesBrowser`, reads the filters from the address
+  (`?category=&goal=&style=&q=`) with `useSearchParams`, so it sits in
+  `<Suspense>` and isn't in the HTML; pill clicks push (Back undoes them),
+  typing replaces after a pause. The page's own HTML lists every example
+  as a link, by category, for search engines and AI tools. Search covers
+  name, tagline, category, layout, theme and section names
+  (`exampleCard().sections`).
+- `/examples/[category]` is built for the 10 categories only
+  (`dynamicParams = false`, so anything else is 404). Its words and
+  structured data (CollectionPage with an ItemList of its 20, and a
+  BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
+  `src/lib/examples/seo.ts`; the layouts section lists each layout the
+  category uses with its `why`.
+- `/examples/[category]/[slug]` (200 pages, static) shows the example in
+  `ExamplePage`, then how it's designed (layout and why, theme with
+  swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
+  linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
+  Its header has no Get started (`getStarted={false}`): the page's one is
+  in "Make a page like this", beside **Copy prompt for your AI agent**
+  (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
+  own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
+  and backgrounds plain, glow, fade, gradient, dots, grid; then one
+  `add_section` per section with `sendable()` settings). Its Get started
+  is `<GetStarted example="<category>/<slug>">`, a link to
+  `/dashboard?example=…`, and `dashboard/route.ts` sends a well-formed
+  `example` on to the app's `/new?example=` (Levuche/app#171), which opens
+  a new page with the example's sections, empty, and its theme; anything
+  else in `example` is dropped. Signing in through Buildbase comes back to
+  that same `/dashboard?example=…`.
+- Found by: share images `public/og/examples.png` and
+  `examples-<category>.png` (in `scripts/share-images/make.py`; an example
+  page uses its category's), the sitemap (`/examples`, 10 categories, 200
+  examples), `/llms.txt` (`examplesLlms` appended after the sections),
+  `/examples.json` (`examplesCatalog`: categories, layouts, themes with
+  their `set_design` call, and every example's design and sections), the
+  header's Examples link (`current="examples"`) and the footer.
+- A server page can't hand a client component a function, an icon
+  included (`icon={SparklesIcon}` to `CopyText` failed the build with
+  "Functions cannot be passed directly to Client Components"). Wrap it in a
+  small client component instead, as `copy-prompt.tsx` does.
+- To add a theme: a new entry in `THEMES` (`themes.ts`) with all its
+  colours through `colors()`, then name its id in a category's `themes`;
+  run the bundled check (contrast and background must pass). To add a
+  category: a `CategoryContent` in `content-a.ts` or `content-b.ts` (20
+  brands, its pools, pictures named `<id>-1..4`), its id in `CategoryId`
+  and `CATEGORIES`, its palette and draw function in
+  `scripts/example-pictures/make.py`, and its share image line in
+  `scripts/share-images/make.py`; run both scripts. Pages, sitemap,
+  `/examples.json` and llms.txt follow by themselves.
+- Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
+  category, example page and prompt, JSON and llms.txt, header link, axe on
+  each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
+  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too.
+  Card test ids start `example-`, never `gallery-` (the gallery e2e counts
+  those).
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
@@ -201,6 +303,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
 `/api/contact/challenge`. Turn the console captcha on only after this code
 is deployed in that environment.
+
+## Contact addresses
+
+Never one address for everything. `src/lib/contact.ts` has one per
+purpose: `general` support@ (contact card, any other legal page),
+`privacy` privacy@ (privacy, cookies, subprocessors), `security` security@
+(Security page, legal sidebar, security.txt), `legal` legal@ (terms, pack
+terms, creator rules), `billing` billing@ (fees, refunds), `copyright`
+copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
+address; a new legal page gets a line in its map. Each can be overridden
+by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an
+old value set on a Worker wins over the default: check it there.
 
 ## Components
 
@@ -219,6 +333,16 @@ is deployed in that environment.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
+  BuildBase image under the ownership line, outside the Footer nav (the nav
+  test fetches every nav link). Its link carries every tag in
+  `BUILDBASE_BADGE_TAGS` (`utm_source=badge` and `utm_medium=built-with`
+  are BuildBase's own badge convention; plus campaign, content, term, id,
+  platform, format, tactic, `ref` and `via`), `rel="noopener"` only so the
+  referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
+  e2e test pins the tags: change both together. buildbase.app ignores the
+  image's `?theme=` today (2 Dec 2026), so the one file follows the
+  device's light or dark setting, as this site does (it has no toggle).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
@@ -315,6 +439,13 @@ stable`).
   (`type A =\n  | 'a'\n  | 'b'`) passed 3.8 and failed 3.10. Format with
   `npm run format` after `npm ci`, or derive such a type from a list
   (`(typeof LIST)[number]['id']`).
+
+- The example pages' pictures (`public/examples/<category>-1..4.jpg`,
+  1200x800, and `<category>-avatar.jpg`, 400x400) are flat illustrations
+  drawn by `scripts/example-pictures/make.py` (Pillow, same output every
+  run). Never swap in photos of real people or another site's images. To
+  add a category, add its palette and a draw function there and run it;
+  keep each picture under 80 KB (all 50 come to about 1.1 MB).
 
 ## When you learn something
 

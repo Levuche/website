@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { appUrl } from '@/lib/site';
 
 const description =
-  'Connect Claude, ChatGPT, Cursor or any app that speaks MCP to Levuche, and have it build your link in bio page. Nothing goes live until you publish.';
+  'Connect Claude, ChatGPT, Cursor or any app that speaks MCP to Levuche, and have it build your link in bio page. Anything beyond your draft asks you first.';
 
 /** The apps the guide has steps for. */
 const APPS = ['Claude', 'ChatGPT', 'Claude Code', 'Cursor', 'VS Code'];
@@ -86,6 +86,21 @@ const TOOLS: { name: string; does: string; permission: string }[] = [
     does: 'Checks what still needs a fix and gives you the link to publish. It never publishes.',
     permission: 'Edit',
   },
+  {
+    name: 'publish_draft',
+    does: 'Publishes your draft. It asks you first, unless you allow it without asking.',
+    permission: 'Your live page',
+  },
+  {
+    name: 'delete_site',
+    does: 'Deletes a page, which you can bring back for 30 days. It asks you first, unless you allow it.',
+    permission: 'Deleting',
+  },
+  {
+    name: 'buy_site',
+    does: 'Asks you to buy a page. It always waits for you, and you pay yourself.',
+    permission: 'Buying',
+  },
 ];
 
 function Code({ children }: { children: string }) {
@@ -150,8 +165,8 @@ export default function AgentsPage() {
           <p className="text-lv-text-2 text-lead m-0">
             Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and
             ask it to build your page: add sections, change them, put them in
-            order and bring in pictures. Nothing goes live until you publish it
-            yourself.
+            order and bring in pictures. Anything beyond your draft, such as
+            publishing, asks you first.
           </p>
         </div>
 
@@ -257,8 +272,11 @@ export default function AgentsPage() {
         <Part id="tools" title="What an agent can do">
           <p className={p}>
             An agent works on your draft as you would in the editor, and only on
-            pages you can edit. It can’t publish, buy, delete a page or change
-            who works on it.
+            pages you can edit. It can also publish, go back to an earlier
+            version, take a page offline, make short links, publish a policy,
+            make or delete a page and change who works on it, but each of these
+            asks you first in Levuche unless you allow it without asking. Buying
+            always waits for you.
           </p>
           <div
             tabIndex={0}
@@ -307,9 +325,15 @@ export default function AgentsPage() {
         <Part id="safe" title="You stay in charge">
           <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
             <li>
-              Nothing goes live until you choose <strong>Publish</strong>. The
-              Publish screen lists every change an agent made, with its links
-              written out in full, so you can see where each one goes.
+              Anything beyond your draft, such as publishing, deleting a page or
+              changing your team, asks you first: the agent gives you a link,
+              and nothing happens until you confirm it in Levuche. Under{' '}
+              <strong>AI agents</strong> you can let a group of these happen
+              without asking. Buying always waits for you.
+            </li>
+            <li>
+              The Publish screen lists every change an agent made, with its
+              links written out in full, so you can see where each one goes.
             </li>
             <li>
               If the agent changes your draft again while you’re looking,

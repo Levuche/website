@@ -32,3 +32,6 @@ public/_headers
 
 # Lighthouse CI reports
 /.lighthouseci/
+
+# Written by `next dev` for AI agents; not part of the site.
+/AGENTS.md
