@@ -16,7 +16,10 @@ Home `page.tsx` (hero with `PhoneFrame` showing real `@levuche/ui` blocks,
 steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
-`ui/` (component gallery, noindex, not linked), `dashboard/route.ts` (307 to
+`ui/` (the website's own shadcn components, noindex, not linked),
+`components/` and `components/[id]` (the public gallery of creator page
+sections, below), `agents/` (the public guide to connecting an AI agent,
+below), `dashboard/route.ts` (307 to
 the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -72,6 +75,39 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
   new tab.
 
+## Component gallery and agents guide
+
+- `/components` shows every section the app's editor offers (the list and
+  samples are `src/lib/gallery.ts`; keep it in step with `EDITOR_BLOCKS`
+  and `LINK_BLOCKS` in the app's `src/lib/blocks.ts`, with the editor's
+  names). Each is drawn by `src/components/gallery/draw-block.tsx` (as the
+  app's `page-blocks.tsx` does) inside `CreatorTheme` and `PreviewMode`, so
+  links don't open and players show a still picture. Previews draw only in the
+  browser (`useInBrowser`): drawn on the server, a section's page with
+  dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
+  links don't prefetch, for the same reason.
+- The theme bar (look, light or dark, colour, cards, corners, buttons,
+  hover, font) is kept in localStorage through `useSyncExternalStore`, so
+  it carries from the gallery to a section's page. A custom colour goes
+  through ui's `fixContrast`.
+- `/components/<id>` (built at build time from `GALLERY`) has a version to
+  change, every value of each choice and on/off setting plus the shared
+  look (`variations()`), every look light and dark, and every accent.
+- **Copy link** writes a component link with ui's `componentLink(siteUrl,
+id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
+  Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,
+  levuche.com, www and dev.levuche.com only); a section's page opened from
+  one shows its settings. Pictures never travel in a link.
+- Sample pictures are `public/gallery/*.jpg`, made by
+  `python3 scripts/gallery-pictures/make.py`; sample links use example.com.
+- `/agents` is the public guide to the app's MCP server (`appUrl` + `/mcp`).
+  Its facts come from the app's `docs/AGENTS.md` and
+  `docs/help/ai-agents.md`: change it when a tool, limit or step changes
+  there. Production needs the app's agent client and secrets set up (the
+  owner's) before this page goes to main.
+- Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
+  TypeScript in node_modules), so the tests read links by hand.
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
@@ -125,8 +161,10 @@ stable`).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on `@levuche/ui#v0.7.1`. To move it, run
-  `npm install @levuche/ui@github:Levuche/ui#vX.Y.Z`: editing the tag in
+- Website is on ui dev `4d4a690` (0.10.0 with component links). To move
+  it, run `npm install @levuche/ui@github:Levuche/ui#<tag or sha>` (with
+  `--package-lock-only --ignore-scripts` to change only the lockfile):
+  editing the tag in
   `package.json` and running `npm install` leaves the old commit in the
   lockfile. Dependabot's ui bumps have left packages out of the lockfile
   (#106: "Missing: ajv ... from lock file"), so move ui by hand instead.
@@ -144,6 +182,18 @@ stable`).
   keep kit last so the product theme wins if they drift.
 - Buttons default to `min-h-control-md` (48 px, 52 on touch): controls
   stand 44 to 56 px.
+
+- Prettier sorts classes with `prettier-plugin-tailwindcss`, which doesn't
+  know kit's theme: kit's classes (`text-lv-*`, `bg-lv-*`, `text-title`,
+  `text-lead`, `max-w-form`, `rounded-card`, `min-h-control-md` and the
+  like) go first in the order written, then Tailwind's own in its order.
+  `npm run format` fixes it; without the plugin, write them in that order.
+
+- CI formats with the Prettier in the lockfile (3.10 now). An older
+  Prettier lays some code out differently: a long union of string types
+  (`type A =\n  | 'a'\n  | 'b'`) passed 3.8 and failed 3.10. Format with
+  `npm run format` after `npm ci`, or derive such a type from a list
+  (`(typeof LIST)[number]['id']`).
 
 ## When you learn something
 

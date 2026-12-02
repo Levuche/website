@@ -233,7 +233,17 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     { name: 'tablet', width: 820, height: 1180 },
     { name: 'desktop', width: 1440, height: 900 },
   ];
-  const pages = ['/', '/pricing', '/blog', '/docs', '/contact', '/terms'];
+  const pages = [
+    '/',
+    '/pricing',
+    '/blog',
+    '/docs',
+    '/contact',
+    '/terms',
+    '/agents',
+    '/components',
+    '/components/creator-header',
+  ];
 
   for (const { name, width, height } of widths) {
     test(`no page scrolls sideways at ${name} width`, async ({
@@ -293,6 +303,9 @@ test('each page has its own share image', async ({ page, request }) => {
     '/blog': '/og/blog.png',
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
+    '/agents': '/og/agents.png',
+    '/components': '/og/components.png',
+    '/components/link-list': '/og/components.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {
