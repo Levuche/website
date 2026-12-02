@@ -267,6 +267,21 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   included (`icon={SparklesIcon}` to `CopyText` failed the build with
   "Functions cannot be passed directly to Client Components"). Wrap it in a
   small client component instead, as `copy-prompt.tsx` does.
+- To add a theme: a new entry in `THEMES` (`themes.ts`) with all its
+  colours through `colors()`, then name its id in a category's `themes`;
+  run the bundled check (contrast and background must pass). To add a
+  category: a `CategoryContent` in `content-a.ts` or `content-b.ts` (20
+  brands, its pools, pictures named `<id>-1..4`), its id in `CategoryId`
+  and `CATEGORIES`, its palette and draw function in
+  `scripts/example-pictures/make.py`, and its share image line in
+  `scripts/share-images/make.py`; run both scripts. Pages, sitemap,
+  `/examples.json` and llms.txt follow by themselves.
+- Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
+  category, example page and prompt, JSON and llms.txt, header link, axe on
+  each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
+  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too.
+  Card test ids start `example-`, never `gallery-` (the gallery e2e counts
+  those).
 
 ## Contact form
 
