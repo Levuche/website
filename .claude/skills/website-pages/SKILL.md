@@ -228,7 +228,7 @@ stable`).
   referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
   e2e test pins the tags: change both together. buildbase.app ignores the
   image's `?theme=` today (2 Dec 2026), so the one file follows the
-  device's light or dark setting, not this site's toggle.
+  device's light or dark setting, as this site does (it has no toggle).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
