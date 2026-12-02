@@ -64,6 +64,7 @@ export function GalleryIndex() {
                       <h3 className="text-lead m-0 font-bold">
                         <Link
                           href={`/components/${entry.id}`}
+                          prefetch={false}
                           className="text-lv-text underline-offset-4 hover:underline"
                         >
                           {entry.name}
@@ -87,6 +88,7 @@ export function GalleryIndex() {
                       />
                       <Link
                         href={`/components/${entry.id}`}
+                        prefetch={false}
                         className="text-lv-link text-small font-semibold"
                       >
                         {count} variations
