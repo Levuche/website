@@ -191,6 +191,36 @@ test('legal page renders with its own heading', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('each contact purpose has its own address', async ({ page, request }) => {
+  await page.goto('/contact');
+  for (const address of [
+    'support@levuche.com',
+    'privacy@levuche.com',
+    'security@levuche.com',
+  ]) {
+    await expect(
+      page.locator(`a[href="mailto:${address}"]`).first()
+    ).toBeVisible();
+  }
+  await expect(page.locator('a[href="mailto:hello@levuche.com"]')).toHaveCount(
+    0
+  );
+
+  const securityTxt = await (
+    await request.get('/.well-known/security.txt')
+  ).text();
+  expect(securityTxt).toContain('Contact: mailto:security@levuche.com');
+
+  await page.goto('/terms');
+  await expect(
+    page.locator('#contact + p a[href="mailto:legal@levuche.com"]')
+  ).toBeVisible();
+  await page.goto('/refunds');
+  await expect(
+    page.locator('#contact + p a[href="mailto:billing@levuche.com"]')
+  ).toBeVisible();
+});
+
 test('unknown address shows the not-found page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist');
   expect(response?.status()).toBe(404);

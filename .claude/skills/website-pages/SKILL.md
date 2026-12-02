@@ -237,6 +237,18 @@ message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
 `/api/contact/challenge`. Turn the console captcha on only after this code
 is deployed in that environment.
 
+## Contact addresses
+
+Never one address for everything. `src/lib/contact.ts` has one per
+purpose: `general` support@ (contact card, any other legal page),
+`privacy` privacy@ (privacy, cookies, subprocessors), `security` security@
+(Security page, legal sidebar, security.txt), `legal` legal@ (terms, pack
+terms, creator rules), `billing` billing@ (fees, refunds), `copyright`
+copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
+address; a new legal page gets a line in its map. Each can be overridden
+by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an
+old value set on a Worker wins over the default: check it there.
+
 ## Components
 
 - `src/components/marketing.tsx`: `Container`, `Section` (tone plain,

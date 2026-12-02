@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArticleHtml } from '@/components/article-html';
 import { FeeExamples } from '@/components/fee-examples';
-import { contact } from '@/lib/contact';
+import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
 import { getFeeSchedule } from '@/lib/fees';
 import { getLegalPage, legalAnchors } from '@/lib/legal';
@@ -73,12 +73,7 @@ export default async function LegalPage({ params }: Props) {
     );
   }
 
-  const address =
-    page.slug === 'privacy'
-      ? contact.privacy
-      : page.slug === 'security'
-        ? contact.security
-        : contact.general;
+  const address = contactForLegalPage(page.slug);
 
   return (
     <article className="max-w-measure flex flex-col gap-4.5">
