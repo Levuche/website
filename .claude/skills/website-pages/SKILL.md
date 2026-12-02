@@ -181,7 +181,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
   with `node`, then delete it. Keep the production address in it, as the
   saved copy always names app.levuche.com. `/agents`
-  keeps its short hand-written TOOLS table as a summary and links here
+  keeps its short hand-written TOOLS table as a summary (and says that
+  anything beyond the draft asks the creator first, unless they allow it
+  without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
