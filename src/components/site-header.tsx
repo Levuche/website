@@ -19,10 +19,16 @@ const LINKS: HeaderLink[] = [
 export function SiteHeader({
   current = null,
   getStarted = true,
+  maybeSignedIn = true,
 }: {
   current?: Current;
   /** False when the page's own Get started is right below (home hero). */
   getStarted?: boolean;
+  /**
+   * With getStarted false: whether the visitor may be signed in (sent a
+   * session cookie), so the header holds the Dashboard button's place.
+   */
+  maybeSignedIn?: boolean;
 }) {
   const link = 'text-lv-text-2 no-underline hover:text-lv-text';
   const here =
@@ -32,7 +38,7 @@ export function SiteHeader({
       <LevucheLogo />
       <nav
         aria-label="Main"
-        className="text-body flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
+        className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
       >
         {/* Wide screens show every link. Narrower ones keep Pricing and
             the one action on the row, and the rest in Menu. */}
@@ -54,7 +60,7 @@ export function SiteHeader({
           );
         })}
         <HeaderMenu links={LINKS} current={current} className="lg:hidden" />
-        <AuthButtons signedOut={getStarted} />
+        <AuthButtons signedOut={getStarted} maybeSignedIn={maybeSignedIn} />
       </nav>
     </header>
   );
