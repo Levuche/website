@@ -155,7 +155,10 @@ export function ComponentStudio({ id }: { id: string }) {
                 </Link>
                 .
               </p>
-              <pre className="bg-lv-card border-lv-border text-small m-0 max-h-80 overflow-auto rounded-lg border p-3">
+              <pre
+                tabIndex={0}
+                className="bg-lv-card border-lv-border text-small m-0 max-h-80 overflow-auto rounded-lg border p-3"
+              >
                 {JSON.stringify({ type: id, settings: kept }, null, 2)}
               </pre>
             </div>

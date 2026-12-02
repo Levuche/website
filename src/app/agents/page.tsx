@@ -73,7 +73,10 @@ const TOOLS: { name: string; does: string; permission: string }[] = [
 
 function Code({ children }: { children: string }) {
   return (
-    <pre className="bg-lv-card border-lv-border text-small m-0 overflow-x-auto rounded-lg border p-4">
+    <pre
+      tabIndex={0}
+      className="bg-lv-card border-lv-border text-small m-0 overflow-x-auto rounded-lg border p-4"
+    >
       <code>{children}</code>
     </pre>
   );
@@ -238,7 +241,12 @@ export default function AgentsPage() {
             pages you can edit. It can’t publish, buy, delete a page or change
             who works on it.
           </p>
-          <div className="overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Tools"
+            className="overflow-x-auto"
+          >
             <table className="text-small w-full border-collapse text-left">
               <thead>
                 <tr className="border-lv-border border-b">
