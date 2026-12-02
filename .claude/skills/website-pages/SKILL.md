@@ -48,6 +48,16 @@ the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
 The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
+The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
+add-on bought per page, a signed-in creator sees **For which page?** with
+every page, one page included (it says which page the purchase is for).
+While sign-in and the pages load (`useSaaSWorkspaces().loading`), a
+disabled picker reading "Loading your pages…" holds its place; with no
+page yet, the "Create your page first" note takes the picker's place at the
+picker's height. /pricing passes the same cookie hint (`maybeSignedIn`), so
+a visitor without the cookie gets no held place. Before this, the picker
+appeared late and pushed the card down (website #124).
+
 Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
 `levuche-design-system`, "Screen layout"). The home page passes
 `getStarted={false}` to `SiteShell`, so its header leaves the signed-out

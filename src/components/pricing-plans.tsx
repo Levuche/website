@@ -21,10 +21,13 @@ export function PricingPlans({
   intro,
   offers,
   currency,
+  maybeSignedIn = true,
 }: {
   intro: React.ReactNode;
   offers: Offer[];
   currency: string;
+  /** The request carried a session cookie (see BuyAddOn). */
+  maybeSignedIn?: boolean;
 }) {
   const hasYearly = offers.some((o) => o.yearly && !o.once);
   const hasMonthly = offers.some((o) => o.monthly && !o.once);
@@ -125,6 +128,7 @@ export function PricingPlans({
                     payerType={offer.payerType}
                     currency={currency}
                     label={`Get ${offer.name}`}
+                    maybeSignedIn={maybeSignedIn}
                     className={buttonVariants({
                       variant,
                       size,

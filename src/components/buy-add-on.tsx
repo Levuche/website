@@ -7,7 +7,7 @@ import {
   usePurchaseAddOn,
 } from '@buildbase/sdk/react';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useId, useRef, useState } from 'react';
 import { GetStarted } from '@/components/auth-buttons';
 import { Alert } from '@/components/ui/alert';
 import { Field, FieldLabel } from '@/components/ui/field';
@@ -36,6 +36,12 @@ type Props = {
   currency: string;
   label: string;
   className: string;
+  /**
+   * The request carried a session cookie, so the visitor may turn out
+   * signed in (a hint for the layout, never for access). Only then does the
+   * page picker's place stay held while sign-in and the pages load.
+   */
+  maybeSignedIn?: boolean;
 };
 
 export function BuyAddOn(props: Props) {
@@ -51,11 +57,16 @@ function BuyWithBuildbase({
   currency,
   label,
   className,
+  maybeSignedIn = true,
 }: Props) {
   const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
   // Each Levuche page is a workspace and buys its own add-on. Someone who
   // runs several pages picks which one; the current one is the default.
-  const { currentWorkspace, workspaces } = useSaaSWorkspaces();
+  const {
+    currentWorkspace,
+    workspaces,
+    loading: pagesLoading,
+  } = useSaaSWorkspaces();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const workspaceId =
     (pickedId && workspaces.some((w) => w._id === pickedId)
@@ -64,12 +75,27 @@ function BuyWithBuildbase({
     currentWorkspace?._id ??
     workspaces[0]?._id ??
     null;
+  // The picker's place: held (a disabled picker) while sign-in and the
+  // pages load, then the picker (shown with one page too, which says which
+  // page the purchase is for), or the note that there's no page yet in the
+  // same place, so the card doesn't move when the answer comes (owner,
+  // 2 Dec 2026). Signed out, nothing is held.
+  const holdPicker =
+    payerType === 'workspace' &&
+    pagesLoading &&
+    (isAuthenticated || (isLoading && maybeSignedIn));
   const showPicker =
-    isAuthenticated && payerType === 'workspace' && workspaces.length > 1;
+    isAuthenticated &&
+    !pagesLoading &&
+    payerType === 'workspace' &&
+    workspaces.length > 0;
   const subject = payerType === 'user' ? { user: true as const } : workspaceId;
   const { purchaseAddOn, loading } = usePurchaseAddOn(subject);
   const noWorkspace =
-    isAuthenticated && payerType === 'workspace' && !workspaceId;
+    isAuthenticated &&
+    !pagesLoading &&
+    payerType === 'workspace' &&
+    !workspaceId;
   // Buildbase refuses a sign-in with a message (a wrong client ID or a
   // redirect address the client doesn't list) and the SDK only logs it in
   // development builds, so it is shown here.
@@ -127,36 +153,42 @@ function BuyWithBuildbase({
 
   return (
     <>
-      {showPicker && workspaceId && (
-        <Field>
-          <FieldLabel htmlFor={pickerId}>For which page?</FieldLabel>
-          <NativeSelect
-            id={pickerId}
-            value={workspaceId}
-            onChange={(event) => setPickedId(event.target.value)}
-          >
-            {workspaces.map((w) => (
-              <NativeSelectOption key={w._id} value={w._id}>
-                {w.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
-      )}
+      {holdPicker ? (
+        <PagePicker id={pickerId} disabled>
+          <NativeSelectOption value="">Loading your pages…</NativeSelectOption>
+        </PagePicker>
+      ) : showPicker && workspaceId ? (
+        <PagePicker
+          id={pickerId}
+          value={workspaceId}
+          onChange={(event) => setPickedId(event.target.value)}
+        >
+          {workspaces.map((w) => (
+            <NativeSelectOption key={w._id} value={w._id}>
+              {w.name}
+            </NativeSelectOption>
+          ))}
+        </PagePicker>
+      ) : noWorkspace ? (
+        // As tall as the picker it replaces.
+        <div className="grid">
+          <p className="text-lv-text-2 text-small col-start-1 row-start-1 m-0 self-center">
+            Create your page first, then come back to buy it.
+          </p>
+          <div aria-hidden inert className="invisible col-start-1 row-start-1">
+            <PagePicker id={`${pickerId}-space`} disabled />
+          </div>
+        </div>
+      ) : null}
       <button
         type="button"
         onClick={() => void buy()}
-        disabled={opening || isLoading || noWorkspace}
+        disabled={opening || isLoading || holdPicker || noWorkspace}
         aria-busy={opening || undefined}
         className={`${className} disabled:cursor-wait`}
       >
         {opening ? 'Opening checkout…' : label}
       </button>
-      {noWorkspace && (
-        <p className="text-lv-text-2 text-small m-0">
-          Create your page first, then come back to buy it.
-        </p>
-      )}
       {signInError && (
         <Alert variant="destructive">
           Sign-in didn’t open ({signInError}). Please try again in a moment.
@@ -168,5 +200,18 @@ function BuyWithBuildbase({
         </Alert>
       )}
     </>
+  );
+}
+
+/** "For which page?": one of the creator's pages to buy for. */
+function PagePicker({
+  id,
+  ...props
+}: ComponentProps<typeof NativeSelect> & { id: string }) {
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>For which page?</FieldLabel>
+      <NativeSelect id={id} {...props} />
+    </Field>
   );
 }
