@@ -76,7 +76,7 @@ const isCatalog = (value: unknown): value is AgentToolCatalog => {
 
 /** The copy kept here, pointed at this site's app. */
 export const savedCatalog = (): AgentToolCatalog => ({
-  ...(saved as AgentToolCatalog),
+  ...(saved as unknown as AgentToolCatalog),
   mcp_url: `${appUrl}/mcp`,
 });
 
