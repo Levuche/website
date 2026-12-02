@@ -219,6 +219,16 @@ is deployed in that environment.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
+  BuildBase image under the ownership line, outside the Footer nav (the nav
+  test fetches every nav link). Its link carries every tag in
+  `BUILDBASE_BADGE_TAGS` (`utm_source=badge` and `utm_medium=built-with`
+  are BuildBase's own badge convention; plus campaign, content, term, id,
+  platform, format, tactic, `ref` and `via`), `rel="noopener"` only so the
+  referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
+  e2e test pins the tags: change both together. buildbase.app ignores the
+  image's `?theme=` today (2 Dec 2026), so the one file follows the
+  device's light or dark setting, not this site's toggle.
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
