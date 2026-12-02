@@ -507,12 +507,13 @@ const words = (value: string) => {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).replace(/-/g, ' ');
 };
 
+const ON_OFF: Variation['options'] = [
+  { value: true, label: 'On' },
+  { value: false, label: 'Off' },
+];
+
 function optionsOf(field: SettingField): Variation['options'] | null {
-  if (field.type === 'toggle')
-    return [
-      { value: true, label: 'On' },
-      { value: false, label: 'Off' },
-    ];
+  if (field.type === 'toggle') return ON_OFF;
   if (field.type === 'choice' && !field.multiple) {
     const labels = (field.optionLabels ?? {}) as Record<string, string>;
     return field.options.map((option) => ({
