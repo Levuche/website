@@ -165,3 +165,47 @@ test('an example has its own page that says how it is made', async ({
   const unknown = await page.goto('/examples/music/not-an-example');
   expect(unknown?.status()).toBe(404);
 });
+
+test('agents can read every example as JSON and find it in llms.txt', async ({
+  request,
+}) => {
+  const response = await request.get('/examples.json');
+  expect(response.status()).toBe(200);
+  const catalog = await response.json();
+  expect(catalog.categories).toHaveLength(10);
+  expect(catalog.examples).toHaveLength(200);
+  const types = new Set<string>();
+  for (const example of catalog.examples) {
+    expect(typeof example.name).toBe('string');
+    expect(example.page).toMatch(/\/examples\/[a-z]+\/[a-z0-9-]+$/);
+    expect(['light', 'dark']).toContain(example.design.scheme);
+    expect(example.design.page).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(example.sections.length).toBeGreaterThanOrEqual(5);
+    for (const section of example.sections) {
+      types.add(section.type);
+      expect(typeof section.settings).toBe('object');
+    }
+  }
+  // Every section type is one the component gallery lists.
+  const sections = await (await request.get('/components.json')).json();
+  const known = new Set(
+    sections.sections.map((section: { type: string }) => section.type)
+  );
+  for (const type of types) expect(known.has(type), type).toBe(true);
+
+  const llms = await (await request.get('/llms.txt')).text();
+  expect(llms).toContain('## Example pages');
+  expect(llms).toContain('/examples.json');
+});
+
+test('the header links to the examples and marks them when open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/examples');
+  const link = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Examples' });
+  await expect(link).toHaveAttribute('href', '/examples');
+  await expect(link).toHaveAttribute('aria-current', 'page');
+});

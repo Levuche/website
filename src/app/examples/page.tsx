@@ -13,6 +13,7 @@ import { pageMetadata } from '@/lib/metadata';
 export const metadata: Metadata = pageMetadata({
   path: '/examples',
   title: 'Example pages for creators',
+  image: '/og/examples.png',
   description: EXAMPLES_DESCRIPTION,
   keywords: [
     'link in bio examples',
@@ -30,7 +31,7 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function ExamplesPage() {
   return (
-    <SiteShell>
+    <SiteShell current="examples">
       <JsonLd data={examplesJsonLd()} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">

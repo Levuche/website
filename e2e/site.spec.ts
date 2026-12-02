@@ -348,6 +348,9 @@ test('each page has its own share image', async ({ page, request }) => {
     '/agents/tools': '/og/agents.png',
     '/components': '/og/components.png',
     '/components/link-list': '/og/components/link-list.png',
+    '/examples': '/og/examples.png',
+    '/examples/food': '/og/examples-food.png',
+    '/examples/food/crumb-theory': '/og/examples-food.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {

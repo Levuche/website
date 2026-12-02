@@ -69,11 +69,11 @@ navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
 Header links (`LINKS` in `site-header.tsx`): How it works, Features,
-Components, AI agents, Pricing. Below `lg` only Pricing stays on the row and
+Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
 the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
 outside or a link closes it). The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
-(`'components'`, `'agents'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
@@ -256,6 +256,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `add_section` per section with `sendable()` settings). The app can't yet
   start a page from an example (Levuche/app#171), so the page says to
   start your own and add the sections.
+- Found by: share images `public/og/examples.png` and
+  `examples-<category>.png` (in `scripts/share-images/make.py`; an example
+  page uses its category's), the sitemap (`/examples`, 10 categories, 200
+  examples), `/llms.txt` (`examplesLlms` appended after the sections),
+  `/examples.json` (`examplesCatalog`: categories, layouts, themes with
+  their `set_design` call, and every example's design and sections), the
+  header's Examples link (`current="examples"`) and the footer.
 
 ## Contact form
 
