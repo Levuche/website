@@ -38,6 +38,8 @@ export function pageMetadata({
   description,
   absoluteTitle = false,
   image = SHARE_IMAGE,
+  keywords,
+  types,
 }: {
   /** Path on the site, such as `/pricing`. */
   path: string;
@@ -50,6 +52,13 @@ export function pageMetadata({
    * The brand image when left out.
    */
   image?: string;
+  /** Words people search for this page by, for the keywords meta tag. */
+  keywords?: readonly string[];
+  /**
+   * Other forms of this page, linked from its head as alternates, such as
+   * `{ 'application/json': '/components.json' }` for the section catalog.
+   */
+  types?: Record<string, string>;
 }): Metadata {
   const share = shareImage(image, title);
   const url = absoluteUrl(path);
@@ -57,9 +66,10 @@ export function pageMetadata({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
+    ...(keywords?.length ? { keywords: [...new Set(keywords)] } : {}),
     alternates: {
       canonical: url,
-      types: { 'application/rss+xml': [BLOG_FEED] },
+      types: { 'application/rss+xml': [BLOG_FEED], ...types },
     },
     openGraph: {
       type: 'website',

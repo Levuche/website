@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { ComponentStudio } from '@/components/gallery/component-studio';
 import { SectionGuide } from '@/components/gallery/section-guide';
 import { Container } from '@/components/marketing';
+import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
 import { GALLERY, galleryEntry, galleryInfo } from '@/lib/gallery';
+import { sectionJsonLd, sectionMeta } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 
 type Params = { id: string };
@@ -23,13 +25,15 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const entry = galleryEntry(id);
-  if (!entry) return {};
+  const meta = sectionMeta(id);
+  if (!meta) return {};
   return pageMetadata({
     path: `/components/${id}`,
-    title: `${entry.name} section`,
+    title: meta.title,
+    description: meta.description,
+    keywords: meta.keywords,
     image: '/og/components.png',
-    description: `${galleryInfo(id)?.summary ?? entry.name}. See every variation in every look and colour, then copy its link into the Levuche editor.`,
+    types: { 'application/json': '/components.json' },
   });
 }
 
@@ -49,6 +53,7 @@ export default async function ComponentPage({
   if (!entry) notFound();
   return (
     <SiteShell current="components">
+      <JsonLd data={sectionJsonLd(id)} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <Link

@@ -2,15 +2,21 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GalleryIndex } from '@/components/gallery/gallery-index';
 import { Container } from '@/components/marketing';
+import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
+import { galleryJsonLd, galleryKeywords } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
+
+const description =
+  'See every section you can add to a Levuche link in bio page, in every look and colour: links, video, music, booking, reviews and more. Copy one’s link to add it.';
 
 export const metadata: Metadata = pageMetadata({
   path: '/components',
   title: 'Every section for your page',
   image: '/og/components.png',
-  description:
-    'See every section you can add to a Levuche page, in every look and colour. Copy one’s link and paste it into the editor to add it.',
+  description,
+  keywords: galleryKeywords,
+  types: { 'application/json': '/components.json' },
 });
 
 /**
@@ -21,6 +27,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ComponentsPage() {
   return (
     <SiteShell current="components">
+      <JsonLd data={galleryJsonLd(description)} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <h1 className="text-title m-0">Every section for your page</h1>

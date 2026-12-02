@@ -19,7 +19,8 @@ steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
-below), `dashboard/route.ts` (307 to
+below), `share/components/[id]` (the noindex 1200x630 frames section
+share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -141,6 +142,17 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `docs/help/ai-agents.md`: change it when a tool, limit or step changes
   there. Production needs the app's agent client and secrets set up (the
   owner's) before this page goes to main.
+- Every preview (`BlockPreview`) has an **Open larger** button in its corner
+  that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
+  or a click outside closes it). Pass `zoom={false}` where a preview is
+  itself the big view (the dialog, share frames). The dialog is only
+  rendered while open, so `[data-gallery-preview]` counts stay one per card.
+- Actions say how they went in a **toast** (`useToast()` from
+  `src/components/ui/toaster.tsx`, mounted once in the root layout):
+  `success` (copied), `info` (a variation, look or colour kept) or `error`
+  (the browser wouldn't copy), read out politely or, for errors, at once.
+  `CopyText`/`CopyLink` take `copiedTitle` (the toast's heading) and
+  `copied` (what to do next); there's no inline status line any more.
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
@@ -181,12 +193,29 @@ stable`).
   and meta, a disallow-all robots.txt, no sitemap, and a generated
   `public/_headers` (never commit it). Never build non-production with
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
-- `pageMetadata({ path, title, description })` for every page (Next doesn't
-  deep-merge openGraph/twitter/alternates). Title `%s | Levuche`.
+- `pageMetadata({ path, title, description, keywords?, types? })` for
+  every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
+  `%s | Levuche`. `types` adds alternates, as
+  `{ 'application/json': '/components.json' }` on the gallery and agents
+  pages so AI crawlers find the catalog.
+- The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
+  and its guide, so a new section needs nothing there: each section page's
+  title (`<Name> section for your link in bio`), description (summary plus
+  its first "good for", trimmed to 160 characters on a word), keywords
+  (name, group, guide keywords, goals) and share image, and the JSON-LD:
+  `CollectionPage` + `ItemList` on `/components`, `WebPage` +
+  `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
 - Share images 1200×630 in `public/og/`, made by
-  `python3 scripts/share-images/make.py`; re-run when a title or legal page
-  changes. Tests check every page has one.
-- Sitemap is dynamic (pages, legal, blog and docs).
+`python3 scripts/share-images/make.py`; re-run when a title or legal page
+changes. Each section page has its own, `public/og/components/<id>.png`,
+showing the section itself: `node scripts/share-images/sections.mjs
+<base>` photographs `/share/components/<id>` on a running site (a preview
+  link works; the remote browser at 1200x630 does too, cropped to the
+  `[data-share-frame]`). Re-run it after adding a section or changing its
+  sample or summary. `/share/` is noindex and disallowed in robots.txt.
+  Tests check every page has one.
+- Sitemap is dynamic (pages, legal, blog and docs), with each section
+  page's share image as its image.
 - Checks: `npm run check:indexing -- <base> production|private`;
   Lighthouse on previews (performance, accessibility, SEO ≥ 0.9).
 
