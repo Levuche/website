@@ -168,6 +168,13 @@ stable`).
   `package.json` and running `npm install` leaves the old commit in the
   lockfile. Dependabot's ui bumps have left packages out of the lockfile
   (#106: "Missing: ajv ... from lock file"), so move ui by hand instead.
+- Security alerts on a package another package pins (terser via
+  `@node-minify/terser`, `ws` via `@buildbase/sdk` > socket.io-client >
+  engine.io-client, and miniflare) fail Dependabot's own run, since it
+  can't raise a pinned version. Fix with an `overrides` entry in
+  `package.json` and `npm install --package-lock-only --ignore-scripts`,
+  then check `npm ci` still installs. `ws` runs only on a server: the
+  browser build of engine.io-client uses the browser's own WebSocket.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
