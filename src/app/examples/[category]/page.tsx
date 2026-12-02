@@ -32,6 +32,7 @@ export async function generateMetadata({
     path: `/examples/${category.id}`,
     title: meta.title,
     description: meta.description,
+    image: `/og/examples-${category.id}.png`,
     keywords: [
       `${category.title} link in bio`,
       `link in bio for ${category.people}`,
@@ -58,7 +59,7 @@ export default async function ExampleCategoryPage({
     (id) => RECIPES[id]
   );
   return (
-    <SiteShell>
+    <SiteShell current="examples">
       <JsonLd data={categoryJsonLd(category)} />
       <Container className="flex flex-col gap-10 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">

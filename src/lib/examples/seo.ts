@@ -23,6 +23,7 @@ export function examplesJsonLd() {
         url: absoluteUrl('/examples'),
         name: 'Example pages',
         description: EXAMPLES_DESCRIPTION,
+        image: absoluteUrl('/og/examples.png'),
         inLanguage: 'en',
         isPartOf: {
           '@type': 'WebSite',

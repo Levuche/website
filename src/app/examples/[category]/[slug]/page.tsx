@@ -55,6 +55,7 @@ export async function generateMetadata({
     path: `/examples/${category.id}/${example.slug}`,
     title: meta.title,
     description: meta.description,
+    image: `/og/examples-${category.id}.png`,
     keywords: [
       `${category.title} link in bio example`,
       `${RECIPES[example.recipe].name} link in bio`,
@@ -93,7 +94,7 @@ export default async function ExampleDetailPage({
   const prompt = examplePrompt(example, card.theme);
   const related = relatedExamples(example, 6).map(exampleCard);
   return (
-    <SiteShell getStarted={false}>
+    <SiteShell current="examples" getStarted={false}>
       <JsonLd data={exampleJsonLd(example, category)} />
       <Container className="flex flex-col gap-12 pt-7 pb-16">
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
@@ -132,12 +133,12 @@ export default async function ExampleDetailPage({
                 Make a page like this
               </h2>
               <p className="text-body text-lv-text-2 m-0">
-                Start your own page, then add these sections and set this theme
-                in the editor. Or copy a prompt and your AI agent builds it for
-                you with your own words and links.
+                Get started and your new page opens with these sections and this
+                theme, ready for your own words and pictures. Or copy a prompt
+                and your AI agent builds it for you.
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <GetStarted />
+                <GetStarted example={`${example.category}/${example.slug}`} />
                 <CopyPrompt prompt={prompt} name={example.name} />
               </div>
               <p className="text-small text-lv-text-2 m-0">
