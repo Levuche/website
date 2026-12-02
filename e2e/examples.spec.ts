@@ -72,18 +72,19 @@ test('the gallery filters example pages and keeps the filters in the address', a
     '200 example pages'
   );
 
-  await grid.getByRole('button', { name: /^Food/ }).click();
-  await expect(page).toHaveURL(/\?category=food$/);
+  // Fitness has both light and dark themes.
+  await grid.getByRole('button', { name: /^Fitness/ }).click();
+  await expect(page).toHaveURL(/\?category=fitness$/);
   await expect(cards).toHaveCount(20);
   await grid.getByRole('button', { name: 'Dark', exact: true }).click();
-  await expect(page).toHaveURL(/category=food&style=dark/);
+  await expect(page).toHaveURL(/category=fitness&style=dark/);
   const dark = await cards.count();
   expect(dark).toBeGreaterThan(0);
   expect(dark).toBeLessThan(20);
 
   // Back undoes the last filter.
   await page.goBack();
-  await expect(page).toHaveURL(/\?category=food$/);
+  await expect(page).toHaveURL(/\?category=fitness$/);
   await expect(cards).toHaveCount(20);
 
   // Words search names, taglines and sections; no match offers a way out.
