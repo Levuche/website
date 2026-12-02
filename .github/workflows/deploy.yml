@@ -83,8 +83,16 @@ jobs:
 
       - run: npm ci
 
+      # Between the build and the deploy, the browser source maps go to New
+      # Relic and are deleted, so none is served (#127). Without the secret
+      # no maps are built and this is the same as npm run cf:deploy:dev.
       - name: Build and deploy (dev)
-        run: npm run cf:deploy:dev
+        env:
+          NEW_RELIC_USER_API_KEY: ${{ secrets.NEW_RELIC_USER_API_KEY }}
+        run: |
+          npx opennextjs-cloudflare build
+          node scripts/new-relic-sourcemaps.mjs "$NEXT_PUBLIC_SITE_URL"
+          npx opennextjs-cloudflare deploy --env dev
 
       - name: Smoke test
         run: |

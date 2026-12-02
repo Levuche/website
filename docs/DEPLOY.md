@@ -335,6 +335,12 @@ agent sets no cookies and records no sessions, so it isn't behind the cookie
 banner. Its hosts are in the CSP (section 11), with Microsoft Clarity's
 (`scripts.clarity.ms`, `*.clarity.ms`), which the SDK's own list misses.
 
+Readable stack traces (#127): with the GitHub secret
+`NEW_RELIC_USER_API_KEY` (a New Relic **user** key) set, the dev build
+makes browser source maps, `scripts/new-relic-sourcemaps.mjs` sends them to
+New Relic, and deletes every `.map` before the deploy, so none is served.
+Without the secret no maps are built. A failed upload never stops a deploy.
+
 Sending the Worker's own errors and logs to New Relic as well is a
 Cloudflare setting, not code (Levuche/app#204).
 
