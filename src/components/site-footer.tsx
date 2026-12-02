@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChatButton } from '@/components/chat-button';
 import { CookieSettings } from '@/components/cookie-settings';
 import { site } from '@/lib/site';
 
@@ -48,6 +49,7 @@ export function SiteFooter() {
           <Link href="/contact" className="text-lv-link">
             Contact
           </Link>
+          <ChatButton />
           <CookieSettings />
         </nav>
       </div>

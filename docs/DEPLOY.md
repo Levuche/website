@@ -338,6 +338,17 @@ banner. Its hosts are in the CSP (section 11), with Microsoft Clarity's
 Sending the Worker's own errors and logs to New Relic as well is a
 Cloudflare setting, not code (Levuche/app#204).
 
+### Live chat (Crisp)
+
+"Chat with us" in the footer and on the contact page opens Crisp
+(`src/lib/crisp.ts`), as on Buildbase's own site. It shows only when the
+repository variable `CRISP_WEBSITE_ID` is set (a public id from Crisp's
+website settings); the dev deploy job passes it, production doesn't yet.
+Crisp loads on the first press, so nobody who never chats gets its cookies.
+A signed-in visitor's Buildbase user id goes with the chat, never an email
+or a name. Its hosts are in the CSP (`client.crisp.chat`, `*.crisp.chat`
+over https and wss).
+
 ## 13. Rate limits
 
 Two layers slow down a burst of requests from one address on the routes that
