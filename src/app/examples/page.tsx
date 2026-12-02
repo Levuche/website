@@ -79,7 +79,7 @@ export default function ExamplesPage() {
                       <Link
                         href={examplePath(example)}
                         prefetch={false}
-                        className="text-lv-link hover:underline"
+                        className="text-lv-link underline underline-offset-4"
                       >
                         {example.name}
                       </Link>
