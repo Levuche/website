@@ -19,7 +19,8 @@ steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
-below), `share/components/[id]` (the noindex 1200x630 frames section
+below), `agents/tools/` (every agent tool, read from the app, below),
+`share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
@@ -166,6 +167,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `docs/help/ai-agents.md`: change it when a tool, limit or step changes
   there. Production needs the app's agent client and secrets set up (the
   owner's) before this page goes to main.
+- `/agents/tools` lists every agent tool from the app's own list,
+  `${appUrl}/api/agent/tools` (the app's `src/lib/agent/catalog.ts`), read on
+  each visit (`src/lib/agent-tools.ts`, 4 s timeout). Never hand-write a
+  tool there. When the app can't be reached it shows
+  `src/lib/agent-tools.json`, a saved copy: refresh it with
+  `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
+  (then `npx prettier --write` it) when the app's tools change.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
   or a click outside closes it). Pass `zoom={false}` where a preview is
