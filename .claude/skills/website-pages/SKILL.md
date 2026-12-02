@@ -173,8 +173,17 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   tool there. When the app can't be reached it shows
   `src/lib/agent-tools.json`, a saved copy: refresh it with
   `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
-  (then `npx prettier --write` it) when the app's tools change. `/agents`
-  keeps its short hand-written TOOLS table as a summary and links here
+  (then `npx prettier --write` it) when the app's tools change. Where
+  app.levuche.com or app-dev can't be reached (a cloud session's proxy
+  refuses them), make the same answer from the app's own code instead: in
+  the app repo, a throwaway `src/lib/agent/dump.mts` that imports
+  `../../test/load-ui.ts`, then `./catalog.ts`, and prints
+  `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
+  with `node`, then delete it. Keep the production address in it, as the
+  saved copy always names app.levuche.com. `/agents`
+  keeps its short hand-written TOOLS table as a summary (and says that
+  anything beyond the draft asks the creator first, unless they allow it
+  without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
@@ -276,6 +285,16 @@ old value set on a Worker wins over the default: check it there.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
+  BuildBase image under the ownership line, outside the Footer nav (the nav
+  test fetches every nav link). Its link carries every tag in
+  `BUILDBASE_BADGE_TAGS` (`utm_source=badge` and `utm_medium=built-with`
+  are BuildBase's own badge convention; plus campaign, content, term, id,
+  platform, format, tactic, `ref` and `via`), `rel="noopener"` only so the
+  referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
+  e2e test pins the tags: change both together. buildbase.app ignores the
+  image's `?theme=` today (2 Dec 2026), so the one file follows the
+  device's light or dark setting, as this site does (it has no toggle).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
