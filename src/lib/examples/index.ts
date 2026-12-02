@@ -91,16 +91,32 @@ export const examplePath = (example: Pick<Example, 'category' | 'slug'>) =>
 
 /**
  * Examples for a mixed row (the home page): `perCategory` from each
- * category, alternating categories, so neighbours never share a category,
- * and the first ones in each category vary in layout and theme.
+ * category, alternating categories, so neighbours never share a category.
+ * Each pick is the one in its category whose theme, then layout, the row
+ * has shown least, so the row shows as many looks as it can.
  */
 export function mixedExamples(perCategory = 2): Example[] {
   const rows: Example[] = [];
+  const themes = new Map<string, number>();
+  const layouts = new Map<string, number>();
   for (let round = 0; round < perCategory; round++) {
     for (const category of CATEGORIES) {
-      const list = examplesIn(category.id);
-      const example = list[(round * 7 + 3) % list.length];
-      if (example) rows.push(example);
+      const list = examplesIn(category.id).filter(
+        (example) => !rows.includes(example)
+      );
+      const score = (example: Example) =>
+        (themes.get(example.theme) ?? 0) * 10 +
+        (layouts.get(example.recipe) ?? 0) * 3 +
+        (rows.at(-1)?.theme === example.theme ? 100 : 0);
+      const picked = list.reduce<Example | undefined>(
+        (best, example) =>
+          !best || score(example) < score(best) ? example : best,
+        undefined
+      );
+      if (!picked) continue;
+      rows.push(picked);
+      themes.set(picked.theme, (themes.get(picked.theme) ?? 0) + 1);
+      layouts.set(picked.recipe, (layouts.get(picked.recipe) ?? 0) + 1);
     }
   }
   return rows;

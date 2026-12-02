@@ -233,6 +233,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
   a link in a link, so never wrap a drawn page in `<a>`.
+- The home page's `#examples` (after `#how`) is `HomeExamplesLazy`: browser
+  only, with the catalog in its own chunk, so the home page's server work
+  and HTML don't grow. `mixedExamples(2)` picks, per category, the example
+  whose theme then layout the row has shown least (19 themes in 20 cards,
+  no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
+  covers it.
 
 ## Contact form
 
