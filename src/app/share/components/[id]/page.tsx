@@ -45,8 +45,13 @@ export default async function ShareFrame({
         color: '#fff',
       }}
     >
-      {/* Only the frame is photographed: no cookie banner over it. */}
-      <style>{'.lv-cookie-banner{display:none!important}'}</style>
+      {/* Only the frame is photographed: no cookie banner over it, and no
+          space kept for a scrollbar at its right edge. */}
+      <style>
+        {
+          'html{scrollbar-gutter:auto;overflow:hidden}.lv-cookie-banner{display:none!important}'
+        }
+      </style>
       <div className="flex w-[600px] flex-col justify-between py-16 pr-6 pl-[72px]">
         <div className="flex items-center gap-3">
           <LevucheIcon size={52} title="" />

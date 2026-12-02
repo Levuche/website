@@ -55,7 +55,6 @@ export function ShareSection({
           settings={settings}
           theme={galleryTheme(DEFAULT_LOOK)}
           label={`${name}, an example`}
-          className="shadow-2xl"
           zoom={false}
         />
       </div>
