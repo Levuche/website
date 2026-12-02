@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { FaqList } from '@/components/faq-list';
 import { PricingPlans } from '@/components/pricing-plans';
 import { SiteShell } from '@/components/site-shell';
@@ -13,6 +14,7 @@ import {
   planOffer,
   type Offer,
 } from '@/lib/billing';
+import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getFaqs } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -45,9 +47,15 @@ export default async function PricingPage() {
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
   const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
   const compare = rows.length > 0 && columns.length > 0;
+  // Only a visitor who sent a session cookie can turn out signed in, so only
+  // their header and add-on card hold places while that's checked. A hint
+  // for the layout, never for access.
+  const maybeSignedIn = Boolean(
+    (await cookies()).get(SESSION_COOKIE_NAME)?.value
+  );
 
   return (
-    <SiteShell current="pricing">
+    <SiteShell current="pricing" maybeSignedIn={maybeSignedIn}>
       <TrackGoal name="pricing_view" />
       <div
         className={cn(
@@ -61,6 +69,7 @@ export default async function PricingPage() {
       >
         <PricingPlans
           offers={offers}
+          maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
           intro={
             <div className="max-w-form flex flex-col gap-2.5">
