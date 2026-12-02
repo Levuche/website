@@ -6,12 +6,22 @@ import {
   componentLink,
   readComponentLink,
 } from '@levuche/ui';
+import { BracesIcon, ExternalLinkIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState, useSyncExternalStore } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { galleryEntry, galleryInfo, variations } from '@/lib/gallery';
+import {
+  addSectionCall,
+  agentPrompt,
+  lookRows,
+  openInAi,
+  ownFields,
+  settingRows,
+} from '@/lib/gallery-ai';
 import { siteUrl } from '@/lib/site';
-import { CopyLink } from './copy-link';
+import { cn } from '@/lib/utils';
+import { CopyLink, CopyText } from './copy-link';
 import { BlockPreview } from './draw-block';
 import { SettingsForm, formFields } from './settings-form';
 import { ACCENTS, galleryTheme } from './theme';
@@ -85,7 +95,8 @@ export function ComponentStudio({ id }: { id: string }) {
   const theme = galleryTheme(look);
   const link = componentLink(siteUrl, id, settings);
   const fields = formFields(info.settings);
-  const kept = readComponentLink(link, [siteUrl])?.settings ?? {};
+  const prompt = agentPrompt(id, settings);
+  const call = JSON.stringify(addSectionCall(id, settings), null, 2);
 
   const setOne = (name: string, value: unknown) => {
     const next = { ...settings };
@@ -113,6 +124,37 @@ export function ComponentStudio({ id }: { id: string }) {
             label={`${entry.name}, your version`}
           />
           <CopyLink link={link} name={`your ${entry.name}`} variant="default" />
+          <div
+            role="group"
+            aria-label="Hand it to your AI"
+            className="flex flex-col gap-2"
+          >
+            <p aria-hidden className="text-small m-0 font-semibold">
+              Hand it to your AI
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <CopyText
+                text={prompt}
+                name={`a prompt to add your ${entry.name}`}
+                label="Copy prompt"
+                icon={SparklesIcon}
+                copied="Copied. Paste it into an AI app connected to Levuche."
+              />
+              {openInAi(prompt).map((app) => (
+                <a
+                  key={app.name}
+                  href={app.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(buttonVariants({ variant: 'ghost' }))}
+                >
+                  <ExternalLinkIcon aria-hidden />
+                  Open in {app.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ))}
+            </div>
+          </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={linkId} className="text-small font-semibold">
               Its link
@@ -142,27 +184,51 @@ export function ComponentStudio({ id }: { id: string }) {
             else you fill in in the editor, with your own pictures.
           </p>
           <SettingsForm fields={fields} settings={settings} onChange={setOne} />
-          <details className="border-lv-border rounded-card border p-4">
-            <summary className="cursor-pointer font-semibold">
-              For AI agents and developers
-            </summary>
-            <div className="mt-3 flex flex-col gap-3">
-              <p className="text-lv-text-2 text-small m-0">
-                An agent adds this section with the <code>add_section</code>{' '}
-                tool, type <code>{id}</code>, and these settings. See{' '}
-                <Link href="/agents" className="text-lv-link font-semibold">
-                  Connect your AI agent
-                </Link>
-                .
-              </p>
-              <pre
-                tabIndex={0}
-                className="bg-lv-card border-lv-border text-small m-0 max-h-80 overflow-auto rounded-lg border p-3"
-              >
-                {JSON.stringify({ type: id, settings: kept }, null, 2)}
-              </pre>
-            </div>
-          </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="for-ai" className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <h2 id="for-ai" className="text-title m-0">
+            For AI agents and developers
+          </h2>
+          <p className="text-lv-text-2 text-body m-0">
+            An agent connected to Levuche adds this section with the{' '}
+            <code>add_section</code> tool, type <code>{id}</code>, and the
+            settings below. They’re the ones <code>get_section_schema</code>{' '}
+            gives, as JSON Schema. See{' '}
+            <Link href="/agents" className="text-lv-link font-semibold">
+              Connect your AI agent
+            </Link>
+            .
+          </p>
+        </div>
+        <SettingsTable id={id} />
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-lead m-0 font-bold">
+              Your version, ready to send
+            </h3>
+            <CopyText
+              text={call}
+              name={`the add_section call for your ${entry.name}`}
+              label="Copy JSON"
+              icon={BracesIcon}
+            />
+          </div>
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label={`The add_section call for your ${entry.name}`}
+            className="bg-lv-card border-lv-border text-small m-0 max-h-80 overflow-auto rounded-lg border p-3"
+          >
+            {call}
+          </pre>
+          <p className="text-lv-text-2 text-small m-0">
+            The agent puts the page from <code>list_sites</code> in{' '}
+            <code>site_id</code>. Pictures aren’t in it: it brings them in with{' '}
+            <code>upload_picture</code>.
+          </p>
         </div>
       </section>
 
@@ -315,6 +381,77 @@ export function ComponentStudio({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+    </div>
+  );
+}
+
+/** A section's settings, as an agent sends them: name, kind and values. */
+function SettingsTable({ id }: { id: string }) {
+  const info = galleryInfo(id);
+  if (!info) return null;
+  const rows = settingRows(ownFields(info));
+  const look = lookRows();
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby="settings-title"
+        className="overflow-x-auto"
+      >
+        <table className="text-small w-full border-collapse text-left">
+          <caption
+            id="settings-title"
+            className="text-lead mb-2 text-left font-bold"
+          >
+            Its settings
+          </caption>
+          <thead>
+            <tr className="border-lv-border border-b">
+              <th scope="col" className="py-2 pr-4">
+                Setting
+              </th>
+              <th scope="col" className="py-2 pr-4">
+                Kind
+              </th>
+              <th scope="col" className="py-2 pr-4">
+                Takes
+              </th>
+              <th scope="col" className="py-2">
+                Needed
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.name} className="border-lv-border border-b">
+                <th scope="row" className="py-2 pr-4 align-top font-normal">
+                  <code>{row.name}</code>
+                  <span className="text-lv-text-2 block">{row.label}</span>
+                </th>
+                <td className="py-2 pr-4 align-top">{row.kind}</td>
+                <td className="text-lv-text-2 py-2 pr-4 align-top">
+                  {row.values}
+                  {row.help ? <span className="block">{row.help}</span> : null}
+                </td>
+                <td className="py-2 align-top">
+                  {row.required ? 'Yes' : 'No'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-lv-text-2 text-small m-0">
+        Every section also takes the shared look:{' '}
+        {look.map((row, i) => (
+          <span key={row.name}>
+            {i ? ', ' : ''}
+            <code>{row.name}</code> ({row.label.toLowerCase()})
+          </span>
+        ))}
+        .
+      </p>
     </div>
   );
 }

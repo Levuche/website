@@ -125,7 +125,7 @@ export default function AgentsPage() {
     2
   );
   return (
-    <SiteShell>
+    <SiteShell current="agents">
       <Container className="max-w-article flex flex-col gap-12 pt-7 pb-16">
         <div className="flex flex-col gap-3">
           <h1 className="text-title m-0">Connect your AI agent</h1>
@@ -138,7 +138,7 @@ export default function AgentsPage() {
         </div>
 
         <Part id="quick" title="The short guide">
-          <ol className="text-body m-0 flex flex-col gap-3 pl-5 leading-relaxed">
+          <ol className="text-body m-0 flex list-decimal flex-col gap-3 pl-5 leading-relaxed">
             <li>
               Copy Levuche’s server address:
               <div className="mt-2 flex flex-col gap-2">
@@ -210,7 +210,7 @@ export default function AgentsPage() {
         </Part>
 
         <Part id="ask" title="What to ask">
-          <ul className="text-body m-0 flex flex-col gap-2 pl-5 leading-relaxed">
+          <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
             <li>
               “Make me a page for my cooking classes, with my Instagram and a
               booking section.”
@@ -279,7 +279,7 @@ export default function AgentsPage() {
         </Part>
 
         <Part id="safe" title="You stay in charge">
-          <ul className="text-body m-0 flex flex-col gap-2 pl-5 leading-relaxed">
+          <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
             <li>
               Nothing goes live until you choose <strong>Publish</strong>. The
               Publish screen lists every change an agent made, with its links
@@ -306,7 +306,7 @@ export default function AgentsPage() {
             The MCP server is Levuche’s API for agents. There’s no other public
             API: anything that speaks MCP can use it.
           </p>
-          <ul className="text-body m-0 flex flex-col gap-2 pl-5 leading-relaxed">
+          <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
             <li>
               <strong>Address:</strong> <code>{MCP_URL}</code>, MCP over HTTP.
             </li>
@@ -326,6 +326,19 @@ export default function AgentsPage() {
                 gallery
               </Link>{' '}
               shows its type and settings ready to send.
+            </li>
+            <li>
+              <strong>Catalog:</strong>{' '}
+              <a href="/components.json" className="text-lv-link font-semibold">
+                /components.json
+              </a>{' '}
+              lists every section: its type, what it’s for, its settings as the
+              JSON Schema <code>get_section_schema</code> gives, and an example
+              ready for <code>add_section</code>.{' '}
+              <a href="/llms.txt" className="text-lv-link font-semibold">
+                /llms.txt
+              </a>{' '}
+              is a short map of this site for AI agents.
             </li>
             <li>
               <strong>Checks:</strong> a setting a section doesn’t have, or a

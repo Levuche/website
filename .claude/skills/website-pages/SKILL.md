@@ -42,6 +42,17 @@ shows Dashboard. Home's only other Get started is in the pricing card. The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
+Header links (`LINKS` in `site-header.tsx`): How it works, Features,
+Components, AI agents, Pricing. Below `lg` only Pricing stays on the row and
+the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
+outside or a link closes it). The Menu has no Get started: the e2e counts
+exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
+(`'components'`, `'agents'`, `'pricing'`) to mark the open page.
+
+Home shows six real sections (`HomeShowcase`, `#sections`, between Features
+and What creators say), drawn in the browser like the gallery, with links to
+each section's page and to `/components`.
+
 ## Levuche is live, not a beta
 
 The owner said on 30 Nov 2026: Levuche is a live product. Nothing on the
@@ -90,9 +101,30 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes
   through ui's `fixContrast`.
-- `/components/<id>` (built at build time from `GALLERY`) has a version to
-  change, every value of each choice and on/off setting plus the shared
-  look (`variations()`), every look light and dark, and every accent.
+- What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
+  goals, good for, a tip, related sections, search keywords), one entry per
+  `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
+  creator. The index searches it (`/` focuses the search) and filters by
+  goal, with counts, and offers "Ask Claude which section fits" when nothing
+  fits. The search bar is sticky from `lg` only (it's tall on a phone).
+- `/components/<id>` (built at build time from `GALLERY`) has "What it's
+  for" (`SectionGuide`, with the block's privacy and accessibility notes from
+  ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
+  ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
+  `add_section` call to copy, then every value of each choice and on/off
+  setting plus the shared look (`variations()`), every look light and dark,
+  and every accent.
+- AI facts are built in `src/lib/gallery-ai.ts` from ui, never typed by hand:
+  the settings an agent may send are the app's (`blockPanel` in the app's
+  `src/lib/blocks.ts`: editable types, no `forApp`, plus the look settings
+  in `PANEL_LOOK`), and `sectionSchema` is what `get_section_schema` gives
+  (ui's `settingsToJsonSchema`, same picture note). Keep `PANEL_TYPES`,
+  `PANEL_LOOK` and `PICTURE_NOTE` in step with the app. The example call
+  drops any setting the schema doesn't take, so it's never refused.
+- `/components.json` (catalog: goals, the look, each section's guide,
+  settings rows, `schema`, example and link) and `/llms.txt` (llmstxt.org
+  map) are static route handlers (`src/app/components.json/route.ts`,
+  `src/app/llms.txt/route.ts`), linked from `/agents` "For developers".
 - **Copy link** writes a component link with ui's `componentLink(siteUrl,
 id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,

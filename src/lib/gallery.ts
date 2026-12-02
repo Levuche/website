@@ -64,7 +64,7 @@ export const GALLERY: GalleryEntry[] = [
       links: [
         { href: 'https://www.instagram.com/example', label: 'Instagram' },
         { href: 'https://www.youtube.com/@example', label: 'YouTube' },
-        { href: 'https://www.tiktok.com/@example', label: 'TikTok' },
+        { href: 'https://example.com', label: 'Website' },
         { href: 'mailto:hello@example.com', label: 'Email' },
       ],
       iconStyle: 'filled',

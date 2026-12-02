@@ -1,5 +1,5 @@
 import { SiteFooter } from '@/components/site-footer';
-import { SiteHeader } from '@/components/site-header';
+import { SiteHeader, type Current } from '@/components/site-header';
 
 /** Skip link, header, the page as <main>, footer. */
 export function SiteShell({
@@ -8,7 +8,7 @@ export function SiteShell({
   getStarted,
 }: {
   children: React.ReactNode;
-  current?: 'pricing' | null;
+  current?: Current;
   /** False leaves Get started out of the header (see SiteHeader). */
   getStarted?: boolean;
 }) {
