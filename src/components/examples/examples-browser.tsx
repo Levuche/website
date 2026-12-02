@@ -2,7 +2,7 @@
 
 import { SearchIcon, XIcon } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CATEGORIES, EXAMPLES } from '@/lib/examples';
 import { exampleCard, type ExampleCardData } from '@/lib/examples/cards';
@@ -83,6 +83,10 @@ export function ExamplesBrowser() {
   const filters = readFilters(new URLSearchParams(params.toString()));
   const [shown, setShown] = useState(PAGE);
   const [query, setQuery] = useState(filters.q);
+  // The address change waiting for typing to pause. Any other change of
+  // filters cancels it, so it can't bring back filters from before.
+  const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(typing.current), []);
 
   const cards = useMemo(
     () =>
@@ -114,18 +118,18 @@ export function ExamplesBrowser() {
     if (next.style) search.set('style', next.style);
     if (next.q.trim()) search.set('q', next.q.trim());
     const address = search.size ? `${pathname}?${search}` : pathname;
+    clearTimeout(typing.current);
     setShown(PAGE);
     if (replace) router.replace(address, { scroll: false });
     else router.push(address, { scroll: false });
   };
 
   // Typing updates the address after a pause, without a Back step per key.
-  useEffect(() => {
-    if (query === filters.q) return;
-    const timer = setTimeout(() => set({ q: query }, true), 300);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  const type = (text: string) => {
+    setQuery(text);
+    clearTimeout(typing.current);
+    typing.current = setTimeout(() => set({ q: text }, true), 300);
+  };
 
   // Back or a shared address changes the words: show them in the box.
   const [lastQ, setLastQ] = useState(filters.q);
@@ -156,7 +160,7 @@ export function ExamplesBrowser() {
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => type(event.target.value)}
             placeholder="Search: bakery, yoga, booking, dark…"
             className="bg-lv-card border-lv-border text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
           />
