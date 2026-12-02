@@ -68,16 +68,25 @@ only used for the phone preview on the home page.
 
 Playwright tests in `e2e/`, run in Chromium at desktop and phone sizes:
 
-| File                 | What it checks                                                                                                                                                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site.spec.ts`       | Home page structure, one h1, skip link, header and footer links, legal page, 404, robots and sitemap (none off levuche.com), accessibility in light and dark                                                                                                   |
-| `components.spec.ts` | The website's shadcn components at `/ui`, light and dark: button states and tap size, field hint and error, email validation, tabs, segmented control, checkboxes and accordion from the keyboard, alert roles, accessibility                                  |
-| `cookies.spec.ts`    | Cookie banner: its look in the `/ui` gallery, light and dark (card, equal Accept and Reject, tap size, focus ring, switches, keyboard, accessibility); on a site with web analytics on, asking once, Cookie settings, and that the banner never hides the page |
-| `contact.spec.ts`    | Contact form: required fields, a successful send, and the error message (the API is intercepted)                                                                                                                                                               |
-| `a11y.ts`            | axe check, WCAG 2.2 AA, fails on serious or critical problems                                                                                                                                                                                                  |
+| File                     | What it checks                                                                                                                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.spec.ts`           | Home page structure, one h1, skip link, header and footer links, legal page, 404, robots and sitemap (none off levuche.com), accessibility in light and dark                                                                                                   |
+| `components.spec.ts`     | The website's shadcn components at `/ui`, light and dark: button states and tap size, field hint and error, email validation, tabs, segmented control, checkboxes and accordion from the keyboard, alert roles, accessibility                                  |
+| `cookies.spec.ts`        | Cookie banner: its look in the `/ui` gallery, light and dark (card, equal Accept and Reject, tap size, focus ring, switches, keyboard, accessibility); on a site with web analytics on, asking once, Cookie settings, and that the banner never hides the page |
+| `contact.spec.ts`        | Contact form: required fields, a successful send, and the error message (the API is intercepted)                                                                                                                                                               |
+| `legal.spec.ts`          | The selling legal pages (`/seller-terms`, `/fees`, `/creator-rules`, `/buying-from-a-creator`) answer 200 with a version line, `/seller-terms#downloads` is the first selling-type section, `/pack-terms` redirects                                            |
+| `legal-versions.spec.ts` | Each legal page's text hash matches the row for its version in `content/legal-versions.json`: a text changed without a new version fails                                                                                                                       |
+| `fees.spec.ts`           | The `/fees` worked examples follow the fee schedule and add up; the comparison with kit's `feeSplit` waits for Levuche/kit#20 (`test.skip`)                                                                                                                    |
+| `a11y.ts`                | axe check, WCAG 2.2 AA, fails on serious or critical problems                                                                                                                                                                                                  |
 
 They check structure and behaviour, not copy, because the copy comes from
 Buildbase and editors change it. No test sends a real message or sign-up.
+
+The CI job sets `E2E_STAND_IN=1`: with no Buildbase token, the legal pages
+and the `/fees` examples then read the placeholders in `e2e/stand-in/`
+(`src/lib/stand-in.ts`), so the legal specs run in full. They are
+placeholders for tests only, never the real texts or fees. To run the same
+locally, `E2E_STAND_IN=1 npm run e2e`.
 
 ### Where they run
 

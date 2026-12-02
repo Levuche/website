@@ -10,6 +10,7 @@ import {
 } from '@buildbase/sdk/server';
 import { buildbase } from '@/lib/buildbase-config';
 import { seedCollection, seedFaqs, seedRichContent } from '@/lib/seed';
+import { readStandIn } from '@/lib/stand-in';
 
 /**
  * Every piece of editable copy on levuche.com comes from Buildbase:
@@ -402,20 +403,41 @@ export async function getEntry(
   return item && isLive(item) ? item : null;
 }
 
+/** A legal page's doc: the parts the page draws. */
+export interface LegalDoc {
+  title: string;
+  /** Markdown, front matter (version and effective date) included. */
+  content: string;
+  updatedAt: string | null;
+}
+
+function legalDocOf(doc: DocPage): LegalDoc {
+  return {
+    title: doc.title,
+    content: doc.content ?? '',
+    updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+  };
+}
+
 /**
  * A legal or trust page's published doc: `legal/<slug>` in Content, Docs.
  * Null until it is published, and the page then says its text is still
- * being written.
+ * being written. In the e2e tests with no token, a placeholder from
+ * e2e/stand-in/legal/ stands in (src/lib/stand-in.ts).
  */
-export async function getLegalDoc(slug: string): Promise<DocPage | null> {
+export async function getLegalDoc(slug: string): Promise<LegalDoc | null> {
+  if (!client) {
+    const content = await readStandIn(`legal/${slug}.md`);
+    return content === null ? null : { title: '', content, updatedAt: null };
+  }
   const path = `${CONTENT.legalFolder}/${slug}`;
   const found = await read(`docs ${path}`, (c) => c.docs.byPath(path));
-  if (found && isLive(found) && isLegalDoc(found)) return found;
+  if (found && isLive(found) && isLegalDoc(found)) return legalDocOf(found);
   const all = (await listEntries('docs')) as DocPage[];
-  return (
-    all.find((doc) => doc.slug === slug && isLive(doc) && isLegalDoc(doc)) ??
-    null
+  const doc = all.find(
+    (item) => item.slug === slug && isLive(item) && isLegalDoc(item)
   );
+  return doc ? legalDocOf(doc) : null;
 }
 
 /** A tag as the site shows it: its name and the slug its search link uses. */

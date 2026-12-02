@@ -4,6 +4,14 @@
  * docs/BUILDBASE.md); a page without a published doc says its text is
  * still being written. The text must be
  * reviewed before launch; nothing in this repository is legal advice.
+ *
+ * Each doc carries its version and effective date in a front matter block
+ * at the top of its Markdown (src/lib/legal-doc.ts), shown as the page's
+ * version line. Any change to a doc's text needs a new version:
+ * e2e/legal-versions.spec.ts compares each page's text hash with
+ * content/legal-versions.json.
+ *
+ * Keep this file free of `@/` imports: the e2e specs import it.
  */
 export type LegalGroup = 'Legal' | 'Trust';
 
@@ -36,17 +44,11 @@ export const legalPages: LegalPage[] = [
     description: 'The cookies levuche.com and Levuche sites use.',
   },
   {
-    slug: 'pack-terms',
-    title: 'Pack terms for buyers',
-    group: 'Legal',
-    description: 'The terms for people who buy packs on Levuche sites.',
-  },
-  {
-    slug: 'refunds',
-    title: 'Refund policy',
+    slug: 'seller-terms',
+    title: 'Seller terms',
     group: 'Legal',
     description:
-      'When buyers can get their money back for packs bought on Levuche sites.',
+      'The terms for creators who sell from their Levuche page, with a section for each kind of product.',
   },
   {
     slug: 'fees',
@@ -59,6 +61,20 @@ export const legalPages: LegalPage[] = [
     title: 'Creator rules',
     group: 'Legal',
     description: 'What creators may and may not sell or publish on Levuche.',
+  },
+  {
+    slug: 'buying-from-a-creator',
+    title: 'Buying from a creator',
+    group: 'Legal',
+    description:
+      'What to expect when you buy from a creator’s Levuche page, and how to report a page.',
+  },
+  {
+    slug: 'refunds',
+    title: 'Refund policy',
+    group: 'Legal',
+    description:
+      'When you can get your money back for what you buy from Levuche: the page add-on and section packs.',
   },
   {
     slug: 'copyright',
@@ -87,6 +103,20 @@ export const legalPages: LegalPage[] = [
       'How Levuche works to be usable by everyone, and how to report a barrier.',
   },
 ];
+
+/**
+ * The Seller terms have one section per kind of product a creator sells,
+ * each a `## <Name>` heading in the doc whose slug is the anchor here
+ * (`## Downloads` is `/seller-terms#downloads`). The app links to them from
+ * each sale card. Downloads come first; add a kind here when it can be sold
+ * and its section is in the doc.
+ */
+export const SELLER_TERMS_ANCHORS = ['downloads'] as const;
+
+/** Anchors a legal page keeps without the `md-` prefix content ids get. */
+export function legalAnchors(slug: string): readonly string[] {
+  return slug === 'seller-terms' ? SELLER_TERMS_ANCHORS : [];
+}
 
 export function getLegalPage(slug: string): LegalPage | undefined {
   return legalPages.find((page) => page.slug === slug);
