@@ -24,8 +24,8 @@ function Address({ value }: { value: string }) {
 
 /**
  * Contact page in the marketing pages' style. The form sends to the Contact
- * form in Buildbase (see /api/contact); the addresses are hello@levuche.com
- * unless NEXT_PUBLIC_*_EMAIL names another levuche.com address.
+ * form in Buildbase (see /api/contact); each card has its own address from
+ * src/lib/contact.ts.
  */
 export default function ContactPage() {
   const card =

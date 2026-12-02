@@ -186,9 +186,65 @@ test('footer links lead to real pages', async ({ page, request }) => {
   }
 });
 
+test('footer badge links to BuildBase with every tracking tag', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const badge = page.locator('footer').getByTestId('buildbase-badge');
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveAttribute('target', '_blank');
+  // noopener only: noreferrer would hide levuche.com from BuildBase.
+  await expect(badge).toHaveAttribute('rel', 'noopener');
+  const url = new URL((await badge.getAttribute('href')) ?? '');
+  expect(url.origin).toBe('https://www.buildbase.app');
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    utm_source: 'badge',
+    utm_medium: 'built-with',
+    utm_campaign: 'levuche',
+    utm_content: 'website-footer',
+    utm_term: 'built-with-buildbase',
+    utm_id: 'levuche-badge',
+    utm_source_platform: 'levuche',
+    utm_creative_format: 'badge',
+    utm_marketing_tactic: 'referral',
+    ref: 'levuche',
+    via: 'levuche',
+  });
+});
+
 test('legal page renders with its own heading', async ({ page }) => {
   await page.goto('/terms');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('each contact purpose has its own address', async ({ page, request }) => {
+  await page.goto('/contact');
+  for (const address of [
+    'support@levuche.com',
+    'privacy@levuche.com',
+    'security@levuche.com',
+  ]) {
+    await expect(
+      page.locator(`a[href="mailto:${address}"]`).first()
+    ).toBeVisible();
+  }
+  await expect(page.locator('a[href="mailto:hello@levuche.com"]')).toHaveCount(
+    0
+  );
+
+  const securityTxt = await (
+    await request.get('/.well-known/security.txt')
+  ).text();
+  expect(securityTxt).toContain('Contact: mailto:security@levuche.com');
+
+  await page.goto('/terms');
+  await expect(
+    page.locator('#contact + p a[href="mailto:legal@levuche.com"]')
+  ).toBeVisible();
+  await page.goto('/refunds');
+  await expect(
+    page.locator('#contact + p a[href="mailto:billing@levuche.com"]')
+  ).toBeVisible();
 });
 
 test('unknown address shows the not-found page', async ({ page }) => {

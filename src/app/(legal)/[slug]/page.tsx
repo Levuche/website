@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArticleHtml } from '@/components/article-html';
-import { contact } from '@/lib/contact';
+import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
 import { getLegalPage } from '@/lib/legal';
 import { renderMarkdown } from '@/lib/markdown';
@@ -51,12 +51,7 @@ export default async function LegalPage({ params }: Props) {
   const body = entry ? renderMarkdown(entry.content) : null;
   const updated = formatDate(entry?.updatedAt);
 
-  const address =
-    page.slug === 'privacy'
-      ? contact.privacy
-      : page.slug === 'security'
-        ? contact.security
-        : contact.general;
+  const address = contactForLegalPage(page.slug);
 
   return (
     <article className="max-w-measure flex flex-col gap-4.5">
