@@ -203,6 +203,28 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
+## Example pages (milestone "Example pages gallery", plan #137)
+
+- The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
+  whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
+  hover, page background; through `fixContrast`), `content-a.ts` and
+  `content-b.ts` (10 categories: 20 made-up brands each plus their links,
+  offers, quotes, FAQs and picture names), `recipes.ts` (8 layouts: sections
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 200 pages built
+  the same way every time, so addresses stay put).
+- Everything is made up: no real names, handles or photos, links to
+  example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
+  a `<handle>.levuche.page` address on an example: a creator may claim it.
+- Only sections in `GALLERY`, with settings the block takes. A layout and
+  theme pair is never repeated within a category (`themeFor` moves the
+  theme on each time the layouts come round). To add a brand, append it to
+  its category: inserting one moves every later brand's layout and theme.
+- Check a change with a bundled node script (esbuild, as Playwright can't
+  import `@levuche/ui`): counts, unique slugs, every prop in the block's
+  settings or `LOOK_SETTINGS`, every choice a real option, every theme
+  through `contrastIssues` and `pageBackgroundIssues`. The catalog is about
+  23 KB gzipped without ui.
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
