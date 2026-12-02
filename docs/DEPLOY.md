@@ -315,6 +315,29 @@ once for each Worker (`levuche-com` and `levuche-com-dev`):
 
 Source: Cloudflare, Workers Logs, "Alert on application events".
 
+### Errors in visitors' browsers (New Relic)
+
+Errors and page timings from visitors' browsers go to New Relic Browser
+(`src/lib/new-relic.ts`), the way Buildbase's own site does it. Both error
+pages send the error with where it was caught (`page` or `root`) and its
+reference. It is off until these repository variables are set; the dev
+deploy job passes them, production doesn't yet:
+
+| Variable                | What                                                 |
+| ----------------------- | ---------------------------------------------------- |
+| `NEW_RELIC_ACCOUNT_ID`  | the New Relic account id (a number)                  |
+| `NEW_RELIC_BROWSER_KEY` | the browser license key, `NRJS-…` (public by design) |
+| `NEW_RELIC_APP_ID`      | levuche.com's own browser application id (a number)  |
+| `NEW_RELIC_REGION`      | `eu` for an EU account; empty for US                 |
+
+They come from New Relic's browser app setup ("copy/paste" method). The
+agent sets no cookies and records no sessions, so it isn't behind the cookie
+banner. Its hosts are in the CSP (section 11), with Microsoft Clarity's
+(`scripts.clarity.ms`, `*.clarity.ms`), which the SDK's own list misses.
+
+Sending the Worker's own errors and logs to New Relic as well is a
+Cloudflare setting, not code (Levuche/app#204).
+
 ## 13. Rate limits
 
 Two layers slow down a burst of requests from one address on the routes that

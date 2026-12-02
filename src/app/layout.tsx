@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { NewRelicBrowser } from '@/components/new-relic-browser';
 import { QueryProvider } from '@/components/query-provider';
 import { ReferralCapture } from '@/components/referral-capture';
 import { SaaSProvider } from '@/components/saas-provider';
@@ -52,6 +53,7 @@ export default function RootLayout({
             <ReferralCapture />
           </QueryProvider>
         </ThemeProvider>
+        <NewRelicBrowser />
       </body>
     </html>
   );

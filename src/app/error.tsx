@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { SiteShell } from '@/components/site-shell';
 import { Button } from '@/components/ui/button';
+import { reportError } from '@/lib/new-relic';
 
 /**
  * Shown when a page throws while rendering. The header and footer stay, so
  * people can carry on. The error itself goes to the console, which Workers
- * observability records (docs/DEPLOY.md, section 12).
+ * observability records (docs/DEPLOY.md, section 12), and to New Relic.
  */
 export default function ErrorPage({
   error,
@@ -19,6 +20,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error(error);
+    reportError(error, 'page');
   }, [error]);
 
   return (
