@@ -208,7 +208,7 @@ export function ComponentStudio({ id }: { id: string }) {
                       <Button
                         type="button"
                         variant="ghost"
-                        aria-label={`Use ${label}`}
+                        aria-label={`Use this, ${label}`}
                         onClick={() => {
                           setOne(variation.name, option.value);
                           document
@@ -257,7 +257,7 @@ export function ComponentStudio({ id }: { id: string }) {
                     <Button
                       type="button"
                       variant="ghost"
-                      aria-label={`Show every section in ${title}`}
+                      aria-label={`Use this look, ${title}`}
                       onClick={() => change({ look: name, scheme })}
                     >
                       Use this look
@@ -302,7 +302,7 @@ export function ComponentStudio({ id }: { id: string }) {
                 <Button
                   type="button"
                   variant="ghost"
-                  aria-label={`Show every section in ${accent.label}`}
+                  aria-label={`Use this colour, ${accent.label}`}
                   onClick={() => change({ accent: accent.value })}
                 >
                   Use this colour

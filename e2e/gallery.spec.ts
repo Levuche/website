@@ -105,7 +105,7 @@ test('a variation can be kept, and its link carries it', async ({ page }) => {
     page.getByRole('heading', { name: 'Every variation' })
   ).toBeVisible();
   await page
-    .getByRole('button', { name: 'Use Layout: Picture beside' })
+    .getByRole('button', { name: 'Use this, Layout: Picture beside' })
     .click();
   const link = readLink(await page.getByLabel('Its link').inputValue());
   expect(link.settings.layout).toBe('row');
@@ -152,7 +152,9 @@ test('the agents guide gives the server address and each app’s steps', async (
       page.getByRole('heading', { level: 3, name: app, exact: true })
     ).toBeVisible();
   }
-  await expect(page.getByRole('cell', { name: 'add_section' })).toBeVisible();
+  await expect(
+    page.getByRole('rowheader', { name: 'add_section' })
+  ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
