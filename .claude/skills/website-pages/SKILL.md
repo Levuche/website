@@ -173,8 +173,17 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   tool there. When the app can't be reached it shows
   `src/lib/agent-tools.json`, a saved copy: refresh it with
   `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
-  (then `npx prettier --write` it) when the app's tools change. `/agents`
-  keeps its short hand-written TOOLS table as a summary and links here
+  (then `npx prettier --write` it) when the app's tools change. Where
+  app.levuche.com or app-dev can't be reached (a cloud session's proxy
+  refuses them), make the same answer from the app's own code instead: in
+  the app repo, a throwaway `src/lib/agent/dump.mts` that imports
+  `../../test/load-ui.ts`, then `./catalog.ts`, and prints
+  `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
+  with `node`, then delete it. Keep the production address in it, as the
+  saved copy always names app.levuche.com. `/agents`
+  keeps its short hand-written TOOLS table as a summary (and says that
+  anything beyond the draft asks the creator first, unless they allow it
+  without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close

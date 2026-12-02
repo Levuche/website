@@ -152,7 +152,8 @@ export default async function AgentToolsPage() {
           <p className="text-lv-text-2 text-lead m-0">
             Every tool an AI agent can use on Levuche’s MCP server, what it
             needs and what it takes. An agent works as you, only on pages you
-            can edit, and nothing goes live until you publish it.
+            can edit, and anything beyond your draft asks you first unless you
+            allow it without asking.
           </p>
           <p className={p}>
             To connect one, follow{' '}
