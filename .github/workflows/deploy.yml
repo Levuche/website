@@ -51,6 +51,15 @@ jobs:
       # Web analytics is on for dev, behind the cookie banner. Production keeps
       # the BUILDBASE_ANALYTICS variable, so it stays off until it is set there.
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: 'on'
+      # New Relic Browser (docs/DEPLOY.md, section 12): public ids,
+      # repository variables. Unset, the agent stays off. Production gets
+      # them later.
+      NEXT_PUBLIC_NEW_RELIC_ACCOUNT_ID: ${{ vars.NEW_RELIC_ACCOUNT_ID }}
+      NEXT_PUBLIC_NEW_RELIC_LICENSE_KEY: ${{ vars.NEW_RELIC_BROWSER_KEY }}
+      NEXT_PUBLIC_NEW_RELIC_APP_ID: ${{ vars.NEW_RELIC_APP_ID }}
+      NEXT_PUBLIC_NEW_RELIC_REGION: ${{ vars.NEW_RELIC_REGION }}
+      # Crisp live chat (docs/DEPLOY.md): a public id. Unset, no chat.
+      NEXT_PUBLIC_CRISP_WEBSITE_ID: ${{ vars.CRISP_WEBSITE_ID }}
       # Optional: a Cloudflare Access service token, so the checks after the
       # deploy can see past the team sign-in (docs/DEPLOY.md).
       CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
@@ -74,8 +83,16 @@ jobs:
 
       - run: npm ci
 
+      # Between the build and the deploy, the browser source maps go to New
+      # Relic and are deleted, so none is served (#127). Without the secret
+      # no maps are built and this is the same as npm run cf:deploy:dev.
       - name: Build and deploy (dev)
-        run: npm run cf:deploy:dev
+        env:
+          NEW_RELIC_USER_API_KEY: ${{ secrets.NEW_RELIC_USER_API_KEY }}
+        run: |
+          npx opennextjs-cloudflare build
+          node scripts/new-relic-sourcemaps.mjs "$NEXT_PUBLIC_SITE_URL"
+          npx opennextjs-cloudflare deploy --env dev
 
       - name: Smoke test
         run: |

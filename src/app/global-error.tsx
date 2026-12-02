@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect } from 'react';
+import { NewRelicBrowser } from '@/components/new-relic-browser';
+import { reportError } from '@/lib/new-relic';
 import './globals.css';
 
 /**
  * Shown when the root layout itself fails, so it brings its own <html> and
  * stays plain: no header, providers or fonts that might be what broke.
+ * It brings New Relic's agent too, so the error still reaches it.
  */
 export default function GlobalError({
   error,
@@ -16,6 +19,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    reportError(error, 'root');
   }, [error]);
 
   return (
@@ -46,6 +50,7 @@ export default function GlobalError({
             </a>
           </p>
         </main>
+        <NewRelicBrowser />
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ContactChatLine } from '@/components/chat-button';
 import { SiteShell } from '@/components/site-shell';
 import { ContactForm } from '@/components/contact-form';
 import { contact } from '@/lib/contact';
@@ -39,6 +40,7 @@ export default function ContactPage() {
           <p className="text-lv-text-2 text-body m-0 leading-relaxed">
             Questions about Levuche, your site or your data? Write to us.
           </p>
+          <ContactChatLine />
         </div>
 
         <section className="bg-lv-card border-lv-border rounded-card flex flex-col gap-4 border p-6">

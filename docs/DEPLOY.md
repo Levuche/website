@@ -316,6 +316,46 @@ once for each Worker (`levuche-com` and `levuche-com-dev`):
 
 Source: Cloudflare, Workers Logs, "Alert on application events".
 
+### Errors in visitors' browsers (New Relic)
+
+Errors and page timings from visitors' browsers go to New Relic Browser
+(`src/lib/new-relic.ts`), the way Buildbase's own site does it. Both error
+pages send the error with where it was caught (`page` or `root`) and its
+reference. It is off until these repository variables are set; the dev
+deploy job passes them, production doesn't yet:
+
+| Variable                | What                                                 |
+| ----------------------- | ---------------------------------------------------- |
+| `NEW_RELIC_ACCOUNT_ID`  | the New Relic account id (a number)                  |
+| `NEW_RELIC_BROWSER_KEY` | the browser license key, `NRJS-…` (public by design) |
+| `NEW_RELIC_APP_ID`      | levuche.com's own browser application id (a number)  |
+| `NEW_RELIC_REGION`      | `eu` for an EU account; empty for US                 |
+
+They come from New Relic's browser app setup ("copy/paste" method). The
+agent sets no cookies and records no sessions, so it isn't behind the cookie
+banner. Its hosts are in the CSP (section 11), with Microsoft Clarity's
+(`scripts.clarity.ms`, `*.clarity.ms`), which the SDK's own list misses.
+
+Readable stack traces (#127): with the GitHub secret
+`NEW_RELIC_USER_API_KEY` (a New Relic **user** key) set, the dev build
+makes browser source maps, `scripts/new-relic-sourcemaps.mjs` sends them to
+New Relic, and deletes every `.map` before the deploy, so none is served.
+Without the secret no maps are built. A failed upload never stops a deploy.
+
+Sending the Worker's own errors and logs to New Relic as well is a
+Cloudflare setting, not code (Levuche/app#204).
+
+### Live chat (Crisp)
+
+"Chat with us" in the footer and on the contact page opens Crisp
+(`src/lib/crisp.ts`), as on Buildbase's own site. It shows only when the
+repository variable `CRISP_WEBSITE_ID` is set (a public id from Crisp's
+website settings); the dev deploy job passes it, production doesn't yet.
+Crisp loads on the first press, so nobody who never chats gets its cookies.
+A signed-in visitor's Buildbase user id goes with the chat, never an email
+or a name. Its hosts are in the CSP (`client.crisp.chat`, `*.crisp.chat`
+over https and wss).
+
 ## 13. Rate limits
 
 Two layers slow down a burst of requests from one address on the routes that
