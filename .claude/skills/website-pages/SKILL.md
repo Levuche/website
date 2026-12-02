@@ -19,7 +19,9 @@ steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
-below), `agents/tools/` (every agent tool, read from the app, below), `dashboard/route.ts` (307 to
+below), `agents/tools/` (every agent tool, read from the app, below),
+`share/components/[id]` (the noindex 1200x630 frames section
+share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -33,6 +35,30 @@ opens Buildbase's hosted page, which also signs people in) and
 **Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
 single button, and Sign out lives in the app's account menu (the sign-in
 is shared, so it signs out of this site too).
+
+That button never moves the header. While the browser asks whether someone
+is signed in, a greyed, `aria-hidden` placeholder with a spinner
+(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
+(placeholder, Get started, Dashboard) is as wide as the longest label: the
+labels share one grid cell, the others invisible. The nav has
+`min-h-control-md`, so the header is a button tall even with no button.
+On home (no header Get started), the page reads whether the request carried
+the session cookie (`maybeSignedIn`, a layout hint only, never access): no
+cookie, no placeholder, since that visitor can only be signed out; with one,
+the placeholder holds Dashboard's place. Before this, the header grew and
+the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
+The placeholder is in the server HTML too, so the header button needs the
+page's script before it works; the hero's and pricing's Get started don't.
+
+The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
+add-on bought per page, a signed-in creator sees **For which page?** with
+every page, one page included (it says which page the purchase is for).
+While sign-in and the pages load (`useSaaSWorkspaces().loading`), a
+disabled picker reading "Loading your pages…" holds its place; with no
+page yet, the "Create your page first" note takes the picker's place at the
+picker's height. /pricing passes the same cookie hint (`maybeSignedIn`), so
+a visitor without the cookie gets no held place. Before this, the picker
+appeared late and pushed the card down (website #124).
 
 Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
 `levuche-design-system`, "Screen layout"). The home page passes
@@ -148,6 +174,21 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `src/lib/agent-tools.json`, a saved copy: refresh it with
   `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
   (then `npx prettier --write` it) when the app's tools change.
+- Every preview (`BlockPreview`) has an **Open larger** button in its corner
+  that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
+  or a click outside closes it). Pass `zoom={false}` where a preview is
+  itself the big view (the dialog, share frames). The dialog is only
+  rendered while open, so `[data-gallery-preview]` counts stay one per card.
+- Actions say how they went in a **toast** (`useToast()` from
+  `src/components/ui/toaster.tsx`, mounted once in the root layout):
+  `success` (copied), `info` (a variation, look or colour kept) or `error`
+  (the browser wouldn't copy), read out politely or, for errors, at once.
+  `CopyText`/`CopyLink` take `copiedTitle` (the toast's heading) and
+  `copied` (what to do next); there's no inline status line any more.
+  The toast lists are live regions by `aria-live` only, never
+  `role="status"` or `role="alert"`: the toaster is on every page, and a
+  role there breaks every test that uses `getByRole('status')` for the
+  page's own message (contact form, search). Find a toast by `data-toast`.
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
@@ -188,23 +229,51 @@ stable`).
   and meta, a disallow-all robots.txt, no sitemap, and a generated
   `public/_headers` (never commit it). Never build non-production with
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
-- `pageMetadata({ path, title, description })` for every page (Next doesn't
-  deep-merge openGraph/twitter/alternates). Title `%s | Levuche`.
+- `pageMetadata({ path, title, description, keywords?, types? })` for
+  every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
+  `%s | Levuche`. `types` adds alternates, as
+  `{ 'application/json': '/components.json' }` on the gallery and agents
+  pages so AI crawlers find the catalog.
+- The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
+  and its guide, so a new section needs nothing there: each section page's
+  title (`<Name> section for your link in bio`), description (summary plus
+  its first "good for", trimmed to 160 characters on a word), keywords
+  (name, group, guide keywords, goals) and share image, and the JSON-LD:
+  `CollectionPage` + `ItemList` on `/components`, `WebPage` +
+  `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
 - Share images 1200×630 in `public/og/`, made by
   `python3 scripts/share-images/make.py`; re-run when a title or legal page
-  changes. Tests check every page has one.
-- Sitemap is dynamic (pages, legal, blog and docs).
+  changes. Each section page has its own, `public/og/components/<id>.png`,
+  showing the section itself. `scripts/share-images/sections.mjs` makes them
+  by photographing `/share/components/<id>` on a running site, given as its
+  one argument (a preview link works; the remote browser at 1200x630 does
+  too, cropped to the `[data-share-frame]`). Re-run it after adding a
+  section or changing its sample or summary. `/share/` is noindex and
+  disallowed in robots.txt. Tests check every page has one. Shrink a new
+  picture losslessly before committing (PIL `save(optimize=True)` takes a
+  raw 380 KB screenshot to about 80 KB).
+- Sitemap is dynamic (pages, legal, blog and docs), with each section
+  page's share image as its image.
 - Checks: `npm run check:indexing -- <base> production|private`;
   Lighthouse on previews (performance, accessibility, SEO ≥ 0.9).
 
 ## Pitfalls
+
+- Prerendered pages are served from the Worker's static assets by OpenNext's
+  read-only `staticAssetsIncrementalCache` with cache interception
+  (`open-next.config.ts`). OpenNext's default cache keeps nothing, so every
+  request re-rendered a "static" page: the e2e burst over the 34 section
+  pages ran the preview Worker out of its limits and it answered every route
+  with error 1102 (503). The preview workflow uploads with wrangler's
+  `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
+  first; `opennextjs-cloudflare deploy` does that itself.
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on ui dev `4d4a690` (0.10.0 with component links). To move
+- Website is on ui `v0.11.0` (tag; app the same). To move
   it, run `npm install @levuche/ui@github:Levuche/ui#<tag or sha>` (with
   `--package-lock-only --ignore-scripts` to change only the lockfile):
   editing the tag in

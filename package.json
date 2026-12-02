@@ -23,7 +23,7 @@
   "dependencies": {
     "@buildbase/sdk": "^1.9.0",
     "@levuche/kit": "github:Levuche/kit#v0.3.1",
-    "@levuche/ui": "github:Levuche/ui#4d4a690f36bd4866e29f703b1a768e0ea1b74da1",
+    "@levuche/ui": "github:Levuche/ui#v0.11.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",
     "class-variance-authority": "^0.7.1",

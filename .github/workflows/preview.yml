@@ -91,6 +91,12 @@ jobs:
       - name: Build
         run: npx opennextjs-cloudflare build
 
+      # Copies the prerendered pages into the Worker's static assets, where
+      # its read-only cache serves them (open-next.config.ts). `deploy` does
+      # this itself; `wrangler versions upload` doesn't.
+      - name: Put the prerendered pages in the static assets
+        run: npx opennextjs-cloudflare populateCache remote --env dev
+
       - name: Upload a preview version of the dev Worker
         id: upload
         run: |
