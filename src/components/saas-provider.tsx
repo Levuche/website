@@ -3,6 +3,7 @@
 import { ApiVersion } from '@buildbase/sdk';
 import { SaaSOSProvider } from '@buildbase/sdk/react';
 import { CookieBanner } from '@/components/cookie-banner';
+import { NewRelicUser } from '@/components/new-relic-user';
 import { useConsentCategories } from '@/hooks/use-consent-categories';
 import { buildbase, isAuthConfigured } from '@/lib/buildbase-config';
 
@@ -75,6 +76,7 @@ export function SaaSProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
       <ConsentBanner />
+      <NewRelicUser />
     </SaaSOSProvider>
   );
 }
