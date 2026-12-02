@@ -206,14 +206,14 @@ stable`).
   `CollectionPage` + `ItemList` on `/components`, `WebPage` +
   `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
 - Share images 1200×630 in `public/og/`, made by
-`python3 scripts/share-images/make.py`; re-run when a title or legal page
-changes. Each section page has its own, `public/og/components/<id>.png`,
-showing the section itself: `node scripts/share-images/sections.mjs
-<base>` photographs `/share/components/<id>` on a running site (a preview
-  link works; the remote browser at 1200x630 does too, cropped to the
-  `[data-share-frame]`). Re-run it after adding a section or changing its
-  sample or summary. `/share/` is noindex and disallowed in robots.txt.
-  Tests check every page has one.
+  `python3 scripts/share-images/make.py`; re-run when a title or legal page
+  changes. Each section page has its own, `public/og/components/<id>.png`,
+  showing the section itself. `scripts/share-images/sections.mjs` makes them
+  by photographing `/share/components/<id>` on a running site, given as its
+  one argument (a preview link works; the remote browser at 1200x630 does
+  too, cropped to the `[data-share-frame]`). Re-run it after adding a
+  section or changing its sample or summary. `/share/` is noindex and
+  disallowed in robots.txt. Tests check every page has one.
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image.
 - Checks: `npm run check:indexing -- <base> production|private`;
@@ -226,8 +226,8 @@ showing the section itself: `node scripts/share-images/sections.mjs
   (`open-next.config.ts`). OpenNext's default cache keeps nothing, so every
   request re-rendered a "static" page: the e2e burst over the 34 section
   pages ran the preview Worker out of its limits and it answered every route
-  with error 1102 (503). The preview workflow uploads with `wrangler
-versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
+  with error 1102 (503). The preview workflow uploads with wrangler's
+  `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
