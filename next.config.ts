@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { TAG_SCRIPT_ORIGINS } from '@buildbase/sdk/tracking';
-import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp.ts';
+import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp';
 import {
   NEW_RELIC_CONNECT_ORIGINS,
   NEW_RELIC_SCRIPT_ORIGIN,
