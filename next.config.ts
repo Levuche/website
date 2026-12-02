@@ -118,6 +118,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // No `x-powered-by: Next.js` header.
   poweredByHeader: false,
+  // Browser source maps only for New Relic (#127): the deploy job sends them
+  // and deletes them before deploying (scripts/new-relic-sourcemaps.mjs).
+  productionBrowserSourceMaps: Boolean(
+    process.env.NEW_RELIC_USER_API_KEY?.trim()
+  ),
   // Both packages ship TypeScript source (github.com/Levuche/ui and
   // github.com/Levuche/kit).
   transpilePackages: ['@levuche/ui', '@levuche/kit'],
