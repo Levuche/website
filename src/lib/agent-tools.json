@@ -2,7 +2,12 @@
   "mcp_url": "https://app.levuche.com/mcp",
   "scopes": {
     "sites:read": "Read the creator’s pages, drafts and settings.",
-    "sites:edit": "Change the creator’s drafts. Nothing goes live until the creator presses Publish in Levuche."
+    "sites:edit": "Change the creator’s drafts. Nothing goes live until the creator publishes.",
+    "sites:live": "Publish, go back to another version, take a page offline or hide it from search. The creator chooses in Levuche whether each one waits for them to confirm (the default) or happens at once.",
+    "sites:manage": "Make a new page, change a page’s address, turn its private preview link on or off, and ask the Levuche team to look again at a paused page. Ask or Allow, as above.",
+    "sites:delete": "Delete a page, which can be brought back for 30 days, and bring a deleted page back. Ask or Allow, as above.",
+    "sites:team": "See who works on a page, invite someone, change a teammate’s role, remove a teammate or withdraw an invitation. Admins only, never the creator themselves. Ask or Allow, as above.",
+    "sites:billing": "Ask the creator to buy a page so it can go live. It always waits for them: they confirm and pay on the checkout page themselves."
   },
   "groups": {
     "pages": "Pages",
@@ -10,6 +15,11 @@
     "design": "Design and sharing",
     "media": "Pictures and links",
     "policies": "Policies",
+    "live": "Your live page",
+    "manage": "Making and changing pages",
+    "delete": "Deleting pages",
+    "team": "Your team",
+    "billing": "Buying",
     "account": "Account"
   },
   "tools": [
@@ -301,9 +311,7 @@
           },
           "section_ids": {
             "type": "array",
-            "items": {
-              "type": "string"
-            },
+            "items": { "type": "string" },
             "description": "Every section id of the page, top to bottom."
           }
         },
@@ -406,10 +414,7 @@
             "type": "string",
             "enum": ["top", "center", "bottom"]
           },
-          "gradient_angle": {
-            "type": "number",
-            "enum": [180, 135, 90]
-          },
+          "gradient_angle": { "type": "number", "enum": [180, 135, 90] },
           "glow_corner": {
             "type": "string",
             "enum": ["top-left", "top", "top-right"]
@@ -441,10 +446,7 @@
             "type": "string",
             "description": "The page's address after the site's, as 'about'. Leave out for the home page."
           },
-          "layout": {
-            "type": "string",
-            "enum": ["beside", "column"]
-          }
+          "layout": { "type": "string", "enum": ["beside", "column"] }
         },
         "required": ["site_id", "layout"],
         "additionalProperties": false
@@ -468,17 +470,9 @@
             "description": "The site_id from list_sites.",
             "pattern": "^[0-9a-f]{24}$"
           },
-          "title": {
-            "type": ["string", "null"],
-            "maxLength": 70
-          },
-          "description": {
-            "type": ["string", "null"],
-            "maxLength": 200
-          },
-          "tag_links": {
-            "type": "boolean"
-          }
+          "title": { "type": ["string", "null"], "maxLength": 70 },
+          "description": { "type": ["string", "null"], "maxLength": 200 },
+          "tag_links": { "type": "boolean" }
         },
         "required": ["site_id"],
         "additionalProperties": false
@@ -623,11 +617,7 @@
             "type": "string",
             "enum": ["privacy", "terms", "refund", "notice", "other"]
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
           "description": {
             "type": "string",
             "maxLength": 300,
@@ -671,11 +661,7 @@
             "description": "The policy_id from list_policies.",
             "pattern": "^[0-9a-f-]{36}$"
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
           "description": {
             "type": "string",
             "maxLength": 300,
@@ -774,21 +760,552 @@
             "type": "string",
             "enum": ["privacy", "terms", "refund", "notice"]
           },
-          "link_id": {
-            "type": "string",
-            "pattern": "^[a-z0-9]{1,24}$"
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "href": {
-            "type": ["string", "null"],
-            "maxLength": 500
-          }
+          "link_id": { "type": "string", "pattern": "^[a-z0-9]{1,24}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "href": { "type": ["string", "null"], "maxLength": 500 }
         },
         "required": ["site_id", "href"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "publish_draft",
+      "title": "Publish the page",
+      "description": "Publishes the draft as the live page’s next version, when it passes the Publish checks and the page has been bought. Call publish_site first to see what still needs a fix. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "live",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:live"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "note": {
+            "type": "string",
+            "description": "A short note for the creator's list of versions, up to 200 characters.",
+            "maxLength": 200
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rollback_version",
+      "title": "Make another version the live one",
+      "description": "Makes an earlier (or later) published version the one visitors see. The draft stays as it is. Find the numbers with list_versions. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "live",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:live"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The version to make live, from list_versions."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "number", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_offline",
+      "title": "Take the page offline, or back online",
+      "description": "Takes the live page offline (visitors see that it’s offline) or puts it back online with the version it had. Only an admin of the page can. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "live",
+      "read_only": false,
+      "destructive": true,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:live"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "offline": {
+            "type": "boolean",
+            "description": "true to take it offline, false to put it back online."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "offline", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_hidden_from_search",
+      "title": "Hide the page from search engines",
+      "description": "Asks search engines not to list the page, or lets them list it again. It applies to the live page at once, with no publish. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "live",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:live"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "true to hide it from search, false to let search list it."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "hidden", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_request",
+      "title": "See what came of a request",
+      "description": "What came of a request you made with a tool that may wait for the creator: waiting_for_creator (with confirm_url), done (with outcome), failed, declined, expired or cancelled. Only your own requests.",
+      "group": "live",
+      "read_only": true,
+      "destructive": false,
+      "idempotent": false,
+      "open_world": false,
+      "scopes": ["sites:read"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "description": "The request_id the tool answered with.",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": ["request_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_site",
+      "title": "Make a new page",
+      "description": "Makes a new, unpublished page with a name and an address, starting with Levuche’s first sections. It answers with its site_id, to change its draft with the other tools. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "manage",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:manage"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The page's name, up to 60 characters, as the creator wants it shown.",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "handle": {
+            "type": "string",
+            "description": "The address, the part before .levuche.page: lowercase letters, digits and hyphens.",
+            "minLength": 1,
+            "maxLength": 63
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["name", "handle", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "change_address",
+      "title": "Change a page’s address",
+      "description": "Gives the page a new address on levuche.page. The old one sends visitors on to the new one for 90 days, then anyone can take it. Only an admin of the page can. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "manage",
+      "read_only": false,
+      "destructive": true,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:manage"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "handle": {
+            "type": "string",
+            "description": "The address, the part before .levuche.page: lowercase letters, digits and hyphens.",
+            "minLength": 1,
+            "maxLength": 63
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "handle", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_preview_link",
+      "title": "Turn the private preview link on or off",
+      "description": "Turns on a private link to the draft that anyone with the link can open, or turns it off. Turning it on again makes a new link and the old one stops working. The creator finds and shares the link on the Publish screen; it isn’t given to agents. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "manage",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:manage"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true to turn the link on (or make a new one), false to turn it off."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "on", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask_to_look_again",
+      "title": "Ask the Levuche team to look again at a paused page",
+      "description": "Sends the Levuche team a note asking them to look again at a page they paused after a report. Once for each pause. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "manage",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:manage"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "note": {
+            "type": "string",
+            "description": "In the creator's words, why the page should be live again, up to 2000 characters.",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "note", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_site",
+      "title": "Delete a page",
+      "description": "Deletes the page: visitors see that it was removed. It can be brought back as it was for 30 days with restore_site, then it’s removed for good. Only an admin of the page can. confirm_address must be the page’s address, as a check that it’s the right page. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "delete",
+      "read_only": false,
+      "destructive": true,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:delete"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "confirm_address": {
+            "type": "string",
+            "description": "The page’s address (the part before .levuche.page), from list_sites."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "confirm_address", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "restore_site",
+      "title": "Bring a deleted page back",
+      "description": "Brings a deleted page back as it was, live again if it was live, within 30 days of deleting it. Only an admin of the page can. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "delete",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:delete"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_team",
+      "title": "See who works on a page",
+      "description": "The page’s teammates (user_id, name, email, role, and which one is the creator) and the invitations still waiting. Only an admin of the page can see the team.",
+      "group": "team",
+      "read_only": true,
+      "destructive": false,
+      "idempotent": false,
+      "open_world": false,
+      "scopes": ["sites:team"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          }
+        },
+        "required": ["site_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "invite_to_team",
+      "title": "Invite someone to work on a page",
+      "description": "Emails someone an invitation to join the page’s team with a role. Only an admin of the page can. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "team",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:team"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "email": {
+            "type": "string",
+            "description": "Their email address, as the creator gave it.",
+            "maxLength": 254
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "editor", "viewer"],
+            "description": "admin (everything, including the team and buying), editor (changes and publishes the page) or viewer (looks at it)."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "email", "role", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "change_team_role",
+      "title": "Change what a teammate can do",
+      "description": "Gives a teammate another role on the page. Only an admin of the page can, and never for the creator themselves. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "team",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:team"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "The teammate’s user_id, from list_team.",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "editor", "viewer"],
+            "description": "admin (everything, including the team and buying), editor (changes and publishes the page) or viewer (looks at it)."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "user_id", "role", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_from_team",
+      "title": "Remove a teammate",
+      "description": "Takes someone off the page’s team, so they can no longer open it in Levuche. Only an admin of the page can, and never the creator themselves. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "team",
+      "read_only": false,
+      "destructive": true,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:team"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "The teammate’s user_id, from list_team.",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "user_id", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "withdraw_invitation",
+      "title": "Withdraw an invitation",
+      "description": "Withdraws an invitation that hasn’t been accepted, so its link stops working. Only an admin of the page can. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "team",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:team"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "invitation_id": {
+            "type": "string",
+            "description": "The invitation_id, from list_team.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "invitation_id", "request_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buy_site",
+      "title": "Ask the creator to buy a page",
+      "description": "Asks the creator to buy the page, so it can go live. It always waits for them: they look it over and pay on the checkout page themselves, in Levuche. Only an admin of the page can buy it. Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+      "group": "billing",
+      "read_only": false,
+      "destructive": false,
+      "idempotent": true,
+      "open_world": false,
+      "scopes": ["sites:billing"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "description": "The site_id from list_sites.",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Your own id for this request (1 to 100 letters, digits, - or _). Sending the same key again answers with the same request, never a second one.",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          }
+        },
+        "required": ["site_id", "request_key"],
         "additionalProperties": false
       }
     },
@@ -802,10 +1319,7 @@
       "idempotent": false,
       "open_world": true,
       "scopes": [],
-      "input_schema": {
-        "type": "object",
-        "properties": {}
-      }
+      "input_schema": { "type": "object", "properties": {} }
     }
   ],
   "prompts": [
