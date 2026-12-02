@@ -196,7 +196,7 @@ export function GalleryIndex() {
         <p
           role="status"
           className="text-lv-text-2 text-small m-0"
-          data-testid="gallery-count"
+          data-testid="section-count"
         >
           {filtering
             ? shown.length === 1

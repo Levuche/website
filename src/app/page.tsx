@@ -10,7 +10,7 @@ import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
-import { HomeShowcase } from '@/components/home-showcase';
+import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
 import { Card } from '@/components/ui/card';
@@ -136,7 +136,7 @@ export default async function HomePage() {
             takes your look and colour, and you can change or copy any of them.
           </p>
           <div className="mt-6">
-            <HomeShowcase />
+            <HomeShowcaseLazy />
           </div>
         </Container>
       </Section>

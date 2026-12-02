@@ -50,8 +50,12 @@ exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
 (`'components'`, `'agents'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
-and What creators say), drawn in the browser like the gallery, with links to
-each section's page and to `/components`.
+and What creators say), with links to each section's page and to
+`/components`. It loads in the browser only (`HomeShowcaseLazy`, next/dynamic
+with `ssr: false`), since home is built on every request.
+
+A `data-testid` starting `gallery-` marks a section card: the gallery e2e
+counts `[data-testid^="gallery-"]`, so name any other test id differently.
 
 ## Levuche is live, not a beta
 

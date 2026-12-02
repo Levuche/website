@@ -171,7 +171,7 @@ test('search and goals narrow the sections, and say how many fit', async ({
   await search.fill('youtube');
   await expect(page.getByTestId('gallery-youtube-video')).toBeVisible();
   await expect(page.getByTestId('gallery-faq-list')).toHaveCount(0);
-  await expect(page.getByTestId('gallery-count')).toHaveText(
+  await expect(page.getByTestId('section-count')).toHaveText(
     /\d+ sections? fits?\./
   );
   // Nothing fits: say so and offer a way back.
