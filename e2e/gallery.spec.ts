@@ -166,6 +166,11 @@ test('the agents guide gives the server address and each app’s steps', async (
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
+  await expect(
+    page.getByRole('link', {
+      name: 'every tool, with its arguments and an example call',
+    })
+  ).toHaveAttribute('href', '/agents/tools');
 });
 
 test('the tools page lists every tool, its arguments and an example call', async ({
@@ -276,6 +281,7 @@ test('the catalog for agents lists every section with its schema', async ({
   const text = await llms.text();
   expect(text).toMatch(/^# Levuche/);
   expect(text).toContain('/components.json');
+  expect(text).toContain('/agents/tools');
 });
 
 test('a failed copy says so in an error toast', async ({ page }) => {

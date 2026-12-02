@@ -324,6 +324,7 @@ export function llmsTxt(): string {
     '## Docs',
     '',
     `- [Connect your AI agent](${absoluteUrl('/agents')}): connecting Claude, ChatGPT, Claude Code, Cursor or VS Code, the tools and their limits.`,
+    `- [What AI agents can do](${absoluteUrl('/agents/tools')}): every tool on the MCP server, its arguments as JSON Schema and an example call.`,
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
     `- [Pricing](${absoluteUrl('/pricing')})`,

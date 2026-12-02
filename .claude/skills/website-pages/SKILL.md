@@ -173,7 +173,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   tool there. When the app can't be reached it shows
   `src/lib/agent-tools.json`, a saved copy: refresh it with
   `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
-  (then `npx prettier --write` it) when the app's tools change.
+  (then `npx prettier --write` it) when the app's tools change. `/agents`
+  keeps its short hand-written TOOLS table as a summary and links here
+  (under the table and in "For developers"), and `/llms.txt` lists it.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
   or a click outside closes it). Pass `zoom={false}` where a preview is
