@@ -22,7 +22,7 @@ sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
-the app with `?ref=`), `robots.ts`, `sitemap.ts`,
+the app with `?ref=`, to `/new?example=` for an example), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
 `api/webhooks/content`.
@@ -69,11 +69,11 @@ navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
 Header links (`LINKS` in `site-header.tsx`): How it works, Features,
-Components, AI agents, Pricing. Below `lg` only Pricing stays on the row and
+Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
 the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
 outside or a link closes it). The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
-(`'components'`, `'agents'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
@@ -224,6 +224,77 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   settings or `LOOK_SETTINGS`, every choice a real option, every theme
   through `contrastIssues` and `pageBackgroundIssues`. The catalog is about
   23 KB gzipped without ui.
+- Pages hand the browser `exampleCard(example)` (`cards.ts`): plain data
+  with the theme already a `SiteTheme` and the names worked out, so no
+  page ships the catalog. `src/components/examples/`: `ExampleDrawn` (the
+  sections in the theme, browser only), `ExamplePage` (a phone or desktop
+  frame with a switch, scrolling on its own) and `ExampleCard` (a 390px
+  page scaled into a phone shape, drawn only once near the screen, `inert`
+  and `aria-hidden` so its links aren't reachable; the name is the one link,
+  stretched over the card). A block's own `<a>` inside a link card would be
+  a link in a link, so never wrap a drawn page in `<a>`.
+- The home page's `#examples` (after `#how`) is `HomeExamplesLazy`: browser
+  only, with the catalog in its own chunk, so the home page's server work
+  and HTML don't grow. `mixedExamples(2)` picks, per category, the example
+  whose theme then layout the row has shown least (19 themes in 20 cards,
+  no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
+  covers it.
+- `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
+  `ExamplesBrowser`, reads the filters from the address
+  (`?category=&goal=&style=&q=`) with `useSearchParams`, so it sits in
+  `<Suspense>` and isn't in the HTML; pill clicks push (Back undoes them),
+  typing replaces after a pause. The page's own HTML lists every example
+  as a link, by category, for search engines and AI tools. Search covers
+  name, tagline, category, layout, theme and section names
+  (`exampleCard().sections`).
+- `/examples/[category]` is built for the 10 categories only
+  (`dynamicParams = false`, so anything else is 404). Its words and
+  structured data (CollectionPage with an ItemList of its 20, and a
+  BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
+  `src/lib/examples/seo.ts`; the layouts section lists each layout the
+  category uses with its `why`.
+- `/examples/[category]/[slug]` (200 pages, static) shows the example in
+  `ExamplePage`, then how it's designed (layout and why, theme with
+  swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
+  linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
+  Its header has no Get started (`getStarted={false}`): the page's one is
+  in "Make a page like this", beside **Copy prompt for your AI agent**
+  (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
+  own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
+  and backgrounds plain, glow, fade, gradient, dots, grid; then one
+  `add_section` per section with `sendable()` settings). Its Get started
+  is `<GetStarted example="<category>/<slug>">`, a link to
+  `/dashboard?example=…`, and `dashboard/route.ts` sends a well-formed
+  `example` on to the app's `/new?example=` (Levuche/app#171), which opens
+  a new page with the example's sections, empty, and its theme; anything
+  else in `example` is dropped. Signing in through Buildbase comes back to
+  that same `/dashboard?example=…`.
+- Found by: share images `public/og/examples.png` and
+  `examples-<category>.png` (in `scripts/share-images/make.py`; an example
+  page uses its category's), the sitemap (`/examples`, 10 categories, 200
+  examples), `/llms.txt` (`examplesLlms` appended after the sections),
+  `/examples.json` (`examplesCatalog`: categories, layouts, themes with
+  their `set_design` call, and every example's design and sections), the
+  header's Examples link (`current="examples"`) and the footer.
+- A server page can't hand a client component a function, an icon
+  included (`icon={SparklesIcon}` to `CopyText` failed the build with
+  "Functions cannot be passed directly to Client Components"). Wrap it in a
+  small client component instead, as `copy-prompt.tsx` does.
+- To add a theme: a new entry in `THEMES` (`themes.ts`) with all its
+  colours through `colors()`, then name its id in a category's `themes`;
+  run the bundled check (contrast and background must pass). To add a
+  category: a `CategoryContent` in `content-a.ts` or `content-b.ts` (20
+  brands, its pools, pictures named `<id>-1..4`), its id in `CategoryId`
+  and `CATEGORIES`, its palette and draw function in
+  `scripts/example-pictures/make.py`, and its share image line in
+  `scripts/share-images/make.py`; run both scripts. Pages, sitemap,
+  `/examples.json` and llms.txt follow by themselves.
+- Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
+  category, example page and prompt, JSON and llms.txt, header link, axe on
+  each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
+  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too.
+  Card test ids start `example-`, never `gallery-` (the gallery e2e counts
+  those).
 
 ## Contact form
 

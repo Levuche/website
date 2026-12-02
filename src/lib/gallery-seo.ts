@@ -73,7 +73,7 @@ export const galleryKeywords = [
   'Levuche',
 ];
 
-const PUBLISHER = {
+export const PUBLISHER = {
   '@type': 'Organization',
   name: site.name,
   url: absoluteUrl('/'),
