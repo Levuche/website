@@ -10,6 +10,7 @@ import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
+import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
 import { Card } from '@/components/ui/card';
@@ -126,6 +127,19 @@ export default async function HomePage() {
           </Container>
         </Section>
       )}
+
+      <Section id="sections" className="pt-0">
+        <Container className="flex flex-col gap-4">
+          <SectionHeading>Build your page from ready sections</SectionHeading>
+          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
+            Your profile, links, bookings, videos, reviews and more. Each one
+            takes your look and colour, and you can change or copy any of them.
+          </p>
+          <div className="mt-6">
+            <HomeShowcaseLazy />
+          </div>
+        </Container>
+      </Section>
 
       {testimonials.length > 0 && (
         <Section id="creators" className="pt-0">

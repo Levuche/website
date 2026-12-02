@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ComponentStudio } from '@/components/gallery/component-studio';
+import { SectionGuide } from '@/components/gallery/section-guide';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { GALLERY, galleryEntry, galleryInfo } from '@/lib/gallery';
@@ -33,7 +34,8 @@ export async function generateMetadata({
 }
 
 /**
- * A section's page: a version to change and copy, and the section with
+ * A section's page: what it's for, a version to change and copy or hand
+ * to an AI agent, its settings, and the section with
  * each value of each setting, in every look and colour. Opened from a copied
  * link, it shows that link's settings.
  */
@@ -46,7 +48,7 @@ export default async function ComponentPage({
   const entry = galleryEntry(id);
   if (!entry) notFound();
   return (
-    <SiteShell>
+    <SiteShell current="components">
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <Link
@@ -61,9 +63,11 @@ export default async function ComponentPage({
           </p>
           <p className="text-lv-text-2 text-body m-0">
             Change it below, then choose <strong>Copy link</strong> and paste it
-            into <strong>Paste a link</strong> in the Levuche editor.
+            into <strong>Paste a link</strong> in the Levuche editor, or copy a
+            prompt for your AI agent.
           </p>
         </div>
+        <SectionGuide id={id} />
         <ComponentStudio id={id} />
       </Container>
     </SiteShell>

@@ -159,3 +159,88 @@ test('the agents guide gives the server address and each app’s steps', async (
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
 });
+
+test('search and goals narrow the sections, and say how many fit', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  const search = page.getByRole('searchbox', { name: 'Search sections' });
+  // "/" from anywhere on the page goes to the search.
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+  await search.fill('youtube');
+  await expect(page.getByTestId('gallery-youtube-video')).toBeVisible();
+  await expect(page.getByTestId('gallery-faq-list')).toHaveCount(0);
+  await expect(page.getByTestId('section-count')).toHaveText(
+    /\d+ sections? fits?\./
+  );
+  // Nothing fits: say so and offer a way back.
+  await search.fill('zzzz nothing');
+  await expect(
+    page.getByRole('heading', { name: /No section fits/ })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await expect(search).toHaveValue('');
+  // A goal shows the sections that help with it.
+  const sell = page.getByRole('button', { name: /^Sell and get booked/ });
+  await sell.click();
+  await expect(sell).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('gallery-booking-card')).toBeVisible();
+  await expect(page.getByTestId('gallery-spacer')).toHaveCount(0);
+});
+
+test('a section’s page says what it’s for and hands it to an AI agent', async ({
+  page,
+}) => {
+  await page.goto('/components/link-list');
+  await expect(
+    page.getByRole('heading', { name: 'What it’s for' })
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Good for' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Copy prompt: / })
+  ).toBeVisible();
+  const claude = page.getByRole('link', { name: /Open in Claude/ });
+  await expect(claude).toHaveAttribute(
+    'href',
+    /^https:\/\/claude\.ai\/new\?q=/
+  );
+  await expect(page.getByRole('table', { name: 'Its settings' })).toBeVisible();
+  const call = JSON.parse(
+    (await page
+      .getByRole('region', { name: /^The add_section call/ })
+      .textContent())!
+  );
+  expect(call.tool).toBe('add_section');
+  expect(call.arguments.type).toBe('link-list');
+});
+
+test('the catalog for agents lists every section with its schema', async ({
+  request,
+}) => {
+  const response = await request.get('/components.json');
+  expect(response.status()).toBe(200);
+  const catalog = await response.json();
+  const types = new Set<string>(
+    catalog.sections.map((section: { type: string }) => section.type)
+  );
+  expect(types.size).toBeGreaterThanOrEqual(30);
+  for (const section of catalog.sections) {
+    // Every section has its guide, and its example fits its schema.
+    expect(section.goals.length, section.type).toBeGreaterThan(0);
+    expect(section.tip, section.type).not.toBe('');
+    expect(section.schema.type).toBe('object');
+    for (const name of Object.keys(section.example))
+      expect(
+        section.schema.properties,
+        `${section.type}.${name}`
+      ).toHaveProperty(name);
+    for (const other of section.related)
+      expect(types.has(other), `${section.type} → ${other}`).toBe(true);
+  }
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  const text = await llms.text();
+  expect(text).toMatch(/^# Levuche/);
+  expect(text).toContain('/components.json');
+});
