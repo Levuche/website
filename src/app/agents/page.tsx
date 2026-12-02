@@ -295,6 +295,13 @@ export default function AgentsPage() {
               </tbody>
             </table>
           </div>
+          <p className={p}>
+            See{' '}
+            <Link href="/agents/tools" className="text-lv-link font-semibold">
+              every tool, with its arguments and an example call
+            </Link>
+            .
+          </p>
         </Part>
 
         <Part id="safe" title="You stay in charge">
@@ -358,6 +365,14 @@ export default function AgentsPage() {
                 /llms.txt
               </a>{' '}
               is a short map of this site for AI agents.
+            </li>
+            <li>
+              <strong>Tools:</strong>{' '}
+              <Link href="/agents/tools" className="text-lv-link font-semibold">
+                What AI agents can do
+              </Link>{' '}
+              lists every tool from the server itself, with its arguments as
+              JSON Schema and an example call.
             </li>
             <li>
               <strong>Checks:</strong> a setting a section doesn’t have, or a
