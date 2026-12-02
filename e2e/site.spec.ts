@@ -28,7 +28,7 @@ test.describe('home page', () => {
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(
-      page.getByRole('figure', { name: 'Example creator site on Levuche' })
+      page.getByRole('region', { name: 'Example pages made with Levuche' })
     ).toBeVisible();
     // Every "Get started" opens sign-up and lands in the dashboard. Levuche
     // is live, so there's no beta link or form.
@@ -46,7 +46,7 @@ test.describe('home page', () => {
         .getByRole('link', { name: 'Get started' })
     ).toHaveCount(0);
     await expect(getStarted).toHaveCount(2);
-    // Only one h1: the creator name in the phone preview is not a heading.
+    // Only one h1: the creator names in the hero's phones are not headings.
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
 
