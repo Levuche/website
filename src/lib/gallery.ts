@@ -17,22 +17,17 @@ import {
  * anyone's real page; pictures never go into a copied link.
  */
 
-export type GalleryGroup =
-  | 'profile'
-  | 'links'
-  | 'offers'
-  | 'media'
-  | 'words'
-  | 'contact';
-
-export const GALLERY_GROUPS: { id: GalleryGroup; title: string }[] = [
+export const GALLERY_GROUPS = [
   { id: 'profile', title: 'Profile' },
   { id: 'links', title: 'Links' },
   { id: 'offers', title: 'Offers and bookings' },
   { id: 'media', title: 'Pictures, video and music' },
   { id: 'words', title: 'Words and trust' },
   { id: 'contact', title: 'Contact and places' },
-];
+] as const;
+
+/** A kind of section, as the gallery groups them. */
+export type GalleryGroup = (typeof GALLERY_GROUPS)[number]['id'];
 
 export type GalleryEntry = {
   /** The block's id in @levuche/ui, as in a component link. */
