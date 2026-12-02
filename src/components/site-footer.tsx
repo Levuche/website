@@ -35,6 +35,9 @@ export function SiteFooter() {
           <Link href="/components" className="text-lv-link">
             Components
           </Link>
+          <Link href="/examples" className="text-lv-link">
+            Examples
+          </Link>
           <Link href="/agents" className="text-lv-link">
             AI agents
           </Link>
