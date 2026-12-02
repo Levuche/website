@@ -263,6 +263,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the
   header's Examples link (`current="examples"`) and the footer.
+- A server page can't hand a client component a function, an icon
+  included (`icon={SparklesIcon}` to `CopyText` failed the build with
+  "Functions cannot be passed directly to Client Components"). Wrap it in a
+  small client component instead, as `copy-prompt.tsx` does.
 
 ## Contact form
 
