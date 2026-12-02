@@ -99,3 +99,32 @@ test('the gallery filters example pages and keeps the filters in the address', a
   await grid.getByRole('button', { name: /^Show more/ }).click();
   await expect(cards).toHaveCount(48);
 });
+
+test('each category has its page with its 20 examples', async ({ page }) => {
+  const response = await page.goto('/examples/music');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: /^Link in bio pages for/ })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')
+  ).toHaveAttribute('href', '/examples');
+  const cards = page.locator('[data-example-card]');
+  await expect(cards).toHaveCount(20);
+  await expect(cards.first().getByRole('link')).toHaveAttribute(
+    'href',
+    /^\/examples\/music\/[a-z0-9-]+$/
+  );
+  // Its structured data lists the same 20.
+  const data = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents();
+  const list = data
+    .map((text) => JSON.parse(text))
+    .flatMap((item) => item['@graph'] ?? [item])
+    .find((item) => item['@type'] === 'CollectionPage');
+  expect(list.mainEntity.numberOfItems).toBe(20);
+
+  const unknown = await page.goto('/examples/not-a-category');
+  expect(unknown?.status()).toBe(404);
+});

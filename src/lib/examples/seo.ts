@@ -1,6 +1,7 @@
 import { PUBLISHER } from '@/lib/gallery-seo';
 import { absoluteUrl, site } from '@/lib/site';
-import { CATEGORIES, EXAMPLES } from './index';
+import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from './index';
+import type { CategoryContent } from './types';
 
 /*
  * What search engines and AI tools read about the example pages: the
@@ -53,6 +54,66 @@ export function examplesJsonLd() {
             position: 2,
             name: 'Example pages',
             item: absoluteUrl('/examples'),
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** A category's page title and description. */
+export function categoryMeta(category: CategoryContent) {
+  const count = examplesIn(category.id).length;
+  return {
+    title: `${category.title} link in bio examples`,
+    heading: `Link in bio pages for ${category.people}`,
+    description: `${count} example pages for ${category.people}. ${category.summary} See the layout, theme and sections of each, then build yours with Levuche.`,
+  };
+}
+
+/** A category's page: breadcrumbs and the list of its examples. */
+export function categoryJsonLd(category: CategoryContent) {
+  const meta = categoryMeta(category);
+  const url = absoluteUrl(`/examples/${category.id}`);
+  const examples = examplesIn(category.id);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': url,
+        url,
+        name: meta.heading,
+        description: meta.description,
+        image: absoluteUrl(`/og/examples-${category.id}.png`),
+        inLanguage: 'en',
+        isPartOf: { '@id': absoluteUrl('/examples') },
+        publisher: PUBLISHER,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: examples.length,
+          itemListElement: examples.map((example, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: example.name,
+            url: absoluteUrl(examplePath(example)),
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Example pages',
+            item: absoluteUrl('/examples'),
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: category.title,
+            item: url,
           },
         ],
       },

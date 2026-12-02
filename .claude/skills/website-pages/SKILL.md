@@ -238,6 +238,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   as a link, by category, for search engines and AI tools. Search covers
   name, tagline, category, layout, theme and section names
   (`exampleCard().sections`).
+- `/examples/[category]` is built for the 10 categories only
+  (`dynamicParams = false`, so anything else is 404). Its words and
+  structured data (CollectionPage with an ItemList of its 20, and a
+  BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
+  `src/lib/examples/seo.ts`; the layouts section lists each layout the
+  category uses with its `why`.
 
 ## Contact form
 
