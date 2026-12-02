@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function ComponentsPage() {
   return (
-    <SiteShell>
+    <SiteShell current="components">
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <h1 className="text-title m-0">Every section for your page</h1>
