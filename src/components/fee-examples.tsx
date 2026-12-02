@@ -1,0 +1,98 @@
+import {
+  FEE_COLUMNS,
+  formatMinor,
+  splitForExample,
+  type FeeSchedule,
+} from '@/lib/fees';
+
+/**
+ * The worked-example table on /fees: one row per example price from the
+ * fee schedule (src/lib/fees.ts). No number is written here. Each row
+ * carries its figures in minor units as data attributes, which
+ * e2e/fees.spec.ts compares with kit's `feeSplit`.
+ */
+export function FeeExamples({ schedule }: { schedule: FeeSchedule | null }) {
+  return (
+    <section
+      aria-labelledby="examples"
+      data-fee-examples
+      className="flex flex-col gap-3"
+    >
+      <h2 id="examples" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
+        Worked examples
+      </h2>
+      {schedule ? (
+        // Focusable, so a keyboard can scroll it on a narrow screen.
+        <div
+          role="region"
+          aria-labelledby="examples"
+          tabIndex={0}
+          className="border-lv-border rounded-card overflow-x-auto border"
+        >
+          <table className="text-body w-full border-collapse tabular-nums">
+            <caption className="sr-only">
+              What the buyer pays, Levuche’s fee, Stripe’s card fee and what you
+              get, for example prices
+            </caption>
+            <thead>
+              <tr className="bg-lv-surface-2">
+                {FEE_COLUMNS.map((label) => (
+                  <th
+                    key={label}
+                    scope="col"
+                    className="text-ui px-4 py-3 text-right font-semibold first:text-left"
+                  >
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {schedule.examples.map((amount) => {
+                const row = splitForExample(amount, schedule);
+                const cells = [
+                  row.buyerPays,
+                  row.levucheFee,
+                  row.stripeFee,
+                  row.youGet,
+                ];
+                return (
+                  <tr
+                    key={amount}
+                    data-fee-row
+                    data-currency={schedule.currency.toUpperCase()}
+                    data-amount={row.buyerPays}
+                    data-fee={row.levucheFee}
+                    data-stripe={row.stripeFee}
+                    data-net={row.youGet}
+                    className="border-lv-border border-t"
+                  >
+                    {cells.map((value, i) =>
+                      i === 0 ? (
+                        <th
+                          key={i}
+                          scope="row"
+                          className="px-4 py-3 text-left font-semibold"
+                        >
+                          {formatMinor(value, schedule.currency)}
+                        </th>
+                      ) : (
+                        <td key={i} className="px-4 py-3 text-right">
+                          {formatMinor(value, schedule.currency)}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p role="note" className="text-lv-text-2 text-body m-0">
+          The worked examples can’t be shown right now. Try again in a minute.
+        </p>
+      )}
+    </section>
+  );
+}

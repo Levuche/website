@@ -233,13 +233,44 @@ the top of the blog or docs would be hidden by the search page, so don't
 use that slug.
 
 Legal pages are docs in a Docs folder with the slug `legal`, one published
-page each, with these slugs: `terms`, `privacy`, `cookies`, `pack-terms`,
-`refunds`, `fees`, `creator-rules`, `copyright`, `security`,
-`subprocessors`, `accessibility`. Each shows at `/<slug>` (for example `legal/fees` is
-`/fees`), and the `legal` folder is left out of `/docs` and the sitemap's
-docs. Until a page is published, its page says the text is still being
-written and gives the contact address. The page shows the doc's last update
-date.
+page each, with these slugs: `terms`, `privacy`, `cookies`, `seller-terms`,
+`fees`, `creator-rules`, `buying-from-a-creator`, `refunds`, `copyright`,
+`security`, `subprocessors`, `accessibility`. Each shows at `/<slug>` (for
+example `legal/fees` is `/fees`), and the `legal` folder is left out of
+`/docs` and the sitemap's docs. Until a page is published, its page says the
+text is still being written and gives the contact address. `/pack-terms`
+redirects to `/buying-from-a-creator` (the creator is the seller, so the old
+`pack-terms` doc is no longer shown).
+
+Every legal doc starts with its version and effective date, in a front
+matter block at the very top of its Markdown, which the page takes off and
+shows as its version line ("Version 1.0, effective December 15, 2026"):
+
+```markdown
+---
+version: 1.0
+effective: 2026-12-15
+---
+
+The text of the page...
+```
+
+A doc without the block shows "Last updated" instead, and the e2e check
+below fails on it. **Any change to a legal text needs a new version**: each
+page carries the SHA-256 of its text (without the block) as
+`data-legal-hash`, and `e2e/legal-versions.spec.ts` checks every shown
+(slug, version) against `content/legal-versions.json`. After publishing a
+new version, add its row (slug, version, the hash the page shows or the
+failing test prints); never change the hash of a row already there.
+
+- `seller-terms`: one `## <Name>` section per kind of product a creator
+  sells; its heading's slug is the anchor the app links to
+  (`## Downloads` is `/seller-terms#downloads`, and comes first). The
+  anchors are listed in `SELLER_TERMS_ANCHORS` (`src/lib/legal.ts`).
+- `fees`: the fee rule in words. The worked-example table under it is not
+  in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
+  the one fee rule in Buildbase (Billing, Selling, Money), read through the
+  app. No fee number is ever written in code or in this repository.
 
 Content blocks (rich content) are for copy the other types don't cover and
 that changes often or is shaped per page, such as changelog entries. Use

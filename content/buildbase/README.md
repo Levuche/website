@@ -21,4 +21,7 @@ Words in [square brackets] are still placeholders from the design boards
 - `forms/contact.json`: the fields of the Contact form.
 
 The legal pages (docs at `legal/<slug>` in Content, Docs) have no seed text on purpose: their text
-must be written and reviewed first.
+must be written and reviewed first. The e2e tests use placeholders in
+`e2e/stand-in/` instead (docs/TESTING.md). `legal-versions.json` here is
+not seed content: it lists each legal text's hash per version
+(docs/BUILDBASE.md).

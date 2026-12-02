@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArticleHtml } from '@/components/article-html';
+import { FeeExamples } from '@/components/fee-examples';
 import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
-import { getLegalPage } from '@/lib/legal';
+import { getFeeSchedule } from '@/lib/fees';
+import { getLegalPage, legalAnchors } from '@/lib/legal';
+import { legalTextHash, readLegalDoc } from '@/lib/legal-doc';
 import { renderMarkdown } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/metadata';
 import { site } from '@/lib/site';
@@ -42,14 +45,33 @@ function formatDate(value: unknown): string | null {
  * One legal or trust page. Its text is the published Buildbase doc
  * `legal/<slug>` (Content, Docs, Markdown). Until that doc is published the
  * page says the text is being written and gives the contact address.
+ *
+ * The version line (version and effective date) comes from the doc's front
+ * matter (src/lib/legal-doc.ts). The body carries the SHA-256 of its text,
+ * which e2e/legal-versions.spec.ts checks against content/legal-versions.json.
+ * /fees adds the worked examples from the fee schedule (src/lib/fees.ts).
  */
 export default async function LegalPage({ params }: Props) {
   const page = getLegalPage((await params).slug);
   if (!page) notFound();
 
-  const entry = await getLegalDoc(page.slug);
-  const body = entry ? renderMarkdown(entry.content) : null;
+  const [entry, schedule] = await Promise.all([
+    getLegalDoc(page.slug),
+    page.slug === 'fees' ? getFeeSchedule() : Promise.resolve(null),
+  ]);
+  const doc = entry ? readLegalDoc(entry.content) : null;
+  const body = doc
+    ? renderMarkdown(doc.body, { bareIds: legalAnchors(page.slug) })
+    : null;
+  const hash = doc && body?.html ? await legalTextHash(doc.body) : null;
+  const version = doc?.version ?? null;
+  const effective = formatDate(version?.effective);
   const updated = formatDate(entry?.updatedAt);
+  if (body?.html && !version) {
+    console.warn(
+      `Legal page ${page.slug}: its doc has no version and effective date (front matter).`
+    );
+  }
 
   const address = contactForLegalPage(page.slug);
 
@@ -59,7 +81,15 @@ export default async function LegalPage({ params }: Props) {
         {page.group} / {page.title}
       </p>
       <h1 className="text-h1 m-0">{entry?.title || page.title}</h1>
-      {updated ? (
+      {version && effective ? (
+        <p
+          data-legal-version={version.version}
+          data-legal-effective={version.effective}
+          className="text-lv-text-2 text-small m-0"
+        >
+          Version {version.version}, effective {effective}
+        </p>
+      ) : updated ? (
         <p className="text-lv-text-2 text-small m-0">Last updated {updated}</p>
       ) : null}
       <p className="text-lv-text-2 text-body m-0">
@@ -71,7 +101,9 @@ export default async function LegalPage({ params }: Props) {
       </p>
 
       {body?.html ? (
-        <ArticleHtml html={body.html} />
+        <div data-legal-body data-legal-hash={hash ?? undefined}>
+          <ArticleHtml html={body.html} />
+        </div>
       ) : (
         <p
           role="note"
@@ -84,6 +116,10 @@ export default async function LegalPage({ params }: Props) {
           with any question about it.
         </p>
       )}
+
+      {page.slug === 'fees' && body?.html ? (
+        <FeeExamples schedule={schedule} />
+      ) : null}
 
       <h2 id="contact" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
         Contact

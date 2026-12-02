@@ -48,8 +48,11 @@ export function SiteFooter() {
           <Link href="/privacy" className="text-lv-link">
             Privacy
           </Link>
-          <Link href="/pack-terms" className="text-lv-link">
-            Pack terms
+          <Link href="/seller-terms" className="text-lv-link">
+            Seller terms
+          </Link>
+          <Link href="/buying-from-a-creator" className="text-lv-link">
+            Buying from a creator
           </Link>
           <Link href="/security" className="text-lv-link">
             Security

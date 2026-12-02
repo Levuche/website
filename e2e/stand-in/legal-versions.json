@@ -1,0 +1,25 @@
+{
+  "_placeholder": "Hashes of the PLACEHOLDER docs in e2e/stand-in/legal/, for the end-to-end tests only. The real list is content/legal-versions.json.",
+  "versions": [
+    {
+      "slug": "seller-terms",
+      "version": "0.0-placeholder",
+      "sha256": "cee2694fb8f683dd3d36621c1bad85a2c85ae5823467f766610688edebde6cf0"
+    },
+    {
+      "slug": "fees",
+      "version": "0.0-placeholder",
+      "sha256": "6805462997669833241fcaedf4e2d5be5c9aa7482a904219602521dca02dc090"
+    },
+    {
+      "slug": "creator-rules",
+      "version": "0.0-placeholder",
+      "sha256": "596b2542855eab4cdb5fe03ccd6bf0d016f3006702caf3fc10907cebb79ffd23"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "0.0-placeholder",
+      "sha256": "76865713339d7b597f7923c71c4a1c3eeefd4659b73cb73fdced184fc1e140f1"
+    }
+  ]
+}

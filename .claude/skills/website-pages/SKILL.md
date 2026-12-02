@@ -96,14 +96,14 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`
 (content-reader role). Slugs are the contract:
 
-| Where                      | Type                | Slug                                                                                                                 |
-| -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Home "Live in three steps" | Collection          | `home-steps`                                                                                                         |
-| Home features              | Collection          | `home-features`                                                                                                      |
-| Home testimonials          | Testimonials        | all published                                                                                                        |
-| Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                            |
-| Blog, docs                 | Blogs, Docs         | folder tree                                                                                                          |
-| Legal pages at `/<slug>`   | Docs folder `legal` | terms, privacy, cookies, pack-terms, refunds, fees, creator-rules, copyright, security, subprocessors, accessibility |
+| Where                      | Type                | Slug                                                                                                                                          |
+| -------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home "Live in three steps" | Collection          | `home-steps`                                                                                                                                  |
+| Home features              | Collection          | `home-features`                                                                                                                               |
+| Home testimonials          | Testimonials        | all published                                                                                                                                 |
+| Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                                                     |
+| Blog, docs                 | Blogs, Docs         | folder tree                                                                                                                                   |
+| Legal pages at `/<slug>`   | Docs folder `legal` | terms, privacy, cookies, seller-terms, fees, creator-rules, buying-from-a-creator, refunds, copyright, security, subprocessors, accessibility |
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
@@ -112,6 +112,41 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   about a minute.
 - Failures log a warning and leave the section out; never crash a page.
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+
+## Legal pages, versions and fees (website#139)
+
+- Every legal doc starts with a front matter block (`version:` and
+  `effective: YYYY-MM-DD`), read by `src/lib/legal-doc.ts` and shown as the
+  version line. No block: "Last updated" shows, and the e2e check fails once
+  that slug has a row in `content/legal-versions.json`.
+- Any change to a legal text needs a new version. The body carries
+  `data-legal-hash` (SHA-256 of the doc's Markdown without the block, line
+  ends `\n`, trimmed); `e2e/legal-versions.spec.ts` checks each shown
+  (slug, version) against `content/legal-versions.json`. Add a row per new
+  version; never change a listed row's hash. Against real content (the
+  preview run) a page is checked only once its slug is listed, so the
+  existing docs opt in one by one and an empty list never turns previews
+  red; the placeholders check every page. The app's consent records use the
+  same version.
+- `seller-terms` has one `## <Name>` section per selling type; ids in
+  `SELLER_TERMS_ANCHORS` (`src/lib/legal.ts`) lose the `md-` prefix content
+  ids get (`renderMarkdown(..., { bareIds })`), so `/seller-terms#downloads`
+  works. Downloads first; add a type there with its section.
+- `/fees` adds a worked-example table (`FeeExamples`) under the doc, from
+  the fee schedule (`src/lib/fees.ts`): read from the app at
+  `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
+  examples can't be shown when it can't read it. No fee number in code.
+  Until Levuche/kit#20 ships `feeSplit`, `splitForExample` stands in
+  (TODO there and in `e2e/fees.spec.ts`).
+- `pack-terms` is retired: `/pack-terms` redirects (308) to
+  `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
+  people buy from Levuche (the page add-on, section packs). Never "pack" for a
+  creator's product.
+- e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
+  `getLegalDoc` and the fee schedule read the placeholders in
+  `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
+  their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
+  them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
   new tab.

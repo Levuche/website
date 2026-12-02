@@ -126,6 +126,18 @@ const nextConfig: NextConfig = {
   // Both packages ship TypeScript source (github.com/Levuche/ui and
   // github.com/Levuche/kit).
   transpilePackages: ['@levuche/ui', '@levuche/kit'],
+  // Legal pages that were replaced keep their old address working. The
+  // `pack-terms` doc read as if Levuche set the terms of creators' sales;
+  // the creator is the seller, so buyers now read Buying from a creator.
+  async redirects() {
+    return [
+      {
+        source: '/pack-terms',
+        destination: '/buying-from-a-creator',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
