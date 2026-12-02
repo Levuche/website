@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { expectNoA11yViolations } from './a11y';
 
 /*
  * The example pages: made-up creator pages built from the editor's
@@ -156,6 +157,11 @@ test('an example has its own page that says how it is made', async ({
   await expect(design.getByText('Theme:')).toBeVisible();
   // One Get started on the page, and the prompt names the tools to use.
   await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(1);
+  // It opens the app's new page with this example's sections and theme.
+  await expect(page.getByRole('link', { name: 'Get started' })).toHaveAttribute(
+    'href',
+    '/dashboard?example=music%2Fsitar-and-sub'
+  );
   await page
     .getByRole('button', { name: /^Copy prompt for your AI agent/ })
     .click();
@@ -212,4 +218,24 @@ test('the header links to the examples and marks them when open', async ({
     .getByRole('link', { name: 'Examples' });
   await expect(link).toHaveAttribute('href', '/examples');
   await expect(link).toHaveAttribute('aria-current', 'page');
+});
+
+test('the example pages pass the accessibility checks', async ({ page }) => {
+  for (const path of [
+    '/examples',
+    '/examples/beauty',
+    '/examples/local/corner-crumb-bakery',
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    // Check the drawn pages too, not only the words around them.
+    await expect(page.locator('[data-example-block]').first()).toBeAttached();
+    await expectNoA11yViolations(page);
+  }
+  await page.goto('/');
+  await page.locator('#examples').scrollIntoViewIfNeeded();
+  await expect(
+    page.locator('#examples [data-example-block]').first()
+  ).toBeAttached();
+  await expectNoA11yViolations(page, '#examples');
 });

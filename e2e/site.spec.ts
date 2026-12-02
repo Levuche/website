@@ -111,6 +111,29 @@ test('/dashboard passes an affiliate code on to the app', async ({
   );
 });
 
+test('/dashboard opens a new page from an example in the app', async ({
+  request,
+}) => {
+  const response = await request.get(
+    '/dashboard?example=music%2Fsitar-and-sub&ref=MAYA_1',
+    { maxRedirects: 0 }
+  );
+  expect(response.status()).toBe(307);
+  const target = new URL(response.headers()['location']);
+  expect(target.hostname).toMatch(/^app(-dev)?\.levuche\.com$/);
+  expect(target.pathname).toBe('/new');
+  expect(target.searchParams.get('example')).toBe('music/sitar-and-sub');
+  expect(target.searchParams.get('ref')).toBe('MAYA_1');
+
+  // Anything that is not an example's address is dropped.
+  const dropped = await request.get('/dashboard?example=%3Cx%3E', {
+    maxRedirects: 0,
+  });
+  expect(dropped.headers()['location']).toMatch(
+    /^https:\/\/app(-dev)?\.levuche\.com\/?$/
+  );
+});
+
 test('signing out clears a cookie for this host only off levuche.com', async ({
   request,
   baseURL,

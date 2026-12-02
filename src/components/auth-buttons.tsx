@@ -131,6 +131,8 @@ type GetStartedProps = {
   size?: 'default' | 'lg';
   variant?: 'default' | 'accent' | 'outline';
   label?: ReactNode;
+  /** An example's `<category>/<slug>`: the new page starts from it. */
+  example?: string;
 };
 
 /**
@@ -144,9 +146,14 @@ export function GetStarted({
   size = 'default',
   variant = 'default',
   label = 'Get started',
+  example,
 }: GetStartedProps) {
   const classes = cn(buttonVariants({ size, variant }), className);
-  const href = useReferralHref(DASHBOARD_PATH);
+  const href = useReferralHref(
+    example
+      ? `${DASHBOARD_PATH}?${new URLSearchParams({ example })}`
+      : DASHBOARD_PATH
+  );
   if (!isAuthConfigured) {
     return (
       <Link
