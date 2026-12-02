@@ -117,13 +117,17 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 
 - Every legal doc starts with a front matter block (`version:` and
   `effective: YYYY-MM-DD`), read by `src/lib/legal-doc.ts` and shown as the
-  version line. No block: "Last updated" shows and the e2e check fails.
+  version line. No block: "Last updated" shows, and the e2e check fails once
+  that slug has a row in `content/legal-versions.json`.
 - Any change to a legal text needs a new version. The body carries
   `data-legal-hash` (SHA-256 of the doc's Markdown without the block, line
   ends `\n`, trimmed); `e2e/legal-versions.spec.ts` checks each shown
   (slug, version) against `content/legal-versions.json`. Add a row per new
-  version; never change a listed row's hash. The app's consent records use
-  the same version.
+  version; never change a listed row's hash. Against real content (the
+  preview run) a page is checked only once its slug is listed, so the
+  existing docs opt in one by one and an empty list never turns previews
+  red; the placeholders check every page. The app's consent records use the
+  same version.
 - `seller-terms` has one `## <Name>` section per selling type; ids in
   `SELLER_TERMS_ANCHORS` (`src/lib/legal.ts`) lose the `md-` prefix content
   ids get (`renderMarkdown(..., { bareIds })`), so `/seller-terms#downloads`

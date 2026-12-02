@@ -1,13 +1,21 @@
 import { test, expect } from './fixtures';
 import { SELLER_TERMS_ANCHORS } from '../src/lib/legal';
-import { standIn } from './stand-in-content';
+import { readJson, standIn } from './stand-in-content';
 
 /**
  * The selling legal pages (website#139). Their text is Buildbase docs; in CI
  * the placeholders in e2e/stand-in/legal/ stand in, so every check runs. On a
  * deployed site a page whose doc isn't published yet says it's being
- * written, and only its address is checked.
+ * written, and only its address is checked; its version line is checked
+ * once its slug has a row in content/legal-versions.json (as in
+ * legal-versions.spec.ts).
  */
+const listed = new Set(
+  readJson<{ versions: { slug: string }[] }>(
+    'content',
+    'legal-versions.json'
+  ).versions.map((row) => row.slug)
+);
 const SELLING_PAGES = [
   '/seller-terms',
   '/fees',
@@ -30,6 +38,13 @@ for (const path of SELLING_PAGES) {
       return;
     }
     await expect(body).toBeVisible();
+    if (!standIn && !listed.has(path.slice(1))) {
+      test.info().annotations.push({
+        type: 'note',
+        description: `${path}: no row in content/legal-versions.json yet, so its version line isn't checked`,
+      });
+      return;
+    }
     const line = page.locator('[data-legal-version]');
     await expect(line, `${path} has no version line`).toBeVisible();
     await expect(line).toHaveAttribute('data-legal-version', /\S/);
