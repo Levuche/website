@@ -244,6 +244,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
   category uses with its `why`.
+- `/examples/[category]/[slug]` (200 pages, static) shows the example in
+  `ExamplePage`, then how it's designed (layout and why, theme with
+  swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
+  linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
+  Its header has no Get started (`getStarted={false}`): the page's one is
+  in "Make a page like this", beside **Copy prompt for your AI agent**
+  (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
+  own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
+  and backgrounds plain, glow, fade, gradient, dots, grid; then one
+  `add_section` per section with `sendable()` settings). The app can't yet
+  start a page from an example (Levuche/app#171), so the page says to
+  start your own and add the sections.
 
 ## Contact form
 

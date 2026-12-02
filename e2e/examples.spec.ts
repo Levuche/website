@@ -128,3 +128,40 @@ test('each category has its page with its 20 examples', async ({ page }) => {
   const unknown = await page.goto('/examples/not-a-category');
   expect(unknown?.status()).toBe(404);
 });
+
+test('an example has its own page that says how it is made', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const response = await page.goto('/examples/music/sitar-and-sub');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sitar & Sub' })
+  ).toBeVisible();
+  // The preview draws the page, and switches to a desktop's width.
+  const preview = page.getByTestId('example-page');
+  await expect(preview.locator('[data-example-block]').first()).toBeAttached();
+  await preview.getByRole('button', { name: 'Desktop' }).click();
+  await expect(preview.locator('figure')).toHaveAttribute('data-width', 'wide');
+  // Each section links to its own page in the component gallery.
+  const design = page.locator('section[aria-labelledby="design"]');
+  await expect(
+    design.getByRole('link', { name: 'Profile' }).first()
+  ).toHaveAttribute('href', '/components/creator-header');
+  await expect(design.getByText('Theme:')).toBeVisible();
+  // One Get started on the page, and the prompt names the tools to use.
+  await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(1);
+  await page
+    .getByRole('button', { name: /^Copy prompt for your AI agent/ })
+    .click();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain('set_design');
+  expect(prompt).toContain('type "creator-header"');
+  await expect(
+    page.locator('section[aria-labelledby="more"] [data-example-card]')
+  ).toHaveCount(6);
+
+  const unknown = await page.goto('/examples/music/not-an-example');
+  expect(unknown?.status()).toBe(404);
+});
