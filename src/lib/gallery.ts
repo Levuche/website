@@ -539,10 +539,9 @@ export function variations(id: string): Variation[] {
         ? [{ name: field.name, label: field.label, look: false, options }]
         : [];
     });
+  const lookSettings: readonly SettingField[] = LOOK_SETTINGS;
   const look = LOOK_VARIATIONS.flatMap((name) => {
-    const field = LOOK_SETTINGS.find((setting) => setting.name === name) as
-      | SettingField
-      | undefined;
+    const field = lookSettings.find((setting) => setting.name === name);
     const options = field ? optionsOf(field) : null;
     return field && options
       ? [{ name, label: field.label, look: true, options }]
