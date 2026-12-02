@@ -6,8 +6,19 @@ import { appUrl } from '@/lib/site';
  * /dashboard sends people on to the Levuche app. Sign-in and "Get started"
  * come back here from Buildbase's hosted page, so a new sign-in or sign-up
  * lands in the dashboard, not on the marketing site. An affiliate code
- * (?ref=) goes along, so the app credits the same affiliate.
+ * (?ref=) goes along, so the app credits the same affiliate. An example's
+ * "Get started" adds ?example=<category>/<slug>, which opens the app's new
+ * page with that example's sections and theme (app #171); anything else in
+ * it is dropped, and the app ignores an example it doesn't know.
  */
+const EXAMPLE = /^[a-z]+\/[a-z0-9-]{1,80}$/;
+
 export function GET(request: NextRequest) {
-  return NextResponse.redirect(forwardReferral(request.nextUrl, appUrl), 307);
+  const to = new URL(appUrl);
+  const example = request.nextUrl.searchParams.get('example');
+  if (example && EXAMPLE.test(example)) {
+    to.pathname = '/new';
+    to.searchParams.set('example', example);
+  }
+  return NextResponse.redirect(forwardReferral(request.nextUrl, to), 307);
 }

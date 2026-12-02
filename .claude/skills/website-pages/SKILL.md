@@ -22,7 +22,7 @@ sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
-the app with `?ref=`), `robots.ts`, `sitemap.ts`,
+the app with `?ref=`, to `/new?example=` for an example), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
 `api/webhooks/content`.
@@ -262,9 +262,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
   own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
   and backgrounds plain, glow, fade, gradient, dots, grid; then one
-  `add_section` per section with `sendable()` settings). The app can't yet
-  start a page from an example (Levuche/app#171), so the page says to
-  start your own and add the sections.
+  `add_section` per section with `sendable()` settings). Its Get started
+  is `<GetStarted example="<category>/<slug>">`, a link to
+  `/dashboard?example=…`, and `dashboard/route.ts` sends a well-formed
+  `example` on to the app's `/new?example=` (Levuche/app#171), which opens
+  a new page with the example's sections, empty, and its theme; anything
+  else in `example` is dropped. Signing in through Buildbase comes back to
+  that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
   `examples-<category>.png` (in `scripts/share-images/make.py`; an example
   page uses its category's), the sitemap (`/examples`, 10 categories, 200
