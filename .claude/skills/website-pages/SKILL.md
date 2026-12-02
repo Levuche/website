@@ -221,6 +221,15 @@ showing the section itself: `node scripts/share-images/sections.mjs
 
 ## Pitfalls
 
+- Prerendered pages are served from the Worker's static assets by OpenNext's
+  read-only `staticAssetsIncrementalCache` with cache interception
+  (`open-next.config.ts`). OpenNext's default cache keeps nothing, so every
+  request re-rendered a "static" page: the e2e burst over the 34 section
+  pages ran the preview Worker out of its limits and it answered every route
+  with error 1102 (503). The preview workflow uploads with `wrangler
+versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
+  first; `opennextjs-cloudflare deploy` does that itself.
+
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
 - No `media-src` in the CSP: outside video in markdown is blocked on
