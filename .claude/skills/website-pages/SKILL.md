@@ -230,6 +230,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   whose theme then layout the row has shown least (19 themes in 20 cards,
   no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
   covers it.
+- `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
+  `ExamplesBrowser`, reads the filters from the address
+  (`?category=&goal=&style=&q=`) with `useSearchParams`, so it sits in
+  `<Suspense>` and isn't in the HTML; pill clicks push (Back undoes them),
+  typing replaces after a pause. The page's own HTML lists every example
+  as a link, by category, for search engines and AI tools. Search covers
+  name, tagline, category, layout, theme and section names
+  (`exampleCard().sections`).
 
 ## Contact form
 

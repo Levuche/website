@@ -1,0 +1,100 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { ExamplesBrowser } from '@/components/examples/examples-browser';
+import { JsonLd } from '@/components/json-ld';
+import { Container } from '@/components/marketing';
+import { SiteShell } from '@/components/site-shell';
+import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from '@/lib/examples';
+import { RECIPES } from '@/lib/examples/recipes';
+import { EXAMPLES_DESCRIPTION, examplesJsonLd } from '@/lib/examples/seo';
+import { pageMetadata } from '@/lib/metadata';
+
+export const metadata: Metadata = pageMetadata({
+  path: '/examples',
+  title: 'Example pages for creators',
+  description: EXAMPLES_DESCRIPTION,
+  keywords: [
+    'link in bio examples',
+    'creator page examples',
+    'link in bio templates',
+    'link in bio ideas',
+    ...CATEGORIES.map((category) => `${category.title} link in bio`),
+  ],
+});
+
+/**
+ * The gallery of example pages (src/lib/examples): a grid to filter, drawn
+ * in the browser, and under it every example as a plain list of links, so
+ * the page's HTML names them all for search engines and AI tools.
+ */
+export default function ExamplesPage() {
+  return (
+    <SiteShell>
+      <JsonLd data={examplesJsonLd()} />
+      <Container className="flex flex-col gap-8 pt-7 pb-16">
+        <div className="max-w-form flex flex-col gap-3">
+          <h1 className="text-title m-0">Example pages</h1>
+          <p className="text-lv-text-2 text-lead m-0">
+            {EXAMPLES.length} example pages in {CATEGORIES.length} categories,
+            each built from the sections and themes you get in the Levuche
+            editor. Filter by what you make, what you want your page to do, or
+            light and dark, then open one to see how it’s put together.
+          </p>
+          <p className="text-lv-text-2 text-body m-0">
+            The people and shops are made up. Every page here is one you can
+            build yourself, or have your{' '}
+            <Link href="/agents" className="text-lv-link font-semibold">
+              AI agent
+            </Link>{' '}
+            build for you.
+          </p>
+        </div>
+
+        <Suspense fallback={<div aria-hidden className="min-h-[900px]" />}>
+          <ExamplesBrowser />
+        </Suspense>
+
+        <section
+          aria-labelledby="every-example"
+          className="border-lv-border mt-8 flex flex-col gap-6 border-t pt-10"
+        >
+          <h2 id="every-example" className="text-title m-0">
+            Every example, by category
+          </h2>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-8">
+            {CATEGORIES.map((category) => (
+              <div key={category.id} className="flex flex-col gap-2">
+                <h3 className="text-body m-0 font-bold">
+                  <Link
+                    href={`/examples/${category.id}`}
+                    className="text-lv-text hover:underline"
+                  >
+                    {category.title}
+                  </Link>
+                </h3>
+                <ul className="text-small m-0 flex list-none flex-col gap-1 p-0">
+                  {examplesIn(category.id).map((example) => (
+                    <li key={example.slug}>
+                      <Link
+                        href={examplePath(example)}
+                        prefetch={false}
+                        className="text-lv-link hover:underline"
+                      >
+                        {example.name}
+                      </Link>
+                      <span className="text-lv-text-2">
+                        {' '}
+                        · {RECIPES[example.recipe].name}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Container>
+    </SiteShell>
+  );
+}

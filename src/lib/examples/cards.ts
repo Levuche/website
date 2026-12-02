@@ -1,4 +1,5 @@
 import type { SiteTheme } from '@levuche/ui';
+import { galleryEntry } from '@/lib/gallery';
 import type { Goal } from '@/lib/gallery-guide';
 import { categoryById, examplePath } from './index';
 import { RECIPES } from './recipes';
@@ -25,6 +26,8 @@ export type ExampleCardData = {
   themeName: string;
   scheme: 'light' | 'dark';
   goals: Goal[];
+  /** Its sections' names, in order, each once ("Profile", "Links"). */
+  sections: string[];
   href: string;
   theme: SiteTheme;
   blocks: ExampleBlock[];
@@ -44,6 +47,13 @@ export function exampleCard(example: Example): ExampleCardData {
     themeName: theme.name,
     scheme: theme.scheme,
     goals: example.goals,
+    sections: [
+      ...new Set(
+        example.blocks.map(
+          (block) => galleryEntry(block.type)?.name ?? block.type
+        )
+      ),
+    ],
     href: examplePath(example),
     theme: siteThemeOf(theme),
     blocks: example.blocks,

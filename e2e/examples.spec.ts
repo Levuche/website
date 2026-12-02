@@ -52,3 +52,50 @@ test('the row of examples does not make a phone page scroll sideways', async ({
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(375);
 });
+
+test('the gallery filters example pages and keeps the filters in the address', async ({
+  page,
+}) => {
+  const response = await page.goto('/examples');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Example pages' })
+  ).toBeVisible();
+  // Every example is a plain link in the page's HTML.
+  await expect(
+    page.locator('#every-example ~ div a[href^="/examples/"]')
+  ).toHaveCount(210);
+  const grid = page.getByTestId('examples-browser');
+  const cards = grid.locator('[data-example-card]');
+  await expect(cards).toHaveCount(24);
+  await expect(page.getByTestId('examples-count')).toHaveText(
+    '200 example pages'
+  );
+
+  await grid.getByRole('button', { name: /^Food/ }).click();
+  await expect(page).toHaveURL(/\?category=food$/);
+  await expect(cards).toHaveCount(20);
+  await grid.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page).toHaveURL(/category=food&style=dark/);
+  const dark = await cards.count();
+  expect(dark).toBeGreaterThan(0);
+  expect(dark).toBeLessThan(20);
+
+  // Back undoes the last filter.
+  await page.goBack();
+  await expect(page).toHaveURL(/\?category=food$/);
+  await expect(cards).toHaveCount(20);
+
+  // Words search names, taglines and sections; no match offers a way out.
+  await grid.getByRole('searchbox', { name: 'Search examples' }).fill('zzzz');
+  await expect(
+    grid.getByText('No example matches all of these.')
+  ).toBeVisible();
+  await grid.getByRole('button', { name: 'Clear filters' }).first().click();
+  await expect(page).toHaveURL(/\/examples$/);
+  await expect(cards).toHaveCount(24);
+
+  // Show more pages through the rest.
+  await grid.getByRole('button', { name: /^Show more/ }).click();
+  await expect(cards).toHaveCount(48);
+});
