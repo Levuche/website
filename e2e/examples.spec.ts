@@ -157,6 +157,11 @@ test('an example has its own page that says how it is made', async ({
   await expect(design.getByText('Theme:')).toBeVisible();
   // One Get started on the page, and the prompt names the tools to use.
   await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(1);
+  // It opens the app's new page with this example's sections and theme.
+  await expect(page.getByRole('link', { name: 'Get started' })).toHaveAttribute(
+    'href',
+    '/dashboard?example=music%2Fsitar-and-sub'
+  );
   await page
     .getByRole('button', { name: /^Copy prompt for your AI agent/ })
     .click();
