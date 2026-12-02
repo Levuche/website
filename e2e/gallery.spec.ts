@@ -362,15 +362,30 @@ test('the share-picture frames are kept out of search', async ({
   expect(robots).toMatch(/Disallow: \/(share\/)?$/m);
 });
 
-test('every section page has its own share picture', async ({ request }) => {
-  const sitemap = await (await request.get('/sitemap.xml')).text();
-  const images = [
-    ...sitemap.matchAll(/<image:loc>([^<]*\/og\/components\/[^<]+\.png)</g),
-  ].map((match) => new URL(match[1]).pathname);
-  expect(images.length).toBeGreaterThanOrEqual(30);
-  for (const image of images) {
-    const file = await request.get(image);
-    expect(file.status(), image).toBe(200);
-    expect(file.headers()['content-type'], image).toBe('image/png');
+test('every section page has its own share picture', async ({
+  page,
+  request,
+}) => {
+  // The sitemap lists these too, but only on levuche.com, so read each page.
+  await page.goto('/components');
+  const paths = new Set(
+    await page
+      .locator('a[href^="/components/"]')
+      .evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLAnchorElement).href).pathname)
+      )
+  );
+  expect(paths.size).toBeGreaterThanOrEqual(30);
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    const image = html.match(
+      /<meta property="og:image" content="([^"]+)"/
+    )?.[1];
+    expect(image, path).toBeTruthy();
+    const file = new URL(image!).pathname;
+    expect(file, path).toBe(`/og/components/${path.split('/').pop()}.png`);
+    const picture = await request.get(file);
+    expect(picture.status(), file).toBe(200);
+    expect(picture.headers()['content-type'], file).toBe('image/png');
   }
 });
