@@ -145,7 +145,10 @@ test('an example has its own page that says how it is made', async ({
   const preview = page.getByTestId('example-page');
   await expect(preview.locator('[data-example-block]').first()).toBeAttached();
   await preview.getByRole('button', { name: 'Desktop' }).click();
-  await expect(preview.locator('figure')).toHaveAttribute('data-width', 'wide');
+  await expect(preview.locator('figure[data-width]')).toHaveAttribute(
+    'data-width',
+    'wide'
+  );
   // Each section links to its own page in the component gallery.
   const design = page.locator('section[aria-labelledby="design"]');
   await expect(
