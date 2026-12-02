@@ -186,6 +186,12 @@ stable`).
   like) go first in the order written, then Tailwind's own in its order.
   `npm run format` fixes it; without the plugin, write them in that order.
 
+- CI formats with the Prettier in the lockfile (3.10 now). An older
+  Prettier lays some code out differently: a long union of string types
+  (`type A =\n  | 'a'\n  | 'b'`) passed 3.8 and failed 3.10. Format with
+  `npm run format` after `npm ci`, or derive such a type from a list
+  (`(typeof LIST)[number]['id']`).
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).
