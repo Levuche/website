@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { TAG_SCRIPT_ORIGINS } from '@buildbase/sdk/tracking';
+import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp.ts';
 import {
   NEW_RELIC_CONNECT_ORIGINS,
   NEW_RELIC_SCRIPT_ORIGIN,
@@ -51,6 +52,16 @@ const newRelic = {
 };
 
 /**
+ * Crisp live chat (src/lib/crisp.ts), loaded when someone opens it: its
+ * script, stylesheet and fonts come from one host, and it talks over https
+ * and a websocket.
+ */
+const crisp = {
+  script: CRISP_SCRIPT_ORIGIN,
+  connect: CRISP_CONNECT_ORIGINS.join(' '),
+};
+
+/**
  * The Content-Security-Policy: only the hosts the site needs. Next.js and
  * next-themes put small scripts and styles inline, so those stay allowed.
  * Blog and docs images come from Buildbase Content, and tracking pixels are
@@ -59,11 +70,11 @@ const newRelic = {
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${newRelic.script} ${tagScriptHosts.join(' ')}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
+  `style-src 'self' 'unsafe-inline' ${crisp.script}`,
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  `connect-src 'self' ${buildbaseApi} ${newRelic.connect} ${tagConnectHosts.join(' ')}`,
+  `font-src 'self' data: ${crisp.script}`,
+  `connect-src 'self' ${buildbaseApi} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
