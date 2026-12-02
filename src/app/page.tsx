@@ -11,6 +11,7 @@ import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
+import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
@@ -121,6 +122,19 @@ export default async function HomePage() {
           </Container>
         </Section>
       )}
+
+      <Section id="examples">
+        <Container className="flex flex-col gap-4">
+          <SectionHeading>Pages made with Levuche</SectionHeading>
+          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
+            Example pages for food, fitness, music, coaching, shops and more.
+            Pick a category, open one, and see how it&apos;s put together.
+          </p>
+          <div className="mt-4">
+            <HomeExamplesLazy />
+          </div>
+        </Container>
+      </Section>
 
       {features.length > 0 && (
         <Section id="features">

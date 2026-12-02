@@ -157,7 +157,7 @@ const onTheServer = () => false;
  * them all on the server made pages too heavy for the site's Worker
  * (Cloudflare error 1102).
  */
-function useInBrowser(): boolean {
+export function useInBrowser(): boolean {
   return useSyncExternalStore(noChange, inTheBrowser, onTheServer);
 }
 
