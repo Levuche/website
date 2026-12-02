@@ -256,6 +256,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `add_section` per section with `sendable()` settings). The app can't yet
   start a page from an example (Levuche/app#171), so the page says to
   start your own and add the sections.
+- A server page can't hand a client component a function, an icon
+  included (`icon={SparklesIcon}` to `CopyText` failed the build with
+  "Functions cannot be passed directly to Client Components"). Wrap it in a
+  small client component instead, as `copy-prompt.tsx` does.
 
 ## Contact form
 
