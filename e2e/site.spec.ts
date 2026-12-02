@@ -8,6 +8,16 @@ import { legalPages } from '../src/lib/legal';
  */
 
 test.describe('home page', () => {
+  test('shows some real sections, with a way to see them all', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /^See all \d+ sections$/ })
+    ).toHaveAttribute('href', '/components');
+  });
+
   test('shows the hero and the header, with Get started once in view', async ({
     page,
   }) => {
@@ -233,7 +243,17 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     { name: 'tablet', width: 820, height: 1180 },
     { name: 'desktop', width: 1440, height: 900 },
   ];
-  const pages = ['/', '/pricing', '/blog', '/docs', '/contact', '/terms'];
+  const pages = [
+    '/',
+    '/pricing',
+    '/blog',
+    '/docs',
+    '/contact',
+    '/terms',
+    '/agents',
+    '/components',
+    '/components/creator-header',
+  ];
 
   for (const { name, width, height } of widths) {
     test(`no page scrolls sideways at ${name} width`, async ({
@@ -293,6 +313,9 @@ test('each page has its own share image', async ({ page, request }) => {
     '/blog': '/og/blog.png',
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
+    '/agents': '/og/agents.png',
+    '/components': '/og/components.png',
+    '/components/link-list': '/og/components.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {
@@ -397,4 +420,23 @@ test.describe('blog and docs search', () => {
       'levuche'
     );
   });
+});
+
+test('the header’s Menu opens the other pages on a phone', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Wide screens show every link on the row.');
+  await page.goto('/pricing');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.getByRole('link', { name: 'AI agents' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await nav.getByRole('link', { name: 'Components' }).click();
+  await expect(page).toHaveURL(/\/components$/);
 });

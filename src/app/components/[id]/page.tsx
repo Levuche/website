@@ -1,0 +1,75 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ComponentStudio } from '@/components/gallery/component-studio';
+import { SectionGuide } from '@/components/gallery/section-guide';
+import { Container } from '@/components/marketing';
+import { SiteShell } from '@/components/site-shell';
+import { GALLERY, galleryEntry, galleryInfo } from '@/lib/gallery';
+import { pageMetadata } from '@/lib/metadata';
+
+type Params = { id: string };
+
+/** One page per section, made when the site is built. */
+export function generateStaticParams(): Params[] {
+  return GALLERY.map((entry) => ({ id: entry.id }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const entry = galleryEntry(id);
+  if (!entry) return {};
+  return pageMetadata({
+    path: `/components/${id}`,
+    title: `${entry.name} section`,
+    image: '/og/components.png',
+    description: `${galleryInfo(id)?.summary ?? entry.name}. See every variation in every look and colour, then copy its link into the Levuche editor.`,
+  });
+}
+
+/**
+ * A section's page: what it's for, a version to change and copy or hand
+ * to an AI agent, its settings, and the section with
+ * each value of each setting, in every look and colour. Opened from a copied
+ * link, it shows that link's settings.
+ */
+export default async function ComponentPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { id } = await params;
+  const entry = galleryEntry(id);
+  if (!entry) notFound();
+  return (
+    <SiteShell current="components">
+      <Container className="flex flex-col gap-8 pt-7 pb-16">
+        <div className="max-w-form flex flex-col gap-3">
+          <Link
+            href="/components"
+            className="text-lv-link text-small font-semibold"
+          >
+            Every section
+          </Link>
+          <h1 className="text-title m-0">{entry.name}</h1>
+          <p className="text-lv-text-2 text-lead m-0">
+            {galleryInfo(id)?.summary}.
+          </p>
+          <p className="text-lv-text-2 text-body m-0">
+            Change it below, then choose <strong>Copy link</strong> and paste it
+            into <strong>Paste a link</strong> in the Levuche editor, or copy a
+            prompt for your AI agent.
+          </p>
+        </div>
+        <SectionGuide id={id} />
+        <ComponentStudio id={id} />
+      </Container>
+    </SiteShell>
+  );
+}

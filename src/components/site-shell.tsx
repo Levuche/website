@@ -1,16 +1,19 @@
 import { SiteFooter } from '@/components/site-footer';
-import { SiteHeader } from '@/components/site-header';
+import { SiteHeader, type Current } from '@/components/site-header';
 
 /** Skip link, header, the page as <main>, footer. */
 export function SiteShell({
   children,
   current,
   getStarted,
+  maybeSignedIn,
 }: {
   children: React.ReactNode;
-  current?: 'pricing' | null;
+  current?: Current;
   /** False leaves Get started out of the header (see SiteHeader). */
   getStarted?: boolean;
+  /** With getStarted false: the request carried a session cookie. */
+  maybeSignedIn?: boolean;
 }) {
   return (
     <div className="bg-lv-bg text-lv-text flex min-h-screen flex-col">
@@ -20,7 +23,11 @@ export function SiteShell({
       >
         Skip to content
       </a>
-      <SiteHeader current={current} getStarted={getStarted} />
+      <SiteHeader
+        current={current}
+        getStarted={getStarted}
+        maybeSignedIn={maybeSignedIn}
+      />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>

@@ -16,7 +16,10 @@ Home `page.tsx` (hero with `PhoneFrame` showing real `@levuche/ui` blocks,
 steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
-`ui/` (component gallery, noindex, not linked), `dashboard/route.ts` (307 to
+`ui/` (the website's own shadcn components, noindex, not linked),
+`components/` and `components/[id]` (the public gallery of creator page
+sections, below), `agents/` (the public guide to connecting an AI agent,
+below), `dashboard/route.ts` (307 to
 the app with `?ref=`), `robots.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -31,6 +34,20 @@ opens Buildbase's hosted page, which also signs people in) and
 single button, and Sign out lives in the app's account menu (the sign-in
 is shared, so it signs out of this site too).
 
+That button never moves the header. While the browser asks whether someone
+is signed in, a greyed, `aria-hidden` placeholder with a spinner
+(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
+(placeholder, Get started, Dashboard) is as wide as the longest label: the
+labels share one grid cell, the others invisible. The nav has
+`min-h-control-md`, so the header is a button tall even with no button.
+On home (no header Get started), the page reads whether the request carried
+the session cookie (`maybeSignedIn`, a layout hint only, never access): no
+cookie, no placeholder, since that visitor can only be signed out; with one,
+the placeholder holds Dashboard's place. Before this, the header grew and
+the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
+The placeholder is in the server HTML too, so the header button needs the
+page's script before it works; the hero's and pricing's Get started don't.
+
 Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
 `levuche-design-system`, "Screen layout"). The home page passes
 `getStarted={false}` to `SiteShell`, so its header leaves the signed-out
@@ -38,6 +55,21 @@ button out because the hero's is right below; signed in, the header still
 shows Dashboard. Home's only other Get started is in the pricing card. The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
+
+Header links (`LINKS` in `site-header.tsx`): How it works, Features,
+Components, AI agents, Pricing. Below `lg` only Pricing stays on the row and
+the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
+outside or a link closes it). The Menu has no Get started: the e2e counts
+exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
+(`'components'`, `'agents'`, `'pricing'`) to mark the open page.
+
+Home shows six real sections (`HomeShowcase`, `#sections`, between Features
+and What creators say), with links to each section's page and to
+`/components`. It loads in the browser only (`HomeShowcaseLazy`, next/dynamic
+with `ssr: false`), since home is built on every request.
+
+A `data-testid` starting `gallery-` marks a section card: the gallery e2e
+counts `[data-testid^="gallery-"]`, so name any other test id differently.
 
 ## Levuche is live, not a beta
 
@@ -71,6 +103,60 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Don't make a top-level blog or docs folder named `search`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
   new tab.
+
+## Component gallery and agents guide
+
+- `/components` shows every section the app's editor offers (the list and
+  samples are `src/lib/gallery.ts`; keep it in step with `EDITOR_BLOCKS`
+  and `LINK_BLOCKS` in the app's `src/lib/blocks.ts`, with the editor's
+  names). Each is drawn by `src/components/gallery/draw-block.tsx` (as the
+  app's `page-blocks.tsx` does) inside `CreatorTheme` and `PreviewMode`, so
+  links don't open and players show a still picture. Previews draw only in the
+  browser (`useInBrowser`): drawn on the server, a section's page with
+  dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
+  links don't prefetch, for the same reason.
+- The theme bar (look, light or dark, colour, cards, corners, buttons,
+  hover, font) is kept in localStorage through `useSyncExternalStore`, so
+  it carries from the gallery to a section's page. A custom colour goes
+  through ui's `fixContrast`.
+- What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
+  goals, good for, a tip, related sections, search keywords), one entry per
+  `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
+  creator. The index searches it (`/` focuses the search) and filters by
+  goal, with counts, and offers "Ask Claude which section fits" when nothing
+  fits. The search bar is sticky from `lg` only (it's tall on a phone).
+- `/components/<id>` (built at build time from `GALLERY`) has "What it's
+  for" (`SectionGuide`, with the block's privacy and accessibility notes from
+  ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
+  ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
+  `add_section` call to copy, then every value of each choice and on/off
+  setting plus the shared look (`variations()`), every look light and dark,
+  and every accent.
+- AI facts are built in `src/lib/gallery-ai.ts` from ui, never typed by hand:
+  the settings an agent may send are the app's (`blockPanel` in the app's
+  `src/lib/blocks.ts`: editable types, no `forApp`, plus the look settings
+  in `PANEL_LOOK`), and `sectionSchema` is what `get_section_schema` gives
+  (ui's `settingsToJsonSchema`, same picture note). Keep `PANEL_TYPES`,
+  `PANEL_LOOK` and `PICTURE_NOTE` in step with the app. The example call
+  drops any setting the schema doesn't take, so it's never refused.
+- `/components.json` (catalog: goals, the look, each section's guide,
+  settings rows, `schema`, example and link) and `/llms.txt` (llmstxt.org
+  map) are static route handlers (`src/app/components.json/route.ts`,
+  `src/app/llms.txt/route.ts`), linked from `/agents` "For developers".
+- **Copy link** writes a component link with ui's `componentLink(siteUrl,
+id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
+  Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,
+  levuche.com, www and dev.levuche.com only); a section's page opened from
+  one shows its settings. Pictures never travel in a link.
+- Sample pictures are `public/gallery/*.jpg`, made by
+  `python3 scripts/gallery-pictures/make.py`; sample links use example.com.
+- `/agents` is the public guide to the app's MCP server (`appUrl` + `/mcp`).
+  Its facts come from the app's `docs/AGENTS.md` and
+  `docs/help/ai-agents.md`: change it when a tool, limit or step changes
+  there. Production needs the app's agent client and secrets set up (the
+  owner's) before this page goes to main.
+- Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
+  TypeScript in node_modules), so the tests read links by hand.
 
 ## Contact form
 
@@ -125,11 +211,20 @@ stable`).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on `@levuche/ui#v0.7.1`. To move it, run
-  `npm install @levuche/ui@github:Levuche/ui#vX.Y.Z`: editing the tag in
+- Website is on ui `v0.11.0` (tag; app the same). To move
+  it, run `npm install @levuche/ui@github:Levuche/ui#<tag or sha>` (with
+  `--package-lock-only --ignore-scripts` to change only the lockfile):
+  editing the tag in
   `package.json` and running `npm install` leaves the old commit in the
   lockfile. Dependabot's ui bumps have left packages out of the lockfile
   (#106: "Missing: ajv ... from lock file"), so move ui by hand instead.
+- Security alerts on a package another package pins (terser via
+  `@node-minify/terser`, `ws` via `@buildbase/sdk` > socket.io-client >
+  engine.io-client, and miniflare) fail Dependabot's own run, since it
+  can't raise a pinned version. Fix with an `overrides` entry in
+  `package.json` and `npm install --package-lock-only --ignore-scripts`,
+  then check `npm ci` still installs. `ws` runs only on a server: the
+  browser build of engine.io-client uses the browser's own WebSocket.
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
@@ -144,6 +239,18 @@ stable`).
   keep kit last so the product theme wins if they drift.
 - Buttons default to `min-h-control-md` (48 px, 52 on touch): controls
   stand 44 to 56 px.
+
+- Prettier sorts classes with `prettier-plugin-tailwindcss`, which doesn't
+  know kit's theme: kit's classes (`text-lv-*`, `bg-lv-*`, `text-title`,
+  `text-lead`, `max-w-form`, `rounded-card`, `min-h-control-md` and the
+  like) go first in the order written, then Tailwind's own in its order.
+  `npm run format` fixes it; without the plugin, write them in that order.
+
+- CI formats with the Prettier in the lockfile (3.10 now). An older
+  Prettier lays some code out differently: a long union of string types
+  (`type A =\n  | 'a'\n  | 'b'`) passed 3.8 and failed 3.10. Format with
+  `npm run format` after `npm ci`, or derive such a type from a list
+  (`(typeof LIST)[number]['id']`).
 
 ## When you learn something
 

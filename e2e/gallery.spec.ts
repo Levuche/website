@@ -1,0 +1,246 @@
+import { expect, test } from './fixtures';
+import { expectNoA11yViolations } from './a11y';
+
+/*
+ * The component gallery (/components): every section the Levuche editor
+ * offers, drawn in a theme the visitor picks, with a link to copy into the
+ * editor; each section's own page shows its variations. Component links are
+ * read here by hand (base64url JSON after ?settings=), as the editor reads
+ * them with readComponentLink from @levuche/ui.
+ */
+
+/** The block and settings in a component link. */
+function readLink(link: string) {
+  const url = new URL(link);
+  const id = url.pathname.replace(/^\/components\//, '');
+  const encoded = url.searchParams.get('settings');
+  const settings = encoded
+    ? (JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Record<
+        string,
+        unknown
+      >)
+    : {};
+  return { origin: url.origin, id, settings };
+}
+
+test('shows every section, each with a link to copy', async ({ page }) => {
+  const response = await page.goto('/components');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Every section for your page' })
+  ).toBeVisible();
+  for (const group of ['Profile', 'Links', 'Words and trust']) {
+    await expect(
+      page.getByRole('heading', { level: 2, name: group })
+    ).toBeVisible();
+  }
+  const cards = page.locator('[data-testid^="gallery-"]');
+  const count = await cards.count();
+  expect(count).toBeGreaterThanOrEqual(30);
+  // Every card draws its section and has a link to copy.
+  await expect(page.locator('[data-gallery-preview]')).toHaveCount(count);
+  await expect(page.getByRole('button', { name: /^Copy link: / })).toHaveCount(
+    count
+  );
+  // The profile's link carries its words, never its picture.
+  const copy = page.getByRole('button', { name: 'Copy link: Profile' });
+  const link = readLink((await copy.getAttribute('data-component-link'))!);
+  expect(link.id).toBe('creator-header');
+  expect(link.settings.name).toBe('Asha Rao');
+  expect(link.settings.avatar).toBeUndefined();
+});
+
+test('copies a section’s link', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Clipboard permissions: Chromium.');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/components');
+  await page
+    .getByRole('button', { name: 'Copy link: Questions and answers' })
+    .click();
+  await expect(
+    page.getByText('Copied. Paste it into Paste a link in the Levuche editor.')
+  ).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(readLink(copied).id).toBe('faq-list');
+});
+
+test('the theme picked is the one every section shows, here and on its page', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  const preview = page.locator(
+    '[data-gallery-preview="creator-header"] [data-site]'
+  );
+  await expect(preview).toHaveAttribute('data-site', 'light');
+  await page.getByLabel('Light or dark').selectOption('dark');
+  await expect(preview).toHaveAttribute('data-site', 'dark');
+  await page.getByLabel('Look', { exact: true }).selectOption('paper');
+  await page.goto('/components/creator-header');
+  await expect(page.getByLabel('Light or dark')).toHaveValue('dark');
+  await expect(page.getByLabel('Look', { exact: true })).toHaveValue('paper');
+});
+
+test('every section has its own page with its variations', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components');
+  const hrefs = await page
+    .locator('[data-testid^="gallery-"] h3 a')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThanOrEqual(30);
+  for (const href of hrefs) {
+    const response = await request.get(href);
+    expect(response.status(), href).toBe(200);
+  }
+  expect((await request.get('/components/not-a-section')).status()).toBe(404);
+});
+
+test('a variation can be kept, and its link carries it', async ({ page }) => {
+  await page.goto('/components/creator-header');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Profile' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Every variation' })
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Use this, Layout: Picture beside' })
+    .click();
+  const link = readLink(await page.getByLabel('Its link').inputValue());
+  expect(link.settings.layout).toBe('row');
+  // Changing a word changes the link too.
+  await page.getByLabel('Name', { exact: true }).fill('Meera Iyer');
+  const named = readLink(await page.getByLabel('Its link').inputValue());
+  expect(named.settings.name).toBe('Meera Iyer');
+});
+
+test('a copied link opens showing its settings', async ({ page }) => {
+  const settings = Buffer.from(
+    JSON.stringify({ name: 'Meera Iyer', layout: 'row' })
+  ).toString('base64url');
+  await page.goto(`/components/creator-header?settings=${settings}`);
+  await expect(
+    page
+      .getByRole('figure', { name: 'Profile, your version' })
+      .getByText('Meera Iyer')
+  ).toBeVisible();
+  const link = readLink(await page.getByLabel('Its link').inputValue());
+  expect(link.settings).toMatchObject({ name: 'Meera Iyer', layout: 'row' });
+});
+
+test('has no serious accessibility problems', async ({ page }) => {
+  for (const path of ['/components', '/components/link-list', '/agents']) {
+    await page.goto(path);
+    await expectNoA11yViolations(page);
+  }
+});
+
+test('the agents guide gives the server address and each app’s steps', async ({
+  page,
+}) => {
+  const response = await page.goto('/agents');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Connect your AI agent' })
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^https:\/\/app[-a-z]*\.levuche\.com\/mcp$/).first()
+  ).toBeVisible();
+  for (const app of ['Claude', 'ChatGPT', 'Claude Code', 'Cursor', 'VS Code']) {
+    await expect(
+      page.getByRole('heading', { level: 3, name: app, exact: true })
+    ).toBeVisible();
+  }
+  await expect(
+    page.getByRole('rowheader', { name: 'add_section' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'every section for your page' })
+  ).toHaveAttribute('href', '/components');
+});
+
+test('search and goals narrow the sections, and say how many fit', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  const search = page.getByRole('searchbox', { name: 'Search sections' });
+  // "/" from anywhere on the page goes to the search.
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+  await search.fill('youtube');
+  await expect(page.getByTestId('gallery-youtube-video')).toBeVisible();
+  await expect(page.getByTestId('gallery-faq-list')).toHaveCount(0);
+  await expect(page.getByTestId('section-count')).toHaveText(
+    /\d+ sections? fits?\./
+  );
+  // Nothing fits: say so and offer a way back.
+  await search.fill('zzzz nothing');
+  await expect(
+    page.getByRole('heading', { name: /No section fits/ })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await expect(search).toHaveValue('');
+  // A goal shows the sections that help with it.
+  const sell = page.getByRole('button', { name: /^Sell and get booked/ });
+  await sell.click();
+  await expect(sell).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('gallery-booking-card')).toBeVisible();
+  await expect(page.getByTestId('gallery-spacer')).toHaveCount(0);
+});
+
+test('a section’s page says what it’s for and hands it to an AI agent', async ({
+  page,
+}) => {
+  await page.goto('/components/link-list');
+  await expect(
+    page.getByRole('heading', { name: 'What it’s for' })
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Good for' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Copy prompt: / })
+  ).toBeVisible();
+  const claude = page.getByRole('link', { name: /Open in Claude/ });
+  await expect(claude).toHaveAttribute(
+    'href',
+    /^https:\/\/claude\.ai\/new\?q=/
+  );
+  await expect(page.getByRole('table', { name: 'Its settings' })).toBeVisible();
+  const call = JSON.parse(
+    (await page
+      .getByRole('region', { name: /^The add_section call/ })
+      .textContent())!
+  );
+  expect(call.tool).toBe('add_section');
+  expect(call.arguments.type).toBe('link-list');
+});
+
+test('the catalog for agents lists every section with its schema', async ({
+  request,
+}) => {
+  const response = await request.get('/components.json');
+  expect(response.status()).toBe(200);
+  const catalog = await response.json();
+  const types = new Set<string>(
+    catalog.sections.map((section: { type: string }) => section.type)
+  );
+  expect(types.size).toBeGreaterThanOrEqual(30);
+  for (const section of catalog.sections) {
+    // Every section has its guide, and its example fits its schema.
+    expect(section.goals.length, section.type).toBeGreaterThan(0);
+    expect(section.tip, section.type).not.toBe('');
+    expect(section.schema.type).toBe('object');
+    for (const name of Object.keys(section.example))
+      expect(
+        section.schema.properties,
+        `${section.type}.${name}`
+      ).toHaveProperty(name);
+    for (const other of section.related)
+      expect(types.has(other), `${section.type} → ${other}`).toBe(true);
+  }
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  const text = await llms.text();
+  expect(text).toMatch(/^# Levuche/);
+  expect(text).toContain('/components.json');
+});

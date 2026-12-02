@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import {
   CreatorHeader,
@@ -10,6 +11,7 @@ import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
+import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
 import { Card } from '@/components/ui/card';
@@ -28,6 +30,7 @@ import {
   getFaqs,
   getTestimonials,
 } from '@/lib/content';
+import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -68,6 +71,12 @@ export default async function HomePage() {
     getTestimonials(),
     getFaqs(CONTENT.faqs.home),
   ]);
+  // Only a visitor who sent a session cookie can turn out signed in, so
+  // only their header holds the Dashboard button's place while that's
+  // checked. A hint for the layout, never for access.
+  const maybeSignedIn = Boolean(
+    (await cookies()).get(SESSION_COOKIE_NAME)?.value
+  );
   // The home card shows the first add-on on sale (Buildbase Billing).
   const offer =
     addOns.map(addOnOffer).find((o): o is Offer => o !== null) ?? null;
@@ -75,7 +84,7 @@ export default async function HomePage() {
   return (
     // Get started shows once at a time: the hero's (so not the header's
     // too, right above it), then the pricing card's further down.
-    <SiteShell getStarted={false}>
+    <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn}>
       <JsonLd data={organization} />
 
       <section className="pt-hero pb-section">
@@ -126,6 +135,19 @@ export default async function HomePage() {
           </Container>
         </Section>
       )}
+
+      <Section id="sections" className="pt-0">
+        <Container className="flex flex-col gap-4">
+          <SectionHeading>Build your page from ready sections</SectionHeading>
+          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
+            Your profile, links, bookings, videos, reviews and more. Each one
+            takes your look and colour, and you can change or copy any of them.
+          </p>
+          <div className="mt-6">
+            <HomeShowcaseLazy />
+          </div>
+        </Container>
+      </Section>
 
       {testimonials.length > 0 && (
         <Section id="creators" className="pt-0">
