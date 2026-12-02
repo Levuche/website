@@ -215,6 +215,15 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   settings or `LOOK_SETTINGS`, every choice a real option, every theme
   through `contrastIssues` and `pageBackgroundIssues`. The catalog is about
   23 KB gzipped without ui.
+- Pages hand the browser `exampleCard(example)` (`cards.ts`): plain data
+  with the theme already a `SiteTheme` and the names worked out, so no
+  page ships the catalog. `src/components/examples/`: `ExampleDrawn` (the
+  sections in the theme, browser only), `ExamplePage` (a phone or desktop
+  frame with a switch, scrolling on its own) and `ExampleCard` (a 390px
+  page scaled into a phone shape, drawn only once near the screen, `inert`
+  and `aria-hidden` so its links aren't reachable; the name is the one link,
+  stretched over the card). A block's own `<a>` inside a link card would be
+  a link in a link, so never wrap a drawn page in `<a>`.
 
 ## Contact form
 
