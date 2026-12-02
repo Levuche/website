@@ -32,7 +32,7 @@ export async function generateMetadata({
     title: meta.title,
     description: meta.description,
     keywords: meta.keywords,
-    image: '/og/components.png',
+    image: meta.image,
     types: { 'application/json': '/components.json' },
   });
 }

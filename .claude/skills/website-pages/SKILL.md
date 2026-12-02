@@ -153,6 +153,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (the browser wouldn't copy), read out politely or, for errors, at once.
   `CopyText`/`CopyLink` take `copiedTitle` (the toast's heading) and
   `copied` (what to do next); there's no inline status line any more.
+  The toast lists are live regions by `aria-live` only, never
+  `role="status"` or `role="alert"`: the toaster is on every page, and a
+  role there breaks every test that uses `getByRole('status')` for the
+  page's own message (contact form, search). Find a toast by `data-toast`.
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
@@ -213,7 +217,9 @@ stable`).
   one argument (a preview link works; the remote browser at 1200x630 does
   too, cropped to the `[data-share-frame]`). Re-run it after adding a
   section or changing its sample or summary. `/share/` is noindex and
-  disallowed in robots.txt. Tests check every page has one.
+  disallowed in robots.txt. Tests check every page has one. Shrink a new
+  picture losslessly before committing (PIL `save(optimize=True)` takes a
+  raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image.
 - Checks: `npm run check:indexing -- <base> production|private`;

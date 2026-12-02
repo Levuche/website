@@ -22,7 +22,9 @@ import { cn } from '@/lib/utils';
  * Toasts: a short note in a corner of the screen that says how an action
  * went (copied, kept, failed), then goes by itself. Mounted once in the root
  * layout; any client component calls useToast(). Success and info notes are
- * read politely by screen readers, errors at once.
+ * read politely by screen readers, errors at once. The lists are live regions
+ * by aria-live alone, with no status or alert role, so a page's own
+ * getByRole('status') or ('alert') still finds only the page's message.
  */
 
 export type ToastTone = 'success' | 'error' | 'info';
@@ -96,7 +98,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex flex-col items-center gap-2 p-4 sm:right-0 sm:left-auto sm:items-end"
       >
         <ol
-          role="status"
           aria-live="polite"
           className="m-0 flex w-full list-none flex-col items-center gap-2 p-0 sm:items-end"
         >
@@ -105,7 +106,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           ))}
         </ol>
         <ol
-          role="alert"
           aria-live="assertive"
           className="m-0 flex w-full list-none flex-col items-center gap-2 p-0 sm:items-end"
         >

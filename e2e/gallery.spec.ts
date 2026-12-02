@@ -256,7 +256,9 @@ test('a failed copy says so in an error toast', async ({ page }) => {
     });
   });
   await page.getByRole('button', { name: 'Copy link: Profile' }).click();
-  const toast = page.getByRole('alert').locator('[data-toast="error"]');
+  const toast = page
+    .getByRole('region', { name: 'Notifications' })
+    .locator('[aria-live="assertive"] [data-toast="error"]');
   await expect(toast).toContainText('Couldn’t copy');
   await toast.getByRole('button', { name: /^Dismiss/ }).click();
   await expect(toast).toHaveCount(0);
@@ -358,4 +360,17 @@ test('the share-picture frames are kept out of search', async ({
   const robots = await (await request.get('/robots.txt')).text();
   // levuche.com keeps crawlers out of /share/; previews keep them out of all.
   expect(robots).toMatch(/Disallow: \/(share\/)?$/m);
+});
+
+test('every section page has its own share picture', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const images = [
+    ...sitemap.matchAll(/<image:loc>([^<]*\/og\/components\/[^<]+\.png)</g),
+  ].map((match) => new URL(match[1]).pathname);
+  expect(images.length).toBeGreaterThanOrEqual(30);
+  for (const image of images) {
+    const file = await request.get(image);
+    expect(file.status(), image).toBe(200);
+    expect(file.headers()['content-type'], image).toBe('image/png');
+  }
 });
