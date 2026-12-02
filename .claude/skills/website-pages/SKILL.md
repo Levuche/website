@@ -34,6 +34,20 @@ opens Buildbase's hosted page, which also signs people in) and
 single button, and Sign out lives in the app's account menu (the sign-in
 is shared, so it signs out of this site too).
 
+That button never moves the header. While the browser asks whether someone
+is signed in, a greyed, `aria-hidden` placeholder with a spinner
+(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
+(placeholder, Get started, Dashboard) is as wide as the longest label: the
+labels share one grid cell, the others invisible. The nav has
+`min-h-control-md`, so the header is a button tall even with no button.
+On home (no header Get started), the page reads whether the request carried
+the session cookie (`maybeSignedIn`, a layout hint only, never access): no
+cookie, no placeholder, since that visitor can only be signed out; with one,
+the placeholder holds Dashboard's place. Before this, the header grew and
+the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
+The placeholder is in the server HTML too, so the header button needs the
+page's script before it works; the hero's and pricing's Get started don't.
+
 Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
 `levuche-design-system`, "Screen layout"). The home page passes
 `getStarted={false}` to `SiteShell`, so its header leaves the signed-out
