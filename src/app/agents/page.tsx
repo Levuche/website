@@ -2,16 +2,33 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyLink } from '@/components/gallery/copy-link';
 import { Container } from '@/components/marketing';
+import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
+import { agentsJsonLd } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 import { appUrl } from '@/lib/site';
+
+const description =
+  'Connect Claude, ChatGPT, Cursor or any app that speaks MCP to Levuche, and have it build your link in bio page. Nothing goes live until you publish.';
+
+/** The apps the guide has steps for. */
+const APPS = ['Claude', 'ChatGPT', 'Claude Code', 'Cursor', 'VS Code'];
 
 export const metadata: Metadata = pageMetadata({
   path: '/agents',
   title: 'Connect your AI agent',
   image: '/og/agents.png',
-  description:
-    'Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and have it build your page. Nothing goes live until you publish.',
+  description,
+  keywords: [
+    'MCP server',
+    'Model Context Protocol',
+    'AI agent',
+    'link in bio AI',
+    ...APPS.map((app) => `${app} MCP`),
+    'Levuche MCP',
+    'Levuche',
+  ],
+  types: { 'application/json': '/components.json' },
 });
 
 /** Levuche's MCP server: the app's address plus /mcp (docs/AGENTS.md in the app). */
@@ -126,6 +143,7 @@ export default function AgentsPage() {
   );
   return (
     <SiteShell current="agents">
+      <JsonLd data={agentsJsonLd({ description, mcp: MCP_URL, apps: APPS })} />
       <Container className="max-w-article flex flex-col gap-12 pt-7 pb-16">
         <div className="flex flex-col gap-3">
           <h1 className="text-title m-0">Connect your AI agent</h1>
@@ -147,7 +165,8 @@ export default function AgentsPage() {
                   link={MCP_URL}
                   name="Levuche’s server address"
                   label="Copy address"
-                  copied="Copied. Add it as a connector in your AI app."
+                  copiedTitle="Address copied"
+                  copied="Add it as a connector in your AI app."
                 />
               </div>
             </li>
