@@ -130,7 +130,12 @@ test('a copied link opens showing its settings', async ({ page }) => {
 });
 
 test('has no serious accessibility problems', async ({ page }) => {
-  for (const path of ['/components', '/components/link-list', '/agents']) {
+  for (const path of [
+    '/components',
+    '/components/link-list',
+    '/agents',
+    '/agents/tools',
+  ]) {
     await page.goto(path);
     await expectNoA11yViolations(page);
   }
@@ -158,4 +163,29 @@ test('the agents guide gives the server address and each app’s steps', async (
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
+});
+
+test('the tools page lists every tool, its arguments and an example call', async ({
+  page,
+}) => {
+  const response = await page.goto('/agents/tools');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'What AI agents can do' })
+  ).toBeVisible();
+  for (const tool of [
+    'list_sites',
+    'add_section',
+    'get_section_catalog',
+    'upload_picture',
+    'publish_site',
+  ])
+    await expect(page.locator(`article#${tool}`)).toBeVisible();
+  const add = page.locator('article#add_section');
+  await expect(add.getByRole('rowheader', { name: /site_id/ })).toBeVisible();
+  await add.getByText('Example call').click();
+  await expect(add.getByText('"name": "add_section"')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'the guide to connecting your AI agent' })
+  ).toHaveAttribute('href', '/agents');
 });

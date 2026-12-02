@@ -241,6 +241,7 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     '/contact',
     '/terms',
     '/agents',
+    '/agents/tools',
     '/components',
     '/components/creator-header',
   ];
@@ -304,6 +305,7 @@ test('each page has its own share image', async ({ page, request }) => {
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
     '/agents': '/og/agents.png',
+    '/agents/tools': '/og/agents.png',
     '/components': '/og/components.png',
     '/components/link-list': '/og/components.png',
     '/terms': '/og/terms.png',
