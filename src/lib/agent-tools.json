@@ -803,11 +803,8 @@
       "open_world": true,
       "scopes": [],
       "input_schema": {
-        "def": {
-          "type": "object",
-          "shape": {}
-        },
-        "type": "object"
+        "type": "object",
+        "properties": {}
       }
     }
   ],
