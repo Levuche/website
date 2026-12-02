@@ -82,7 +82,9 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   and `LINK_BLOCKS` in the app's `src/lib/blocks.ts`, with the editor's
   names). Each is drawn by `src/components/gallery/draw-block.tsx` (as the
   app's `page-blocks.tsx` does) inside `CreatorTheme` and `PreviewMode`, so
-  links don't open and players show a still picture.
+  links don't open and players show a still picture. Previews draw only in the
+  browser (`useInBrowser`): drawn on the server, a section's page with
+  dozens of them made the preview Worker fail with Cloudflare error 1102.
 - The theme bar (look, light or dark, colour, cards, corners, buttons,
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes

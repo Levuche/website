@@ -44,7 +44,11 @@ import {
   YouTubeVideo,
   type SiteTheme,
 } from '@levuche/ui';
-import type { ComponentType, ReactNode } from 'react';
+import {
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/utils';
 
 /*
@@ -134,6 +138,20 @@ export function drawBlock(id: string, props: Props): ReactNode {
   }
 }
 
+const noChange = () => () => {};
+const inTheBrowser = () => true;
+const onTheServer = () => false;
+
+/**
+ * True once the page runs in the browser. Previews are drawn there and not
+ * in the page's HTML: a section's page shows dozens of them, and drawing
+ * them all on the server made pages too heavy for the site's Worker
+ * (Cloudflare error 1102).
+ */
+function useInBrowser(): boolean {
+  return useSyncExternalStore(noChange, inTheBrowser, onTheServer);
+}
+
 /**
  * A block in a page's theme, as a creator's page would show it: a small
  * piece of page with its background, in preview so nothing leaves the site.
@@ -152,6 +170,7 @@ export function BlockPreview({
   label: string;
   className?: string;
 }) {
+  const inBrowser = useInBrowser();
   return (
     <figure
       aria-label={label}
@@ -163,7 +182,7 @@ export function BlockPreview({
         className="rounded-card border-lv-border h-full overflow-hidden border p-4 sm:p-5"
       >
         <PreviewMode>
-          <SitePage>{drawBlock(id, settings)}</SitePage>
+          <SitePage>{inBrowser ? drawBlock(id, settings) : null}</SitePage>
         </PreviewMode>
       </CreatorTheme>
     </figure>
