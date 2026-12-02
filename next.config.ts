@@ -5,7 +5,7 @@ import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp.ts';
 import {
   NEW_RELIC_CONNECT_ORIGINS,
   NEW_RELIC_SCRIPT_ORIGIN,
-} from './src/lib/new-relic.ts';
+} from './src/lib/new-relic';
 
 /** Only the production host is indexed; previews and staging send noindex. */
 const isIndexable =
