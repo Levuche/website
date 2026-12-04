@@ -235,6 +235,32 @@ test('footer badge links to BuildBase with every tracking tag', async ({
   });
 });
 
+test('an unknown address shows one header and one footer, and answers 404', async ({
+  page,
+}) => {
+  // #165: a top-level address with no page used to draw not-found inside
+  // the legal layout, with a second header, footer and the legal menu.
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Page not found' })
+  ).toBeVisible();
+  await expect(page.getByRole('banner')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  await expect(
+    page.getByRole('navigation', { name: 'Legal and security' })
+  ).toHaveCount(0);
+});
+
+test('a legal page still has the legal menu', async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page.getByRole('banner')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  await expect(
+    page.getByRole('navigation', { name: 'Legal and security' })
+  ).toBeVisible();
+});
+
 test('legal page renders with its own heading', async ({ page }) => {
   await page.goto('/terms');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
