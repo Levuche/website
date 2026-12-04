@@ -29,7 +29,7 @@ export const site = {
   name: 'Levuche',
   wordmark: 'levuche',
   description:
-    'Levuche turns your Instagram link into a small website that sells your packs, prompts and guides.',
+    'Levuche turns your Instagram link into a small website of your own, in your brand. Selling your packs, prompts and guides is coming soon.',
   owner: {
     name: 'Jagodana LLC',
     url: 'https://jagodana.com',

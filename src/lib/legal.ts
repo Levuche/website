@@ -21,6 +21,11 @@ export interface LegalPage {
   /** Shorter name for the footer and breadcrumbs. */
   group: LegalGroup;
   description: string;
+  /**
+   * The page is about selling, which isn't open yet: it says so above its
+   * text, so nobody reads it as something they can do today.
+   */
+  sellingSoon?: boolean;
 }
 
 export const legalPages: LegalPage[] = [
@@ -45,6 +50,7 @@ export const legalPages: LegalPage[] = [
   },
   {
     slug: 'seller-terms',
+    sellingSoon: true,
     title: 'Seller terms',
     group: 'Legal',
     description:
@@ -52,18 +58,21 @@ export const legalPages: LegalPage[] = [
   },
   {
     slug: 'fees',
+    sellingSoon: true,
     title: 'Fees',
     group: 'Legal',
     description: 'What Levuche charges creators, and what Stripe charges.',
   },
   {
     slug: 'creator-rules',
+    sellingSoon: true,
     title: 'Creator rules',
     group: 'Legal',
     description: 'What creators may and may not sell or publish on Levuche.',
   },
   {
     slug: 'buying-from-a-creator',
+    sellingSoon: true,
     title: 'Buying from a creator',
     group: 'Legal',
     description:
