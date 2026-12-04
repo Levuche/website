@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Pricing',
   image: '/og/pricing.png',
   description:
-    'Levuche plans for creators who sell packs, prompts and guides from their link in bio.',
+    'Levuche pricing: pay once for your link-in-bio page, with no monthly fee. Selling packs, prompts and guides is coming soon.',
 });
 
 // The cards and the compare table come from Buildbase Billing (add-ons and
@@ -73,9 +73,7 @@ export default async function PricingPage() {
           currency={BILLING.currency}
           intro={
             <div className="max-w-form flex flex-col gap-2.5">
-              <h1 className="text-h1 m-0">
-                Pick a plan when you’re ready to sell
-              </h1>
+              <h1 className="text-h1 m-0">One price for your page</h1>
               {onlyOnce && (
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   Pay once. No monthly fee.
@@ -84,7 +82,7 @@ export default async function PricingPage() {
               {offers.length === 0 && (
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   Plans are being finalised. Get started now and pick one when
-                  you’re ready to sell.
+                  you’re ready to publish.
                 </p>
               )}
             </div>
