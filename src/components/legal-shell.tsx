@@ -3,12 +3,13 @@ import { SiteShell } from '@/components/site-shell';
 import Link from 'next/link';
 import { contact } from '@/lib/contact';
 
-/** Sidebar layout for the legal and trust pages (MarketingPages board). */
-export default function LegalLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Sidebar layout for the legal and trust pages (MarketingPages board).
+ * The page draws it itself, after it knows the page exists, so an unknown
+ * address gets the plain not-found page (one header, one footer, no legal
+ * menu) rather than not-found inside this layout (#165).
+ */
+export function LegalShell({ children }: { children: React.ReactNode }) {
   const security = contact.security;
   return (
     <SiteShell>

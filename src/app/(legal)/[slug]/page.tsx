@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArticleHtml } from '@/components/article-html';
 import { FeeExamples } from '@/components/fee-examples';
+import { LegalShell } from '@/components/legal-shell';
 import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
 import { getFeeSchedule } from '@/lib/fees';
@@ -76,70 +77,74 @@ export default async function LegalPage({ params }: Props) {
   const address = contactForLegalPage(page.slug);
 
   return (
-    <article className="max-w-measure flex flex-col gap-4.5">
-      <p className="text-lv-text-3 text-small m-0">
-        {page.group} / {page.title}
-      </p>
-      <h1 className="text-h1 m-0">{entry?.title || page.title}</h1>
-      {version && effective ? (
-        <p
-          data-legal-version={version.version}
-          data-legal-effective={version.effective}
-          className="text-lv-text-2 text-small m-0"
-        >
-          Version {version.version}, effective {effective}
+    <LegalShell>
+      <article className="max-w-measure flex flex-col gap-4.5">
+        <p className="text-lv-text-3 text-small m-0">
+          {page.group} / {page.title}
         </p>
-      ) : updated ? (
-        <p className="text-lv-text-2 text-small m-0">Last updated {updated}</p>
-      ) : null}
-      <p className="text-lv-text-2 text-body m-0">
-        Levuche is operated by{' '}
-        <a href={site.owner.url} className="text-lv-link">
-          {site.owner.name}
-        </a>
-        .
-      </p>
-
-      {page.sellingSoon ? (
-        <p
-          role="note"
-          data-selling-soon
-          className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
-        >
-          Selling on Levuche is coming soon. This page applies once it opens.
+        <h1 className="text-h1 m-0">{entry?.title || page.title}</h1>
+        {version && effective ? (
+          <p
+            data-legal-version={version.version}
+            data-legal-effective={version.effective}
+            className="text-lv-text-2 text-small m-0"
+          >
+            Version {version.version}, effective {effective}
+          </p>
+        ) : updated ? (
+          <p className="text-lv-text-2 text-small m-0">
+            Last updated {updated}
+          </p>
+        ) : null}
+        <p className="text-lv-text-2 text-body m-0">
+          Levuche is operated by{' '}
+          <a href={site.owner.url} className="text-lv-link">
+            {site.owner.name}
+          </a>
+          .
         </p>
-      ) : null}
 
-      {body?.html ? (
-        <div data-legal-body data-legal-hash={hash ?? undefined}>
-          <ArticleHtml html={body.html} />
-        </div>
-      ) : (
-        <p
-          role="note"
-          className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
-        >
-          This page is still being written. Until it is published, write to{' '}
-          <a href={`mailto:${address}`} className="underline">
+        {page.sellingSoon ? (
+          <p
+            role="note"
+            data-selling-soon
+            className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
+          >
+            Selling on Levuche is coming soon. This page applies once it opens.
+          </p>
+        ) : null}
+
+        {body?.html ? (
+          <div data-legal-body data-legal-hash={hash ?? undefined}>
+            <ArticleHtml html={body.html} />
+          </div>
+        ) : (
+          <p
+            role="note"
+            className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
+          >
+            This page is still being written. Until it is published, write to{' '}
+            <a href={`mailto:${address}`} className="underline">
+              {address}
+            </a>{' '}
+            with any question about it.
+          </p>
+        )}
+
+        {page.slug === 'fees' && body?.html ? (
+          <FeeExamples schedule={schedule} />
+        ) : null}
+
+        <h2 id="contact" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
+          Contact
+        </h2>
+        <p className="text-lv-text-2 text-body m-0">
+          <a href={`mailto:${address}`} className="text-lv-link">
             {address}
-          </a>{' '}
-          with any question about it.
+          </a>
+          . {site.owner.name}, {site.owner.address}.
         </p>
-      )}
-
-      {page.slug === 'fees' && body?.html ? (
-        <FeeExamples schedule={schedule} />
-      ) : null}
-
-      <h2 id="contact" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
-        Contact
-      </h2>
-      <p className="text-lv-text-2 text-body m-0">
-        <a href={`mailto:${address}`} className="text-lv-link">
-          {address}
-        </a>
-        . {site.owner.name}, {site.owner.address}.
-      </p>
-    </article>
+      </article>
+    </LegalShell>
   );
 }
