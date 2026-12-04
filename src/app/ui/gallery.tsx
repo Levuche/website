@@ -313,7 +313,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
         <StepList
           steps={[
             { title: 'Connect', body: 'Link your Instagram.' },
-            { title: 'Add a pack', body: 'Upload what you sell.' },
+            { title: 'Add sections', body: 'Your links, videos and reviews.' },
             { title: 'Share', body: 'Put the link in your bio.' },
           ]}
         />
@@ -325,7 +325,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
         />
         <Card>
           <QuoteCard
-            quote="My bio link finally sells."
+            quote="My bio link finally looks like me."
             name="Desi Origins"
             role="Creator"
           />

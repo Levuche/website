@@ -100,6 +100,16 @@ export default async function LegalPage({ params }: Props) {
         .
       </p>
 
+      {page.sellingSoon ? (
+        <p
+          role="note"
+          data-selling-soon
+          className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
+        >
+          Selling on Levuche is coming soon. This page applies once it opens.
+        </p>
+      ) : null}
+
       {body?.html ? (
         <div data-legal-body data-legal-hash={hash ?? undefined}>
           <ArticleHtml html={body.html} />

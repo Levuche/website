@@ -33,10 +33,10 @@ import { absoluteUrl, site } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'Levuche: Your link in bio, now a shop',
+  title: 'Levuche: Your link in bio, now a website',
   absoluteTitle: true,
   description:
-    'Levuche turns your Instagram link into a small website that sells your packs, prompts and guides. Pay $9 once. No monthly fee.',
+    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Selling your packs is coming soon.',
 });
 
 const organization = {
@@ -87,10 +87,15 @@ export default async function HomePage() {
       <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
           <div className="flex flex-col gap-5">
-            <h1 className="text-display m-0">Your link in bio, now a shop.</h1>
+            <h1 className="text-display m-0">
+              Your link in bio, now a website.
+            </h1>
             <p className="text-lv-text-2 max-w-form text-lead m-0">
-              Levuche turns your Instagram link into a small website that sells
-              your packs, prompts and guides. Pay $9 once. No monthly fee.
+              Levuche turns your Instagram link into a small website of your
+              own, in your brand. Pay $9 once. No monthly fee.
+            </p>
+            <p className="text-lv-text-2 text-body m-0">
+              Selling your packs, prompts and guides is coming soon.
             </p>
             <div>
               <GetStarted size="lg" />
@@ -135,7 +140,7 @@ export default async function HomePage() {
       {features.length > 0 && (
         <Section id="features">
           <Container className="flex flex-col gap-10">
-            <SectionHeading>Everything a creator store needs</SectionHeading>
+            <SectionHeading>Everything your page needs</SectionHeading>
             <FeatureList
               features={features.map((feature) => ({
                 title: feature.title,
@@ -150,8 +155,8 @@ export default async function HomePage() {
         <Container className="flex flex-col gap-4">
           <SectionHeading>Build your page from ready sections</SectionHeading>
           <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Your profile, links, bookings, videos, reviews and more. Each one
-            takes your look and colour, and you can change or copy any of them.
+            Your profile, links, videos, reviews and more. Each one takes your
+            look and colour, and you can change or copy any of them.
           </p>
           <div className="mt-6">
             <HomeShowcaseLazy />
@@ -171,11 +176,10 @@ export default async function HomePage() {
       <Section id="pricing" tone="surface">
         <Container className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10">
           <div className="flex flex-col gap-4">
-            <SectionHeading>
-              Pay once. Then only for what you use.
-            </SectionHeading>
+            <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              No monthly fee just to keep your page online.
+              $9 once for each page keeps it online. Selling is coming soon, and
+              you’ll see what it costs before you turn it on.
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">
