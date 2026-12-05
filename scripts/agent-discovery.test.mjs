@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { AI_BOT_USER_AGENTS } from '@buildbase/sdk';
 import {
   CONTENT_SIGNALS,
   MARKDOWN_ACCEPT,
@@ -26,11 +27,18 @@ describe('robots.txt', () => {
   });
 
   test('levuche.com lets every crawler in, but not /share/', () => {
-    assert.equal(production.match(/^User-agent:/gm)?.length, 1);
     assert.match(production, /^User-agent: \*$/m);
-    assert.match(production, /^Allow: \/$/m);
-    assert.match(production, /^Disallow: \/share\/$/m);
+    assert.equal(production.match(/^Allow: \/$/gm)?.length, 2);
+    assert.equal(production.match(/^Disallow: \/share\/$/gm)?.length, 2);
     assert.doesNotMatch(production, /^Disallow: \/$/m);
+  });
+
+  test('levuche.com names the known AI crawlers, with the same rules', () => {
+    const agents = production.match(/^User-agent: .+$/gm) ?? [];
+    assert.equal(agents.length, 1 + AI_BOT_USER_AGENTS.length);
+    for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot']) {
+      assert.match(production, new RegExp(`^User-agent: ${bot}$`, 'm'), bot);
+    }
   });
 
   test('levuche.com says search and AI answers yes, AI training no', () => {
