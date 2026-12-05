@@ -57,9 +57,12 @@ test('copies a section’s link', async ({ page, context, browserName }) => {
   await page
     .getByRole('button', { name: 'Copy link: Questions and answers' })
     .click();
-  await expect(
-    page.getByText('Copied. Paste it into Paste a link in the Levuche editor.')
-  ).toBeVisible();
+  // A toast says so, with what to do next.
+  const toast = page.locator('[data-toast="success"]');
+  await expect(toast).toContainText('Link copied');
+  await expect(toast).toContainText(
+    'Paste it into Paste a link in the Levuche editor.'
+  );
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(readLink(copied).id).toBe('faq-list');
 });
@@ -130,7 +133,12 @@ test('a copied link opens showing its settings', async ({ page }) => {
 });
 
 test('has no serious accessibility problems', async ({ page }) => {
-  for (const path of ['/components', '/components/link-list', '/agents']) {
+  for (const path of [
+    '/components',
+    '/components/link-list',
+    '/agents',
+    '/agents/tools',
+  ]) {
     await page.goto(path);
     await expectNoA11yViolations(page);
   }
@@ -158,6 +166,36 @@ test('the agents guide gives the server address and each app’s steps', async (
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
+  await expect(
+    page.getByRole('link', {
+      name: 'every tool, with its arguments and an example call',
+    })
+  ).toHaveAttribute('href', '/agents/tools');
+});
+
+test('the tools page lists every tool, its arguments and an example call', async ({
+  page,
+}) => {
+  const response = await page.goto('/agents/tools');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'What AI agents can do' })
+  ).toBeVisible();
+  for (const tool of [
+    'list_sites',
+    'add_section',
+    'get_section_catalog',
+    'upload_picture',
+    'publish_site',
+  ])
+    await expect(page.locator(`article#${tool}`)).toBeVisible();
+  const add = page.locator('article#add_section');
+  await expect(add.getByRole('rowheader', { name: /site_id/ })).toBeVisible();
+  await add.getByText('Example call').click();
+  await expect(add.getByText('"name": "add_section"')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'the guide to connecting your AI agent' })
+  ).toHaveAttribute('href', '/agents');
 });
 
 test('search and goals narrow the sections, and say how many fit', async ({
@@ -243,4 +281,147 @@ test('the catalog for agents lists every section with its schema', async ({
   const text = await llms.text();
   expect(text).toMatch(/^# Levuche/);
   expect(text).toContain('/components.json');
+  expect(text).toContain('/agents/tools');
+});
+
+test('a failed copy says so in an error toast', async ({ page }) => {
+  await page.goto('/components');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    });
+  });
+  await page.getByRole('button', { name: 'Copy link: Profile' }).click();
+  const toast = page
+    .getByRole('region', { name: 'Notifications' })
+    .locator('[aria-live="assertive"] [data-toast="error"]');
+  await expect(toast).toContainText('Couldn’t copy');
+  await toast.getByRole('button', { name: /^Dismiss/ }).click();
+  await expect(toast).toHaveCount(0);
+});
+
+test('keeping a variation says so in a toast', async ({ page }) => {
+  await page.goto('/components/creator-header');
+  await page
+    .getByRole('button', { name: 'Use this, Layout: Picture beside' })
+    .click();
+  await expect(page.locator('[data-toast="info"]')).toContainText(
+    'Layout: Picture beside'
+  );
+});
+
+test('a section opens larger in a pop-up, as wide as a phone or the screen', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  await page
+    .getByRole('button', { name: 'Open larger: Profile, an example' })
+    .click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Profile, an example, larger',
+  });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole('figure', { name: 'Profile, an example, larger' })
+  ).toBeVisible();
+  const phone = dialog.getByRole('button', { name: 'Phone' });
+  await expect(phone).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Wide' }).click();
+  await expect(phone).toHaveAttribute('aria-pressed', 'false');
+  await expectNoA11yViolations(page);
+  // Escape closes it, and the button can open it again.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Open larger: Profile, an example' })
+    .click();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('each section page tells search engines and link previews about itself', async ({
+  page,
+}) => {
+  await page.goto('/components/youtube-video');
+  await expect(page).toHaveTitle(/^Video section for your link in bio/);
+  const description = await page
+    .locator('meta[name="description"]')
+    .getAttribute('content');
+  expect(description!.length).toBeGreaterThan(60);
+  expect(description!.length).toBeLessThanOrEqual(160);
+  await expect(page.locator('meta[name="keywords"]')).toHaveAttribute(
+    'content',
+    /youtube/i
+  );
+  await expect(
+    page.locator('link[rel="alternate"][type="application/json"]')
+  ).toHaveAttribute('href', /\/components\.json$/);
+  const graphs = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents();
+  const types = graphs.flatMap((text) =>
+    (JSON.parse(text)['@graph'] ?? []).map(
+      (node: { '@type': string }) => node['@type']
+    )
+  );
+  expect(types).toEqual(expect.arrayContaining(['WebPage', 'BreadcrumbList']));
+
+  await page.goto('/components');
+  const list = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((text) => JSON.parse(text));
+  const collection = list
+    .flatMap((data) => data['@graph'] ?? [])
+    .find((node: { '@type': string }) => node['@type'] === 'CollectionPage');
+  expect(collection.mainEntity.numberOfItems).toBeGreaterThanOrEqual(30);
+
+  await page.goto('/agents');
+  await expect(page.locator('meta[name="keywords"]')).toHaveAttribute(
+    'content',
+    /MCP/
+  );
+});
+
+test('the share-picture frames are kept out of search', async ({
+  page,
+  request,
+}) => {
+  const response = await page.goto('/share/components/link-list');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    /noindex/
+  );
+  await expect(page.locator('[data-share-frame="link-list"]')).toBeVisible();
+  const robots = await (await request.get('/robots.txt')).text();
+  // levuche.com keeps crawlers out of /share/; previews keep them out of all.
+  expect(robots).toMatch(/Disallow: \/(share\/)?$/m);
+});
+
+test('every section page has its own share picture', async ({
+  page,
+  request,
+}) => {
+  // The sitemap lists these too, but only on levuche.com, so read each page.
+  await page.goto('/components');
+  const paths = new Set(
+    await page
+      .locator('a[href^="/components/"]')
+      .evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLAnchorElement).href).pathname)
+      )
+  );
+  expect(paths.size).toBeGreaterThanOrEqual(30);
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    const image = html.match(
+      /<meta property="og:image" content="([^"]+)"/
+    )?.[1];
+    expect(image, path).toBeTruthy();
+    const file = new URL(image!).pathname;
+    expect(file, path).toBe(`/og/components/${path.split('/').pop()}.png`);
+    const picture = await request.get(file);
+    expect(picture.status(), file).toBe(200);
+    expect(picture.headers()['content-type'], file).toBe('image/png');
+  }
 });

@@ -45,6 +45,15 @@ import {
   type SiteTheme,
 } from '@levuche/ui';
 import {
+  Maximize2Icon,
+  SmartphoneIcon,
+  MonitorIcon,
+  XIcon,
+} from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
   useSyncExternalStore,
   type ComponentType,
   type ReactNode,
@@ -148,28 +157,51 @@ const onTheServer = () => false;
  * them all on the server made pages too heavy for the site's Worker
  * (Cloudflare error 1102).
  */
-function useInBrowser(): boolean {
+export function useInBrowser(): boolean {
   return useSyncExternalStore(noChange, inTheBrowser, onTheServer);
 }
 
-/**
- * A block in a page's theme, as a creator's page would show it: a small
- * piece of page with its background, in preview so nothing leaves the site.
- * `label` names it for screen readers ("Profile, layout Row").
- */
-export function BlockPreview({
-  id,
-  settings,
-  theme,
-  label,
-  className,
-}: {
+type PreviewProps = {
   id: string;
   settings: Props;
   theme: SiteTheme;
   label: string;
   className?: string;
-}) {
+};
+
+/**
+ * A block in a page's theme, as a creator's page would show it: a small
+ * piece of page with its background, in preview so nothing leaves the site.
+ * `label` names it for screen readers ("Profile, layout Row"). Unless `zoom`
+ * is false, a button in its corner opens it larger, in a pop-up.
+ */
+export function BlockPreview({
+  zoom = true,
+  className,
+  ...props
+}: PreviewProps & { zoom?: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!zoom) return <Drawn {...props} className={className} />;
+  return (
+    <div className={cn('group relative flex min-w-0 flex-col', className)}>
+      <Drawn {...props} className="flex-1" />
+      <button
+        type="button"
+        aria-label={`Open larger: ${props.label}`}
+        aria-haspopup="dialog"
+        data-zoom={props.id}
+        onClick={() => setOpen(true)}
+        className="bg-lv-card/90 text-lv-text border-lv-border hover:bg-lv-card focus-visible:outline-lv-focus absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full border opacity-80 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2"
+      >
+        <Maximize2Icon aria-hidden className="size-4" />
+      </button>
+      {open ? <ZoomDialog {...props} onClose={() => setOpen(false)} /> : null}
+    </div>
+  );
+}
+
+/** The drawn block, in its figure. */
+function Drawn({ id, settings, theme, label, className }: PreviewProps) {
   const inBrowser = useInBrowser();
   return (
     <figure
@@ -186,5 +218,98 @@ export function BlockPreview({
         </PreviewMode>
       </CreatorTheme>
     </figure>
+  );
+}
+
+const WIDTHS = [
+  {
+    id: 'phone',
+    label: 'Phone',
+    icon: SmartphoneIcon,
+    className: 'max-w-[400px]',
+  },
+  { id: 'wide', label: 'Wide', icon: MonitorIcon, className: 'max-w-none' },
+] as const;
+
+/**
+ * A block larger, in a pop-up (a modal <dialog>): as wide as a phone or as
+ * the screen, closed with its button, Escape or a click outside it.
+ */
+function ZoomDialog({
+  onClose,
+  ...props
+}: PreviewProps & { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [width, setWidth] = useState<(typeof WIDTHS)[number]['id']>('phone');
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    node.showModal();
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = overflow;
+      if (node.open) node.close();
+    };
+  }, []);
+  const title = props.label;
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`${title}, larger`}
+      onClose={onClose}
+      onClick={(event) => {
+        // A click on the backdrop lands on the dialog itself.
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      className="bg-lv-bg text-lv-text border-lv-border rounded-card m-auto max-h-[calc(100dvh-2rem)] w-[min(1100px,calc(100vw-2rem))] max-w-none border p-0 shadow-2xl backdrop:bg-black/60"
+    >
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="border-lv-border flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+          <p className="text-body m-0 min-w-0 font-bold">{title}</p>
+          <div className="flex items-center gap-2">
+            <div role="group" aria-label="Width" className="flex gap-1">
+              {WIDTHS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={width === item.id}
+                  onClick={() => setWidth(item.id)}
+                  className={cn(
+                    'text-small inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 px-3 font-semibold',
+                    width === item.id
+                      ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
+                      : 'border-lv-border text-lv-text hover:border-lv-link'
+                  )}
+                >
+                  <item.icon aria-hidden className="size-4" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              autoFocus
+              aria-label="Close"
+              onClick={() => dialog.current?.close()}
+              className="text-lv-text-2 hover:text-lv-text hover:bg-lv-surface inline-flex size-9 items-center justify-center rounded-full"
+            >
+              <XIcon aria-hidden className="size-5" />
+            </button>
+          </div>
+        </div>
+        <div className="bg-lv-surface overflow-auto p-4 sm:p-8">
+          <Drawn
+            {...props}
+            label={`${title}, larger`}
+            className={cn(
+              'mx-auto w-full',
+              WIDTHS.find((item) => item.id === width)?.className
+            )}
+          />
+        </div>
+      </div>
+    </dialog>
   );
 }

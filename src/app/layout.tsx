@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
+import { NewRelicBrowser } from '@/components/new-relic-browser';
 import { QueryProvider } from '@/components/query-provider';
 import { ReferralCapture } from '@/components/referral-capture';
 import { SaaSProvider } from '@/components/saas-provider';
 import { ThemeProvider } from '@/components/theme-provider';
+import { ToastProvider } from '@/components/ui/toaster';
 import { isIndexable, site, siteUrl } from '@/lib/site';
 import { sora } from './fonts';
 // Buildbase's component styles first, so globals.css can theme them.
@@ -45,10 +47,13 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-            <SaaSProvider>{children}</SaaSProvider>
+            <ToastProvider>
+              <SaaSProvider>{children}</SaaSProvider>
+            </ToastProvider>
             <ReferralCapture />
           </QueryProvider>
         </ThemeProvider>
+        <NewRelicBrowser />
       </body>
     </html>
   );

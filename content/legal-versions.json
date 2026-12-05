@@ -1,0 +1,4 @@
+{
+  "about": "Each legal page's text hash per version (e2e/legal-versions.spec.ts). Add a row when a legal doc in Buildbase gets a new version: its slug, the version in the doc's front matter and the sha256 the page shows (data-legal-hash, also printed by the failing test). Never change the hash of a version already listed: a changed text needs a new version.",
+  "versions": []
+}

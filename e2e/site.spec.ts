@@ -28,7 +28,7 @@ test.describe('home page', () => {
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(
-      page.getByRole('figure', { name: 'Example creator site on Levuche' })
+      page.getByRole('region', { name: 'Example pages made with Levuche' })
     ).toBeVisible();
     // Every "Get started" opens sign-up and lands in the dashboard. Levuche
     // is live, so there's no beta link or form.
@@ -46,7 +46,7 @@ test.describe('home page', () => {
         .getByRole('link', { name: 'Get started' })
     ).toHaveCount(0);
     await expect(getStarted).toHaveCount(2);
-    // Only one h1: the creator name in the phone preview is not a heading.
+    // Only one h1: the creator names in the hero's phones are not headings.
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
 
@@ -104,6 +104,29 @@ test('/dashboard passes an affiliate code on to the app', async ({
 
   // Anything that is not an affiliate code is dropped.
   const dropped = await request.get('/dashboard?ref=%3Cx%3E', {
+    maxRedirects: 0,
+  });
+  expect(dropped.headers()['location']).toMatch(
+    /^https:\/\/app(-dev)?\.levuche\.com\/?$/
+  );
+});
+
+test('/dashboard opens a new page from an example in the app', async ({
+  request,
+}) => {
+  const response = await request.get(
+    '/dashboard?example=music%2Fsitar-and-sub&ref=MAYA_1',
+    { maxRedirects: 0 }
+  );
+  expect(response.status()).toBe(307);
+  const target = new URL(response.headers()['location']);
+  expect(target.hostname).toMatch(/^app(-dev)?\.levuche\.com$/);
+  expect(target.pathname).toBe('/new');
+  expect(target.searchParams.get('example')).toBe('music/sitar-and-sub');
+  expect(target.searchParams.get('ref')).toBe('MAYA_1');
+
+  // Anything that is not an example's address is dropped.
+  const dropped = await request.get('/dashboard?example=%3Cx%3E', {
     maxRedirects: 0,
   });
   expect(dropped.headers()['location']).toMatch(
@@ -186,9 +209,91 @@ test('footer links lead to real pages', async ({ page, request }) => {
   }
 });
 
+test('footer badge links to BuildBase with every tracking tag', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const badge = page.locator('footer').getByTestId('buildbase-badge');
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveAttribute('target', '_blank');
+  // noopener only: noreferrer would hide levuche.com from BuildBase.
+  await expect(badge).toHaveAttribute('rel', 'noopener');
+  const url = new URL((await badge.getAttribute('href')) ?? '');
+  expect(url.origin).toBe('https://www.buildbase.app');
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    utm_source: 'badge',
+    utm_medium: 'built-with',
+    utm_campaign: 'levuche',
+    utm_content: 'website-footer',
+    utm_term: 'built-with-buildbase',
+    utm_id: 'levuche-badge',
+    utm_source_platform: 'levuche',
+    utm_creative_format: 'badge',
+    utm_marketing_tactic: 'referral',
+    ref: 'levuche',
+    via: 'levuche',
+  });
+});
+
+test('an unknown address shows one header and one footer, and answers 404', async ({
+  page,
+}) => {
+  // #165: a top-level address with no page used to draw not-found inside
+  // the legal layout, with a second header, footer and the legal menu.
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Page not found' })
+  ).toBeVisible();
+  await expect(page.getByRole('banner')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  await expect(
+    page.getByRole('navigation', { name: 'Legal and security' })
+  ).toHaveCount(0);
+});
+
+test('a legal page still has the legal menu', async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page.getByRole('banner')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  await expect(
+    page.getByRole('navigation', { name: 'Legal and security' })
+  ).toBeVisible();
+});
+
 test('legal page renders with its own heading', async ({ page }) => {
   await page.goto('/terms');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('each contact purpose has its own address', async ({ page, request }) => {
+  await page.goto('/contact');
+  for (const address of [
+    'support@levuche.com',
+    'privacy@levuche.com',
+    'security@levuche.com',
+  ]) {
+    await expect(
+      page.locator(`a[href="mailto:${address}"]`).first()
+    ).toBeVisible();
+  }
+  await expect(page.locator('a[href="mailto:hello@levuche.com"]')).toHaveCount(
+    0
+  );
+
+  const securityTxt = await (
+    await request.get('/.well-known/security.txt')
+  ).text();
+  expect(securityTxt).toContain('Contact: mailto:security@levuche.com');
+
+  await page.goto('/terms');
+  await expect(
+    page.locator('#contact + p a[href="mailto:legal@levuche.com"]')
+  ).toBeVisible();
+  await page.goto('/refunds');
+  await expect(
+    page.locator('#contact + p a[href="mailto:billing@levuche.com"]')
+  ).toBeVisible();
 });
 
 test('unknown address shows the not-found page', async ({ page }) => {
@@ -251,6 +356,7 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     '/contact',
     '/terms',
     '/agents',
+    '/agents/tools',
     '/components',
     '/components/creator-header',
   ];
@@ -314,8 +420,12 @@ test('each page has its own share image', async ({ page, request }) => {
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
     '/agents': '/og/agents.png',
+    '/agents/tools': '/og/agents.png',
     '/components': '/og/components.png',
-    '/components/link-list': '/og/components.png',
+    '/components/link-list': '/og/components/link-list.png',
+    '/examples': '/og/examples.png',
+    '/examples/food': '/og/examples-food.png',
+    '/examples/food/crumb-theory': '/og/examples-food.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {

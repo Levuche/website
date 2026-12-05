@@ -6,3 +6,6 @@ public
 package-lock.json
 test-results
 playwright-report
+# Placeholder legal docs for the e2e tests: their text hashes are listed in
+# e2e/stand-in/legal-versions.json, so a reformat would break them.
+e2e/stand-in/legal

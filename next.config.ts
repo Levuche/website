@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { TAG_SCRIPT_ORIGINS } from '@buildbase/sdk/tracking';
+import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp';
+import {
+  NEW_RELIC_CONNECT_ORIGINS,
+  NEW_RELIC_SCRIPT_ORIGIN,
+} from './src/lib/new-relic';
 
 /** Only the production host is indexed; previews and staging send noindex. */
 const isIndexable =
@@ -26,13 +31,35 @@ const buildbaseApi = new URL(
 const tagScriptHosts = [
   ...TAG_SCRIPT_ORIGINS,
   'https://googleads.g.doubleclick.net',
+  // Microsoft Clarity, which the SDK's list misses (#125).
+  'https://scripts.clarity.ms',
 ];
 const tagConnectHosts = [
   'https://ad.doubleclick.net',
   'https://*.google-analytics.com',
   'https://*.analytics.google.com',
   'https://www.google.com',
+  'https://*.clarity.ms',
 ];
+
+/**
+ * New Relic Browser (src/lib/new-relic.ts): where its agent loads from and
+ * the hosts it reports errors and timings to, in either account region.
+ */
+const newRelic = {
+  script: NEW_RELIC_SCRIPT_ORIGIN,
+  connect: NEW_RELIC_CONNECT_ORIGINS.join(' '),
+};
+
+/**
+ * Crisp live chat (src/lib/crisp.ts), loaded when someone opens it: its
+ * script, stylesheet and fonts come from one host, and it talks over https
+ * and a websocket.
+ */
+const crisp = {
+  script: CRISP_SCRIPT_ORIGIN,
+  connect: CRISP_CONNECT_ORIGINS.join(' '),
+};
 
 /**
  * The Content-Security-Policy: only the hosts the site needs. Next.js and
@@ -43,11 +70,11 @@ const tagConnectHosts = [
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${tagScriptHosts.join(' ')}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
+  `style-src 'self' 'unsafe-inline' ${crisp.script}`,
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  `connect-src 'self' ${buildbaseApi} ${tagConnectHosts.join(' ')}`,
+  `font-src 'self' data: ${crisp.script}`,
+  `connect-src 'self' ${buildbaseApi} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -91,9 +118,26 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // No `x-powered-by: Next.js` header.
   poweredByHeader: false,
+  // Browser source maps only for New Relic (#127): the deploy job sends them
+  // and deletes them before deploying (scripts/new-relic-sourcemaps.mjs).
+  productionBrowserSourceMaps: Boolean(
+    process.env.NEW_RELIC_USER_API_KEY?.trim()
+  ),
   // Both packages ship TypeScript source (github.com/Levuche/ui and
   // github.com/Levuche/kit).
   transpilePackages: ['@levuche/ui', '@levuche/kit'],
+  // Legal pages that were replaced keep their old address working. The
+  // `pack-terms` doc read as if Levuche set the terms of creators' sales;
+  // the creator is the seller, so buyers now read Buying from a creator.
+  async redirects() {
+    return [
+      {
+        source: '/pack-terms',
+        destination: '/buying-from-a-creator',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

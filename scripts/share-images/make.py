@@ -9,6 +9,7 @@ fixed pages are listed. Run it again after changing a page's title or
 description below, or adding a legal page in src/lib/legal.ts:
 
     python3 scripts/share-images/make.py
+    python3 scripts/share-images/make.py fees refunds   # only these
 
 It needs Pillow (pip install pillow). The images are committed, so the build
 doesn't need Python.
@@ -37,15 +38,27 @@ PAGES = [
     ("blog", "Blog", "News, guides and stories from Levuche.", ""),
     ("docs", "Docs", "How to set up and run your Levuche site.", ""),
     ("components", "Components", "Every section for your page", "See every section you can add to a Levuche page, in every look and colour."),
+    ("examples", "Examples", "Example pages for creators", "200 example pages in 10 categories, built from the sections and themes in the Levuche editor."),
+    ("examples-food", "Example pages", "Food and cooking", "For food creators, home cooks and bakers. Recipe packs, cooking classes and supper clubs."),
+    ("examples-fitness", "Example pages", "Fitness and wellness", "For personal trainers, yoga teachers and wellness coaches. Training plans, classes and coaching clients."),
+    ("examples-music", "Example pages", "Music and DJs", "For musicians, DJs, producers and bands. New releases, tour dates, merch and fan clubs."),
+    ("examples-art", "Example pages", "Photography and art", "For photographers, illustrators and artists. Portfolios, prints, commissions and shoots."),
+    ("examples-beauty", "Example pages", "Beauty and fashion", "For makeup artists, stylists, nail artists and fashion creators. Bookings, favourite products, lookbooks and shops."),
+    ("examples-coaching", "Example pages", "Coaching and teaching", "For coaches, tutors, consultants and course creators. Calls, courses, cohorts and free guides."),
+    ("examples-digital", "Example pages", "Digital products and AI prompts", "For creators who sell packs, prompts, templates and guides. Prompt packs, templates, presets and guides."),
+    ("examples-writers", "Example pages", "Podcasts and writing", "For podcasters, newsletter writers and authors. Episodes, newsletters, books and supporters."),
+    ("examples-local", "Example pages", "Local businesses", "For cafés, salons, studios, shops and small venues. Menus, bookings, opening hours and directions."),
+    ("examples-travel", "Example pages", "Travel and lifestyle", "For travel creators, guides, vloggers and lifestyle creators. Guides, itineraries, tours and gear lists."),
     ("agents", "AI agents", "Connect your AI agent", "Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and have it build your page."),
     ("contact", "Contact", "Questions about Levuche, your site or your data?", "Write to us."),
     ("terms", "Legal", "Terms of service", "The terms for using Levuche, operated by Jagodana LLC."),
     ("privacy", "Legal", "Privacy policy", "How Levuche, operated by Jagodana LLC, collects and uses personal data."),
     ("cookies", "Legal", "Cookie policy", "The cookies levuche.com and Levuche sites use."),
-    ("pack-terms", "Legal", "Pack terms for buyers", "The terms for people who buy packs on Levuche sites."),
-    ("refunds", "Legal", "Refund policy", "When buyers can get their money back for packs bought on Levuche sites."),
+    ("seller-terms", "Legal", "Seller terms", "The terms for creators who sell from their Levuche page, with a section for each kind of product."),
     ("fees", "Legal", "Fees", "What Levuche charges creators, and what Stripe charges."),
     ("creator-rules", "Legal", "Creator rules", "What creators may and may not sell or publish on Levuche."),
+    ("buying-from-a-creator", "Legal", "Buying from a creator", "What to expect when you buy from a creator’s Levuche page, and how to report a page."),
+    ("refunds", "Legal", "Refund policy", "When you can get your money back for what you buy from Levuche: the page add-on and section packs."),
     ("copyright", "Legal", "Copyright and takedowns", "How to report content that infringes your copyright."),
     ("security", "Trust", "Security", "How Levuche protects accounts and data, and how to report a security issue."),
     ("subprocessors", "Trust", "Subprocessors", "The third-party services that process data for Levuche."),
@@ -115,6 +128,13 @@ def make(name: str, eyebrow: str, title: str, description: str) -> None:
 
 
 if __name__ == "__main__":
-    for page in PAGES:
+    import sys
+
+    names = set(sys.argv[1:])
+    unknown = names - {page[0] for page in PAGES}
+    if unknown:
+        sys.exit(f"Not in PAGES: {', '.join(sorted(unknown))}")
+    chosen = [page for page in PAGES if not names or page[0] in names]
+    for page in chosen:
         make(*page)
-    print(f"Wrote {len(PAGES)} images to {OUT.relative_to(ROOT)}")
+    print(f"Wrote {len(chosen)} images to {OUT.relative_to(ROOT)}")

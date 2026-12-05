@@ -155,5 +155,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # E2E_STAND_IN: the legal pages and the /fees examples read the
+      # placeholders in e2e/stand-in/ (src/lib/stand-in.ts), since this
+      # build has no Buildbase token.
       - name: Run the end-to-end tests
+        env:
+          E2E_STAND_IN: '1'
         run: npm run e2e

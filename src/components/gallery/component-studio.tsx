@@ -10,6 +10,7 @@ import { BracesIcon, ExternalLinkIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState, useSyncExternalStore } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toaster';
 import { galleryEntry, galleryInfo, variations } from '@/lib/gallery';
 import {
   addSectionCall,
@@ -79,6 +80,7 @@ export function ComponentStudio({ id }: { id: string }) {
   const entry = galleryEntry(id);
   const info = galleryInfo(id);
   const [look, change, reset] = useGalleryLook();
+  const toast = useToast();
   // Opened from a copied link: show what it carries, over the example.
   const search = useSyncExternalStore(
     noChange,
@@ -138,7 +140,8 @@ export function ComponentStudio({ id }: { id: string }) {
                 name={`a prompt to add your ${entry.name}`}
                 label="Copy prompt"
                 icon={SparklesIcon}
-                copied="Copied. Paste it into an AI app connected to Levuche."
+                copiedTitle="Prompt copied"
+                copied="Paste it into an AI app connected to Levuche."
               />
               {openInAi(prompt).map((app) => (
                 <a
@@ -214,6 +217,8 @@ export function ComponentStudio({ id }: { id: string }) {
               name={`the add_section call for your ${entry.name}`}
               label="Copy JSON"
               icon={BracesIcon}
+              copiedTitle="JSON copied"
+              copied="Your AI agent can send it to add_section as it is."
             />
           </div>
           <pre
@@ -280,6 +285,12 @@ export function ComponentStudio({ id }: { id: string }) {
                         aria-label={`Use this, ${label}`}
                         onClick={() => {
                           setOne(variation.name, option.value);
+                          toast({
+                            tone: 'info',
+                            title: `${variation.label}: ${option.label}`,
+                            description:
+                              'Kept in your version, and in its link.',
+                          });
                           document
                             .getElementById('yours')
                             ?.scrollIntoView({ block: 'start' });
@@ -327,7 +338,14 @@ export function ComponentStudio({ id }: { id: string }) {
                       type="button"
                       variant="ghost"
                       aria-label={`Use this look, ${title}`}
-                      onClick={() => change({ look: name, scheme })}
+                      onClick={() => {
+                        change({ look: name, scheme });
+                        toast({
+                          tone: 'info',
+                          title: `Look: ${title}`,
+                          description: 'Every section now shows this look.',
+                        });
+                      }}
                     >
                       Use this look
                     </Button>
@@ -372,7 +390,14 @@ export function ComponentStudio({ id }: { id: string }) {
                   type="button"
                   variant="ghost"
                   aria-label={`Use this colour, ${accent.label}`}
-                  onClick={() => change({ accent: accent.value })}
+                  onClick={() => {
+                    change({ accent: accent.value });
+                    toast({
+                      tone: 'info',
+                      title: `Colour: ${accent.label}`,
+                      description: 'Every section now shows this colour.',
+                    });
+                  }}
                 >
                   Use this colour
                 </Button>

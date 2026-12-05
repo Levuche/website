@@ -1,16 +1,12 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import {
-  CreatorHeader,
-  PackRow,
-  ReelGrid,
-  siteButtonClasses,
-} from '@levuche/ui';
 import { ArticleHtml } from '@/components/article-html';
 import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
+import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
+import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
@@ -22,7 +18,6 @@ import {
   SectionHeading,
   StepList,
 } from '@/components/marketing';
-import { PhoneFrame } from '@/components/phone-frame';
 import { addOnOffer, getAddOns, type Offer } from '@/lib/billing';
 import {
   CONTENT,
@@ -31,15 +26,17 @@ import {
   getTestimonials,
 } from '@/lib/content';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
+import { exampleCard } from '@/lib/examples/cards';
+import { heroExamples } from '@/lib/examples/hero';
 import { pageMetadata } from '@/lib/metadata';
 import { absoluteUrl, site } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'Levuche: Your link in bio, now a shop',
+  title: 'Levuche: Your link in bio, now a website',
   absoluteTitle: true,
   description:
-    'Levuche turns your Instagram link into a small website that sells your packs, prompts and guides. Pay $9 once. No monthly fee.',
+    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Selling your packs is coming soon.',
 });
 
 const organization = {
@@ -87,20 +84,25 @@ export default async function HomePage() {
     <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn}>
       <JsonLd data={organization} />
 
-      <section className="pt-hero pb-section">
+      <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
           <div className="flex flex-col gap-5">
-            <h1 className="text-display m-0">Your link in bio, now a shop.</h1>
+            <h1 className="text-display m-0">
+              Your link in bio, now a website.
+            </h1>
             <p className="text-lv-text-2 max-w-form text-lead m-0">
-              Levuche turns your Instagram link into a small website that sells
-              your packs, prompts and guides. Pay $9 once. No monthly fee.
+              Levuche turns your Instagram link into a small website of your
+              own, in your brand. Pay $9 once. No monthly fee.
+            </p>
+            <p className="text-lv-text-2 text-body m-0">
+              Selling your packs, prompts and guides is coming soon.
             </p>
             <div>
               <GetStarted size="lg" />
             </div>
           </div>
           <div className="flex justify-center">
-            <PhonePreview />
+            <HeroExamplesLazy examples={heroExamples().map(exampleCard)} />
           </div>
         </Container>
       </section>
@@ -122,10 +124,23 @@ export default async function HomePage() {
         </Section>
       )}
 
+      <Section id="examples">
+        <Container className="flex flex-col gap-4">
+          <SectionHeading>Pages made with Levuche</SectionHeading>
+          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
+            Example pages for food, fitness, music, coaching, shops and more.
+            Pick a category, open one, and see how it&apos;s put together.
+          </p>
+          <div className="mt-4">
+            <HomeExamplesLazy />
+          </div>
+        </Container>
+      </Section>
+
       {features.length > 0 && (
         <Section id="features">
           <Container className="flex flex-col gap-10">
-            <SectionHeading>Everything a creator store needs</SectionHeading>
+            <SectionHeading>Everything your page needs</SectionHeading>
             <FeatureList
               features={features.map((feature) => ({
                 title: feature.title,
@@ -140,8 +155,8 @@ export default async function HomePage() {
         <Container className="flex flex-col gap-4">
           <SectionHeading>Build your page from ready sections</SectionHeading>
           <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Your profile, links, bookings, videos, reviews and more. Each one
-            takes your look and colour, and you can change or copy any of them.
+            Your profile, links, videos, reviews and more. Each one takes your
+            look and colour, and you can change or copy any of them.
           </p>
           <div className="mt-6">
             <HomeShowcaseLazy />
@@ -161,11 +176,10 @@ export default async function HomePage() {
       <Section id="pricing" tone="surface">
         <Container className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10">
           <div className="flex flex-col gap-4">
-            <SectionHeading>
-              Pay once. Then only for what you use.
-            </SectionHeading>
+            <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              No monthly fee just to keep your page online.
+              $9 once for each page keeps it online. Selling is coming soon, and
+              you’ll see what it costs before you turn it on.
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">
@@ -214,31 +228,5 @@ export default async function HomePage() {
         </Section>
       )}
     </SiteShell>
-  );
-}
-
-/** The sample creator site ("Desi Origins") in a phone frame. */
-function PhonePreview() {
-  return (
-    <PhoneFrame
-      label="Example creator site on Levuche"
-      caption="desiorigins.levuche.page"
-    >
-      <CreatorHeader
-        name="Desi Origins"
-        tagline="How everyday things began"
-        headingAs="p"
-        className="pt-1.5"
-      />
-      <PackRow
-        title="Origins reel pack"
-        detail="100 prompts, 1 guide"
-        price="$20"
-      />
-      <p className={siteButtonClasses({ fullWidth: true, className: 'm-0' })}>
-        I’ll take it
-      </p>
-      <ReelGrid reels={[{}, {}, {}]} />
-    </PhoneFrame>
   );
 }

@@ -1,0 +1,14 @@
+---
+version: 0.0-placeholder
+effective: 2026-01-01
+---
+
+[PLACEHOLDER for the end-to-end tests only. Not the Seller terms: the real text is the Buildbase doc `legal/seller-terms`, written by counsel.]
+
+## Downloads
+
+[PLACEHOLDER section for selling downloads.]
+
+## General
+
+[PLACEHOLDER section.]

@@ -2,16 +2,33 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyLink } from '@/components/gallery/copy-link';
 import { Container } from '@/components/marketing';
+import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
+import { agentsJsonLd } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 import { appUrl } from '@/lib/site';
+
+const description =
+  'Connect Claude, ChatGPT, Cursor or any app that speaks MCP to Levuche, and have it build your link in bio page. Anything beyond your draft asks you first.';
+
+/** The apps the guide has steps for. */
+const APPS = ['Claude', 'ChatGPT', 'Claude Code', 'Cursor', 'VS Code'];
 
 export const metadata: Metadata = pageMetadata({
   path: '/agents',
   title: 'Connect your AI agent',
   image: '/og/agents.png',
-  description:
-    'Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and have it build your page. Nothing goes live until you publish.',
+  description,
+  keywords: [
+    'MCP server',
+    'Model Context Protocol',
+    'AI agent',
+    'link in bio AI',
+    ...APPS.map((app) => `${app} MCP`),
+    'Levuche MCP',
+    'Levuche',
+  ],
+  types: { 'application/json': '/components.json' },
 });
 
 /** Levuche's MCP server: the app's address plus /mcp (docs/AGENTS.md in the app). */
@@ -68,6 +85,21 @@ const TOOLS: { name: string; does: string; permission: string }[] = [
     name: 'publish_site',
     does: 'Checks what still needs a fix and gives you the link to publish. It never publishes.',
     permission: 'Edit',
+  },
+  {
+    name: 'publish_draft',
+    does: 'Publishes your draft. It asks you first, unless you allow it without asking.',
+    permission: 'Your live page',
+  },
+  {
+    name: 'delete_site',
+    does: 'Deletes a page, which you can bring back for 30 days. It asks you first, unless you allow it.',
+    permission: 'Deleting',
+  },
+  {
+    name: 'buy_site',
+    does: 'Asks you to buy a page. It always waits for you, and you pay yourself.',
+    permission: 'Buying',
   },
 ];
 
@@ -126,14 +158,15 @@ export default function AgentsPage() {
   );
   return (
     <SiteShell current="agents">
+      <JsonLd data={agentsJsonLd({ description, mcp: MCP_URL, apps: APPS })} />
       <Container className="max-w-article flex flex-col gap-12 pt-7 pb-16">
         <div className="flex flex-col gap-3">
           <h1 className="text-title m-0">Connect your AI agent</h1>
           <p className="text-lv-text-2 text-lead m-0">
             Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and
             ask it to build your page: add sections, change them, put them in
-            order and bring in pictures. Nothing goes live until you publish it
-            yourself.
+            order and bring in pictures. Anything beyond your draft, such as
+            publishing, asks you first.
           </p>
         </div>
 
@@ -147,7 +180,8 @@ export default function AgentsPage() {
                   link={MCP_URL}
                   name="Levuche’s server address"
                   label="Copy address"
-                  copied="Copied. Add it as a connector in your AI app."
+                  copiedTitle="Address copied"
+                  copied="Add it as a connector in your AI app."
                 />
               </div>
             </li>
@@ -238,8 +272,11 @@ export default function AgentsPage() {
         <Part id="tools" title="What an agent can do">
           <p className={p}>
             An agent works on your draft as you would in the editor, and only on
-            pages you can edit. It can’t publish, buy, delete a page or change
-            who works on it.
+            pages you can edit. It can also publish, go back to an earlier
+            version, take a page offline, make short links, publish a policy,
+            make or delete a page and change who works on it, but each of these
+            asks you first in Levuche unless you allow it without asking. Buying
+            always waits for you.
           </p>
           <div
             tabIndex={0}
@@ -276,14 +313,27 @@ export default function AgentsPage() {
               </tbody>
             </table>
           </div>
+          <p className={p}>
+            See{' '}
+            <Link href="/agents/tools" className="text-lv-link font-semibold">
+              every tool, with its arguments and an example call
+            </Link>
+            .
+          </p>
         </Part>
 
         <Part id="safe" title="You stay in charge">
           <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
             <li>
-              Nothing goes live until you choose <strong>Publish</strong>. The
-              Publish screen lists every change an agent made, with its links
-              written out in full, so you can see where each one goes.
+              Anything beyond your draft, such as publishing, deleting a page or
+              changing your team, asks you first: the agent gives you a link,
+              and nothing happens until you confirm it in Levuche. Under{' '}
+              <strong>AI agents</strong> you can let a group of these happen
+              without asking. Buying always waits for you.
+            </li>
+            <li>
+              The Publish screen lists every change an agent made, with its
+              links written out in full, so you can see where each one goes.
             </li>
             <li>
               If the agent changes your draft again while you’re looking,
@@ -339,6 +389,14 @@ export default function AgentsPage() {
                 /llms.txt
               </a>{' '}
               is a short map of this site for AI agents.
+            </li>
+            <li>
+              <strong>Tools:</strong>{' '}
+              <Link href="/agents/tools" className="text-lv-link font-semibold">
+                What AI agents can do
+              </Link>{' '}
+              lists every tool from the server itself, with its arguments as
+              JSON Schema and an example call.
             </li>
             <li>
               <strong>Checks:</strong> a setting a section doesn’t have, or a

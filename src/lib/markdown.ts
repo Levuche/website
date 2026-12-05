@@ -142,12 +142,40 @@ const processor = unified()
 
 const stringify = unified().use(rehypeStringify);
 
+/**
+ * Gives the listed ids back without the `md-` prefix, so a page can promise
+ * an anchor such as `/seller-terms#downloads`. Only ids the page names, so
+ * content still cannot clobber the page's own ids.
+ */
+function bareIds(tree: Root, ids: readonly string[]) {
+  if (ids.length === 0) return;
+  const wanted = new Set(ids);
+  const used = new Set<string>();
+  const visit = (node: Root | RootContent) => {
+    if (node.type === 'element') {
+      const el = node as Element;
+      const id = el.properties?.id;
+      if (typeof id === 'string' && id.startsWith('md-')) {
+        const bare = id.slice(3);
+        if (wanted.has(bare) && !used.has(bare)) {
+          el.properties.id = bare;
+          used.add(bare);
+        }
+      }
+    }
+    if ('children' in node) node.children.forEach(visit);
+  };
+  visit(tree);
+}
+
 /** Markdown (with optional raw HTML) to sanitised HTML and plain text. */
 export function renderMarkdown(
-  markdown: string | null | undefined
+  markdown: string | null | undefined,
+  options: { bareIds?: readonly string[] } = {}
 ): RenderedMarkdown {
   const source = markdown ?? '';
   if (!source.trim()) return { html: '', text: '' };
   const tree = processor.runSync(processor.parse(source)) as Root;
+  bareIds(tree, options.bareIds ?? []);
   return { html: stringify.stringify(tree), text: plainText(tree) };
 }

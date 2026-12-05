@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ContactChatLine } from '@/components/chat-button';
 import { SiteShell } from '@/components/site-shell';
 import { ContactForm } from '@/components/contact-form';
 import { contact } from '@/lib/contact';
@@ -24,8 +25,8 @@ function Address({ value }: { value: string }) {
 
 /**
  * Contact page in the marketing pages' style. The form sends to the Contact
- * form in Buildbase (see /api/contact); the addresses are hello@levuche.com
- * unless NEXT_PUBLIC_*_EMAIL names another levuche.com address.
+ * form in Buildbase (see /api/contact); each card has its own address from
+ * src/lib/contact.ts.
  */
 export default function ContactPage() {
   const card =
@@ -39,6 +40,7 @@ export default function ContactPage() {
           <p className="text-lv-text-2 text-body m-0 leading-relaxed">
             Questions about Levuche, your site or your data? Write to us.
           </p>
+          <ContactChatLine />
         </div>
 
         <section className="bg-lv-card border-lv-border rounded-card flex flex-col gap-4 border p-6">

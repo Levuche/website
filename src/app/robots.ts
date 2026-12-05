@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: '*', disallow: '/' } };
   }
   return {
-    rules: { userAgent: '*', allow: '/' },
+    // /share/ holds only the frames share pictures are taken from.
+    rules: { userAgent: '*', allow: '/', disallow: '/share/' },
     sitemap: absoluteUrl('/sitemap.xml'),
   };
 }
