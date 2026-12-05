@@ -56,12 +56,13 @@ describe('robots.txt', () => {
     assert.equal(CONTENT_SIGNALS.aiTrain, false);
   });
 
-  test('levuche.com names its sitemap and llms.txt', () => {
+  test('levuche.com names its sitemap, llms.txt and llms-full.txt', () => {
     assert.match(
       production,
       /^Sitemap: https:\/\/levuche\.com\/sitemap\.xml$/m
     );
     assert.match(production, /^# https:\/\/levuche\.com\/llms\.txt$/m);
+    assert.match(production, /^# https:\/\/levuche\.com\/llms-full\.txt$/m);
   });
 
   test('the dev site and previews shut every crawler out', () => {
@@ -78,6 +79,10 @@ describe('the Link header', () => {
     assert.match(
       header,
       /<\/llms\.txt>; rel="service-doc"; type="text\/plain"/
+    );
+    assert.match(
+      header,
+      /<\/llms-full\.txt>; rel="llms-full-txt"; type="text\/plain"/
     );
     assert.match(header, /<\/sitemap\.xml>; rel="sitemap"/);
     assert.match(

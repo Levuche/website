@@ -322,7 +322,11 @@ export default function AgentsPage() {
               <a href="/llms.txt" className="text-lv-link font-semibold">
                 /llms.txt
               </a>{' '}
-              is a short map of this site for AI agents.
+              is a short map of this site for AI agents, and{' '}
+              <a href="/llms-full.txt" className="text-lv-link font-semibold">
+                /llms-full.txt
+              </a>{' '}
+              holds every blog post and help doc in full.
             </li>
             <li>
               <strong>Tools:</strong>{' '}

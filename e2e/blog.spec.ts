@@ -97,6 +97,62 @@ test.describe('a blog post', () => {
     const response = await request.get('/blog/guides/draft-placeholder');
     expect(response.status()).toBe(404);
   });
+
+  test('an archived post is not served', async ({ request }) => {
+    const response = await request.get('/blog/guides/archived-placeholder');
+    expect(response.status()).toBe(404);
+  });
+});
+
+test.describe('the blog in llms.txt and llms-full.txt', () => {
+  test.skip(!standIn, 'Needs the stand-in blog.');
+
+  test('llms.txt lists each published post under its folder', async ({
+    request,
+  }) => {
+    const response = await request.get('/llms.txt');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('public, max-age=600');
+    const text = await response.text();
+    const blog = text.slice(text.indexOf('\n## Blog\n'));
+    expect(blog).toContain('\n### Guides\n');
+    expect(blog).toMatch(
+      /- \[Placeholder guide for the tests\]\(https?:\/\/[^)]+\/blog\/guides\/placeholder-guide\): A placeholder description/
+    );
+    expect(blog).toMatch(
+      /- \[Second placeholder post\]\([^)]+\/blog\/guides\/second-placeholder\): Another placeholder post for the tests\./
+    );
+    expect(text).toContain('/llms-full.txt');
+    for (const hidden of ['Unpublished placeholder', 'Archived placeholder'])
+      expect(text).not.toContain(hidden);
+    expect(text).not.toContain('draft-placeholder');
+    expect(text).not.toContain('archived-placeholder');
+  });
+
+  test('llms-full.txt gives each published post in full', async ({
+    request,
+  }) => {
+    const response = await request.get('/llms-full.txt');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/plain');
+    expect(response.headers()['cache-control']).toBe('public, max-age=600');
+    const text = await response.text();
+    expect(text).toMatch(/^# Levuche\n/);
+    expect(text).toContain('\n## Blog\n');
+    expect(text).toContain('\n### Placeholder guide for the tests\n');
+    expect(text).toMatch(
+      /\nURL: https?:\/\/[^\n]+\/blog\/guides\/placeholder-guide\n/
+    );
+    expect(text).toContain('\nUpdated: 2026-12-03\n');
+    expect(text).toContain('A placeholder description that stands in');
+    // The body, its headings under the title and its links absolute.
+    expect(text).toContain('\n#### First section\n');
+    expect(text).toContain('##### Is this a placeholder question?');
+    expect(text).toMatch(/\[link to pricing\]\(https?:\/\/[^)]+\/pricing\)/);
+    expect(text).toContain('\n### Second placeholder post\n');
+    for (const hidden of ['Unpublished placeholder', 'Archived placeholder'])
+      expect(text).not.toContain(hidden);
+  });
 });
 
 test.describe('author pages', () => {

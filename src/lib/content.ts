@@ -517,6 +517,20 @@ export async function getEntryTexts(
   );
 }
 
+/**
+ * The Markdown of every published post, by id, as its page renders it, for
+ * /llms-full.txt. One list read, cached like the others; drafts and archived
+ * posts are left out.
+ */
+export async function getEntryBodies(
+  kind: ContentKind
+): Promise<Map<string, string>> {
+  const items = await listEntries(kind);
+  return new Map(
+    items.filter(isLive).map((item) => [item._id, item.content ?? ''])
+  );
+}
+
 /** Markdown as plain words: no links' addresses, markup or HTML. */
 export function plainText(markdown: string | undefined): string {
   return (

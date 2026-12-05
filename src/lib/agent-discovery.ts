@@ -68,8 +68,9 @@ export function robotsText({
   return robotsTxt({
     siteUrl,
     comment: [
-      'Levuche. A guide to this site for AI agents:',
+      'Levuche. A guide to this site for AI agents, and every blog post and help doc in full:',
       `${siteUrl}/llms.txt`,
+      `${siteUrl}/llms-full.txt`,
     ],
     policies: [{ userAgent: '*', ...rules }],
     contentSignals: CONTENT_SIGNALS,
@@ -83,8 +84,8 @@ export function robotsText({
 
 /**
  * The Link header (RFC 8288) every page sends: llms.txt, the sitemap (not
- * on the dev site and previews, which have none), the API catalog and the
- * app's MCP server card.
+ * on the dev site and previews, which have none), llms-full.txt, the API
+ * catalog and the app's MCP server card.
  */
 export function discoveryLinkHeader({
   appUrl,
@@ -97,6 +98,7 @@ export function discoveryLinkHeader({
     ...siteDiscoveryLinks({
       llmsTxt: true,
       sitemap: indexable,
+      llmsFullTxt: true,
       apiCatalog: true,
     }),
     {
