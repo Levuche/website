@@ -54,6 +54,15 @@ page's script before it works; the hero's and pricing's Get started don't.
 The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
+A page that already has every feature the add-on grants (`Offer.grants`,
+from the add-on's `feature` items, read against the workspace list's
+`entitlement.features`) stays in the list as "<name> (already paid)",
+disabled, and is never the default (`src/lib/page-choice.ts`, tested in
+`page-choice.test.ts`). With every page paid, "All your pages are paid
+for." takes the picker's place and the button is "Open your dashboard"; a
+`?buy=` coming back from sign-in is dropped then. Before this, a paid page
+was listed and even picked by default, and its second checkout failed with
+"Checkout didn't open" (owner, 5 Dec 2026).
 While sign-in and the pages load (`useSaaSWorkspaces().loading`), a
 disabled picker reading "Loading your pages…" holds its place; with no
 page yet, the "Create your page first" note takes the picker's place at the

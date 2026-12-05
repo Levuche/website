@@ -126,6 +126,7 @@ export function PricingPlans({
                   <BuyAddOn
                     slug={offer.addOnSlug}
                     payerType={offer.payerType}
+                    grants={offer.grants}
                     currency={currency}
                     label={`Get ${offer.name}`}
                     maybeSignedIn={maybeSignedIn}
