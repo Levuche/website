@@ -101,9 +101,9 @@ describe('/.well-known/api-catalog', () => {
   });
 
   test('points to the guides on this site', () => {
-    const docs = linkset[0]['service-doc'].map((link) => link.href);
-    assert.ok(docs.includes('https://levuche.com/agents'));
-    assert.ok(docs.includes('https://levuche.com/agents/tools'));
+    const docs = new Set(linkset[0]['service-doc'].map((link) => link.href));
+    assert.ok(docs.has('https://levuche.com/agents'));
+    assert.ok(docs.has('https://levuche.com/agents/tools'));
   });
 });
 

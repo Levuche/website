@@ -65,9 +65,11 @@ function doc(blocks: (string | false | null | undefined)[]): string {
 const line = (text: string | undefined) =>
   (text ?? '').replace(/\s+/g, ' ').trim();
 
+/** A table cell: one line, with backslashes and pipes escaped. */
+const cell = (text: string) => line(text).replace(/[\\|]/g, '\\$&');
+
 function table(head: string[], rows: string[][]): string {
-  const row = (cells: string[]) =>
-    `| ${cells.map((cell) => line(cell).replace(/\|/g, '\\|')).join(' | ')} |`;
+  const row = (cells: string[]) => `| ${cells.map(cell).join(' | ')} |`;
   return [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 }
 
