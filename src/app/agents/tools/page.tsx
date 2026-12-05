@@ -8,6 +8,8 @@ import {
   agentToolCatalog,
   exampleCall,
   type JsonSchema,
+  toolEffect,
+  toolGroups,
   typeText,
 } from '@/lib/agent-tools';
 import { pageMetadata } from '@/lib/metadata';
@@ -24,13 +26,6 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const p = 'text-lv-text-2 text-body m-0 leading-relaxed';
-
-/** The short words for what a tool does to the creator's page. */
-function effect(tool: AgentTool) {
-  if (tool.read_only) return 'Reads';
-  if (tool.destructive) return 'Removes';
-  return 'Changes the draft';
-}
 
 function Arguments({ schema }: { schema: JsonSchema }) {
   const entries = Object.entries(schema.properties ?? {});
@@ -94,7 +89,7 @@ function Tool({ tool }: { tool: AgentTool }) {
       </h3>
       <p className={p}>{tool.description}</p>
       <p className="text-small m-0">
-        <strong>{effect(tool)}</strong>
+        <strong>{toolEffect(tool)}</strong>
         {tool.open_world ? ', reaches the web' : ''}
         {tool.scopes.length ? (
           <>
@@ -131,18 +126,7 @@ function Tool({ tool }: { tool: AgentTool }) {
  */
 export default async function AgentToolsPage() {
   const { catalog } = await agentToolCatalog();
-  const groups = [
-    ...Object.entries(catalog.groups),
-    ...(catalog.tools.some((tool) => !tool.group)
-      ? [['other', 'More'] as [string, string]]
-      : []),
-  ]
-    .map(([key, name]) => ({
-      key,
-      name,
-      tools: catalog.tools.filter((tool) => (tool.group ?? 'other') === key),
-    }))
-    .filter((group) => group.tools.length);
+  const groups = toolGroups(catalog);
 
   return (
     <SiteShell>

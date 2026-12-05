@@ -51,7 +51,8 @@ jobs:
   # Builds the site twice, once as levuche.com and once as the dev site, and
   # checks what search engines see on each: levuche.com is open with a
   # sitemap; the dev site and preview links say noindex everywhere, block
-  # every crawler in robots.txt and have no sitemap (docs/DEPLOY.md).
+  # every crawler in robots.txt and have no sitemap (docs/DEPLOY.md). The
+  # levuche.com build also gets the AI agents' readiness check.
   indexing:
     name: Search indexing (${{ matrix.site }})
     runs-on: ubuntu-24.04
@@ -96,6 +97,15 @@ jobs:
         env:
           CHECK_ASSET_HEADERS: '1'
         run: npm run check:indexing -- http://localhost:3200 "$SITE"
+
+      # What AI agents find on levuche.com, scored by the SDK's readiness
+      # check. A scored check that fails fails the job, except the ones
+      # about the app's own documents (scripts/check-agent-ready.mjs).
+      - name: Check what AI agents see
+        if: matrix.site == 'production'
+        run: |
+          npx @buildbase/sdk agent-ready check http://localhost:3200 --json > agent-ready.json || true
+          node scripts/check-agent-ready.mjs agent-ready.json
 
   check:
     name: Check and build

@@ -283,7 +283,12 @@ Most of this the page does for you. The writer's part:
 
 The site already publishes `/llms.txt` (with the blog, docs and feed),
 `/blog/rss.xml`, the sitemap and the JSON-LD above, and only levuche.com is
-indexed (`docs/DEPLOY.md`).
+indexed (`docs/DEPLOY.md`). For AI agents it also sends a `Link` header on
+every page, lists the app's MCP server in `/.well-known/api-catalog` and
+`/.well-known/ai-catalog.json`, answers `Accept: text/markdown` on home,
+pricing and the agents pages with Markdown, and its `robots.txt` says
+`Content-Signal: search=yes, ai-input=yes, ai-train=no` (the
+`website-pages` skill, "What AI agents find").
 
 ## Comparisons
 

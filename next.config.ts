@@ -1,11 +1,17 @@
 import type { NextConfig } from 'next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { TAG_SCRIPT_ORIGINS } from '@buildbase/sdk/tracking';
+import {
+  MARKDOWN_ACCEPT,
+  MARKDOWN_PAGES,
+  discoveryLinkHeader,
+} from './src/lib/agent-discovery';
 import { CRISP_CONNECT_ORIGINS, CRISP_SCRIPT_ORIGIN } from './src/lib/crisp';
 import {
   NEW_RELIC_CONNECT_ORIGINS,
   NEW_RELIC_SCRIPT_ORIGIN,
 } from './src/lib/new-relic';
+import { appUrl } from './src/lib/site';
 
 /** Only the production host is indexed; previews and staging send noindex. */
 const isIndexable =
@@ -115,6 +121,14 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * Sent with every page so agents find what's there without guessing paths
+ * (#173): llms.txt, the sitemap, the API catalog and the app's MCP server
+ * card (src/lib/agent-discovery.ts). The Markdown twins (*.md) leave it
+ * out: they point at their page instead.
+ */
+const discoveryLink = discoveryLinkHeader({ appUrl, indexable: isIndexable });
+
 const nextConfig: NextConfig = {
   // No `x-powered-by: Next.js` header.
   poweredByHeader: false,
@@ -149,7 +163,34 @@ const nextConfig: NextConfig = {
               { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
             ],
       },
+      {
+        source: '/:path((?!.*\\.md$).*)',
+        headers: [{ key: 'Link', value: discoveryLink }],
+      },
+      // A page with a Markdown twin answers by the Accept header, so caches
+      // keep the HTML and the Markdown apart.
+      ...MARKDOWN_PAGES.map(({ page }) => ({
+        source: page,
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      })),
     ];
+  },
+  // An agent asking for one of these pages as Markdown (an Accept header
+  // naming text/markdown) gets its twin, such as /pricing.md; browsers
+  // still get HTML (src/lib/agent-discovery.ts, src/lib/page-markdown.ts).
+  // Before the pages themselves, or the page would answer first.
+  async rewrites() {
+    return {
+      beforeFiles: MARKDOWN_PAGES.map(({ page, twin }) => ({
+        source: page,
+        destination: twin,
+        has: [
+          { type: 'header' as const, key: 'accept', value: MARKDOWN_ACCEPT },
+        ],
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 
