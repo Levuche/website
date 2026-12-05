@@ -16,6 +16,7 @@ import {
   apiCatalogJson,
   formatLinkHeader,
   markdownTwinPath,
+  mcpServerCardJson,
   robotsTxt,
   siteDiscoveryLinks,
 } from '@buildbase/sdk';
@@ -220,3 +221,120 @@ export const MARKDOWN_PAGES = ['/', '/pricing', '/agents', '/agents/tools'].map(
  * Browsers never send it, so they keep getting HTML.
  */
 export const MARKDOWN_ACCEPT = '.*text/(?:x-)?markdown.*';
+
+/**
+ * The app's MCP server as it names itself (the app's MCP_SERVER in
+ * src/lib/agent/catalog.ts): this site's copy of the server card says the
+ * same. Change both together.
+ */
+export const MCP_SERVER = {
+  name: 'levuche',
+  version: '0.1.0',
+  description:
+    'Build and edit your Levuche creator page. Changes stay in your draft until you press Publish.',
+} as const;
+
+/** Where checkers and agents look for a site's MCP server card (SEP-1649). */
+export const MCP_SERVER_CARD_PATH = '/.well-known/mcp/server-card.json';
+
+/**
+ * /.well-known/mcp/server-card.json: a copy of the app's server card.
+ * Readiness checkers look for the card on the site they scan, not where
+ * the Link header points, so levuche.com serves one too. The endpoint is
+ * still the app's, where the server answers.
+ */
+export function mcpServerCard({
+  siteUrl,
+  appUrl,
+}: {
+  siteUrl: string;
+  appUrl: string;
+}) {
+  return mcpServerCardJson({
+    name: MCP_SERVER.name,
+    version: MCP_SERVER.version,
+    title: 'Levuche',
+    description: MCP_SERVER.description,
+    endpoint: mcpUrl(appUrl),
+    capabilities: { tools: true, prompts: true },
+    documentationUrl: `${siteUrl}/agents`,
+    websiteUrl: siteUrl,
+  });
+}
+
+/** The site's one Agent Skill: connecting an agent to Levuche. */
+export const AGENT_SKILL_NAME = 'levuche-connect';
+
+/** Where the skill's SKILL.md is served. */
+export const AGENT_SKILL_PATH = `/.well-known/agent-skills/${AGENT_SKILL_NAME}/SKILL.md`;
+
+/** The Agent Skills Discovery schema the index follows (RFC v0.2.0). */
+const AGENT_SKILLS_SCHEMA =
+  'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
+
+const AGENT_SKILL_DESCRIPTION =
+  "Connect an AI agent to a creator's Levuche page through the Levuche MCP server, and know what it may change.";
+
+/** The skill's SKILL.md. */
+export function agentSkillMd({
+  siteUrl,
+  appUrl,
+}: {
+  siteUrl: string;
+  appUrl: string;
+}): string {
+  return [
+    '---',
+    `name: ${AGENT_SKILL_NAME}`,
+    `description: ${AGENT_SKILL_DESCRIPTION}`,
+    '---',
+    '',
+    '# Connecting an agent to Levuche',
+    '',
+    `Levuche's MCP server is at ${mcpUrl(appUrl)} (Streamable HTTP). Its server card is at ${mcpServerCardUrl(appUrl)}.`,
+    '',
+    `1. Connect to ${mcpUrl(appUrl)}. The server asks the creator to sign in to Levuche and allow your agent; how that works is at ${appUrl}/auth.md.`,
+    `2. Every tool, with its arguments, is listed at ${appUrl}/api/agent/tools and explained at ${siteUrl}/agents/tools.`,
+    "3. Changes go to the creator's draft. Nothing goes live until the creator publishes it in Levuche, unless they chose to allow it.",
+    '',
+    `The setup guide for each AI app is at ${siteUrl}/agents. Never ask the creator for passwords or payment details: buying always happens on their own checkout page.`,
+    '',
+  ].join('\n');
+}
+
+/** The SHA-256 of a text, as an Agent Skills index digest (`sha256:{hex}`). */
+export async function sha256Digest(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text)
+  );
+  const hex = Array.from(new Uint8Array(bytes), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+  return `sha256:${hex}`;
+}
+
+/**
+ * /.well-known/agent-skills/index.json (Agent Skills Discovery RFC v0.2.0):
+ * the one skill, with the digest of the SKILL.md this site serves.
+ */
+export async function agentSkillsIndex({
+  siteUrl,
+  appUrl,
+}: {
+  siteUrl: string;
+  appUrl: string;
+}) {
+  return {
+    $schema: AGENT_SKILLS_SCHEMA,
+    skills: [
+      {
+        name: AGENT_SKILL_NAME,
+        type: 'skill-md',
+        description: AGENT_SKILL_DESCRIPTION,
+        url: `${siteUrl}${AGENT_SKILL_PATH}`,
+        digest: await sha256Digest(agentSkillMd({ siteUrl, appUrl })),
+      },
+    ],
+  };
+}

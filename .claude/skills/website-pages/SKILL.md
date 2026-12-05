@@ -494,8 +494,26 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `application/linkset+json`) and `/.well-known/ai-catalog.json`
   (`application/ai-catalog+json`) name the app's MCP server (`appUrl` +
   `/mcp`) and its server card. The AI catalog's sample asks are /agents'
-  "What to ask" (`ASK_EXAMPLES`). The MCP server, its card and its OAuth
-  metadata are the app's; this site only points at them.
+  "What to ask" (`ASK_EXAMPLES`). The MCP server and its OAuth metadata
+  are the app's; this site only points at them.
+- **Server card copy**: `/.well-known/mcp/server-card.json` serves a copy
+  of the app's card (`mcpServerCard()`, endpoint still the app's `/mcp`).
+  Cloudflare's isitagentready.com scores the card only on the host it
+  scans, so a Link header to the app's card is not enough. `MCP_SERVER` in
+  `agent-discovery.ts` mirrors the app's `MCP_SERVER`
+  (`src/lib/agent/catalog.ts`): **change the version in both**.
+- **Agent Skill**: `/.well-known/agent-skills/index.json` (Agent Skills
+  Discovery RFC v0.2.0, `$schema` and `skills[]` with `name`, `type` (`skill-md`), `description`, `url`, `digest: sha256:<hex>`) lists one skill,
+  `levuche-connect`, served at
+  `/.well-known/agent-skills/levuche-connect/SKILL.md`. The digest is taken
+  from the same `agentSkillMd()` text at build time, so edit only that
+  function; a test and the e2e check that the digest matches.
+- **WebMCP**: `src/components/web-mcp-tools.tsx`, in the root layout,
+  registers three read-only tools with `document.modelContext.registerTool`
+  through the SDK's `WebMcpTools` (`@buildbase/sdk/react`):
+  `get_levuche_mcp_server`, `read_levuche_page` (a Markdown twin) and
+  `open_levuche_page`. Checkers load the page in a browser to see them; the
+  e2e stubs `document.modelContext` and checks the names.
 - **Markdown twins** of `/`, `/pricing`, `/agents` and `/agents/tools`
   (`MARKDOWN_PAGES`). A request whose `Accept` names `text/markdown` is
   rewritten (`rewrites().beforeFiles`, a `has` header match on
@@ -512,8 +530,8 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that
   fails fails the job, except `EXPECTED_FAILURES` (OAuth discovery, OAuth
-  protected resource, auth.md and the MCP server card are the app's; no
-  Agent Skills or WebMCP here), each with its reason. When one of those
+  protected resource and auth.md are the app's; WebMCP needs a browser the
+  CI run doesn't have), each with its reason. When one of those
   starts to pass, the script prints a `note`: take it off the list.
 
 ## Pitfalls
