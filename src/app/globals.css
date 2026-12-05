@@ -406,3 +406,30 @@ body {
 .lv-plan-features a {
   color: var(--lv-link);
 }
+
+/* Blog posts: a bar along the top that fills as you read (post-parts.tsx,
+   ReadingProgress). Driven by the page's scroll, so it needs no script;
+   where scroll timelines aren't supported it stays hidden. */
+.lv-reading-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .lv-reading-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: 3px;
+    background: var(--lv-primary);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: lv-reading-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes lv-reading-progress {
+  to {
+    transform: scaleX(1);
+  }
+}

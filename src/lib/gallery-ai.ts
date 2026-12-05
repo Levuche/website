@@ -328,6 +328,8 @@ export function llmsTxt(): string {
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
     `- [Pricing](${absoluteUrl('/pricing')})`,
+    `- [Help docs](${absoluteUrl('/docs')}): how to build, publish and share a page.`,
+    `- [Blog](${absoluteUrl('/blog')}): guides, use cases and product news, newest first; every post as RSS at ${absoluteUrl('/blog/rss.xml')}.`,
     '',
     '## Sections',
     '',

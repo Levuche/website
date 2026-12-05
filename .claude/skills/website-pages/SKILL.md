@@ -14,7 +14,8 @@ prices: `levuche-sign-in-billing`.
 
 Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
 steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
-`pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
+`pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
+`blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
 `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
@@ -103,6 +104,7 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 | Home testimonials          | Testimonials        | all published                                                                                                                                 |
 | Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                                                     |
 | Blog, docs                 | Blogs, Docs         | folder tree                                                                                                                                   |
+| Blog author role and bio   | Collection          | `blog-authors` (username, role, bio)                                                                                                          |
 | Legal pages at `/<slug>`   | Docs folder `legal` | terms, privacy, cookies, seller-terms, fees, creator-rules, buying-from-a-creator, refunds, copyright, security, subprocessors, accessibility |
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
@@ -148,6 +150,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- Blog posts, authors and the draft checker: the `website-blog` skill and
+  `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
   new tab.
 

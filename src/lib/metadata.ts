@@ -40,6 +40,7 @@ export function pageMetadata({
   image = SHARE_IMAGE,
   keywords,
   types,
+  article,
 }: {
   /** Path on the site, such as `/pricing`. */
   path: string;
@@ -59,6 +60,18 @@ export function pageMetadata({
    * `{ 'application/json': '/components.json' }` for the section catalog.
    */
   types?: Record<string, string>;
+  /**
+   * A blog post: Open Graph type `article`, with its dates, authors' pages,
+   * section (its folder) and tags.
+   */
+  article?: {
+    publishedTime?: string | null;
+    modifiedTime?: string | null;
+    /** Absolute URLs of the authors' pages. */
+    authors?: string[];
+    section?: string | null;
+    tags?: string[];
+  };
 }): Metadata {
   const share = shareImage(image, title);
   const url = absoluteUrl(path);
@@ -72,7 +85,20 @@ export function pageMetadata({
       types: { 'application/rss+xml': [BLOG_FEED], ...types },
     },
     openGraph: {
-      type: 'website',
+      ...(article
+        ? {
+            type: 'article' as const,
+            ...(article.publishedTime
+              ? { publishedTime: article.publishedTime }
+              : {}),
+            ...(article.modifiedTime
+              ? { modifiedTime: article.modifiedTime }
+              : {}),
+            ...(article.authors?.length ? { authors: article.authors } : {}),
+            ...(article.section ? { section: article.section } : {}),
+            ...(article.tags?.length ? { tags: article.tags } : {}),
+          }
+        : { type: 'website' as const }),
       siteName: site.name,
       locale: 'en_US',
       url,

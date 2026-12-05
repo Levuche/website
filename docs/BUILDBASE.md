@@ -209,6 +209,7 @@ preview before setup still matches the boards.
 | Home, What creators say          | Testimonials   | all published               |
 | Home, Questions                  | FAQ collection | `home-faq`                  |
 | Pricing, Questions               | FAQ collection | `pricing-faq`               |
+| Blog author role and bio         | Collection     | `blog-authors`              |
 | Legal and trust pages            | Content, Docs  | `legal/<page>`, below       |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
@@ -231,6 +232,11 @@ tags show under each post and link to the others that carry them. Result
 pages are not indexed by search engines. A folder with the slug `search` at
 the top of the blog or docs would be hidden by the search page, so don't
 use that slug.
+
+Blog posts also use their authors, Suggested blogs and SEO fields, and
+the `blog-authors` collection (`username`, `role`, `bio`) adds what
+Buildbase's authors have no field for. How a post is written and checked:
+`docs/BLOG.md`.
 
 Legal pages are docs in a Docs folder with the slug `legal`, one published
 page each, with these slugs: `terms`, `privacy`, `cookies`, `seller-terms`,

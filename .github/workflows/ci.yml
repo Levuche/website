@@ -122,6 +122,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Build for Cloudflare Workers (OpenNext, runs next build)
         run: npm run cf:build
 

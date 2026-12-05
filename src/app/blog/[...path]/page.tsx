@@ -4,15 +4,21 @@ import { cache } from 'react';
 import { EntryPage, folderCrumbs } from '@/components/content/entry-page';
 import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
+import { authorPath } from '@/components/content/post-parts';
 import {
+  authorIdsOf,
+  authorsOf,
   entriesUnder,
   findFolder,
+  getAuthors,
   getContentTree,
   getEntry,
   getTags,
   tagsOf,
 } from '@/lib/content';
 import { entryImage, pageMetadata } from '@/lib/metadata';
+import { relatedPosts } from '@/lib/post';
+import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,8 +38,21 @@ const load = cache(async (path: string) => {
   const parent = path.split('/').slice(0, -1).join('/');
   const above = parent ? findFolder(tree, parent) : null;
   const parents = above ? [...above.parents, above.folder] : [];
-  return { tree, item, folder, parents };
+  const link = item
+    ? (tree.all.find((entry) => entry.id === item._id) ?? null)
+    : null;
+  const ids = item ? authorIdsOf(item) : [];
+  const authors = ids.length ? authorsOf(ids, await getAuthors()) : [];
+  return { tree, item, folder, parents, link, authors };
 });
+
+/** The posts picked under Suggested blogs in Buildbase, by id. */
+function suggestedOf(item: object): string[] {
+  const ids = (item as { suggestedBlogs?: unknown }).suggestedBlogs;
+  return Array.isArray(ids)
+    ? ids.filter((id): id is string => typeof id === 'string')
+    : [];
+}
 
 async function pathOf(params: Props['params']) {
   return (await params).path.map(decodeURIComponent).join('/');
@@ -41,14 +60,26 @@ async function pathOf(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = await pathOf(params);
-  const { item, folder } = await load(path);
+  const { item, folder, link, authors } = await load(path);
   if (item) {
+    const tags = link?.tagIds.length
+      ? tagsOf(link.tagIds, await getTags('blogs'))
+      : [];
     return pageMetadata({
       path: `/blog/${path}`,
       title: item.seo?.title || item.title,
       description: item.seo?.description || item.description || DESCRIPTION,
       // The thumbnail set on it in Buildbase, else the blog's image.
       image: entryImage(item.image, '/og/blog.png'),
+      keywords: item.seo?.keywords,
+      article: {
+        publishedTime: item.publishedAt,
+        modifiedTime:
+          typeof item.updatedAt === 'string' ? item.updatedAt : null,
+        authors: authors.map((author) => absoluteUrl(authorPath(author))),
+        section: link?.folder?.name ?? null,
+        tags: tags.map((tag) => tag.title),
+      },
     });
   }
   if (folder) {
@@ -64,12 +95,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogEntry({ params }: Props) {
   const path = await pathOf(params);
-  const { tree, item, folder, parents } = await load(path);
+  const { tree, item, folder, parents, link, authors } = await load(path);
   if (item) {
-    const link = tree.all.find((entry) => entry.id === item._id);
     const tags = link?.tagIds.length
       ? tagsOf(link.tagIds, await getTags('blogs'))
       : [];
+    const related = link ? relatedPosts(link, tree.all, suggestedOf(item)) : [];
     return (
       <SiteShell>
         <EntryPage
@@ -78,6 +109,7 @@ export default async function BlogEntry({ params }: Props) {
           base="/blog"
           crumbs={folderCrumbs('/blog', 'Blog', parents)}
           tags={tags}
+          post={{ link, authors, related }}
         />
       </SiteShell>
     );
