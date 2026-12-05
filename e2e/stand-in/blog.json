@@ -1,0 +1,130 @@
+{
+  "folders": [
+    {
+      "_id": "f00000000000000000000001",
+      "name": "Guides",
+      "slug": "guides",
+      "path": "",
+      "url": "/blogs/guides",
+      "parentFolder": null,
+      "subFolders": []
+    }
+  ],
+  "authors": [
+    {
+      "_id": "a00000000000000000000001",
+      "name": "Test Author",
+      "username": "test-author",
+      "image": "",
+      "links": {
+        "Website": "https://example.com"
+      },
+      "archived": false
+    },
+    {
+      "_id": "a00000000000000000000002",
+      "name": "Second Author",
+      "username": "second-author",
+      "image": "",
+      "links": {},
+      "archived": false
+    }
+  ],
+  "tags": [
+    {
+      "_id": "t00000000000000000000001",
+      "title": "Testing",
+      "slug": "testing",
+      "public": true
+    }
+  ],
+  "posts": [
+    {
+      "_id": "p00000000000000000000001",
+      "title": "Placeholder guide for the tests",
+      "slug": "placeholder-guide",
+      "description": "A placeholder description that stands in for the short answer at the top of a post. The end-to-end tests check that it shows in the In short box.",
+      "content": "Placeholder post for the end-to-end tests. Not real content.\n\n## First section\n\nPlaceholder text for the first section of this test post.\n\n## Second section\n\nPlaceholder text for the second section, with a [link to pricing](/pricing).\n\n## Third section\n\nPlaceholder text for the third section.\n\n## Frequently asked questions\n\n### Is this a placeholder question?\n\nYes. It is here so the tests can check the questions show and become FAQPage data.\n\n### Does a second question work too?\n\nIt does. Each `###` heading under this section is one question.\n",
+      "image": "https://placehold.co/1200x630.png",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "seo": {
+        "title": "Placeholder guide",
+        "description": "A placeholder post for the tests.",
+        "keywords": ["placeholder"]
+      },
+      "folder": {
+        "_id": "f00000000000000000000001",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/blogs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "authors": ["a00000000000000000000001"],
+      "tags": ["t00000000000000000000001"],
+      "suggestedBlogs": [],
+      "archived": false
+    },
+    {
+      "_id": "p00000000000000000000002",
+      "title": "Second placeholder post",
+      "slug": "second-placeholder",
+      "description": "Another placeholder post for the tests.",
+      "content": "Second placeholder post for the end-to-end tests, in the same folder, so the first one has a post to read next.\n\n## Only section\n\nPlaceholder text.\n",
+      "image": "",
+      "published": true,
+      "publishedAt": "2026-11-30T09:00:00.000Z",
+      "updatedAt": "2026-11-30T09:00:00.000Z",
+      "seo": {
+        "title": "",
+        "description": "",
+        "keywords": []
+      },
+      "folder": {
+        "_id": "f00000000000000000000001",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/blogs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "authors": ["a00000000000000000000002"],
+      "tags": [],
+      "suggestedBlogs": [],
+      "archived": false
+    },
+    {
+      "_id": "p00000000000000000000003",
+      "title": "Unpublished placeholder",
+      "slug": "draft-placeholder",
+      "description": "A draft that must not show.",
+      "content": "Draft.",
+      "image": "",
+      "published": false,
+      "publishedAt": null,
+      "updatedAt": "2026-11-30T09:00:00.000Z",
+      "seo": {
+        "title": "",
+        "description": "",
+        "keywords": []
+      },
+      "folder": {
+        "_id": "f00000000000000000000001",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/blogs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "authors": ["a00000000000000000000001"],
+      "tags": [],
+      "suggestedBlogs": [],
+      "archived": false
+    }
+  ]
+}

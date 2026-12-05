@@ -209,6 +209,7 @@ preview before setup still matches the boards.
 | Home, What creators say          | Testimonials   | all published               |
 | Home, Questions                  | FAQ collection | `home-faq`                  |
 | Pricing, Questions               | FAQ collection | `pricing-faq`               |
+| Blog author role and bio         | Collection     | `blog-authors`              |
 | Legal and trust pages            | Content, Docs  | `legal/<page>`, below       |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
@@ -231,6 +232,11 @@ tags show under each post and link to the others that carry them. Result
 pages are not indexed by search engines. A folder with the slug `search` at
 the top of the blog or docs would be hidden by the search page, so don't
 use that slug.
+
+Blog posts also use their authors, Suggested blogs and SEO fields, and
+the `blog-authors` collection (`username`, `role`, `bio`) adds what
+Buildbase's authors have no field for. How a post is written and checked:
+`docs/BLOG.md`.
 
 Legal pages are docs in a Docs folder with the slug `legal`, one published
 page each, with these slugs: `terms`, `privacy`, `cookies`, `seller-terms`,
@@ -305,12 +311,14 @@ live keys.
 
 Each Levuche page is a workspace, and one person can run several pages, so
 the add-on is sold to workspaces: every page buys its own. A signed-in
-person with more than one page picks which page on the card. In Setup,
+person with more than one page picks which page on the card; a page
+already paid for shows as "already paid" and can't be picked. In Setup,
 the workspace model has to let one person have several workspaces.
 
 An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
-its description one point per line. The fee per sale and other selling
-terms are not on a public route yet, so they go in that description.
+its description one point per line. While selling is coming soon, the
+description says so and names no fee per sale; once selling opens, the fee
+and other selling terms go there (they aren't on a public route yet).
 
 Console setup, in order (development first, then production):
 

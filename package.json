@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run format:check && npm run typecheck",
+    "test:unit": "node --test scripts/*.test.mjs \"src/**/*.test.ts\"",
+    "blog:lint": "node scripts/blog-lint.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:unit",
     "check:indexing": "node scripts/check-indexing.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
@@ -22,8 +24,8 @@
   },
   "dependencies": {
     "@buildbase/sdk": "^1.9.0",
-    "@levuche/kit": "github:Levuche/kit#v0.3.1",
-    "@levuche/ui": "github:Levuche/ui#v0.11.0",
+    "@levuche/kit": "github:Levuche/kit#v0.4.2",
+    "@levuche/ui": "github:Levuche/ui#v0.13.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",
     "class-variance-authority": "^0.7.1",
@@ -64,8 +66,11 @@
     "wrangler": "^4.166.0"
   },
   "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    },
     "glob": {
-      "minimatch": "^11.0.9"
+      "minimatch": "^11.0.10"
     },
     "terser": "^5.51.4",
     "ws": "^8.23.1"

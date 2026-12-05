@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { notFound } from 'next/navigation';
-import { allFolders, getContentTree } from '@/lib/content';
+import { allFolders, getAuthors, getContentTree } from '@/lib/content';
 import { CATEGORIES, EXAMPLES, examplePath } from '@/lib/examples';
 import { GALLERY } from '@/lib/gallery';
 import { sectionImage } from '@/lib/gallery-seo';
@@ -16,9 +16,10 @@ export const dynamic = 'force-dynamic';
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isIndexable) notFound();
-  const [blog, docs] = await Promise.all([
+  const [blog, docs, authors] = await Promise.all([
     getContentTree('blogs'),
     getContentTree('docs'),
+    getAuthors(),
   ]);
   const pages: MetadataRoute.Sitemap = [
     '/',
@@ -80,5 +81,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     };
   });
-  return [...pages, ...sections, ...examples, ...folders, ...entries];
+  // Authors with a published post, and the page that lists them.
+  const writers = authors.filter((author) =>
+    blog.all.some((post) => post.authorIds.includes(author.id))
+  );
+  const people: MetadataRoute.Sitemap = (
+    writers.length
+      ? ['/blog/author', ...writers.map((a) => `/blog/author/${a.username}`)]
+      : []
+  ).map((path) => ({
+    url: absoluteUrl(path),
+    changeFrequency: 'monthly' as const,
+    priority: 0.3,
+  }));
+  return [
+    ...pages,
+    ...sections,
+    ...examples,
+    ...folders,
+    ...entries,
+    ...people,
+  ];
 }

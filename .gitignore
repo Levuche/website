@@ -35,3 +35,6 @@ public/_headers
 
 # Written by `next dev` for AI agents; not part of the site.
 /AGENTS.md
+
+# Blog drafts before they go into Buildbase (docs/BLOG.md). Never committed.
+/.blog-drafts/

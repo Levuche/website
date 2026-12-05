@@ -9,6 +9,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { type ComponentProps, useEffect, useId, useRef, useState } from 'react';
 import { GetStarted } from '@/components/auth-buttons';
+import { useReferralHref } from '@/components/referral-capture';
 import { Alert } from '@/components/ui/alert';
 import { Field, FieldLabel } from '@/components/ui/field';
 import {
@@ -17,6 +18,13 @@ import {
 } from '@/components/ui/native-select';
 import { isAuthConfigured } from '@/lib/buildbase-config';
 import { goal } from '@/lib/goals';
+import {
+  choiceLabel,
+  pageChoices,
+  pageToBuy,
+  pageToResume,
+} from '@/lib/page-choice';
+import { appUrl } from '@/lib/site';
 
 const BUY_PARAM = 'buy';
 
@@ -29,10 +37,15 @@ const BUY_PARAM = 'buy';
  * Not signed in: Buildbase's sign-in first, then the purchase carries on
  * by itself (the `?buy=<slug>` on the way back). With no sign-in client
  * set up the button is "Get started" instead, a link to the dashboard.
+ * A page that already has what the add-on gives (`grants`) can't be bought
+ * again: it shows in the picker as "already paid" and can't be picked.
+ * With no page yet, or every page paid, the button opens the dashboard.
  */
 type Props = {
   slug: string;
   payerType: 'user' | 'workspace';
+  /** The features the add-on switches on (Offer.grants). */
+  grants: readonly string[];
   currency: string;
   label: string;
   className: string;
@@ -54,6 +67,7 @@ export function BuyAddOn(props: Props) {
 function BuyWithBuildbase({
   slug,
   payerType,
+  grants,
   currency,
   label,
   className,
@@ -62,19 +76,20 @@ function BuyWithBuildbase({
   const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
   // Each Levuche page is a workspace and buys its own add-on. Someone who
   // runs several pages picks which one; the current one is the default.
+  // A page already paid for stays in the list, marked and not pickable, so
+  // the creator sees why it isn't offered (owner, 5 Dec 2026).
   const {
     currentWorkspace,
     workspaces,
     loading: pagesLoading,
   } = useSaaSWorkspaces();
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const workspaceId =
-    (pickedId && workspaces.some((w) => w._id === pickedId)
-      ? pickedId
-      : null) ??
-    currentWorkspace?._id ??
-    workspaces[0]?._id ??
-    null;
+  const choices = pageChoices(workspaces, grants);
+  const workspaceId = pageToBuy(choices, pickedId, currentWorkspace?._id);
+  const allPaid = choices.length > 0 && workspaceId === null;
+  // No page yet, or every page paid: the button opens the dashboard, where
+  // a new page starts.
+  const dashboardHref = useReferralHref(appUrl);
   // The picker's place: held (a disabled picker) while sign-in and the
   // pages load, then the picker (shown with one page too, which says which
   // page the purchase is for), or the note that there's no page yet in the
@@ -89,13 +104,14 @@ function BuyWithBuildbase({
     !pagesLoading &&
     payerType === 'workspace' &&
     workspaces.length > 0;
+  const nothingToBuy = showPicker && allPaid;
   const subject = payerType === 'user' ? { user: true as const } : workspaceId;
   const { purchaseAddOn, loading } = usePurchaseAddOn(subject);
   const noWorkspace =
     isAuthenticated &&
     !pagesLoading &&
     payerType === 'workspace' &&
-    !workspaceId;
+    workspaces.length === 0;
   // Buildbase refuses a sign-in with a message (a wrong client ID or a
   // redirect address the client doesn't list) and the SDK only logs it in
   // development builds, so it is shown here.
@@ -133,10 +149,15 @@ function BuyWithBuildbase({
     await checkout();
   };
 
-  // Back from sign-in with ?buy=<slug>: carry on to checkout once.
+  // Back from sign-in with ?buy=<slug>, once the pages are known: carry on
+  // to checkout by itself only when one page is left to buy for (the one
+  // the purchase is then for). With several the creator picks first, and
+  // with every page paid there's nothing to buy; either way the request is
+  // dropped and the card shows the picker or says so.
+  const resumeId = pageToResume(choices);
   useEffect(() => {
     if (resumed.current || isLoading || !isAuthenticated) return;
-    if (payerType === 'workspace' && !workspaceId) return;
+    if (payerType === 'workspace' && choices.length === 0) return;
     if (new URL(window.location.href).searchParams.get(BUY_PARAM) !== slug) {
       return;
     }
@@ -145,11 +166,11 @@ function BuyWithBuildbase({
       const url = new URL(window.location.href);
       url.searchParams.delete(BUY_PARAM);
       window.history.replaceState(null, '', url.toString());
-      void checkout();
+      if (payerType === 'user' || resumeId) void checkout();
     }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, isAuthenticated, slug, workspaceId]);
+  }, [isLoading, isAuthenticated, slug, choices.length, resumeId]);
 
   return (
     <>
@@ -163,32 +184,44 @@ function BuyWithBuildbase({
           value={workspaceId}
           onChange={(event) => setPickedId(event.target.value)}
         >
-          {workspaces.map((w) => (
-            <NativeSelectOption key={w._id} value={w._id}>
-              {w.name}
+          {choices.map((choice) => (
+            <NativeSelectOption
+              key={choice.id}
+              value={choice.id}
+              disabled={choice.bought}
+            >
+              {choiceLabel(choice)}
             </NativeSelectOption>
           ))}
         </PagePicker>
-      ) : noWorkspace ? (
+      ) : noWorkspace || nothingToBuy ? (
         // As tall as the picker it replaces.
         <div className="grid">
           <p className="text-lv-text-2 text-small col-start-1 row-start-1 m-0 self-center">
-            Create your page first, then come back to buy it.
+            {nothingToBuy
+              ? 'All your pages are paid for.'
+              : 'Create your page first, then come back to buy it.'}
           </p>
           <div aria-hidden inert className="invisible col-start-1 row-start-1">
             <PagePicker id={`${pickerId}-space`} disabled />
           </div>
         </div>
       ) : null}
-      <button
-        type="button"
-        onClick={() => void buy()}
-        disabled={opening || isLoading || holdPicker || noWorkspace}
-        aria-busy={opening || undefined}
-        className={`${className} disabled:cursor-wait`}
-      >
-        {opening ? 'Opening checkout…' : label}
-      </button>
+      {noWorkspace || nothingToBuy ? (
+        <a href={dashboardHref} className={className}>
+          Open your dashboard
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void buy()}
+          disabled={opening || isLoading || holdPicker}
+          aria-busy={opening || undefined}
+          className={`${className} disabled:cursor-wait`}
+        >
+          {opening ? 'Opening checkout…' : label}
+        </button>
+      )}
       {signInError && (
         <Alert variant="destructive">
           Sign-in didn’t open ({signInError}). Please try again in a moment.

@@ -127,3 +127,56 @@ test('says to wait when the spam check is rate limited', async ({ page }) => {
   ).toBeVisible();
   expect(sent).toBe(false);
 });
+
+/*
+ * A post that skips the page's own limits is refused, not cut short
+ * (@levuche/kit 0.4.2). Nothing reaches Buildbase: the fields are checked
+ * before anything is forwarded. A build with no Buildbase form (the CI
+ * build) answers not_configured first, so the check only runs against a
+ * site that has one, such as a preview or dev.levuche.com.
+ */
+test.describe('posts that skip the page', () => {
+  async function post(
+    request: import('@playwright/test').APIRequestContext,
+    baseURL: string | undefined,
+    data: Record<string, string>
+  ) {
+    return request.post('/api/contact', {
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: new URL(baseURL!).origin,
+      },
+      data,
+    });
+  }
+
+  test('a message over 5,000 characters is refused', async ({
+    request,
+    baseURL,
+  }) => {
+    const response = await post(request, baseURL, {
+      name: 'Test',
+      email: 'test@example.com',
+      message: 'a'.repeat(5001),
+    });
+    const body = (await response.json()) as { error?: string };
+    test.skip(body.error === 'not_configured', 'No Buildbase form here');
+    expect(response.status()).toBe(400);
+    expect(body.error).toBe('invalid_fields');
+  });
+
+  test('an email with no real domain is refused', async ({
+    request,
+    baseURL,
+  }) => {
+    const response = await post(request, baseURL, {
+      name: 'Test',
+      email: 'a@b.c',
+      message: 'Hello',
+    });
+    const body = (await response.json()) as { error?: string };
+    test.skip(body.error === 'not_configured', 'No Buildbase form here');
+    expect(response.status()).toBe(400);
+    expect(body.error).toBe('invalid_fields');
+  });
+});

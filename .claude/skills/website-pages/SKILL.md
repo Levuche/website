@@ -1,6 +1,6 @@
 ---
 name: website-pages
-description: levuche.com in the website repo - routes and page structure, Buildbase content slugs (home, FAQs, testimonials, blog, docs, legal), seed content, the contact form and captcha, marketing components and shadcn UI, pricing display, SEO (indexing only on levuche.com, metadata, share images, sitemap, JSON-LD), Lighthouse, and the website's traps. Use before changing any page, copy source, component, metadata or SEO on levuche.com.
+description: levuche.com in the website repo - routes and page structure, Buildbase content slugs (home, FAQs, testimonials, blog, docs, legal), seed content, the contact form and captcha, marketing components and shadcn UI, pricing display, SEO (indexing only on levuche.com, metadata, share images, sitemap, JSON-LD), what AI agents find (robots.txt and Content Signals, the Link header, the /.well-known catalogs, Markdown twins, the agent-ready check), Lighthouse, and the website's traps. Use before changing any page, copy source, component, metadata or SEO on levuche.com.
 ---
 
 # levuche.com pages
@@ -14,7 +14,8 @@ prices: `levuche-sign-in-billing`.
 
 Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
 steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
-`pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS),
+`pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
+`blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
 `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
@@ -22,8 +23,11 @@ sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
-the app with `?ref=`, to `/new?example=` for an example), `robots.ts`, `sitemap.ts`,
-`.well-known/security.txt`, `not-found.tsx`, `error.tsx`. APIs:
+the app with `?ref=`, to `/new?example=` for an example), `robots.txt/route.ts`, `sitemap.ts`,
+`.well-known/security.txt`, `.well-known/api-catalog`,
+`.well-known/ai-catalog.json`, the Markdown twins `index.md/`, `pricing.md/`,
+`agents.md/` and `agents/tools.md/` (all four: "What AI agents find",
+below), `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
 `api/webhooks/content`.
 
@@ -53,10 +57,22 @@ page's script before it works; the hero's and pricing's Get started don't.
 The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
+A page that already has every feature the add-on grants (`Offer.grants`,
+from the add-on's `feature` items, read against the workspace list's
+`entitlement.features`) stays in the list as "<name> (already paid)",
+disabled, and is never the default (`src/lib/page-choice.ts`, tested in
+`page-choice.test.ts`). With every page paid, "All your pages are paid
+for." takes the picker's place and the button is "Open your dashboard".
+A `?buy=` coming back from sign-in goes on to checkout by itself only when
+exactly one page is left to buy for (`pageToResume`); with several the
+creator picks, and with none it is dropped. Before this, a paid page was
+listed and even picked by default, its second checkout failed with
+"Checkout didn't open", and a buy started while signed out went to
+checkout for whichever page was current (owner, 5 Dec 2026).
 While sign-in and the pages load (`useSaaSWorkspaces().loading`), a
 disabled picker reading "Loading your pages…" holds its place; with no
 page yet, the "Create your page first" note takes the picker's place at the
-picker's height. /pricing passes the same cookie hint (`maybeSignedIn`), so
+picker's height and the button is "Open your dashboard" too. /pricing passes the same cookie hint (`maybeSignedIn`), so
 a visitor without the cookie gets no held place. Before this, the picker
 appeared late and pushed the card down (website #124).
 
@@ -103,6 +119,7 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 | Home testimonials          | Testimonials        | all published                                                                                                                                 |
 | Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                                                     |
 | Blog, docs                 | Blogs, Docs         | folder tree                                                                                                                                   |
+| Blog author role and bio   | Collection          | `blog-authors` (username, role, bio)                                                                                                          |
 | Legal pages at `/<slug>`   | Docs folder `legal` | terms, privacy, cookies, seller-terms, fees, creator-rules, buying-from-a-creator, refunds, copyright, security, subprocessors, accessibility |
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
@@ -148,6 +165,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- Blog posts, authors and the draft checker: the `website-blog` skill and
+  `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
   new tab.
 
@@ -216,10 +235,24 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
   with `node`, then delete it. Keep the production address in it, as the
   saved copy always names app.levuche.com. `/agents`
-  keeps its short hand-written TOOLS table as a summary (and says that
+  keeps its short hand-written tools table as a summary (and says that
   anything beyond the draft asks the creator first, unless they allow it
   without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
+  That table is `GUIDE_TOOLS` in `src/lib/agents-guide.ts`, which also
+  holds the apps, the setup snippets, "What to ask" and the permissions, so
+  the page and its Markdown twin share them.
+  Each time you refresh the saved copy, check its new tools and scope
+  lines against `GUIDE_TOOLS`, `AGENT_PERMISSIONS` and the "What an agent
+  can do" text (on the page and in `src/lib/page-markdown.ts`): the live
+  list updates itself, these don't (website#178 found search, fetch,
+  get_selling_status and buy_section_pack missing).
+- `/agents` "For developers" lists all seven permissions (`AGENT_PERMISSIONS`
+  in `src/lib/agents-guide.ts`: `sites:read`, `edit`, `live`, `manage`,
+  `delete`, `team`, `billing`), one short line each; keep them in step with
+  the app's scopes (its `docs/AGENTS.md`). The Cursor and VS Code parts have
+  one-click **Add to Cursor** and **Add to VS Code** links from the SDK's
+  `buildMcpInstallLinks` (`mcpInstallLinks()`), above the JSON to paste.
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
   or a click outside closes it). Pass `zoom={false}` where a preview is
@@ -430,7 +463,58 @@ stable`).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image.
 - Checks: `npm run check:indexing -- <base> production|private`;
-  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9).
+  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9); the
+  agent-ready check (below).
+
+## What AI agents find (website#173)
+
+Built in `src/lib/agent-discovery.ts` with `@buildbase/sdk`'s discovery
+builders (`robotsTxt`, `siteDiscoveryLinks`, `formatLinkHeader`,
+`apiCatalogJson`, `aiCatalogJson`, `markdownTwinPath`). Its only import is
+the SDK's root, and every address is passed in, so `next.config.ts` and
+`scripts/agent-discovery.test.mjs` load it as it is: no `@/` imports there.
+
+- **robots.txt** is a route handler (`src/app/robots.txt/route.ts`) that
+  sends the SDK's `robotsTxt` text, with its `Content-Signal` line, in
+  place of the old metadata `robots.ts`. On levuche.com: `User-agent: *`,
+  `Allow: /`, `Disallow: /share/`,
+  `Content-Signal: search=yes, ai-input=yes, ai-train=no`, the sitemap, and
+  llms.txt in a comment, then a group naming the SDK's `AI_BOT_USER_AGENTS`
+  with the same rules (Buildbase's agent doctor warns `site.robots` without
+  a group that names an AI crawler; the `*` group alone isn't enough for
+  it, though isitagentready.com accepts it). `CONTENT_SIGNALS`
+  is the one place to change the signals; `ai-train=no` is the owner's call
+  to make. The dev site and previews: disallow all, no sitemap, no signals.
+- **Link header** on every page (`headers()` in `next.config.ts`):
+  `/llms.txt` (`service-doc`), `/sitemap.xml` (levuche.com only),
+  `/.well-known/api-catalog` (`api-catalog`) and the app's server card
+  (`appUrl` + `/mcp/server-card`, `mcp-server`). The rule skips paths
+  ending in `.md`, so a twin keeps its own `rel="canonical"` Link.
+- **Catalogs**: `/.well-known/api-catalog` (RFC 9727,
+  `application/linkset+json`) and `/.well-known/ai-catalog.json`
+  (`application/ai-catalog+json`) name the app's MCP server (`appUrl` +
+  `/mcp`) and its server card. The AI catalog's sample asks are /agents'
+  "What to ask" (`ASK_EXAMPLES`). The MCP server, its card and its OAuth
+  metadata are the app's; this site only points at them.
+- **Markdown twins** of `/`, `/pricing`, `/agents` and `/agents/tools`
+  (`MARKDOWN_PAGES`). A request whose `Accept` names `text/markdown` is
+  rewritten (`rewrites().beforeFiles`, a `has` header match on
+  `MARKDOWN_ACCEPT`) to the twin's route handler, also open at its own
+  address: `/index.md`, `/pricing.md`, `/agents.md`, `/agents/tools.md`.
+  Browsers keep getting HTML, and the four pages send `Vary: Accept`. The
+  twins are written in `src/lib/page-markdown.ts` from the same data as the
+  page (Buildbase content and prices, `agents-guide.ts`, the tool catalog),
+  but each page's fixed copy (h1, h2s, hero line) is written twice: **change
+  a heading on one of these pages, change its twin too.** The e2e "what AI
+  agents find" (`e2e/site.spec.ts`) compares the h1, and on /agents and
+  /pricing every h2, with the twin.
+- **CI gate**: the levuche.com build in **Search indexing** runs
+  `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
+  `node scripts/check-agent-ready.mjs` on its report. A scored check that
+  fails fails the job, except `EXPECTED_FAILURES` (OAuth discovery, OAuth
+  protected resource, auth.md and the MCP server card are the app's; no
+  Agent Skills or WebMCP here), each with its reason. When one of those
+  starts to pass, the script prints a `note`: take it off the list.
 
 ## Pitfalls
 
@@ -462,8 +546,17 @@ stable`).
   `package.json` and `npm install --package-lock-only --ignore-scripts`,
   then check `npm ci` still installs. `ws` runs only on a server: the
   browser build of engine.io-client uses the browser's own WebSocket.
+  minimatch 11 sits nested under both `glob` and
+  `@typescript-eslint/typescript-estree` (the root minimatch is 3.x for
+  eslint), so a minimatch alert needs both nested overrides raised; a
+  Dependabot minimatch PR whose `npm ci` says "Missing: ajv ... from lock
+  file" is fixed this way and then closed (#171).
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
+- A `has` value in `next.config.ts` (the Markdown rewrites) is a regular
+  expression Next.js matches against the whole header, so `MARKDOWN_ACCEPT`
+  starts and ends with `.*`; without them, `text/markdown, text/html` gets
+  HTML.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
   and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
   set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.

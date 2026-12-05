@@ -104,6 +104,32 @@ export async function agentToolCatalog(): Promise<{
   return { catalog: savedCatalog(), live: false };
 }
 
+/**
+ * The catalog's tools by group, in the catalog's order, with any tool that
+ * has no group last, under More. Groups with no tools are left out.
+ */
+export function toolGroups(catalog: AgentToolCatalog) {
+  return [
+    ...Object.entries(catalog.groups),
+    ...(catalog.tools.some((tool) => !tool.group)
+      ? [['other', 'More'] as [string, string]]
+      : []),
+  ]
+    .map(([key, name]) => ({
+      key,
+      name,
+      tools: catalog.tools.filter((tool) => (tool.group ?? 'other') === key),
+    }))
+    .filter((group) => group.tools.length);
+}
+
+/** The short words for what a tool does to the creator's page. */
+export function toolEffect(tool: AgentTool) {
+  if (tool.read_only) return 'Reads';
+  if (tool.destructive) return 'Removes';
+  return 'Changes the draft';
+}
+
 /** A schema's type, in words a developer reads at a glance. */
 export function typeText(schema: JsonSchema): string {
   if (schema.enum?.length)

@@ -171,6 +171,34 @@ test('the agents guide gives the server address and each app’s steps', async (
       name: 'every tool, with its arguments and an example call',
     })
   ).toHaveAttribute('href', '/agents/tools');
+  // One-click installs beside the Cursor and VS Code steps.
+  await expect(
+    page.getByRole('link', { name: 'Add to Cursor' })
+  ).toHaveAttribute(
+    'href',
+    /^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=levuche&config=/
+  );
+  await expect(
+    page.getByRole('link', { name: 'Add to VS Code' })
+  ).toHaveAttribute(
+    'href',
+    /^https:\/\/vscode\.dev\/redirect\?url=vscode%3Amcp%2Finstall/
+  );
+  // For developers: every permission the sign-in can grant.
+  const developers = page.locator('#developers');
+  for (const scope of [
+    'sites:read',
+    'sites:edit',
+    'sites:live',
+    'sites:manage',
+    'sites:delete',
+    'sites:team',
+    'sites:billing',
+  ]) {
+    await expect(
+      developers.getByRole('listitem').filter({ hasText: `${scope}:` })
+    ).toBeVisible();
+  }
 });
 
 test('the tools page lists every tool, its arguments and an example call', async ({

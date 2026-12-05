@@ -168,9 +168,9 @@ development content, like the dev site.
    `www`, content `100::`, proxied (orange cloud).
 3. **Rules** > **Redirect Rules** > create from the template **Redirect from
    WWW to root**, status `301`, keeping the path and query string.
-4. Check `https://levuche.com/robots.txt` and
-   `https://levuche.com/sitemap.xml`, then add the site in Google Search
-   Console and Bing Webmaster Tools (rollout checklist).
+4. Check `https://levuche.com/robots.txt` (with its `Content-Signal`
+   line) and `https://levuche.com/sitemap.xml`, then add the site in Google
+   Search Console and Bing Webmaster Tools (rollout checklist).
 
 ## 7. Buildbase addresses
 
@@ -221,7 +221,9 @@ page and file sends `X-Robots-Tag: noindex, nofollow` and a `noindex` meta
 tag, `robots.txt` disallows everything, and `/sitemap.xml` is 404. Only a
 `levuche.com` build is open to search engines (`src/lib/site.ts`,
 `next.config.ts`, `scripts/write-asset-headers.mjs`). The **Search indexing**
-check in CI builds both and checks each (`scripts/check-indexing.mjs`).
+check in CI builds both and checks each (`scripts/check-indexing.mjs`); on
+the levuche.com build it also runs the SDK's agent-ready check
+(`scripts/check-agent-ready.mjs`).
 
 noindex only asks search engines to stay away; anyone with the address can
 still open the site. Cloudflare Access closes it: people sign in with a team

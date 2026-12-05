@@ -4,15 +4,22 @@ import { CopyLink } from '@/components/gallery/copy-link';
 import { Container } from '@/components/marketing';
 import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  AGENT_APPS,
+  AGENT_PERMISSIONS,
+  APP_SETUP,
+  ASK_EXAMPLES,
+  GUIDE_TOOLS,
+  MCP_URL,
+  mcpInstallLinks,
+} from '@/lib/agents-guide';
 import { agentsJsonLd } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
-import { appUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 const description =
   'Connect Claude, ChatGPT, Cursor or any app that speaks MCP to Levuche, and have it build your link in bio page. Anything beyond your draft asks you first.';
-
-/** The apps the guide has steps for. */
-const APPS = ['Claude', 'ChatGPT', 'Claude Code', 'Cursor', 'VS Code'];
 
 export const metadata: Metadata = pageMetadata({
   path: '/agents',
@@ -24,84 +31,12 @@ export const metadata: Metadata = pageMetadata({
     'Model Context Protocol',
     'AI agent',
     'link in bio AI',
-    ...APPS.map((app) => `${app} MCP`),
+    ...AGENT_APPS.map((app) => `${app} MCP`),
     'Levuche MCP',
     'Levuche',
   ],
   types: { 'application/json': '/components.json' },
 });
-
-/** Levuche's MCP server: the app's address plus /mcp (docs/AGENTS.md in the app). */
-const MCP_URL = `${appUrl}/mcp`;
-
-/** What each tool does, in the words the creator uses. */
-const TOOLS: { name: string; does: string; permission: string }[] = [
-  {
-    name: 'list_sites',
-    does: 'Lists your pages, with their address and whether they’re live.',
-    permission: 'Read',
-  },
-  {
-    name: 'get_page',
-    does: 'Reads one page of your draft: its sections, in order, with their settings.',
-    permission: 'Read',
-  },
-  {
-    name: 'list_sections',
-    does: 'Lists the kinds of section a page can hold.',
-    permission: 'Read',
-  },
-  {
-    name: 'get_section_schema',
-    does: 'Gives one kind of section’s settings, as JSON Schema.',
-    permission: 'Read',
-  },
-  {
-    name: 'add_section',
-    does: 'Adds a section to your draft, at the end or in a place you choose.',
-    permission: 'Edit',
-  },
-  {
-    name: 'update_section',
-    does: 'Changes some settings of a section.',
-    permission: 'Edit',
-  },
-  {
-    name: 'remove_section',
-    does: 'Takes a section out of your draft.',
-    permission: 'Edit',
-  },
-  {
-    name: 'reorder_sections',
-    does: 'Puts a page’s sections in a new order.',
-    permission: 'Edit',
-  },
-  {
-    name: 'upload_picture',
-    does: 'Brings in a picture from a public web address, kept with your page’s own pictures.',
-    permission: 'Edit',
-  },
-  {
-    name: 'publish_site',
-    does: 'Checks what still needs a fix and gives you the link to publish. It never publishes.',
-    permission: 'Edit',
-  },
-  {
-    name: 'publish_draft',
-    does: 'Publishes your draft. It asks you first, unless you allow it without asking.',
-    permission: 'Your live page',
-  },
-  {
-    name: 'delete_site',
-    does: 'Deletes a page, which you can bring back for 30 days. It asks you first, unless you allow it.',
-    permission: 'Deleting',
-  },
-  {
-    name: 'buy_site',
-    does: 'Asks you to buy a page. It always waits for you, and you pay yourself.',
-    permission: 'Buying',
-  },
-];
 
 function Code({ children }: { children: string }) {
   return (
@@ -139,6 +74,9 @@ function Part({
 
 const p = 'text-lv-text-2 text-body m-0 leading-relaxed';
 
+/** A one-click install link, beside the setup it saves typing. */
+const installButton = cn(buttonVariants({ variant: 'outline' }), 'self-start');
+
 /**
  * The public guide to connecting an AI agent to Levuche's MCP server: a
  * short guide first, then each app, what an agent can do and the details a
@@ -146,19 +84,12 @@ const p = 'text-lv-text-2 text-body m-0 leading-relaxed';
  * docs/help/ai-agents.md; keep them in step.
  */
 export default function AgentsPage() {
-  const cursor = JSON.stringify(
-    { mcpServers: { levuche: { url: MCP_URL } } },
-    null,
-    2
-  );
-  const vscode = JSON.stringify(
-    { servers: { levuche: { type: 'http', url: MCP_URL } } },
-    null,
-    2
-  );
+  const install = mcpInstallLinks();
   return (
     <SiteShell current="agents">
-      <JsonLd data={agentsJsonLd({ description, mcp: MCP_URL, apps: APPS })} />
+      <JsonLd
+        data={agentsJsonLd({ description, mcp: MCP_URL, apps: AGENT_APPS })}
+      />
       <Container className="max-w-article flex flex-col gap-12 pt-7 pb-16">
         <div className="flex flex-col gap-3">
           <h1 className="text-title m-0">Connect your AI agent</h1>
@@ -221,21 +152,31 @@ export default function AgentsPage() {
             asks.
           </p>
           <h3 className="text-lead m-0 font-bold">Claude Code</h3>
-          <Code>{`claude mcp add --transport http levuche ${MCP_URL}`}</Code>
+          <Code>{APP_SETUP.claudeCode}</Code>
           <p className={p}>
             Then run <code>/mcp</code> in Claude Code to sign in.
           </p>
           <h3 className="text-lead m-0 font-bold">Cursor</h3>
+          {install && (
+            <a href={install.cursor.deeplink} className={installButton}>
+              Add to Cursor
+            </a>
+          )}
           <p className={p}>
-            Add this to <code>~/.cursor/mcp.json</code>, or to{' '}
-            <code>.cursor/mcp.json</code> in a project:
+            {install ? 'Or add' : 'Add'} this to <code>~/.cursor/mcp.json</code>
+            , or to <code>.cursor/mcp.json</code> in a project:
           </p>
-          <Code>{cursor}</Code>
+          <Code>{APP_SETUP.cursor}</Code>
           <h3 className="text-lead m-0 font-bold">VS Code</h3>
+          {install && (
+            <a href={install.vscode.webLink} className={installButton}>
+              Add to VS Code
+            </a>
+          )}
           <p className={p}>
-            Add this to <code>.vscode/mcp.json</code>:
+            {install ? 'Or add' : 'Add'} this to <code>.vscode/mcp.json</code>:
           </p>
-          <Code>{vscode}</Code>
+          <Code>{APP_SETUP.vscode}</Code>
           <h3 className="text-lead m-0 font-bold">Any other app</h3>
           <p className={p}>
             Any app that connects to MCP servers over HTTP and signs in with
@@ -245,18 +186,9 @@ export default function AgentsPage() {
 
         <Part id="ask" title="What to ask">
           <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
-            <li>
-              “Make me a page for my cooking classes, with my Instagram and a
-              booking section.”
-            </li>
-            <li>
-              “Add a questions and answers section with these five questions.”
-            </li>
-            <li>
-              “Change my links to show as a grid of two, and put my newsletter
-              first.”
-            </li>
-            <li>“Take this picture from my website and put it at the top.”</li>
+            {ASK_EXAMPLES.map((ask) => (
+              <li key={ask}>“{ask}”</li>
+            ))}
           </ul>
           <p className={p}>
             Many apps also offer the <code>build_my_page</code> prompt: say what
@@ -275,8 +207,9 @@ export default function AgentsPage() {
             pages you can edit. It can also publish, go back to an earlier
             version, take a page offline, make short links, publish a policy,
             make or delete a page and change who works on it, but each of these
-            asks you first in Levuche unless you allow it without asking. Buying
-            always waits for you.
+            asks you first in Levuche unless you allow it without asking. It can
+            search your pages and tell you where selling stands. Buying a page
+            or a section pack always waits for you.
           </p>
           <div
             tabIndex={0}
@@ -299,7 +232,7 @@ export default function AgentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {TOOLS.map((tool) => (
+                {GUIDE_TOOLS.map((tool) => (
                   <tr key={tool.name} className="border-lv-border border-b">
                     <th scope="row" className="py-2 pr-4 align-top font-normal">
                       <code>{tool.name}</code>
@@ -363,8 +296,9 @@ export default function AgentsPage() {
             <li>
               <strong>Sign-in:</strong> OAuth. The server’s{' '}
               <code>/.well-known/oauth-protected-resource/mcp</code> names the
-              sign-in server and the permissions: <code>sites:read</code> to
-              read pages and <code>sites:edit</code> to change drafts. A token
+              sign-in server and the permissions below. A first sign-in asks for{' '}
+              <code>sites:read</code> and <code>sites:edit</code>; each other
+              permission is asked for the first time a tool needs it. A token
               lasts an hour.
             </li>
             <li>
@@ -417,6 +351,14 @@ export default function AgentsPage() {
               <strong>Pictures:</strong> public JPEG, PNG or WebP, up to 5 MB
               and 4096 pixels a side, through <code>upload_picture</code>.
             </li>
+          </ul>
+          <h3 className="text-lead m-0 font-bold">Permissions</h3>
+          <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
+            {AGENT_PERMISSIONS.map(({ scope, means }) => (
+              <li key={scope}>
+                <code>{scope}</code>: {means}
+              </li>
+            ))}
           </ul>
         </Part>
       </Container>
