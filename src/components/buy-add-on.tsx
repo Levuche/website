@@ -18,7 +18,12 @@ import {
 } from '@/components/ui/native-select';
 import { isAuthConfigured } from '@/lib/buildbase-config';
 import { goal } from '@/lib/goals';
-import { choiceLabel, pageChoices, pageToBuy } from '@/lib/page-choice';
+import {
+  choiceLabel,
+  pageChoices,
+  pageToBuy,
+  pageToResume,
+} from '@/lib/page-choice';
 import { appUrl } from '@/lib/site';
 
 const BUY_PARAM = 'buy';
@@ -34,6 +39,7 @@ const BUY_PARAM = 'buy';
  * set up the button is "Get started" instead, a link to the dashboard.
  * A page that already has what the add-on gives (`grants`) can't be bought
  * again: it shows in the picker as "already paid" and can't be picked.
+ * With no page yet, or every page paid, the button opens the dashboard.
  */
 type Props = {
   slug: string;
@@ -81,7 +87,8 @@ function BuyWithBuildbase({
   const choices = pageChoices(workspaces, grants);
   const workspaceId = pageToBuy(choices, pickedId, currentWorkspace?._id);
   const allPaid = choices.length > 0 && workspaceId === null;
-  // Every page paid: the button opens the dashboard, where a new page starts.
+  // No page yet, or every page paid: the button opens the dashboard, where
+  // a new page starts.
   const dashboardHref = useReferralHref(appUrl);
   // The picker's place: held (a disabled picker) while sign-in and the
   // pages load, then the picker (shown with one page too, which says which
@@ -142,12 +149,15 @@ function BuyWithBuildbase({
     await checkout();
   };
 
-  // Back from sign-in with ?buy=<slug>: carry on to checkout once, for a
-  // page not paid for yet. With every page paid there's nothing to buy, so
-  // the request is dropped and the card says so.
+  // Back from sign-in with ?buy=<slug>, once the pages are known: carry on
+  // to checkout by itself only when one page is left to buy for (the one
+  // the purchase is then for). With several the creator picks first, and
+  // with every page paid there's nothing to buy; either way the request is
+  // dropped and the card shows the picker or says so.
+  const resumeId = pageToResume(choices);
   useEffect(() => {
     if (resumed.current || isLoading || !isAuthenticated) return;
-    if (payerType === 'workspace' && !workspaceId && !nothingToBuy) return;
+    if (payerType === 'workspace' && choices.length === 0) return;
     if (new URL(window.location.href).searchParams.get(BUY_PARAM) !== slug) {
       return;
     }
@@ -156,11 +166,11 @@ function BuyWithBuildbase({
       const url = new URL(window.location.href);
       url.searchParams.delete(BUY_PARAM);
       window.history.replaceState(null, '', url.toString());
-      if (!nothingToBuy) void checkout();
+      if (payerType === 'user' || resumeId) void checkout();
     }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, isAuthenticated, slug, workspaceId, nothingToBuy]);
+  }, [isLoading, isAuthenticated, slug, choices.length, resumeId]);
 
   return (
     <>
@@ -197,7 +207,7 @@ function BuyWithBuildbase({
           </div>
         </div>
       ) : null}
-      {nothingToBuy ? (
+      {noWorkspace || nothingToBuy ? (
         <a href={dashboardHref} className={className}>
           Open your dashboard
         </a>
@@ -205,7 +215,7 @@ function BuyWithBuildbase({
         <button
           type="button"
           onClick={() => void buy()}
-          disabled={opening || isLoading || holdPicker || noWorkspace}
+          disabled={opening || isLoading || holdPicker}
           aria-busy={opening || undefined}
           className={`${className} disabled:cursor-wait`}
         >

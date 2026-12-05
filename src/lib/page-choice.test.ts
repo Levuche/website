@@ -10,6 +10,7 @@ import {
   holdsAddOn,
   pageChoices,
   pageToBuy,
+  pageToResume,
 } from './page-choice.ts';
 
 type Page = Pick<IWorkspace, '_id' | 'name' | 'entitlement'>;
@@ -119,6 +120,24 @@ describe('pageToBuy', () => {
     );
     assert.equal(pageToBuy(allPaid, null, 'a'), null);
     assert.equal(pageToBuy([], null, null), null);
+  });
+});
+
+describe('pageToResume', () => {
+  test('carries on for the one page left to buy for', () => {
+    const one = pageChoices([page('paid', { site: true }), page('one')], SITE);
+    assert.equal(pageToResume(one), 'one');
+  });
+
+  test('stops for a choice when several pages are left', () => {
+    const two = pageChoices([page('one'), page('two')], SITE);
+    assert.equal(pageToResume(two), null);
+  });
+
+  test('stops when every page is paid, or there is none', () => {
+    const paid = pageChoices([page('a', { site: true })], SITE);
+    assert.equal(pageToResume(paid), null);
+    assert.equal(pageToResume([]), null);
   });
 });
 

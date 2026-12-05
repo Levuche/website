@@ -59,14 +59,17 @@ from the add-on's `feature` items, read against the workspace list's
 `entitlement.features`) stays in the list as "<name> (already paid)",
 disabled, and is never the default (`src/lib/page-choice.ts`, tested in
 `page-choice.test.ts`). With every page paid, "All your pages are paid
-for." takes the picker's place and the button is "Open your dashboard"; a
-`?buy=` coming back from sign-in is dropped then. Before this, a paid page
-was listed and even picked by default, and its second checkout failed with
-"Checkout didn't open" (owner, 5 Dec 2026).
+for." takes the picker's place and the button is "Open your dashboard".
+A `?buy=` coming back from sign-in goes on to checkout by itself only when
+exactly one page is left to buy for (`pageToResume`); with several the
+creator picks, and with none it is dropped. Before this, a paid page was
+listed and even picked by default, its second checkout failed with
+"Checkout didn't open", and a buy started while signed out went to
+checkout for whichever page was current (owner, 5 Dec 2026).
 While sign-in and the pages load (`useSaaSWorkspaces().loading`), a
 disabled picker reading "Loading your pages…" holds its place; with no
 page yet, the "Create your page first" note takes the picker's place at the
-picker's height. /pricing passes the same cookie hint (`maybeSignedIn`), so
+picker's height and the button is "Open your dashboard" too. /pricing passes the same cookie hint (`maybeSignedIn`), so
 a visitor without the cookie gets no held place. Before this, the picker
 appeared late and pushed the card down (website #124).
 

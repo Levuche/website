@@ -71,6 +71,16 @@ export function pageToBuy(
   );
 }
 
+/**
+ * The page a purchase started before sign-in carries on for once the
+ * creator is back: only when exactly one page is left to buy for, so nobody
+ * lands in checkout for a page they didn't choose. With several, they pick.
+ */
+export function pageToResume(choices: readonly PageChoice[]): string | null {
+  const open = choices.filter((c) => !c.bought);
+  return open.length === 1 ? open[0].id : null;
+}
+
 /** The picker's words for a page: its name, and "already paid" once bought. */
 export const choiceLabel = (choice: PageChoice) =>
   choice.bought ? `${choice.name} (already paid)` : choice.name;
