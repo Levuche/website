@@ -43,6 +43,21 @@ export const GUIDE_TOOLS: { name: string; does: string; permission: string }[] =
       permission: 'Read',
     },
     {
+      name: 'search',
+      does: 'Finds the pages and sections of your drafts that hold some words.',
+      permission: 'Read',
+    },
+    {
+      name: 'fetch',
+      does: 'Reads one page or section that search found, as plain text.',
+      permission: 'Read',
+    },
+    {
+      name: 'get_selling_status',
+      does: 'Tells where selling stands on a page and what still holds it back. It changes nothing.',
+      permission: 'Read',
+    },
+    {
       name: 'list_sections',
       does: 'Lists the kinds of section a page can hold.',
       permission: 'Read',
@@ -97,6 +112,11 @@ export const GUIDE_TOOLS: { name: string; does: string; permission: string }[] =
       does: 'Asks you to buy a page. It always waits for you, and you pay yourself.',
       permission: 'Buying',
     },
+    {
+      name: 'buy_section_pack',
+      does: 'Asks you to buy a section pack for a page, so its sections can go live. It always waits for you, and you pay yourself.',
+      permission: 'Buying',
+    },
   ];
 
 /**
@@ -130,7 +150,8 @@ export const AGENT_PERMISSIONS: { scope: string; means: string }[] = [
   },
   {
     scope: 'sites:billing',
-    means: 'Ask you to buy a page. It always waits for you to pay.',
+    means:
+      'Ask you to buy a page or a section pack for a page. It always waits for you to pay.',
   },
 ];
 

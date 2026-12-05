@@ -245,7 +245,7 @@ export function agentsMarkdown(): string {
     ASK_EXAMPLES.map((ask) => `- “${ask}”`).join('\n'),
     `Many apps also offer the ${code('build_my_page')} prompt: say what your page is for, and the agent works through it step by step. To see every section it can add, and how each one looks, open [every section for your page](${absoluteUrl('/components')}).`,
     '## What an agent can do',
-    'An agent works on your draft as you would in the editor, and only on pages you can edit. It can also publish, go back to an earlier version, take a page offline, make short links, publish a policy, make or delete a page and change who works on it, but each of these asks you first in Levuche unless you allow it without asking. Buying always waits for you.',
+    'An agent works on your draft as you would in the editor, and only on pages you can edit. It can also publish, go back to an earlier version, take a page offline, make short links, publish a policy, make or delete a page and change who works on it, but each of these asks you first in Levuche unless you allow it without asking. It can search your pages and tell you where selling stands. Buying a page or a section pack always waits for you.',
     table(
       ['Tool', 'What it does', 'Needs'],
       GUIDE_TOOLS.map((tool) => [code(tool.name), tool.does, tool.permission])
