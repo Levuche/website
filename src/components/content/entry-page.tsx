@@ -17,6 +17,7 @@ import {
 import { TagList } from '@/components/content/tag-list';
 import type { AuthorLink, EntryLink, TagLink } from '@/lib/content';
 import { renderMarkdown } from '@/lib/markdown';
+import { coverImage } from '@/lib/metadata';
 import { questionsOf } from '@/lib/post';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -82,7 +83,7 @@ export function EntryPage({
   const body = renderMarkdown(item.content);
   const isPost = base === '/blog';
   const date = isPost && !post ? formatDate(item.publishedAt) : null;
-  const image = /^https:\/\//.test(item.image ?? '') ? item.image : null;
+  const image = coverImage(item.image);
   const url = absoluteUrl(`${base}/${path}`);
   const updatedAt = typeof item.updatedAt === 'string' ? item.updatedAt : null;
   const authors = post?.authors ?? [];

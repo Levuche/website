@@ -45,7 +45,7 @@
       "slug": "placeholder-guide",
       "description": "A placeholder description that stands in for the short answer at the top of a post. The end-to-end tests check that it shows in the In short box.",
       "content": "Placeholder post for the end-to-end tests. Not real content.\n\n## First section\n\nPlaceholder text for the first section of this test post.\n\n## Second section\n\nPlaceholder text for the second section, with a [link to pricing](/pricing).\n\n## Third section\n\nPlaceholder text for the third section.\n\n## Frequently asked questions\n\n### Is this a placeholder question?\n\nYes. It is here so the tests can check the questions show and become FAQPage data.\n\n### Does a second question work too?\n\nIt does. Each `###` heading under this section is one question.\n",
-      "image": "",
+      "image": "https://placehold.co/1200x630.png",
       "published": true,
       "publishedAt": "2026-12-01T09:00:00.000Z",
       "updatedAt": "2026-12-03T09:00:00.000Z",

@@ -16,9 +16,23 @@ function shareImage(image: string, alt: string) {
     : { url: image, alt };
 }
 
-/** A blog post's or doc's own image when it is an https URL, else `fallback`. */
+/**
+ * A blog post's or doc's own cover: an https URL, but not the stand-in
+ * Buildbase gives every new post (a grey box from placehold.co), which would
+ * otherwise show as the cover and share image until someone uploads one.
+ */
+export function coverImage(image: string | undefined): string | null {
+  if (!image || !/^https:\/\//.test(image)) return null;
+  try {
+    return new URL(image).hostname === 'placehold.co' ? null : image;
+  } catch {
+    return null;
+  }
+}
+
+/** A blog post's or doc's own cover (see `coverImage`), else `fallback`. */
 export function entryImage(image: string | undefined, fallback: string) {
-  return /^https:\/\//.test(image ?? '') ? (image as string) : fallback;
+  return coverImage(image) ?? fallback;
 }
 
 /** The blog's RSS feed (src/app/blog/rss.xml), linked in every page's head. */

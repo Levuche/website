@@ -77,6 +77,13 @@ test.describe('a blog post', () => {
       'content',
       'article'
     );
+    // Buildbase's stand-in cover (placehold.co) is no cover at all.
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/og\/blog\.png$/
+    );
+    await expect(page.locator('main img[src*="placehold.co"]')).toHaveCount(0);
+    expect(article?.image).toEqual(expect.stringMatching(/\/og\/blog\.png$/));
   });
 
   test('a post without questions has no FAQPage data', async ({ page }) => {
