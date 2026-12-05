@@ -1,0 +1,153 @@
+/**
+ * Tests for src/lib/agent-discovery.ts: robots.txt, the Link header, the
+ * two catalogs under /.well-known and the Markdown twins' rewrites. Run
+ * with `npm run test:unit` (Node 22 reads the TypeScript file as it is).
+ */
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import {
+  CONTENT_SIGNALS,
+  MARKDOWN_ACCEPT,
+  MARKDOWN_PAGES,
+  aiCatalog,
+  apiCatalog,
+  discoveryLinkHeader,
+  robotsText,
+} from '../src/lib/agent-discovery.ts';
+
+const siteUrl = 'https://levuche.com';
+const appUrl = 'https://app.levuche.com';
+
+describe('robots.txt', () => {
+  const production = robotsText({ siteUrl, indexable: true });
+  const preview = robotsText({
+    siteUrl: 'https://dev.levuche.com',
+    indexable: false,
+  });
+
+  test('levuche.com lets every crawler in, but not /share/', () => {
+    assert.equal(production.match(/^User-agent:/gm)?.length, 1);
+    assert.match(production, /^User-agent: \*$/m);
+    assert.match(production, /^Allow: \/$/m);
+    assert.match(production, /^Disallow: \/share\/$/m);
+    assert.doesNotMatch(production, /^Disallow: \/$/m);
+  });
+
+  test('levuche.com says search and AI answers yes, AI training no', () => {
+    assert.match(
+      production,
+      /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no$/m
+    );
+    assert.equal(CONTENT_SIGNALS.aiTrain, false);
+  });
+
+  test('levuche.com names its sitemap and llms.txt', () => {
+    assert.match(
+      production,
+      /^Sitemap: https:\/\/levuche\.com\/sitemap\.xml$/m
+    );
+    assert.match(production, /^# https:\/\/levuche\.com\/llms\.txt$/m);
+  });
+
+  test('the dev site and previews shut every crawler out', () => {
+    assert.match(preview, /^User-agent: \*\nDisallow: \/$/m);
+    assert.doesNotMatch(preview, /^Allow:/m);
+    assert.doesNotMatch(preview, /^Sitemap:/im);
+    assert.doesNotMatch(preview, /^Content-Signal:/m);
+  });
+});
+
+describe('the Link header', () => {
+  test('names llms.txt, the sitemap, the API catalog and the server card', () => {
+    const header = discoveryLinkHeader({ appUrl, indexable: true });
+    assert.match(
+      header,
+      /<\/llms\.txt>; rel="service-doc"; type="text\/plain"/
+    );
+    assert.match(header, /<\/sitemap\.xml>; rel="sitemap"/);
+    assert.match(
+      header,
+      /<\/\.well-known\/api-catalog>; rel="api-catalog"; type="application\/linkset\+json"/
+    );
+    assert.match(
+      header,
+      /<https:\/\/app\.levuche\.com\/mcp\/server-card>; rel="mcp-server"/
+    );
+  });
+
+  test('leaves out the sitemap where there is none', () => {
+    const header = discoveryLinkHeader({ appUrl, indexable: false });
+    assert.doesNotMatch(header, /sitemap/);
+    assert.match(header, /rel="api-catalog"/);
+  });
+});
+
+describe('/.well-known/api-catalog', () => {
+  const { linkset } = apiCatalog({ siteUrl, appUrl });
+
+  test('lists the app’s MCP server, with its card and sign-in metadata', () => {
+    assert.equal(linkset.length, 1);
+    const [api] = linkset;
+    assert.equal(api.anchor, 'https://app.levuche.com/mcp');
+    assert.ok(
+      api['service-desc'].some(
+        (link) => link.href === 'https://app.levuche.com/mcp/server-card'
+      )
+    );
+    assert.deepEqual(
+      api['service-meta'].map((link) => link.href),
+      ['https://app.levuche.com/.well-known/oauth-protected-resource/mcp']
+    );
+  });
+
+  test('points to the guides on this site', () => {
+    const docs = linkset[0]['service-doc'].map((link) => link.href);
+    assert.ok(docs.includes('https://levuche.com/agents'));
+    assert.ok(docs.includes('https://levuche.com/agents/tools'));
+  });
+});
+
+describe('/.well-known/ai-catalog.json', () => {
+  const queries = ['Make me a page', 'Add a section'];
+  const catalog = aiCatalog({ siteUrl, appUrl, queries });
+
+  test('names levuche.com and the app’s MCP server by its card', () => {
+    assert.equal(catalog.specVersion, '1.0');
+    assert.equal(catalog.host.identifier, 'levuche.com');
+    assert.equal(catalog.entries.length, 1);
+    const [entry] = catalog.entries;
+    assert.equal(entry.identifier, 'urn:air:app.levuche.com:mcp:levuche');
+    assert.equal(entry.displayName, 'Levuche');
+    assert.equal(entry.url, 'https://app.levuche.com/mcp/server-card');
+    assert.deepEqual(entry.representativeQueries, queries);
+  });
+});
+
+describe('Markdown twins', () => {
+  test('the four pages and their twins', () => {
+    assert.deepEqual(MARKDOWN_PAGES, [
+      { page: '/', twin: '/index.md' },
+      { page: '/pricing', twin: '/pricing.md' },
+      { page: '/agents', twin: '/agents.md' },
+      { page: '/agents/tools', twin: '/agents/tools.md' },
+    ]);
+  });
+
+  // Next.js matches a `has` value against the whole header.
+  const wants = (accept) => new RegExp(`^${MARKDOWN_ACCEPT}$`).test(accept);
+
+  test('an agent asking for Markdown gets it', () => {
+    assert.ok(wants('text/markdown'));
+    assert.ok(wants('text/markdown, text/html;q=0.9'));
+    assert.ok(wants('text/x-markdown'));
+  });
+
+  test('browsers keep getting HTML', () => {
+    assert.ok(
+      !wants(
+        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8'
+      )
+    );
+    assert.ok(!wants('*/*'));
+  });
+});

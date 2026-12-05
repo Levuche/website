@@ -342,6 +342,96 @@ test('robots.txt and the sitemap answer', async ({ request }) => {
   );
 });
 
+test.describe('what AI agents find', () => {
+  test('robots.txt says how crawlers may use the site', async ({ request }) => {
+    const robots = await (await request.get('/robots.txt')).text();
+    test.skip(
+      /disallow:\s*\/\s*$/im.test(robots),
+      'The dev site and previews shut every crawler out instead.'
+    );
+    expect(robots).toMatch(
+      /^Content-Signal: search=yes, ai-input=yes, ai-train=no$/m
+    );
+  });
+
+  test('pages name the documents for agents in their Link header', async ({
+    request,
+  }) => {
+    for (const path of ['/', '/pricing', '/agents', '/blog']) {
+      const link = (await request.get(path)).headers()['link'] ?? '';
+      expect(link, path).toContain('</llms.txt>; rel="service-doc"');
+      expect(link, path).toContain(
+        '</.well-known/api-catalog>; rel="api-catalog"'
+      );
+      expect(link, path).toMatch(
+        /<https:\/\/[^>]+\/mcp\/server-card>; rel="mcp-server"/
+      );
+    }
+  });
+
+  test('the API catalog lists the MCP server', async ({ request }) => {
+    const response = await request.get('/.well-known/api-catalog');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain(
+      'application/linkset+json'
+    );
+    const { linkset } = await response.json();
+    expect(linkset).toHaveLength(1);
+    expect(linkset[0].anchor).toMatch(/^https:\/\/[^/]+\/mcp$/);
+  });
+
+  test('the AI catalog lists the MCP server by its card', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/ai-catalog.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain(
+      'application/ai-catalog+json'
+    );
+    const catalog = await response.json();
+    expect(catalog.specVersion).toBe('1.0');
+    expect(catalog.entries[0].url).toMatch(/\/mcp\/server-card$/);
+    expect(catalog.entries[0].representativeQueries.length).toBeGreaterThan(0);
+  });
+
+  const twins = [
+    { path: '/', twin: '/index.md' },
+    { path: '/pricing', twin: '/pricing.md' },
+    { path: '/agents', twin: '/agents.md' },
+    { path: '/agents/tools', twin: '/agents/tools.md' },
+  ];
+  for (const { path, twin } of twins) {
+    test(`${path} is Markdown for an agent and HTML for a browser`, async ({
+      page,
+      request,
+    }) => {
+      const response = await page.goto(path);
+      expect(response?.headers()['content-type']).toContain('text/html');
+      expect(response?.headers()['vary']).toMatch(/\baccept\b/i);
+      const title = await page.locator('main h1').first().textContent();
+
+      const markdown = await request.get(path, {
+        headers: { Accept: 'text/markdown' },
+      });
+      expect(markdown.status()).toBe(200);
+      expect(markdown.headers()['content-type']).toContain('text/markdown');
+      expect(markdown.headers()['vary']).toMatch(/\baccept\b/i);
+      const text = await markdown.text();
+      // The twin starts with the page's own title.
+      expect(text.split('\n')[0]).toBe(`# ${title?.trim()}`);
+      // The guide and pricing show the same sections either way.
+      if (path === '/agents' || path === '/pricing') {
+        for (const heading of await page.locator('main h2').allTextContents())
+          expect(text).toContain(`\n## ${heading.trim()}\n`);
+      }
+
+      const own = await request.get(twin);
+      expect(own.status()).toBe(200);
+      expect(own.headers()['content-type']).toContain('text/markdown');
+    });
+  }
+});
+
 test.describe('every page fits phone, tablet and desktop screens', () => {
   const widths = [
     { name: 'phone', width: 390, height: 844 },
