@@ -10,6 +10,7 @@
  * this file as it is.
  */
 import {
+  AI_BOT_USER_AGENTS,
   aiCatalogIdentifier,
   aiCatalogJson,
   apiCatalogJson,
@@ -42,7 +43,8 @@ export const mcpServerCardUrl = (appUrl: string) =>
 /**
  * robots.txt. On levuche.com: every crawler may read everything but
  * /share/ (only the frames share pictures are taken from), with the
- * Content Signals and the sitemap. On the dev site and previews: nothing,
+ * Content Signals and the sitemap, and the known AI crawlers named in a
+ * group of their own with the same rules. On the dev site and previews: nothing,
  * and no sitemap.
  */
 export function robotsText({
@@ -61,16 +63,19 @@ export function robotsText({
       sitemaps: [],
     });
   }
+  const rules = { allow: ['/'], disallow: ['/share/'] };
   return robotsTxt({
     siteUrl,
     comment: [
       'Levuche. A guide to this site for AI agents:',
       `${siteUrl}/llms.txt`,
     ],
-    policies: [{ userAgent: '*', allow: ['/'], disallow: ['/share/'] }],
+    policies: [{ userAgent: '*', ...rules }],
     contentSignals: CONTENT_SIGNALS,
-    // The * group covers AI crawlers too: no group of their own.
-    aiBots: [],
+    // The known AI crawlers get a group of their own with the same rules:
+    // it changes nothing for them, but readiness checkers (Buildbase's agent
+    // doctor) look for a group that names them.
+    aiBots: [{ userAgent: [...AI_BOT_USER_AGENTS], ...rules }],
     sitemaps: [`${siteUrl}/sitemap.xml`],
   });
 }

@@ -479,7 +479,10 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   place of the old metadata `robots.ts`. On levuche.com: `User-agent: *`,
   `Allow: /`, `Disallow: /share/`,
   `Content-Signal: search=yes, ai-input=yes, ai-train=no`, the sitemap, and
-  llms.txt in a comment. `CONTENT_SIGNALS`
+  llms.txt in a comment, then a group naming the SDK's `AI_BOT_USER_AGENTS`
+  with the same rules (Buildbase's agent doctor warns `site.robots` without
+  a group that names an AI crawler; the `*` group alone isn't enough for
+  it, though isitagentready.com accepts it). `CONTENT_SIGNALS`
   is the one place to change the signals; `ai-train=no` is the owner's call
   to make. The dev site and previews: disallow all, no sitemap, no signals.
 - **Link header** on every page (`headers()` in `next.config.ts`):
