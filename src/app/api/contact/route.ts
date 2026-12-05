@@ -11,8 +11,8 @@ import { rateLimited } from '@/lib/rate-limit';
  * The browser never talks to Buildbase directly. `forwardForm` from
  * @levuche/kit, which the Levuche app uses for its forms too, checks the
  * request comes from this site, drops bot submissions (the hidden `company`
- * field) and caps each field's length before forwarding. When the form has
- * Buildbase's built-in spam check on, the browser solves it first
+ * field) and refuses a field over its length limit before forwarding. When
+ * the form has Buildbase's built-in spam check on, the browser solves it first
  * (/api/contact/challenge) and the answer goes on as `_captcha`. Each
  * address can send a few messages a minute (src/lib/rate-limit.ts).
  */
