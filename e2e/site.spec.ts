@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
@@ -392,6 +393,58 @@ test.describe('what AI agents find', () => {
     expect(catalog.specVersion).toBe('1.0');
     expect(catalog.entries[0].url).toMatch(/\/mcp\/server-card$/);
     expect(catalog.entries[0].representativeQueries.length).toBeGreaterThan(0);
+  });
+
+  test('levuche.com serves a copy of the MCP server card', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/mcp/server-card.json');
+    expect(response.status()).toBe(200);
+    const card = await response.json();
+    expect(card.serverInfo.name).toBe('levuche');
+    expect(card.transport.endpoint).toMatch(/^https:\/\/[^/]+\/mcp$/);
+  });
+
+  test('the Agent Skills index lists a skill whose digest matches', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/agent-skills/index.json');
+    expect(response.status()).toBe(200);
+    const { skills } = await response.json();
+    expect(skills).toHaveLength(1);
+    const path = new URL(skills[0].url).pathname;
+    const skill = await request.get(path);
+    expect(skill.status()).toBe(200);
+    const text = await skill.text();
+    const hex = createHash('sha256').update(text).digest('hex');
+    expect(skills[0].digest).toBe(`sha256:${hex}`);
+  });
+
+  test('pages register WebMCP tools for an agent in the browser', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const names: string[] = [];
+      (window as unknown as { webMcpNames: string[] }).webMcpNames = names;
+      Object.defineProperty(document, 'modelContext', {
+        value: {
+          registerTool: (tool: { name: string }) => {
+            names.push(tool.name);
+            return Promise.resolve();
+          },
+        },
+      });
+    });
+    await page.goto('/pricing');
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { webMcpNames: string[] }).webMcpNames
+        )
+      )
+      .toEqual(
+        expect.arrayContaining(['get_levuche_mcp_server', 'read_levuche_page'])
+      );
   });
 
   const twins = [

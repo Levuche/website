@@ -4,15 +4,22 @@
  * with `npm run test:unit` (Node 22 reads the TypeScript file as it is).
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { describe, test } from 'node:test';
 import { AI_BOT_USER_AGENTS } from '@buildbase/sdk';
 import {
+  AGENT_SKILL_NAME,
+  AGENT_SKILL_PATH,
   CONTENT_SIGNALS,
+  MCP_SERVER,
   MARKDOWN_ACCEPT,
   MARKDOWN_PAGES,
+  agentSkillMd,
+  agentSkillsIndex,
   aiCatalog,
   apiCatalog,
   discoveryLinkHeader,
+  mcpServerCard,
   robotsText,
 } from '../src/lib/agent-discovery.ts';
 
@@ -157,5 +164,32 @@ describe('Markdown twins', () => {
       )
     );
     assert.ok(!wants('*/*'));
+  });
+});
+
+describe('the server card and the Agent Skill', () => {
+  test('the server card names the app’s MCP server', () => {
+    const card = mcpServerCard({ siteUrl, appUrl });
+    assert.equal(card.serverInfo.name, 'levuche');
+    assert.equal(card.serverInfo.version, MCP_SERVER.version);
+    assert.equal(card.transport.endpoint, `${appUrl}/mcp`);
+  });
+
+  test('the skills index lists the skill with the digest of its SKILL.md', async () => {
+    const index = await agentSkillsIndex({ siteUrl, appUrl });
+    assert.equal(
+      index.$schema,
+      'https://schemas.agentskills.io/discovery/0.2.0/schema.json'
+    );
+    assert.equal(index.skills.length, 1);
+    const [skill] = index.skills;
+    assert.equal(skill.name, AGENT_SKILL_NAME);
+    assert.match(skill.name, /^[a-z0-9-]+$/);
+    assert.equal(skill.type, 'skill-md');
+    assert.equal(skill.url, `${siteUrl}${AGENT_SKILL_PATH}`);
+    const md = agentSkillMd({ siteUrl, appUrl });
+    const hex = createHash('sha256').update(md).digest('hex');
+    assert.equal(skill.digest, `sha256:${hex}`);
+    assert.match(md, new RegExp(`^---\\nname: ${AGENT_SKILL_NAME}\\n`));
   });
 });

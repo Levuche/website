@@ -22,10 +22,8 @@ export const EXPECTED_FAILURES = {
   oauthProtectedResource:
     'the MCP server is in the app, so its protected-resource metadata is there',
   authMd: 'how an agent signs in is described by the app, where it signs in',
-  mcpServerCard:
-    'the server card is the app’s, at /mcp/server-card; the Link header and the catalogs point to it',
-  agentSkills: 'the site publishes no Agent Skills',
-  webMcp: 'the site registers no WebMCP tools, and this check needs a browser',
+  webMcp:
+    'the tools register in the browser (src/components/web-mcp-tools.tsx), so this check needs one, and the CI run has none',
 };
 
 /**

@@ -75,9 +75,7 @@ const LEVUCHE = {
   oauthDiscovery: 'fail',
   oauthProtectedResource: 'fail',
   authMd: 'fail',
-  mcpServerCard: 'fail',
   a2aAgentCard: 'fail',
-  agentSkills: 'fail',
   webMcp: 'unableToCheck',
 };
 
@@ -101,7 +99,7 @@ describe('review', () => {
       outcome.expected.map((check) => check.key).sort(),
       Object.keys(EXPECTED_FAILURES).sort()
     );
-    assert.equal(outcome.passed, 8);
+    assert.equal(outcome.passed, 10);
     assert.equal(outcome.total, 14);
     assert.deepEqual(outcome.nowPassing, []);
   });
@@ -126,11 +124,11 @@ describe('review', () => {
   });
 
   test('an expected failure that passes now is pointed out', () => {
-    const outcome = review(report({ ...LEVUCHE, mcpServerCard: 'pass' }));
+    const outcome = review(report({ ...LEVUCHE, webMcp: 'pass' }));
     assert.deepEqual(outcome.failures, []);
     assert.deepEqual(
       outcome.nowPassing.map((check) => check.key),
-      ['mcpServerCard']
+      ['webMcp']
     );
   });
 
@@ -144,8 +142,8 @@ describe('the command', () => {
   test('passes on levuche.com as it is, and says why it skips', () => {
     const result = run(report(LEVUCHE));
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Level 4: Agent-Integrated, 8 of 14 pass\./);
-    assert.match(result.stdout, /^skip mcpServerCard: /m);
+    assert.match(result.stdout, /Level 4: Agent-Integrated, 10 of 14 pass\./);
+    assert.match(result.stdout, /^skip webMcp: /m);
   });
 
   test('fails on a failing check of the site’s own', () => {
