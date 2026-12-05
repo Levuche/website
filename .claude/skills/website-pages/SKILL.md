@@ -538,6 +538,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `package.json` and `npm install --package-lock-only --ignore-scripts`,
   then check `npm ci` still installs. `ws` runs only on a server: the
   browser build of engine.io-client uses the browser's own WebSocket.
+  minimatch 11 sits nested under both `glob` and
+  `@typescript-eslint/typescript-estree` (the root minimatch is 3.x for
+  eslint), so a minimatch alert needs both nested overrides raised; a
+  Dependabot minimatch PR whose `npm ci` says "Missing: ajv ... from lock
+  file" is fixed this way and then closed (#171).
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
 - `/api/auth/session` must never be rate-limited.
 - A `has` value in `next.config.ts` (the Markdown rewrites) is a regular
