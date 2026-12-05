@@ -207,8 +207,9 @@ export default function AgentsPage() {
             pages you can edit. It can also publish, go back to an earlier
             version, take a page offline, make short links, publish a policy,
             make or delete a page and change who works on it, but each of these
-            asks you first in Levuche unless you allow it without asking. Buying
-            always waits for you.
+            asks you first in Levuche unless you allow it without asking. It can
+            search your pages and tell you where selling stands. Buying a page
+            or a section pack always waits for you.
           </p>
           <div
             tabIndex={0}

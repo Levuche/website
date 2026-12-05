@@ -242,6 +242,11 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   That table is `GUIDE_TOOLS` in `src/lib/agents-guide.ts`, which also
   holds the apps, the setup snippets, "What to ask" and the permissions, so
   the page and its Markdown twin share them.
+  Each time you refresh the saved copy, check its new tools and scope
+  lines against `GUIDE_TOOLS`, `AGENT_PERMISSIONS` and the "What an agent
+  can do" text (on the page and in `src/lib/page-markdown.ts`): the live
+  list updates itself, these don't (website#178 found search, fetch,
+  get_selling_status and buy_section_pack missing).
 - `/agents` "For developers" lists all seven permissions (`AGENT_PERMISSIONS`
   in `src/lib/agents-guide.ts`: `sites:read`, `edit`, `live`, `manage`,
   `delete`, `team`, `billing`), one short line each; keep them in step with
