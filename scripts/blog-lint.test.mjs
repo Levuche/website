@@ -232,6 +232,12 @@ describe('blocks', () => {
     assert.deepEqual(blocks, []);
   });
 
+  test('HTML comments are not checked, even over several lines', () => {
+    const body = `${BODY}\n\n<!-- beta — localhost\nstill a note: early access --!>\n\nKept <!-- beta --> here.`;
+    const { blocks } = lintPost(draft({ body }));
+    assert.deepEqual(blocks, []);
+  });
+
   test('a comparison needs a fair word for the other option', () => {
     const unfair = lintPost(draft({ folder: 'compare' }));
     assert.match(messages(unfair.blocks), /fair word/);

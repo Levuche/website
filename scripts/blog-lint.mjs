@@ -255,21 +255,45 @@ function sentencesOf(text) {
 function proseOf(line) {
   return line
     .replace(/`[^`]*`/g, ' ')
-    .replace(/<!--.*?-->/g, ' ')
+    .replace(/<!--[\s\S]*?--!?>/g, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<https?:\/\/[^>]+>/g, ' ')
     .replace(/https?:\/\/\S+/g, ' ');
 }
 
-/** Body lines with fenced code blanked, so line numbers still match. */
+/**
+ * Body lines with fenced code and HTML comments blanked, so line numbers
+ * still match. A comment may run over several lines.
+ */
 function bodyLinesOf(body, offset) {
   let inFence = false;
+  let inComment = false;
   return body.split(/\r?\n/).map((text, i) => {
-    const fence = /^\s{0,3}(```|~~~)/.test(text);
+    const fence = !inComment && /^\s{0,3}(```|~~~)/.test(text);
     const code = inFence || fence;
     if (fence) inFence = !inFence;
-    return { text: code ? '' : text, raw: text, code, line: offset + i + 1 };
+    if (code) return { text: '', raw: text, code, line: offset + i + 1 };
+    let prose = '';
+    let rest = text;
+    while (rest) {
+      if (inComment) {
+        const end = rest.search(/--!?>/);
+        if (end === -1) break;
+        rest = rest.slice(end + rest.slice(end).indexOf('>') + 1);
+        inComment = false;
+      } else {
+        const start = rest.indexOf('<!--');
+        if (start === -1) {
+          prose += rest;
+          break;
+        }
+        prose += `${rest.slice(0, start)} `;
+        rest = rest.slice(start + 4);
+        inComment = true;
+      }
+    }
+    return { text: prose, raw: text, code, line: offset + i + 1 };
   });
 }
 
