@@ -1,4 +1,4 @@
-import { getContentTree } from '@/lib/content';
+import { getAuthors, getContentTree } from '@/lib/content';
 import { BLOG_FEED } from '@/lib/metadata';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -31,7 +31,11 @@ function rssDate(value: string | null): string | null {
  * links it too. With no posts (or no Buildbase) it is a valid empty feed.
  */
 export async function GET() {
-  const tree = await getContentTree('blogs');
+  const [tree, authors] = await Promise.all([
+    getContentTree('blogs'),
+    getAuthors(),
+  ]);
+  const names = new Map(authors.map((author) => [author.id, author.name]));
   const posts = tree.all.slice(0, 50);
   const blogUrl = absoluteUrl('/blog');
   const feedUrl = absoluteUrl(BLOG_FEED.url);
@@ -51,6 +55,13 @@ export async function GET() {
         ? `      <description>${xml(post.description)}</description>`
         : null,
       date ? `      <pubDate>${date}</pubDate>` : null,
+      ...post.authorIds
+        .map((id) => names.get(id))
+        .filter((name): name is string => Boolean(name))
+        .map((name) => `      <dc:creator>${xml(name)}</dc:creator>`),
+      post.folder
+        ? `      <category>${xml(post.folder.name)}</category>`
+        : null,
       '    </item>',
     ]
       .filter((line): line is string => line !== null)
@@ -59,7 +70,7 @@ export async function GET() {
 
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     '  <channel>',
     `    <title>${xml(BLOG_FEED.title)}</title>`,
     `    <link>${xml(blogUrl)}</link>`,

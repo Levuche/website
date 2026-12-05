@@ -28,6 +28,37 @@ export interface RenderedMarkdown {
   html: string;
   /** The same content as plain text (JSON-LD, meta descriptions). */
   text: string;
+  /** Its h2 and h3 headings, in order, with their ids (a table of contents). */
+  headings: Heading[];
+}
+
+export interface Heading {
+  /** The heading's id on the page, `md-` prefix included. */
+  id: string;
+  text: string;
+  depth: 2 | 3;
+}
+
+/** Every h2 and h3 that has an id, in document order. */
+function headingsOf(tree: Root): Heading[] {
+  const out: Heading[] = [];
+  const visit = (node: Root | RootContent) => {
+    if (node.type === 'element') {
+      const el = node as Element;
+      const id = el.properties?.id;
+      if (
+        (el.tagName === 'h2' || el.tagName === 'h3') &&
+        typeof id === 'string'
+      ) {
+        const text = hastToString(el).replace(/\s+/g, ' ').trim();
+        if (text) out.push({ id, text, depth: el.tagName === 'h2' ? 2 : 3 });
+        return;
+      }
+    }
+    if ('children' in node) node.children.forEach(visit);
+  };
+  visit(tree);
+  return out;
 }
 
 /**
@@ -174,8 +205,12 @@ export function renderMarkdown(
   options: { bareIds?: readonly string[] } = {}
 ): RenderedMarkdown {
   const source = markdown ?? '';
-  if (!source.trim()) return { html: '', text: '' };
+  if (!source.trim()) return { html: '', text: '', headings: [] };
   const tree = processor.runSync(processor.parse(source)) as Root;
   bareIds(tree, options.bareIds ?? []);
-  return { html: stringify.stringify(tree), text: plainText(tree) };
+  return {
+    html: stringify.stringify(tree),
+    text: plainText(tree),
+    headings: headingsOf(tree),
+  };
 }

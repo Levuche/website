@@ -1,0 +1,79 @@
+---
+name: website-blog
+description: levuche.com blog posts - planning, writing, checking and publishing a post in Buildbase Blogs; categories and folders; the post page (In short, contents, questions, authors, Read next, JSON-LD); author pages and the blog-authors collection; the draft checker and its Claude Code hook; SEO and AI search for posts; comparisons; what a post may claim. Use before writing, editing or publishing a post, adding a category or author, or changing the blog's pages or checker.
+---
+
+# levuche.com blog
+
+The playbook is `docs/BLOG.md`: read it first. This skill is what a
+session needs on top of it.
+
+## Where things are
+
+- Posts, folders, authors and tags: Buildbase, Content, Blogs. Posts never
+  live in this repo.
+- Drafts: `.blog-drafts/<slug>.md`, git-ignored. Front matter maps to the
+  Buildbase fields (`docs/BLOG.md`, What the page builds).
+- Post page: `src/app/blog/[...path]/page.tsx` renders
+  `src/components/content/entry-page.tsx`; the post's parts (byline, In
+  short, On this page, Written by, call to action, Read next) are in
+  `src/components/content/post-parts.tsx`; questions, Read next and the
+  updated date come from `src/lib/post.ts`.
+- Author pages: `src/app/blog/author/` (everyone with a published post) and
+  `src/app/blog/author/[username]/` (their posts, `ProfilePage` data).
+- Authors and reading time: `getAuthors`, `authorsOf`, `readingMinutes` in
+  `src/lib/content.ts`. Role and bio come from the collection
+  `blog-authors` (`username`, `role`, `bio`), matched by username.
+- Feed: `src/app/blog/rss.xml/route.ts` (author as `dc:creator`, folder as
+  `category`). Sitemap: author pages are listed once they have a post.
+- Checker: `scripts/blog-lint.mjs`, tests `scripts/blog-lint.test.mjs`,
+  hook in `.claude/settings.json`.
+- Tests: `e2e/blog.spec.ts` against `e2e/stand-in/blog.json` (placeholders
+  only, read when `E2E_STAND_IN=1` and there is no token).
+
+## How to do a post
+
+1. Follow the steps in `docs/BLOG.md`. Write the draft file, then
+   `npm run blog:lint -- .blog-drafts/<slug>.md`. In a session opened in
+   this repo the hook runs it on every save: fix every block before going
+   on; answer each warning by fixing it or keeping it on purpose.
+2. Shape it to keep people reading (`docs/BLOG.md`, Keep them reading):
+   the answer, then a reason to stay; one open question, answered in the
+   post; headings as promises or questions; something to look at every 200
+   to 300 words; an ending that names the next post. Never clickbait.
+3. Check each Levuche claim in the production app or on `/pricing`. The dev
+   app has features production hides; never claim those.
+4. Put it in Buildbase **dev** with the Buildbase MCP tools (console_write),
+   unpublished, every field filled: SEO title, SEO description, keywords,
+   folder, authors, tags. Say the organisation and environment back first.
+5. Stop there. Publishing to production is the owner's, after they have
+   read the full text, title, author and category.
+
+## Traps
+
+- `description` is the In short box, not the search snippet: write a
+  complete 40 to 60 word answer. The snippet is `seo.description`, and the
+  page falls back to `description` when it is empty, which is too long for
+  a search result.
+- The questions need the exact heading (`## Frequently asked questions`,
+  `## FAQ`, `## FAQs` or `## Questions and answers`) with `### ` questions
+  under it, or there is no `FAQPage` data.
+- On this page shows only with 3 or more `## ` headings; `###` headings
+  nest under them.
+- An author needs a username of lower-case letters, digits, `-` or `_`, or
+  they are left out (no author page, no byline link).
+- The reading progress bar is CSS only (`.lv-reading-progress` in
+  `src/app/globals.css`, a scroll-driven animation). Keep it script-free;
+  browsers without scroll timelines just don't show it.
+- Folder names show as category labels: name them as in `docs/BLOG.md`.
+- The sample post in the dev environment sits in archived folders and must
+  never be published: it calls Levuche a beta.
+- The repo is public: no backlog, keyword research or notes on other
+  products here. Never name another product, or say where an idea came
+  from, in issues, pull requests or files.
+- Covers are made from the brand template in `Levuche/design` and uploaded
+  to Buildbase; never commit them.
+- The hook only fires in Claude Code sessions whose project is this repo;
+  if it doesn't, open `/hooks` once or restart. Pipe-test it with
+  `echo '{"tool_name":"Edit","tool_input":{"file_path":".blog-drafts/x.md"}}' | node scripts/blog-lint.mjs --hook`.
+- Change a checker rule, its test and the list in `docs/BLOG.md` together.

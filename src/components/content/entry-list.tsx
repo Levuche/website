@@ -20,13 +20,22 @@ export function EntryList({
   items,
   base,
   showDate,
+  columns = 3,
 }: {
   items: EntryLink[];
   base: '/blog' | '/docs';
   showDate: boolean;
+  /** Three across on wide screens, or one under the other. */
+  columns?: 1 | 3;
 }) {
   return (
-    <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul
+      className={
+        columns === 1
+          ? 'm-0 grid list-none grid-cols-1 gap-4 p-0'
+          : 'm-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3'
+      }
+    >
       {items.map((item) => {
         const date = showDate ? formatDate(item.publishedAt) : null;
         return (

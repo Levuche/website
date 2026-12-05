@@ -31,6 +31,7 @@ from this one (see `levuche-skills`).
 | Skill           | Use it for                                                                    |
 | --------------- | ----------------------------------------------------------------------------- |
 | `website-pages` | Routes, Buildbase content slugs, contact form, components, SEO and Lighthouse |
+| `website-blog`  | Blog posts: planning, writing, the draft checker and hook, publishing         |
 
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
