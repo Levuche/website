@@ -311,12 +311,14 @@ live keys.
 
 Each Levuche page is a workspace, and one person can run several pages, so
 the add-on is sold to workspaces: every page buys its own. A signed-in
-person with more than one page picks which page on the card. In Setup,
+person with more than one page picks which page on the card; a page
+already paid for shows as "already paid" and can't be picked. In Setup,
 the workspace model has to let one person have several workspaces.
 
 An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
-its description one point per line. The fee per sale and other selling
-terms are not on a public route yet, so they go in that description.
+its description one point per line. While selling is coming soon, the
+description says so and names no fee per sale; once selling opens, the fee
+and other selling terms go there (they aren't on a public route yet).
 
 Console setup, in order (development first, then production):
 

@@ -2,6 +2,7 @@ import { environmentId, type IAddOn } from '@buildbase/sdk';
 import seed from '../../content/buildbase/billing.json';
 import { buildbase } from '@/lib/buildbase-config';
 import { renderMarkdown } from '@/lib/markdown';
+import { addOnFeatures } from '@/lib/page-choice';
 
 /**
  * Prices on levuche.com come from Buildbase Billing, never from content:
@@ -42,6 +43,11 @@ export interface Offer {
   addOnSlug: string | null;
   /** Who an add-on is sold to: a person, or their workspace. */
   payerType: 'user' | 'workspace';
+  /**
+   * The features an add-on switches on (`site` for the page add-on), so the
+   * Buy button can tell a page that already has them. Empty for a plan.
+   */
+  grants: string[];
   isFree: boolean;
 }
 
@@ -163,6 +169,7 @@ export function addOnOffer(addOn: IAddOn): Offer | null {
     yearlyMinor: yearly ?? null,
     addOnSlug: addOn.slug,
     payerType: addOn.payerType,
+    grants: addOnFeatures(addOn),
     isFree: false,
   };
 }
@@ -195,6 +202,7 @@ export function planOffer(plan: PublicPlanVersion): Offer | null {
     yearlyMinor: yearly ?? null,
     addOnSlug: null,
     payerType: 'workspace',
+    grants: [],
     isFree: free,
   };
 }

@@ -5,10 +5,17 @@
       "id": "seed-levuche",
       "slug": "levuche",
       "name": "Levuche",
-      "description": "Your site at yourname.levuche.page\nA small fee per sale, only when you sell, plus Stripe fees\nStorage and extras from prepaid credits\nYour own domain, when you want it",
+      "description": "Your own page at yourname.levuche.page\nOne page for each connected social account\nPay once, no monthly fee\nSelling your packs and courses is coming soon",
       "payerType": "workspace",
       "shape": "lifetime",
-      "items": [],
+      "items": [
+        {
+          "itemSlug": "site",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        }
+      ],
       "maxPerSubject": 1,
       "pricingVariants": [{ "currency": "usd", "prices": { "oneTime": 900 } }]
     }
