@@ -6,7 +6,9 @@ description: levuche.com blog posts - planning, writing, checking and publishing
 # levuche.com blog
 
 The playbook is `docs/BLOG.md`: read it first. This skill is what a
-session needs on top of it.
+session needs on top of it. A how-to post in Guides is help too: it also
+follows `docs/DOCS.md` and the `website-docs` skill (one home per fact,
+screen names, pictures).
 
 ## Where things are
 
