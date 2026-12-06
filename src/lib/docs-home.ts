@@ -27,24 +27,54 @@ export interface HomeLink {
 /** A path on this site: one leading slash, no scheme, no `//` or `\`. */
 const SITE_PATH = /^\/(?![/\\])[A-Za-z0-9._~/#?=&%-]*$/;
 
+/** The website's own hosts, production and dev. */
+export const SITE_HOSTS = ['levuche.com', 'www.levuche.com', 'dev.levuche.com'];
+
+/**
+ * The site path a record's link points to: a path as it is, or the path of
+ * an https address on one of `hosts` (the console's Link field takes only
+ * full addresses). Null for anything else, so a typo in the console can't
+ * send people off the site.
+ */
+export function sitePath(
+  link: string,
+  hosts: readonly string[] = SITE_HOSTS
+): string | null {
+  if (SITE_PATH.test(link)) return link;
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port)
+    return null;
+  if (!hosts.includes(url.hostname.toLowerCase())) return null;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  return SITE_PATH.test(path) ? path : null;
+}
+
 /**
  * The records in one place, in `order`, as links. A record without a title
- * or a site path is left out, so a typo in the console can't send people
- * off the site.
+ * or a link on this site is left out.
  */
 export function homeLinks(
   records: readonly DocsHomeRecord[],
-  place: 'card' | 'start-here'
+  place: 'card' | 'start-here',
+  hosts: readonly string[] = SITE_HOSTS
 ): HomeLink[] {
   return records
     .filter((record) => String(record.place ?? '').trim() === place)
     .map((record) => ({
       title: String(record.title ?? '').trim(),
       text: String(record.text ?? '').trim(),
-      href: String(record.link ?? '').trim(),
+      href: sitePath(String(record.link ?? '').trim(), hosts),
       order: Number(record.order ?? 0) || 0,
     }))
-    .filter((link) => link.title && SITE_PATH.test(link.href))
+    .filter(
+      (link): link is typeof link & { href: string } =>
+        Boolean(link.title) && link.href !== null
+    )
     .sort((a, b) => a.order - b.order)
     .map(({ title, text, href }) => ({ title, text, href }));
 }

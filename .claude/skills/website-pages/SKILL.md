@@ -177,8 +177,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Don't make a top-level blog or docs folder named `search`.
 - The docs home `/docs` (#205): cards and Start here come from the
   `docs-home` collection (`title`, `text`, `link`, `place` = `card` or
-  `start-here`, `order`), read through `homeLinks` in `src/lib/docs-home.ts`,
-  which drops any link that isn't a site path. With no cards the seed's three
+  `start-here`, `order`), read through `homeLinks` in `src/lib/docs-home.ts`.
+  The console's Link field takes only full addresses, so `sitePath` keeps the
+  path of an https address on levuche.com, dev.levuche.com or the running
+  site, and drops anything else (app.levuche.com included). With no cards the seed's three
   (content/buildbase/collections/docs-home.json) show, and with no Start here
   the first three guides do, so the page is never bare. The "If something
   goes wrong" index is built from that `##` section in every doc: the bold

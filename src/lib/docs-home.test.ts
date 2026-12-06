@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { homeLinks, troubleItems } from './docs-home.ts';
+import { homeLinks, sitePath, troubleItems } from './docs-home.ts';
 
 test('homeLinks keeps one place, in order, with site paths only', () => {
   const records = [
@@ -75,4 +75,29 @@ test('troubleItems lists the bold problems of the section only', () => {
     'Still in',
   ]);
   assert.deepEqual(troubleItems('# Title\n\nNo section here.'), []);
+});
+
+test('sitePath takes a path, or the path of an address on this site', () => {
+  assert.equal(sitePath('/docs/guides'), '/docs/guides');
+  assert.equal(
+    sitePath('https://levuche.com/docs/guides/sites'),
+    '/docs/guides/sites'
+  );
+  assert.equal(sitePath('https://dev.levuche.com/components'), '/components');
+  assert.equal(sitePath('https://www.levuche.com/'), '/');
+  for (const bad of [
+    'https://app.levuche.com/sites',
+    'https://levuche.com.evil.example/docs',
+    'http://levuche.com/docs',
+    'https://user@levuche.com/docs',
+    'javascript:alert(1)',
+    '//example.com',
+    'docs/guides',
+  ]) {
+    assert.equal(sitePath(bad), null, bad);
+  }
+  assert.equal(
+    sitePath('https://preview.example.dev/docs', ['preview.example.dev']),
+    '/docs'
+  );
 });

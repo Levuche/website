@@ -11,6 +11,7 @@ import {
 } from '@/lib/content';
 import {
   homeLinks,
+  SITE_HOSTS,
   TROUBLE_HEADING,
   TROUBLE_ID,
   troubleItems,
@@ -19,6 +20,10 @@ import {
 } from '@/lib/docs-home';
 import { pageMetadata } from '@/lib/metadata';
 import { seedCollection } from '@/lib/seed';
+import { siteUrl } from '@/lib/site';
+
+/** Addresses on these hosts count as this site's, a preview's included. */
+const HOSTS = [...SITE_HOSTS, new URL(siteUrl).hostname];
 
 // Read from Buildbase on each request (cached by the SDK client).
 export const dynamic = 'force-dynamic';
@@ -72,12 +77,12 @@ export default async function DocsIndex() {
   ]);
   // The console's words; the seed's three cards when it has none, so the
   // home is never bare.
-  const cards = homeLinks(records, 'card');
+  const cards = homeLinks(records, 'card', HOSTS);
   const shownCards = cards.length
     ? cards
     : homeLinks(seedCollection(CONTENT.collections.docsHome), 'card');
   // The picked docs, or else the first guides in their order.
-  const picked = homeLinks(records, 'start-here');
+  const picked = homeLinks(records, 'start-here', HOSTS);
   const guides = tree.folders.find((folder) => folder.slug === 'guides');
   const startHere: HomeLink[] = picked.length
     ? picked
