@@ -155,6 +155,34 @@ test.describe('the blog in llms.txt and llms-full.txt', () => {
   });
 });
 
+test.describe('the blog index', () => {
+  test.skip(!standIn, 'Needs the stand-in blog.');
+
+  test('each card shows its cover, tags and authors', async ({ page }) => {
+    await page.goto('/blog');
+    const guide = page.getByRole('link', {
+      name: /Placeholder guide for the tests/,
+    });
+    await expect(guide.getByTestId('entry-tags')).toHaveText('#Testing');
+    await expect(guide.getByTestId('entry-authors')).toHaveText(
+      'By Test Author'
+    );
+    // The placehold.co stand-in is not a cover.
+    await expect(guide.getByTestId('entry-cover')).toHaveCount(0);
+
+    const second = page.getByRole('link', { name: /Second placeholder post/ });
+    await expect(second.getByTestId('entry-cover')).toHaveAttribute(
+      'src',
+      'https://example.com/cover.png'
+    );
+    // Co-authors are both named, in the post's order.
+    await expect(second.getByTestId('entry-authors')).toHaveText(
+      'By Second Author and Test Author'
+    );
+    await expectNoA11yViolations(page, 'main');
+  });
+});
+
 test.describe('author pages', () => {
   test.skip(!standIn, 'Needs the stand-in blog.');
 

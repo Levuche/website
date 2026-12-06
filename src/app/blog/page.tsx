@@ -3,7 +3,7 @@ import { RssIcon } from 'lucide-react';
 import { EntryList, FolderList } from '@/components/content/entry-list';
 import { SearchBox } from '@/components/content/search-box';
 import { SiteShell } from '@/components/site-shell';
-import { getContentTree } from '@/lib/content';
+import { getAuthors, getContentTree, getTags } from '@/lib/content';
 import { BLOG_FEED, pageMetadata } from '@/lib/metadata';
 
 // Read from Buildbase on each request (cached by the SDK client).
@@ -18,7 +18,11 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function BlogIndex() {
   // Every published post, newest first, with the blog's folders above them.
-  const tree = await getContentTree('blogs');
+  const [tree, tags, authors] = await Promise.all([
+    getContentTree('blogs'),
+    getTags('blogs'),
+    getAuthors(),
+  ]);
   const items = tree.all;
   return (
     <SiteShell>
@@ -47,7 +51,13 @@ export default async function BlogIndex() {
           />
         ) : null}
         {items.length > 0 ? (
-          <EntryList items={items} base="/blog" showDate={true} />
+          <EntryList
+            items={items}
+            base="/blog"
+            showDate={true}
+            tags={tags}
+            authors={authors}
+          />
         ) : (
           <p className="text-lv-text-2 m-0">No posts yet. Check back soon.</p>
         )}

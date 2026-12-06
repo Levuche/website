@@ -118,6 +118,10 @@ export default async function BlogEntry({ params }: Props) {
   // Newest first, in the order the full list already has.
   const ids = new Set(entriesUnder(folder.folder).map((entry) => entry.id));
   const entries = tree.all.filter((entry) => ids.has(entry.id));
+  const [tags, allAuthors] = await Promise.all([
+    getTags('blogs'),
+    getAuthors(),
+  ]);
   return (
     <SiteShell>
       <FolderPage
@@ -125,6 +129,8 @@ export default async function BlogEntry({ params }: Props) {
         entries={entries}
         base="/blog"
         crumbs={folderCrumbs('/blog', 'Blog', folder.parents)}
+        tags={tags}
+        authors={allAuthors}
       />
     </SiteShell>
   );
