@@ -34,7 +34,11 @@ export async function generateMetadata({
     description: meta.description,
     keywords: meta.keywords,
     image: meta.image,
-    types: { 'application/json': '/components.json' },
+    types: {
+      'application/json': '/components.json',
+      // Its Markdown twin, for agents (#208).
+      'text/markdown': `/components/${id}.md`,
+    },
   });
 }
 

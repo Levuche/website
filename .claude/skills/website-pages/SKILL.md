@@ -570,6 +570,21 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   a heading on one of these pages, change its twin too.** The e2e "what AI
   agents find" (`e2e/site.spec.ts`) compares the h1, and on /agents and
   /pricing every h2, with the twin.
+- **Docs and section twins** (#208): every doc and docs folder
+  (`/docs/<path>`) and every section page (`/components/<id>`) has a twin
+  at `<page>.md`, and answers `Accept: text/markdown` with it. Both are
+  rewritten in `next.config.ts` (`DOC_PAGES`, `SECTION_PAGES`) to route
+  handlers under `src/app/markdown/` (a `.md` folder can't sit beside a
+  `[...path]` or `[id]` page). `/docs/search` and `/docs/feedback` are left
+  out of the Accept rewrite: **a new non-doc page under /docs needs adding
+  to that lookahead.** The builders are `docMarkdown` (Buildbase body, links
+  made absolute, front matter dropped) and `sectionMarkdown` (gallery
+  guide, `howToAdd` from `section-use.ts`, settings table, the add_section
+  call) in `page-markdown.ts`. Each page links its twin in its head
+  (`types: { 'text/markdown': … }`). `/components.json` gives each section
+  `help` (its twin, how to add it, the editing guide, example pages).
+  `howToAdd` and `SectionUse` say the same thing twice: change both.
+  Tests: `e2e/twins.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that

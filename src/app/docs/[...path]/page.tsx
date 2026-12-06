@@ -50,6 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (item) {
     return pageMetadata({
       path: `/docs/${path}`,
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
       title: item.seo?.title || item.title,
       description: item.seo?.description || item.description || DESCRIPTION,
       // The thumbnail set on it in Buildbase, else the docs' image.
@@ -59,6 +61,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (folder) {
     return pageMetadata({
       path: `/docs/${path}`,
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
       title: `${folder.folder.name} · Docs`,
       description: DESCRIPTION,
       image: '/og/docs.png',
