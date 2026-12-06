@@ -406,6 +406,10 @@ doc (`EntryPage` when `base === '/docs'`) and every section page
 `/api/docs-feedback`, so it works with no scripts: the route answers a 303
 to `/docs/feedback?result=…&from=…`, a noindex thanks page. With scripts it
 posts with `Accept: application/json` and shows the thanks in place.
+The `role="status"` line sits outside the form and stays in the page from
+the start; the form goes away on thanks. A live region that only appears
+with the thanks isn't announced, and a test that looks for the status
+inside the form finds nothing once the form is gone.
 
 - The route checks the post itself: Origin must be this host and
   Sec-Fetch-Site same-origin when sent (kit's `refuseCrossSitePost` only
