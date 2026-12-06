@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { homeLinks, troubleItems } from './docs-home.ts';
+
+test('homeLinks keeps one place, in order, with site paths only', () => {
+  const records = [
+    {
+      title: 'Guides',
+      text: 'Every guide',
+      link: '/docs/guides',
+      place: 'card',
+      order: 2,
+    },
+    {
+      title: 'Get started',
+      text: 'First steps',
+      link: '/docs/guides/sites',
+      place: 'card',
+      order: 1,
+    },
+    {
+      title: 'Elsewhere',
+      link: 'https://example.com',
+      place: 'card',
+      order: 3,
+    },
+    { title: 'Sneaky', link: '//example.com', place: 'card', order: 4 },
+    { title: '', link: '/docs', place: 'card', order: 5 },
+    {
+      title: 'Publish',
+      link: '/docs/guides/publishing',
+      place: 'start-here',
+      order: 1,
+    },
+  ];
+  assert.deepEqual(homeLinks(records, 'card'), [
+    { title: 'Get started', text: 'First steps', href: '/docs/guides/sites' },
+    { title: 'Guides', text: 'Every guide', href: '/docs/guides' },
+  ]);
+  assert.deepEqual(homeLinks(records, 'start-here'), [
+    { title: 'Publish', text: '', href: '/docs/guides/publishing' },
+  ]);
+});
+
+test('troubleItems lists the bold problems of the section only', () => {
+  const doc = [
+    '## Steps',
+    '',
+    '- **Not this**: a step.',
+    '',
+    '## If something goes wrong',
+    '',
+    '- **"Your last change didn\'t save."**: check that',
+    "  you're online.",
+    '- **"This picture is too big"** or **"couldn\'t be opened"**: use a JPEG.',
+    '* **A [link](/x) in it**: fine.',
+    '- Not bold: left out.',
+    '',
+    '```',
+    '- **In code**: left out.',
+    '```',
+    '',
+    '### A smaller heading inside',
+    '',
+    '- **Still in**: yes.',
+    '',
+    '## Questions',
+    '',
+    '- **After it**: left out.',
+  ].join('\n');
+  assert.deepEqual(troubleItems(doc), [
+    '"Your last change didn\'t save."',
+    '"This picture is too big"',
+    'A link in it',
+    'Still in',
+  ]);
+  assert.deepEqual(troubleItems('# Title\n\nNo section here.'), []);
+});

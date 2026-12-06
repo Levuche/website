@@ -175,6 +175,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- The docs home `/docs` (#205): cards and Start here come from the
+  `docs-home` collection (`title`, `text`, `link`, `place` = `card` or
+  `start-here`, `order`), read through `homeLinks` in `src/lib/docs-home.ts`,
+  which drops any link that isn't a site path. With no cards the seed's three
+  (content/buildbase/collections/docs-home.json) show, and with no Start here
+  the first three guides do, so the page is never bare. The "If something
+  goes wrong" index is built from that `##` section in every doc: the bold
+  words opening each list item, each linked to the doc's
+  `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
+  that shape (`- **Problem**: what to do`) and the index picks them up.
 - Blog posts, authors and the draft checker: the `website-blog` skill and
   `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a

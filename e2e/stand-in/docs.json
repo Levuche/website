@@ -18,7 +18,7 @@
       "title": "Publish your page",
       "slug": "publish-your-page",
       "description": "Placeholder doc 1 for the end-to-end tests. Not real content.",
-      "content": "---\norder: 3\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.",
+      "content": "---\norder: 3\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.\n\n## If something goes wrong\n\n- **\"Placeholder error\"**: placeholder fix for the docs home's index.\n- **A second placeholder problem**: another placeholder fix.\n",
       "published": true,
       "publishedAt": "2026-12-01T09:00:00.000Z",
       "updatedAt": "2026-12-03T09:00:00.000Z",

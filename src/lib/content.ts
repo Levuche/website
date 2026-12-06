@@ -57,6 +57,8 @@ export const CONTENT = {
     homeFeatures: 'home-features',
     /** One record per blog author: username, role, bio. */
     blogAuthors: 'blog-authors',
+    /** The docs home's cards and Start here list (#205). */
+    docsHome: 'docs-home',
   },
   /** Docs folder holding the legal and trust pages, one doc per page. */
   legalFolder: 'legal',
