@@ -129,6 +129,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   about a minute.
 - Failures log a warning and leave the section out; never crash a page.
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+- **Claims that rest on the app.** Copy may only promise what live pages
+  do. "Clicks by source" and "where visitors come from" (home feature
+  "Tracked short links", seed in `home-features.json`, and any pricing
+  line) rest on app#458 (sources on short links and views), app#457 (link
+  presses) and app#461 (the Stats tab), under app#455. website#199 took
+  the claim out of Buildbase while only totals were counted; website#200
+  puts it back once those are live on app.levuche.com. Before publishing
+  such a line in Buildbase, open a live page's Stats and check it shows
+  what the line says. If the app takes a feature away, take the line out
+  of Buildbase first.
 
 ## Legal pages, versions and fees (website#139)
 
