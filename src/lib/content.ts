@@ -10,6 +10,12 @@ import {
   type Testimonial,
 } from '@buildbase/sdk/server';
 import { buildbase } from '@/lib/buildbase-config';
+import {
+  byOrder,
+  docMeta,
+  readFrontMatter,
+  withoutFrontMatter,
+} from '@/lib/front-matter';
 import { coverImage } from '@/lib/metadata';
 import { PAGE_SIZE, readAllPages } from '@/lib/read-all';
 import { seedCollection, seedFaqs, seedRichContent } from '@/lib/seed';
@@ -158,6 +164,11 @@ export interface EntryLink {
   minutes: number;
   /** Its own cover (an https URL), or null for none or the stand-in. */
   image: string | null;
+  /**
+   * A doc's place in its folder, from its front matter's `order:` line
+   * (docs/DOCS.md); null for posts and docs without one.
+   */
+  order: number | null;
 }
 
 export interface FolderNode {
@@ -344,6 +355,7 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
       byId.set(id, folder);
       roots.push(folder);
     }
+    const { fields, body } = readFrontMatter(item.content);
     const link: EntryLink = {
       id: item._id,
       title: item.title,
@@ -356,8 +368,9 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
       folder: folder
         ? { id: folder.id, name: folder.name, path: folder.path }
         : null,
-      minutes: readingMinutes(plainText(item.content)),
+      minutes: readingMinutes(plainText(body)),
       image: coverImage('image' in item ? item.image : undefined),
+      order: kind === 'docs' ? docMeta(fields).order : null,
     };
     (folder ? folder.entries : tree.entries).push(link);
     tree.all.push(link);
@@ -371,6 +384,18 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
         (folder) => folder.entries.length > 0 || folder.folders.length > 0
       );
   tree.folders = prune(roots);
+  if (kind === 'docs') {
+    // Docs read in their folder's order (`order:`, then title), so Get
+    // started can go 1, 2, 3; the blog keeps newest first.
+    const sort = (list: FolderNode[]) => {
+      for (const folder of list) {
+        folder.entries.sort(byOrder);
+        sort(folder.folders);
+      }
+    };
+    sort(tree.folders);
+    tree.entries.sort(byOrder);
+  }
   return tree;
 }
 
@@ -529,8 +554,8 @@ export async function getEntryTexts(
 }
 
 /**
- * The Markdown of every published post, by id, as its page renders it, for
- * /llms-full.txt. One list read, cached like the others; drafts and archived
+ * The Markdown of every published post, by id, as its page renders it
+ * (front matter taken off), for /llms-full.txt. One list read, cached like the others; drafts and archived
  * posts are left out.
  */
 export async function getEntryBodies(
@@ -538,14 +563,16 @@ export async function getEntryBodies(
 ): Promise<Map<string, string>> {
   const items = await listEntries(kind);
   return new Map(
-    items.filter(isLive).map((item) => [item._id, item.content ?? ''])
+    items
+      .filter(isLive)
+      .map((item) => [item._id, withoutFrontMatter(item.content)])
   );
 }
 
 /** Markdown as plain words: no links' addresses, markup or HTML. */
 export function plainText(markdown: string | undefined): string {
   return (
-    (markdown ?? '')
+    withoutFrontMatter(markdown)
       .replace(/```[^\n]*/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -651,11 +678,12 @@ export function authorsOf(ids: string[], authors: AuthorLink[]): AuthorLink[] {
 }
 
 /**
- * The e2e tests' placeholder blog (e2e/stand-in/blog.json), read only with
+ * The e2e tests' placeholder blog and docs (e2e/stand-in/blog.json and
+ * docs.json), read only with
  * `E2E_STAND_IN=1` and no token (src/lib/stand-in.ts). Never real posts.
  */
 interface StandInBlog {
-  posts: BlogPost[];
+  posts: (BlogPost | DocPage)[];
   folders: ContentFolderTreeNode[];
   authors: ContentAuthor[];
   tags: {
@@ -668,8 +696,8 @@ interface StandInBlog {
 }
 
 async function standInBlog(kind: ContentKind): Promise<StandInBlog | null> {
-  if (kind !== 'blogs' || !standInOn()) return null;
-  const text = await readStandIn('blog.json');
+  if (!standInOn()) return null;
+  const text = await readStandIn(kind === 'blogs' ? 'blog.json' : 'docs.json');
   if (!text) return null;
   try {
     return JSON.parse(text) as StandInBlog;

@@ -6,7 +6,7 @@ import { plainText } from '@/lib/content';
  * only write Markdown in Buildbase (docs/BLOG.md):
  *
  * - Questions: a `## Frequently asked questions` section (or `## FAQ`,
- *   `## FAQs`, `## Questions and answers`) whose `### ` headings are the
+ *   `## FAQs`, `## Questions and answers`, or `## Questions` in a doc) whose `### ` headings are the
  *   questions and whose text under each is the answer. They show as written
  *   and also go into FAQPage JSON-LD.
  * - Related posts: the ones picked under Suggested blogs in Buildbase first,
@@ -20,7 +20,7 @@ export interface PostQuestion {
 }
 
 const FAQ_HEADING =
-  /^##\s+(frequently asked questions|faqs?|questions and answers)\s*#*\s*$/i;
+  /^##\s+(frequently asked questions|faqs?|questions and answers|questions)\s*#*\s*$/i;
 
 /** The questions and answers in a post's FAQ section, in order. */
 export function questionsOf(
