@@ -128,6 +128,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Content edits need no deploy; the webhook clears the cache, otherwise
   about a minute.
 - Failures log a warning and leave the section out; never crash a page.
+- Lists of docs, posts, tags and authors read every page with `readAllPages`
+  (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
+  page with a `limit`: past 100 entries the nav, search and sitemap silently
+  lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
 
 ## Legal pages, versions and fees (website#139)
