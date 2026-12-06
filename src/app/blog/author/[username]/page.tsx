@@ -6,7 +6,7 @@ import { EntryList } from '@/components/content/entry-list';
 import { AuthorCard, authorPath } from '@/components/content/post-parts';
 import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
-import { getAuthors, getContentTree } from '@/lib/content';
+import { getAuthors, getContentTree, getTags } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -24,7 +24,7 @@ const load = cache(async (username: string) => {
   const posts = author
     ? tree.all.filter((post) => post.authorIds.includes(author.id))
     : [];
-  return { author, posts };
+  return { author, posts, authors };
 });
 
 async function usernameOf(params: Props['params']) {
@@ -57,8 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * post still has a page, so a byline never links to a 404.
  */
 export default async function AuthorPage({ params }: Props) {
-  const { author, posts } = await load(await usernameOf(params));
+  const { author, posts, authors } = await load(await usernameOf(params));
   if (!author) notFound();
+  const tags = await getTags('blogs');
   const url = absoluteUrl(authorPath(author));
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -100,7 +101,13 @@ export default async function AuthorPage({ params }: Props) {
             Posts by {author.name}
           </h2>
           {posts.length > 0 ? (
-            <EntryList items={posts} base="/blog" showDate={true} />
+            <EntryList
+              items={posts}
+              base="/blog"
+              showDate={true}
+              tags={tags}
+              authors={authors}
+            />
           ) : (
             <p className="text-lv-text-2 m-0">No posts yet.</p>
           )}

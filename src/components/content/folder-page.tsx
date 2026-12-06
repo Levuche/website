@@ -1,7 +1,7 @@
 import { Breadcrumbs, type Crumb } from '@/components/content/entry-page';
 import { EntryList, FolderList } from '@/components/content/entry-list';
 import { SearchBox } from '@/components/content/search-box';
-import type { EntryLink, FolderNode } from '@/lib/content';
+import type { AuthorLink, EntryLink, FolderNode, TagLink } from '@/lib/content';
 
 /**
  * A Buildbase folder's own page: its name, its sub-folders and its posts.
@@ -13,11 +13,16 @@ export function FolderPage({
   entries,
   base,
   crumbs,
+  tags,
+  authors,
 }: {
   folder: FolderNode;
   entries: EntryLink[];
   base: '/blog' | '/docs';
   crumbs: Crumb[];
+  /** The blog's tags and authors, for each card. */
+  tags?: TagLink[];
+  authors?: AuthorLink[];
 }) {
   const isBlog = base === '/blog';
   return (
@@ -42,7 +47,13 @@ export function FolderPage({
         />
       ) : null}
       {entries.length > 0 ? (
-        <EntryList items={entries} base={base} showDate={isBlog} />
+        <EntryList
+          items={entries}
+          base={base}
+          showDate={isBlog}
+          tags={tags}
+          authors={authors}
+        />
       ) : null}
     </div>
   );

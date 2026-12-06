@@ -10,6 +10,7 @@ import {
   type Testimonial,
 } from '@buildbase/sdk/server';
 import { buildbase } from '@/lib/buildbase-config';
+import { coverImage } from '@/lib/metadata';
 import { seedCollection, seedFaqs, seedRichContent } from '@/lib/seed';
 import { readStandIn, standInOn } from '@/lib/stand-in';
 
@@ -154,6 +155,8 @@ export interface EntryLink {
   folder: { id: string; name: string; path: string } | null;
   /** Minutes to read, from its word count. */
   minutes: number;
+  /** Its own cover (an https URL), or null for none or the stand-in. */
+  image: string | null;
 }
 
 export interface FolderNode {
@@ -349,6 +352,7 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
         ? { id: folder.id, name: folder.name, path: folder.path }
         : null,
       minutes: readingMinutes(plainText(item.content)),
+      image: coverImage('image' in item ? item.image : undefined),
     };
     (folder ? folder.entries : tree.entries).push(link);
     tree.all.push(link);

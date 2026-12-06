@@ -30,6 +30,7 @@ const entry = (
   path,
   tagIds: [],
   authorIds: [],
+  image: null,
   folder: folder
     ? { id: folder.id, name: folder.name, path: folder.path }
     : null,
