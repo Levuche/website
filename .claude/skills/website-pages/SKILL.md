@@ -203,6 +203,17 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   words opening each list item, each linked to the doc's
   `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
   that shape (`- **Problem**: what to do`) and the index picks them up.
+- One search (#207): what a section is found by lives only in
+  `src/lib/gallery-search.ts` (name, id, group, summary, good for, tip,
+  keywords, goals); `/components` and `/docs/search` both read it. Add a
+  section's new written help to `sectionHaystack` and both find it.
+  `src/lib/site-search.ts` builds the results: a plain docs search lists
+  sections, then docs, then blog posts, paged as one list with a heading per
+  kind; a search in a tag or folder lists docs only, and `/blog/search` posts
+  only. A search that finds nothing logs one `search_no_results` JSON line
+  with the words only (no cookies, nothing about who searched).
+  `e2e/search.spec.ts` finds every section by its name and each keyword,
+  through `/components.json`, so a new keyword is tested without a change.
 - Blog posts, authors and the draft checker: the `website-blog` skill and
   `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a

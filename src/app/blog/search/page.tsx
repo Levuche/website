@@ -9,7 +9,7 @@ import {
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
-import { searchContent } from '@/lib/search';
+import { searchSite } from '@/lib/site-search';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,16 +51,16 @@ export default async function BlogSearch({ searchParams }: Props) {
   const params = await searchParams;
   const query = queryOf(params);
   const page = askedPage(params, '/blog/search', query);
-  const result = await searchContent('blogs', {
+  const search = await searchSite('/blog', {
     query: query.q,
     tag: query.tag,
     folder: query.in,
   });
   // 20 results a page (#203).
-  const paged = pageOrNotFound(result.entries, page);
+  const paged = pageOrNotFound(search.items, page);
   return (
     <SiteShell>
-      <SearchPage result={result} paged={paged} query={query} base="/blog" />
+      <SearchPage search={search} paged={paged} query={query} base="/blog" />
     </SiteShell>
   );
 }

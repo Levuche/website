@@ -12,6 +12,7 @@ import {
   type GalleryEntry,
 } from '@/lib/gallery';
 import { GOALS, guideFor, goalTitle, type Goal } from '@/lib/gallery-guide';
+import { sectionMatches, sectionSearchWords } from '@/lib/gallery-search';
 import { absoluteUrl, siteUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { CopyLink } from './copy-link';
@@ -19,37 +20,6 @@ import { BlockPreview } from './draw-block';
 import { galleryTheme } from './theme';
 import { ThemeBar } from './theme-bar';
 import { useGalleryLook } from './use-gallery-look';
-
-/** Everything a section can be found by, in lower case. */
-const HAYSTACK = new Map<string, string>(
-  GALLERY.map((entry): [string, string] => {
-    const guide = guideFor(entry.id);
-    const group = GALLERY_GROUPS.find((item) => item.id === entry.group);
-    return [
-      entry.id,
-      [
-        entry.name,
-        entry.id.replace(/-/g, ' '),
-        group?.title ?? '',
-        galleryInfo(entry.id)?.summary ?? '',
-        ...guide.goodFor,
-        ...guide.keywords,
-        ...guide.goals.map(goalTitle),
-      ]
-        .join(' ')
-        .toLowerCase(),
-    ];
-  })
-);
-
-/** True when every word of the search is in what the section is found by. */
-function matches(entry: GalleryEntry, words: string[]): boolean {
-  const haystack = HAYSTACK.get(entry.id) ?? '';
-  return words.every((word) => haystack.includes(word));
-}
-
-const wordsOf = (query: string) =>
-  query.toLowerCase().split(/\s+/).filter(Boolean);
 
 /** True when the key press was typed into a field, not meant for the page. */
 const typing = (target: EventTarget | null) =>
@@ -88,8 +58,8 @@ export function GalleryIndex() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const words = wordsOf(query);
-  const found = GALLERY.filter((entry) => matches(entry, words));
+  const words = sectionSearchWords(query);
+  const found = GALLERY.filter((entry) => sectionMatches(entry, words));
   const shown = found.filter(
     (entry) => !goal || guideFor(entry.id).goals.includes(goal)
   );
