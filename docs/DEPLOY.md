@@ -77,6 +77,11 @@ In GitHub, `Levuche/website` > **Settings**:
 1. **Secrets and variables** > **Actions**:
    - New repository secret `CLOUDFLARE_API_TOKEN`: the token from step 2.
    - New repository variable `CLOUDFLARE_ACCOUNT_ID`: the account id.
+   - Optional, new repository secret `DOCS_CHECK_BUILDBASE_TOKEN`: a
+     production Buildbase content key that can only read
+     (`<orgId>:<secret>`), for the daily **Docs check** workflow
+     (`scripts/docs-check.mjs`, #213). Without it the workflow passes and
+     says it didn't check.
 2. **Environments**: create `development` and `production` (`preview` is
    created by the first preview run; give it the same variables as
    `development`). In each, add

@@ -135,6 +135,12 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      # The section pages describe sections as this site's @levuche/ui
+      # draws them; fail when the app on main draws them with another
+      # (scripts/ui-pin-check.mjs, #213).
+      - name: Same @levuche/ui as the app
+        run: node scripts/ui-pin-check.mjs
+
       - name: Build for Cloudflare Workers (OpenNext, runs next build)
         run: npm run cf:build
 
