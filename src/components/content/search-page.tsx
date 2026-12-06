@@ -4,22 +4,30 @@ import { FolderList, formatDate } from '@/components/content/entry-list';
 import { Pager } from '@/components/content/pager';
 import { SearchBox } from '@/components/content/search-box';
 import { TagList } from '@/components/content/tag-list';
+import { foundLine, type SearchKind } from '@/lib/found-line';
 import type { Paged } from '@/lib/paging';
-import type { SearchHit, SearchResult } from '@/lib/search';
+import type { SearchItem, SiteSearch } from '@/lib/site-search';
+
+const GROUP_TITLES: Record<SearchKind, string> = {
+  section: 'Sections',
+  doc: 'Docs',
+  post: 'Blog posts',
+};
 
 /**
  * The results of a blog or docs search, or of picking a tag, 20 a page
- * (#203). Matching folders and tags show on page 1.
+ * (#203). Matching folders and tags show on page 1. A docs search lists
+ * sections, then docs, then posts, under a heading each (#207).
  */
 export function SearchPage({
-  result,
+  search,
   paged,
   query: words,
   base,
 }: {
-  result: SearchResult;
-  /** This page of `result.entries`. */
-  paged: Paged<SearchHit>;
+  search: SiteSearch;
+  /** This page of `search.items`. */
+  paged: Paged<SearchItem>;
   /** The search's `q`, `tag` and `in`, kept on every page's link. */
   query: Record<string, string | undefined>;
   base: '/blog' | '/docs';
@@ -29,6 +37,7 @@ export function SearchPage({
   const noun = isBlog
     ? { one: 'post', many: 'posts' }
     : { one: 'page', many: 'pages' };
+  const { result, counts } = search;
   const { query, tag, folder } = result;
   const firstPage = paged.page === 1;
   const entries = paged.items;
@@ -39,8 +48,19 @@ export function SearchPage({
     : query
       ? `Results for “${query}”`
       : `Search the ${index.toLowerCase()}`;
-  const found = result.entries.length;
+  const found = search.items.length;
   const total = found + result.folders.length + result.tags.length;
+  // Headings only when the results are of more than one kind.
+  const kinds = (['section', 'doc', 'post'] as const).filter(
+    (kind) => counts[kind] > 0
+  );
+  const grouped = kinds.length > 1;
+  const groups = kinds
+    .map((kind) => ({
+      kind,
+      items: entries.filter((item) => item.kind === kind),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <div className="max-w-layout px-gutter mx-auto flex w-full min-w-0 flex-col gap-8 pt-7 pb-16">
@@ -64,7 +84,7 @@ export function SearchPage({
         <p role="status" className="text-lv-text-2 m-0">
           {total === 0
             ? `Nothing matched. Try other words${folder ? ', or search all of the ' + index.toLowerCase() : ''}.`
-            : `${found} ${found === 1 ? noun.one : noun.many} found.`}
+            : foundLine(counts, isBlog ? 'post' : 'doc')}
         </p>
       ) : null}
 
@@ -82,31 +102,29 @@ export function SearchPage({
         </section>
       ) : null}
 
-      {entries.length > 0 ? (
-        <ul className="m-0 flex list-none flex-col gap-4 p-0">
-          {entries.map((entry) => {
-            const date = isBlog ? formatDate(entry.publishedAt) : null;
-            return (
-              <li key={entry.id} className="m-0">
-                <Link
-                  href={`${base}/${entry.path}`}
-                  className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex flex-col gap-1.5 border p-5 no-underline"
-                >
-                  <span className="text-lead font-bold">{entry.title}</span>
-                  {date ? (
-                    <span className="text-lv-text-3 text-small">{date}</span>
-                  ) : null}
-                  {entry.snippet ? (
-                    <span className="text-lv-text-2 text-body leading-relaxed">
-                      {entry.snippet}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      {groups.map((group) => {
+        const list = (
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {group.items.map((item) => (
+              <ResultCard key={item.id} item={item} />
+            ))}
+          </ul>
+        );
+        return grouped ? (
+          <section
+            key={group.kind}
+            className="flex flex-col gap-3"
+            data-results={group.kind}
+          >
+            <h2 className="text-h3 m-0">{GROUP_TITLES[group.kind]}</h2>
+            {list}
+          </section>
+        ) : (
+          <div key={group.kind} data-results={group.kind}>
+            {list}
+          </div>
+        );
+      })}
 
       <Pager paged={paged} path={`${base}/search`} query={words} />
 
@@ -119,5 +137,30 @@ export function SearchPage({
         </Link>
       ) : null}
     </div>
+  );
+}
+
+/** One result: a section, a doc or a post. */
+function ResultCard({ item }: { item: SearchItem }) {
+  const date = item.kind === 'post' ? formatDate(item.publishedAt) : null;
+  return (
+    <li className="m-0">
+      <Link
+        href={item.href}
+        className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex flex-col gap-1.5 border p-5 no-underline"
+      >
+        <span className="text-lead font-bold">{item.title}</span>
+        {date || item.label ? (
+          <span className="text-lv-text-3 text-small">
+            {item.label ? `Section · ${item.label}` : date}
+          </span>
+        ) : null}
+        {item.snippet ? (
+          <span className="text-lv-text-2 text-body leading-relaxed">
+            {item.snippet}
+          </span>
+        ) : null}
+      </Link>
+    </li>
   );
 }
