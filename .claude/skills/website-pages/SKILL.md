@@ -577,7 +577,10 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   handlers under `src/app/markdown/` (a `.md` folder can't sit beside a
   `[...path]` or `[id]` page). `/docs/search` and `/docs/feedback` are left
   out of the Accept rewrite: **a new non-doc page under /docs needs adding
-  to that lookahead.** The builders are `docMarkdown` (Buildbase body, links
+  to that lookahead.** `next.config.ts` headers match the address asked
+  for, not the rewrite, so the site-wide discovery `Link` skips requests
+  whose Accept names Markdown (`missing`); without that it replaced every
+  twin's `rel="canonical"` Link. The builders are `docMarkdown` (Buildbase body, links
   made absolute, front matter dropped) and `sectionMarkdown` (gallery
   guide, `howToAdd` from `section-use.ts`, settings table, the add_section
   call) in `page-markdown.ts`. Each page links its twin in its head

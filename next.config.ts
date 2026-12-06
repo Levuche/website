@@ -172,8 +172,14 @@ const nextConfig: NextConfig = {
               { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
             ],
       },
+      // Not on a Markdown twin, asked for by .md or by Accept: the twin
+      // sends its own Link with rel="canonical" (src/lib/page-markdown.ts),
+      // and a header set here would replace it.
       {
         source: '/:path((?!.*\\.md$).*)',
+        missing: [
+          { type: 'header' as const, key: 'accept', value: MARKDOWN_ACCEPT },
+        ],
         headers: [{ key: 'Link', value: discoveryLink }],
       },
       // A page with a Markdown twin answers by the Accept header, so caches
