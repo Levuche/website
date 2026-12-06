@@ -24,6 +24,7 @@ development first, check it on `npm run dev`, then repeat it in production.
 | `BUILDBASE_API_TOKEN` (secret)       | Settings, API tokens: an app-server token with a content-reader role, `<orgId>:<secret>`                       |
 | `BUILDBASE_WEBHOOK_SECRET` (secret)  | The signing secret of the content webhook below                                                                |
 | `BUILDBASE_CONTACT_FORM_ID`          | The Contact form's public id                                                                                   |
+| `BUILDBASE_DOCS_FEEDBACK_FORM_ID`    | The Docs feedback form's public id                                                                             |
 
 Secrets go in `.env.local` (git ignores it) and, for Cloudflare, in
 `wrangler secret put NAME`. Never in `wrangler.jsonc`, `.env.example` or a
@@ -53,6 +54,14 @@ commit.
   solves the check through `/api/contact/challenge` and sends the answer with
   the message. Turn the captcha on only once this code is deployed in that
   environment, or the form refuses every message.
+- **Docs feedback** ("Was this page helpful?" at the foot of every doc and
+  section page): org id and `BUILDBASE_DOCS_FEEDBACK_FORM_ID`. A public form
+  named Docs feedback with the fields `page` (text, required), `helpful`
+  (true or false, required) and `note` (text). No captcha: the route
+  `/api/docs-feedback` only takes posts from this site, at most 10 a minute
+  from one address, and drops the hidden `company` field bots fill. Answers
+  show under the form's records. Without the id the form says answers
+  aren't open yet.
 - **Content**: `BUILDBASE_API_TOKEN`. Edits show within about a minute;
   with the webhook they show on the next request.
 - **Content webhook**: register `https://levuche.com/api/webhooks/content`

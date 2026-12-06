@@ -34,9 +34,14 @@ test.describe('docs in order', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guides');
     const titles = page.locator('main ul > li > a .text-lead');
     await expect(titles).toHaveText(ORDER);
-    await expect(
-      page.getByRole('navigation', { name: 'Docs' }).getByRole('link')
-    ).toHaveText(['Guides', ...ORDER]);
+    // The nav starts with Guides; the paging tests' Reference folder follows.
+    const nav = page
+      .getByRole('navigation', { name: 'Docs' })
+      .getByRole('link');
+    expect((await nav.allTextContents()).slice(0, ORDER.length + 1)).toEqual([
+      'Guides',
+      ...ORDER,
+    ]);
     await expect(page.getByText('Draft doc')).toHaveCount(0);
   });
 
