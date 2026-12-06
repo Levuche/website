@@ -179,6 +179,15 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- Long lists come 20 a page (#203): docs and blog folders, `/blog` and both
+  searches read `?page=N` through `src/lib/paging.ts` (pure, unit tested) and
+  `paging-route.ts` (`askedPage`, `pageOrNotFound`, `metadataPage`), and draw
+  `<Pager>` on the server, so it works with no scripts. `?page=1` redirects to
+  the bare address; past the end or not a whole number is a 404. Page 2 and on
+  get "· Page N" in the title and a canonical with `?page=N`; sub-folders,
+  search folders and tags show on page 1 only. The stand-in has 22 docs in
+  Reference and 22 posts in Archive for `e2e/paging.spec.ts`; keep stand-in
+  posts newest first, as the API sorts them.
 - Blog posts, authors and the draft checker: the `website-blog` skill and
   `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
