@@ -281,6 +281,32 @@ test('a section’s page says what it’s for and hands it to an AI agent', asyn
   expect(call.arguments.type).toBe('link-list');
 });
 
+test('a section’s page says how to add it, its limits and where it’s used', async ({
+  page,
+}) => {
+  await page.goto('/components/link-list');
+  const use = page.getByRole('region', { name: 'Add it to your page' });
+  await expect(use).toContainText('choose Add a section, then pick Links');
+  await expect(use.locator('[data-live-page]')).toHaveCount(0);
+  await expect(
+    use.getByRole('link', { name: 'Editing your page guide' })
+  ).toHaveAttribute('href', '/docs/guides/editing');
+  await expect(use.locator('[data-example-use]')).toContainText(
+    /Used in \d+ of our 200 example pages/
+  );
+  const table = page.getByRole('table', { name: 'Its settings' });
+  await expect(table).toContainText(/Up to \d+ characters/);
+  await expect(table).not.toContainText('Any words');
+
+  // A section only a pasted link adds says so, and what the live page shows.
+  await page.goto('/components/youtube-video');
+  const linkOnly = page.getByRole('region', { name: 'Add it to your page' });
+  await expect(linkOnly).toContainText('Paste its link');
+  await expect(linkOnly.locator('[data-live-page]')).toContainText(
+    'cover and a link out'
+  );
+});
+
 test('the catalog for agents lists every section with its schema', async ({
   request,
 }) => {
