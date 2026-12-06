@@ -52,8 +52,8 @@ jobs:
       # the BUILDBASE_ANALYTICS variable, so it stays off until it is set there.
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: 'on'
       # New Relic Browser (docs/DEPLOY.md, section 12): public ids,
-      # repository variables. Unset, the agent stays off. Production gets
-      # them later.
+      # repository variables. Unset, the agent stays off. Production reads
+      # its own PRODUCTION_* variables (below), so these never reach it.
       NEXT_PUBLIC_NEW_RELIC_ACCOUNT_ID: ${{ vars.NEW_RELIC_ACCOUNT_ID }}
       NEXT_PUBLIC_NEW_RELIC_LICENSE_KEY: ${{ vars.NEW_RELIC_BROWSER_KEY }}
       NEXT_PUBLIC_NEW_RELIC_APP_ID: ${{ vars.NEW_RELIC_APP_ID }}
@@ -135,6 +135,17 @@ jobs:
       NEXT_PUBLIC_BUILDBASE_ENVIRONMENT: ''
       NEXT_PUBLIC_BUILDBASE_CLIENT_ID: ${{ vars.BUILDBASE_CLIENT_ID }}
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: ${{ vars.BUILDBASE_ANALYTICS }}
+      # New Relic Browser and Crisp chat (docs/DEPLOY.md, section 12): the
+      # same public ids as dev, from production's own PRODUCTION_* names.
+      # A same-named variable in the production environment would fall back
+      # to the repository variable dev reads, so the names differ. Unset,
+      # nothing loads. The owner sets them only once the Cookies and Privacy
+      # pages name these tools (#126).
+      NEXT_PUBLIC_NEW_RELIC_ACCOUNT_ID: ${{ vars.PRODUCTION_NEW_RELIC_ACCOUNT_ID }}
+      NEXT_PUBLIC_NEW_RELIC_LICENSE_KEY: ${{ vars.PRODUCTION_NEW_RELIC_BROWSER_KEY }}
+      NEXT_PUBLIC_NEW_RELIC_APP_ID: ${{ vars.PRODUCTION_NEW_RELIC_APP_ID }}
+      NEXT_PUBLIC_NEW_RELIC_REGION: ${{ vars.PRODUCTION_NEW_RELIC_REGION }}
+      NEXT_PUBLIC_CRISP_WEBSITE_ID: ${{ vars.PRODUCTION_CRISP_WEBSITE_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -154,8 +165,17 @@ jobs:
 
       - run: npm ci
 
+      # As in dev: the browser source maps go to New Relic and are deleted
+      # before the deploy (#127). The user key reaches the build only once
+      # PRODUCTION_NEW_RELIC_APP_ID is set; until then no maps are built
+      # and this is the same as npm run cf:deploy.
       - name: Build and deploy (production)
-        run: npm run cf:deploy
+        env:
+          NEW_RELIC_USER_API_KEY: ${{ vars.PRODUCTION_NEW_RELIC_APP_ID && secrets.NEW_RELIC_USER_API_KEY || '' }}
+        run: |
+          npx opennextjs-cloudflare build
+          node scripts/new-relic-sourcemaps.mjs "$NEXT_PUBLIC_SITE_URL"
+          npx opennextjs-cloudflare deploy
 
       - name: Smoke test
         run: |

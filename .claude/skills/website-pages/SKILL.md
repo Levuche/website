@@ -594,6 +594,15 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   Dependabot minimatch PR whose `npm ci` says "Missing: ajv ... from lock
   file" is fixed this way and then closed (#171).
 - Manual `cf:deploy` reads `.env.local`; prefer the Deploy workflow.
+- The production deploy reads New Relic and Crisp from
+  `PRODUCTION_NEW_RELIC_ACCOUNT_ID`, `_BROWSER_KEY`, `_APP_ID`, `_REGION`
+  and `PRODUCTION_CRISP_WEBSITE_ID`, never the `NEW_RELIC_*` and
+  `CRISP_WEBSITE_ID` the dev job reads: a variable missing from the
+  `production` environment falls back to the repository one, so shared
+  names would switch tools on in production with dev. They stay empty until
+  the Cookies and Privacy pages name the tools (#126); the source-map key
+  reaches the production build only once `PRODUCTION_NEW_RELIC_APP_ID` is
+  set (docs/DEPLOY.md section 12).
 - `/api/auth/session` must never be rate-limited.
 - A `has` value in `next.config.ts` (the Markdown rewrites) is a regular
   expression Next.js matches against the whole header, so `MARKDOWN_ACCEPT`
