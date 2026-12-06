@@ -99,7 +99,7 @@ describe('the Blog and Help docs sections of /llms.txt', () => {
   test('docs pages are listed under /docs', () => {
     const text = entryListLlms('Help docs', tree, '/docs', url);
     assert.match(text, /^## Help docs\n/);
-    assert.ok(text.includes('https://levuche.com/docs/guides/first'));
+    assert.match(text, /\]\(https:\/\/levuche\.com\/docs\/guides\/first\)/);
     assert.ok(!text.includes('/blog/'));
   });
 
@@ -140,7 +140,7 @@ describe('/llms-full.txt', () => {
       url,
     });
     assert.ok(text.startsWith('# Levuche\n\n> Intro.\n\n'));
-    assert.ok(text.includes('https://levuche.com/llms.txt'));
+    assert.match(text, / at https:\/\/levuche\.com\/llms\.txt\./);
     const blog = text.indexOf('## Blog\n');
     const docs = text.indexOf('## Help docs\n');
     assert.ok(blog > 0 && docs > blog);
