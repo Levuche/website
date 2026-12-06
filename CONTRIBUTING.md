@@ -50,6 +50,7 @@ Because the code here is not open source and there's no contributor agreement ye
 
 ### Pull requests
 
+- Writing help (a doc, a guide picture or a how-to post)? Follow [docs/DOCS.md](docs/DOCS.md), and [docs/BLOG.md](docs/BLOG.md) for posts.
 - Fill in the pull request template, and write `Closes #N` for the issue it finishes, so the project board moves the card itself.
 - Keep one change per pull request. Say what someone using Levuche sees before and after.
 - Never commit secrets: real keys and tokens live in `.env.local` or the host's secret store; `.env.example` holds placeholders only.

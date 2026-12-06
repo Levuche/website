@@ -12,7 +12,7 @@ New to this repository, as a developer or an AI agent? Read these in order:
 
 1. **[Launch checklist #83](https://github.com/Levuche/website/issues/83).** Every piece of work still open before launch, by priority, with where to begin. Each linked issue holds the context it needs.
 2. **This README** for setup, settings, branches and deploys.
-3. **The docs** when a task touches them: [docs/BUILDBASE.md](docs/BUILDBASE.md) (Buildbase setup, content model, every slug), [docs/DEPLOY.md](docs/DEPLOY.md) (Cloudflare, domains, secrets), [docs/BRANCHES.md](docs/BRANCHES.md) (branches and GitHub rules), [docs/TESTING.md](docs/TESTING.md) (components and tests).
+3. **The docs** when a task touches them: [docs/BUILDBASE.md](docs/BUILDBASE.md) (Buildbase setup, content model, every slug), [docs/DEPLOY.md](docs/DEPLOY.md) (Cloudflare, domains, secrets), [docs/BRANCHES.md](docs/BRANCHES.md) (branches and GitHub rules), [docs/TESTING.md](docs/TESTING.md) (components and tests), [docs/DOCS.md](docs/DOCS.md) (how help on levuche.com is written and checked), [docs/BLOG.md](docs/BLOG.md) (blog posts).
 
 Ground rules that apply to every change:
 
