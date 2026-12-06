@@ -203,6 +203,12 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   words opening each list item, each linked to the doc's
   `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
   that shape (`- **Problem**: what to do`) and the index picks them up.
+  A card or Start here link under `/docs/` shows only when that doc or folder
+  is in Buildbase (`liveLinks`); the guides arrive only when the app's help
+  copy writes them (app `HELP_DOCS_SYNC=write` and `BUILDBASE_DOCS_TOKEN`),
+  and until then a guide link would be Page not found, since empty folders
+  are hidden. The section pages' link to the editing guide is static and
+  still shows.
 - One search (#207): what a section is found by lives only in
   `src/lib/gallery-search.ts` (name, id, group, summary, good for, tip,
   keywords, goals); `/components` and `/docs/search` both read it. Add a

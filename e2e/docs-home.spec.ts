@@ -19,11 +19,15 @@ test.describe('the docs home', () => {
       page.getByRole('searchbox', { name: 'Search the docs' })
     ).toBeVisible();
 
+    // The seed's "Get started" card points at /docs/guides/sites, which the
+    // stand-in docs don't have, so it is hidden rather than a dead link.
     const cards = page.locator('[data-docs-cards] a');
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0)).toHaveAttribute('href', '/docs/guides/sites');
-    await expect(cards.nth(1)).toHaveAttribute('href', '/docs/guides');
-    await expect(cards.nth(2)).toHaveAttribute('href', '/components');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toHaveAttribute('href', '/docs/guides');
+    await expect(cards.nth(1)).toHaveAttribute('href', '/components');
+    await expect(page.locator('main a[href="/docs/guides/sites"]')).toHaveCount(
+      0
+    );
 
     await expect(page.locator('[data-start-here] li')).toHaveCount(3);
 
@@ -63,7 +67,7 @@ test('the docs home works with no scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/docs');
-  await expect(page.locator('[data-docs-cards] a')).toHaveCount(3);
+  await expect(page.locator('[data-docs-cards] a')).toHaveCount(2);
   await expect(page.locator('[data-trouble-index] a').first()).toBeVisible();
   await context.close();
 });
