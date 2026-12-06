@@ -211,6 +211,8 @@ preview before setup still matches the boards.
 | Pricing, Questions               | FAQ collection | `pricing-faq`               |
 | Blog author role and bio         | Collection     | `blog-authors`              |
 | Legal and trust pages            | Content, Docs  | `legal/<page>`, below       |
+| Docs home cards and Start here   | Collection     | `docs-home`, below          |
+| Was this helpful? on docs        | Form           | `docs-feedback`, below      |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
 folder's address is its parents' slugs and its own (`/docs/guides/setup`),
@@ -277,6 +279,33 @@ failing test prints); never change the hash of a row already there.
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
   the one fee rule in Buildbase (Billing, Selling, Money), read through the
   app. No fee number is ever written in code or in this repository.
+
+### Docs set-up (website#210)
+
+Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
+
+| What                 | Where in Buildbase     | Slug or name                                                          |
+| -------------------- | ---------------------- | --------------------------------------------------------------------- |
+| Guides folder        | Content, Docs          | `guides`: the app's help guides, copied in by Levuche/app#469         |
+| Components folder    | Content, Docs          | `components`: the written help for each section's page (#206, #211)   |
+| Synced tag           | Docs, Manage tags      | `synced`, not public: docs the app's copy writes, never edit by hand  |
+| Docs home collection | Collections            | `docs-home`: `title`, `text`, `link`, `place`, `order`                |
+| Docs feedback        | Collections and a form | `docs-feedback`: `page`, `helpful`, `note`                            |
+| Docs writer          | Settings, API roles    | `docs-writer`: create, read and update on docs, folders, tags, assets |
+
+- `docs-home` records show on `/docs` (#205): `place` is `card` for the main
+  cards or `start-here` for the Start here list, in `order`. `link` is a
+  site path such as `/docs/guides/publishing`.
+- The **Docs feedback** form (no captcha, no links allowed, at most 2,000 a
+  day, suspicious ones held for review) stays unpublished until "Was this
+  helpful?" ships (#214); publish it then, in dev and production.
+- The `docs-writer` role is for the API key the app's copy step uses
+  (Levuche/app#469). The owner makes the key in Settings, API keys (its
+  secret shows once) and puts it in the app's Actions secrets. It has no
+  delete, so the copy can't remove a doc; a guide taken out of the app is
+  unpublished by hand.
+- Blog tags for the how-to posts, one per section id, are made with the
+  first post that needs them (#212).
 
 Content blocks (rich content) are for copy the other types don't cover and
 that changes often or is shaped per page, such as changelog entries. Use
