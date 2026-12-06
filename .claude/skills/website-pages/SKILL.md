@@ -128,6 +128,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Content edits need no deploy; the webhook clears the cache, otherwise
   about a minute.
 - Failures log a warning and leave the section out; never crash a page.
+- Lists of docs, posts, tags and authors read every page with `readAllPages`
+  (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
+  page with a `limit`: past 100 entries the nav, search and sitemap silently
+  lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
 - **Docs front matter** (#204): `src/lib/front-matter.ts` reads the block
   at the top of a doc for legal docs (`legal-doc.ts`) and help docs
@@ -303,6 +307,16 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
+- **Section pages' generated help (#206)**: `SectionUse`
+  (`src/components/gallery/section-use.tsx`) says how a section is added
+  (**Add a section**, or a pasted link for `LINK_SECTIONS` in
+  `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
+  a link-only section shows on the live page (a cover and a link out) and
+  "Used in N of our 200 example pages" from the examples' `blocks`. The
+  settings table says "Up to N characters" from `maxLength` and "Starts as
+  …" from a field's `default`. Section pages stay static (OpenNext cache):
+  don't read Buildbase on them.
+
 ## Example pages (milestone "Example pages gallery", plan #137)
 
 - The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
@@ -417,6 +431,33 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
 `/api/contact/challenge`. Turn the console captcha on only after this code
 is deployed in that environment.
+
+## Docs feedback
+
+"Was this page helpful?" (`doc-feedback.tsx`, #214) sits at the foot of every
+doc (`EntryPage` when `base === '/docs'`) and every section page
+(`/components/<id>`). It is a plain `<form method="post">` to
+`/api/docs-feedback`, so it works with no scripts: the route answers a 303
+to `/docs/feedback?result=…&from=…`, a noindex thanks page. With scripts it
+posts with `Accept: application/json` and shows the thanks in place.
+The `role="status"` line sits outside the form and stays in the page from
+the start; the form goes away on thanks. A live region that only appears
+with the thanks isn't announced, and a test that looks for the status
+inside the form finds nothing once the form is gone.
+
+- The route checks the post itself: Origin must be this host and
+  Sec-Fetch-Site same-origin when sent (kit's `refuseCrossSitePost` only
+  takes JSON, and this form posts urlencoded). Then `DOCS_FEEDBACK_LIMITER`
+  (10/min), honeypot `company`, and `readFeedback` (page must be
+  `/docs/...` or `/components/<id>`, helpful `yes`/`no`, note ≤1000).
+- It sends JSON `{page, helpful (boolean), note?}` to the Buildbase form
+  `BUILDBASE_DOCS_FEEDBACK_FORM_ID`; unset means 503 "answers aren't open
+  yet". The form has no captcha.
+- Don't make a docs folder or page named `feedback`: `/docs/feedback` is the
+  thanks page and wins over the catch-all.
+- Rate-limit `namespace_id`s are unique across the Cloudflare account; the
+  app's Worker uses 47103-47105 and 47203-47205, this one 47101-47102,
+  47121 and 47201-47202, 47221.
 
 ## Contact addresses
 
@@ -589,6 +630,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   starts to pass, the script prints a `note`: take it off the list.
 
 ## Pitfalls
+
+- A link inside a sentence needs `underline` (with `underline-offset-2`),
+  not only `text-lv-link`: axe's `link-in-text-block` is serious, so the
+  page's e2e accessibility test fails on a colour-only link (#206's section
+  pages hit this).
 
 - Prerendered pages are served from the Worker's static assets by OpenNext's
   read-only `staticAssetsIncrementalCache` with cache interception
