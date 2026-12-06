@@ -458,6 +458,9 @@ function SettingsTable({ id }: { id: string }) {
                 <td className="text-lv-text-2 py-2 pr-4 align-top">
                   {row.values}
                   {row.help ? <span className="block">{row.help}</span> : null}
+                  {row.starts ? (
+                    <span className="block">Starts as {row.starts}.</span>
+                  ) : null}
                 </td>
                 <td className="py-2 align-top">
                   {row.required ? 'Yes' : 'No'}

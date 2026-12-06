@@ -287,6 +287,16 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
+- **Section pages' generated help (#206)**: `SectionUse`
+  (`src/components/gallery/section-use.tsx`) says how a section is added
+  (**Add a section**, or a pasted link for `LINK_SECTIONS` in
+  `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
+  a link-only section shows on the live page (a cover and a link out) and
+  "Used in N of our 200 example pages" from the examples' `blocks`. The
+  settings table says "Up to N characters" from `maxLength` and "Starts as
+  …" from a field's `default`. Section pages stay static (OpenNext cache):
+  don't read Buildbase on them.
+
 ## Example pages (milestone "Example pages gallery", plan #137)
 
 - The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
@@ -573,6 +583,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   starts to pass, the script prints a `note`: take it off the list.
 
 ## Pitfalls
+
+- A link inside a sentence needs `underline` (with `underline-offset-2`),
+  not only `text-lv-link`: axe's `link-in-text-block` is serious, so the
+  page's e2e accessibility test fails on a colour-only link (#206's section
+  pages hit this).
 
 - Prerendered pages are served from the Worker's static assets by OpenNext's
   read-only `staticAssetsIncrementalCache` with cache interception
