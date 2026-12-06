@@ -1,0 +1,122 @@
+{
+  "folders": [
+    {
+      "_id": "f00000000000000000000101",
+      "name": "Guides",
+      "slug": "guides",
+      "path": "",
+      "url": "/docs/guides",
+      "parentFolder": null,
+      "subFolders": []
+    }
+  ],
+  "authors": [],
+  "tags": [],
+  "posts": [
+    {
+      "_id": "d00000000000000000000101",
+      "title": "Publish your page",
+      "slug": "publish-your-page",
+      "description": "Placeholder doc 1 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 3\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000102",
+      "title": "About these docs",
+      "slug": "about-these-docs",
+      "description": "Placeholder doc 2 for the end-to-end tests. Not real content.",
+      "content": "Placeholder doc with no order line, so it comes last.",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000103",
+      "title": "Make your first page",
+      "slug": "make-your-first-page",
+      "description": "Placeholder doc 3 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 1\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.\n\n## First step\n\nPlaceholder text for the first step.\n\n## Second step\n\nPlaceholder text for the second step.\n\n## Third step\n\nPlaceholder text for the third step.\n\n## Questions\n\n### Is this a placeholder question?\n\nYes. It stands in for a question people search for.\n",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000104",
+      "title": "Edit your page",
+      "slug": "edit-your-page",
+      "description": "Placeholder doc 4 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 2\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000105",
+      "title": "Draft doc",
+      "slug": "draft-doc",
+      "description": "Placeholder doc 5 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 4\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nA draft, never shown.",
+      "published": false,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    }
+  ]
+}

@@ -129,6 +129,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   about a minute.
 - Failures log a warning and leave the section out; never crash a page.
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+- **Docs front matter** (#204): `src/lib/front-matter.ts` reads the block
+  at the top of a doc for legal docs (`legal-doc.ts`) and help docs
+  (`docMeta`: order, kind, reviewed, owner, components, appVersion, as in
+  `docs/DOCS.md`). The block is taken off before a doc is drawn, counted,
+  searched or put in `/llms-full.txt`. `getContentTree('docs')` sorts each
+  folder by `order`, then title (`byOrder`; no `order` goes last); the blog
+  stays newest first. A doc gets On this page (3 or more `##`), previous
+  and next within its folder (`pageTurn`) and FAQPage data from
+  `## Questions`. e2e stand-in docs: `e2e/stand-in/docs.json`
+  (`e2e/docs.spec.ts`).
 
 ## Legal pages, versions and fees (website#139)
 

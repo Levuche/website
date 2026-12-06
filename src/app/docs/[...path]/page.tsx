@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { DocsNav } from '@/components/content/docs-nav';
-import { EntryPage, folderCrumbs } from '@/components/content/entry-page';
+import {
+  EntryPage,
+  folderCrumbs,
+  pageTurn,
+} from '@/components/content/entry-page';
 import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
 import { SearchBox } from '@/components/content/search-box';
@@ -68,6 +72,11 @@ export default async function DocsEntry({ params }: Props) {
   const { tree, item, folder, parents } = await load(path);
   if (!item && !folder) notFound();
   const link = item ? tree.all.find((entry) => entry.id === item._id) : null;
+  // Previous and next within its folder, in the folder's order (`order:`).
+  const siblings = link?.folder
+    ? (findFolder(tree, link.folder.path)?.folder.entries ?? [])
+    : tree.entries;
+  const turn = link ? pageTurn(siblings, link.id) : undefined;
   const tags = link?.tagIds.length
     ? tagsOf(link.tagIds, await getTags('docs'))
     : [];
@@ -85,6 +94,7 @@ export default async function DocsEntry({ params }: Props) {
             base="/docs"
             crumbs={folderCrumbs('/docs', 'Docs', parents)}
             tags={tags}
+            turn={turn}
           />
         ) : folder ? (
           <FolderPage
