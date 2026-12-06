@@ -59,6 +59,13 @@ session needs on top of it.
 
 ## Traps
 
+- The SEO title must not end in ` | Levuche`: the site's title template adds
+  it, so it showed twice on 10 posts until fixed (Dec 2026).
+- Suggested blogs only read back once their target posts are published.
+  Ids saved on drafts are kept and appear on publish; don't send them again.
+- Cover uploads through the Buildbase MCP (`POST /api/assets/uploads`) failed
+  in Dec 2026. A post left with the placehold.co stand-in shows
+  `/og/blog.png` instead; upload covers in the console.
 - `description` is the In short box, not the search snippet: write a
   complete 40 to 60 word answer. The snippet is `seo.description`, and the
   page falls back to `description` when it is empty, which is too long for
