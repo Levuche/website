@@ -90,6 +90,11 @@ session needs on top of it.
   under it, or there is no `FAQPage` data.
 - On this page shows only with 3 or more `## ` headings; `###` headings
   nest under them.
+- Tables: `.lv-prose` sets `overflow-wrap: anywhere`, which let a wide
+  table squeeze a column until "Tool" broke letter by letter (Dec 2026).
+  Cells now use `overflow-wrap: break-word` and a `min-width`, so a wide
+  table scrolls sideways on a phone instead. Keep both if you restyle
+  prose, and keep `e2e/blog.spec.ts`'s "a table keeps its words whole".
 - An author needs a username of lower-case letters, digits, `-` or `_`, or
   they are left out (no author page, no byline link).
 - The reading progress bar is CSS only (`.lv-reading-progress` in
