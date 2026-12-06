@@ -17,12 +17,22 @@ import {
   tagsOf,
 } from '@/lib/content';
 import { entryImage, pageMetadata } from '@/lib/metadata';
+import { pageHref, pagedTitle } from '@/lib/paging';
+import {
+  askedPage,
+  metadataPage,
+  pageOrNotFound,
+  type SearchParams,
+} from '@/lib/paging-route';
 import { relatedPosts } from '@/lib/post';
 import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ path: string[] }> };
+type Props = {
+  params: Promise<{ path: string[] }>;
+  searchParams: Promise<SearchParams>;
+};
 
 const DESCRIPTION = 'News, guides and stories from Levuche.';
 
@@ -58,7 +68,10 @@ async function pathOf(params: Props['params']) {
   return (await params).path.map(decodeURIComponent).join('/');
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const path = await pathOf(params);
   const { item, folder, link, authors } = await load(path);
   if (item) {
@@ -83,9 +96,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
   if (folder) {
+    const page = metadataPage(await searchParams);
     return pageMetadata({
-      path: `/blog/${path}`,
-      title: `${folder.folder.name} · Blog`,
+      path: pageHref(`/blog/${path}`, page),
+      title: pagedTitle(`${folder.folder.name} · Blog`, page),
       description: DESCRIPTION,
       image: '/og/blog.png',
     });
@@ -93,7 +107,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {};
 }
 
-export default async function BlogEntry({ params }: Props) {
+export default async function BlogEntry({ params, searchParams }: Props) {
   const path = await pathOf(params);
   const { tree, item, folder, parents, link, authors } = await load(path);
   if (item) {
@@ -118,6 +132,11 @@ export default async function BlogEntry({ params }: Props) {
   // Newest first, in the order the full list already has.
   const ids = new Set(entriesUnder(folder.folder).map((entry) => entry.id));
   const entries = tree.all.filter((entry) => ids.has(entry.id));
+  // 20 a page (#203).
+  const paged = pageOrNotFound(
+    entries,
+    askedPage(await searchParams, `/blog/${path}`)
+  );
   const [tags, allAuthors] = await Promise.all([
     getTags('blogs'),
     getAuthors(),
@@ -126,7 +145,7 @@ export default async function BlogEntry({ params }: Props) {
     <SiteShell>
       <FolderPage
         folder={folder.folder}
-        entries={entries}
+        paged={paged}
         base="/blog"
         crumbs={folderCrumbs('/blog', 'Blog', folder.parents)}
         tags={tags}
