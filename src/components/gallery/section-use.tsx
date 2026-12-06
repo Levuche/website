@@ -49,7 +49,10 @@ export function SectionUse({ id }: { id: string }) {
       )}
       <p className={text}>
         The{' '}
-        <Link href="/docs/guides/editing" className="text-lv-link">
+        <Link
+          href="/docs/guides/editing"
+          className="text-lv-link underline underline-offset-2"
+        >
           Editing your page guide
         </Link>{' '}
         has the steps to add, move, hide and remove sections.
@@ -61,7 +64,10 @@ export function SectionUse({ id }: { id: string }) {
             {used.slice(0, SHOWN).map((example, i, shown) => (
               <span key={example.href}>
                 {i === 0 ? '' : i === shown.length - 1 ? ' and ' : ', '}
-                <Link href={example.href} className="text-lv-link">
+                <Link
+                  href={example.href}
+                  className="text-lv-link underline underline-offset-2"
+                >
                   {example.name}
                 </Link>
               </span>
@@ -71,7 +77,10 @@ export function SectionUse({ id }: { id: string }) {
         ) : (
           <>
             None of our {EXAMPLE_COUNT} example pages uses it yet.{' '}
-            <Link href="/examples" className="text-lv-link">
+            <Link
+              href="/examples"
+              className="text-lv-link underline underline-offset-2"
+            >
               See the example pages
             </Link>
             .
