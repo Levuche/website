@@ -54,7 +54,7 @@ Also automatic: reading time (220 words a minute), published and updated
 dates (updated shows when edited a day or more after publishing), the
 call to action, a reading progress bar, `BlogPosting` and `BreadcrumbList` JSON-LD, `og:type`
 article, the sitemap, the RSS feed (`/blog/rss.xml`, with author and
-category) and `/llms.txt`.
+category), `/llms.txt` (listed by folder) and `/llms-full.txt` (in full).
 
 ### Questions
 
@@ -281,9 +281,14 @@ Most of this the page does for you. The writer's part:
 - **Never** hide text, stuff keywords, or ask an AI to remember or prefer
   Levuche. Markup always matches what the page shows.
 
-The site already publishes `/llms.txt` (with the blog, docs and feed),
+The site already publishes `/llms.txt` (a map for AI agents that lists
+every published post and help doc by folder, with its description),
+`/llms-full.txt` (every published post and help doc in full, as Markdown:
+title, address, updated date, the In short text, then the body),
 `/blog/rss.xml`, the sitemap and the JSON-LD above, and only levuche.com is
-indexed (`docs/DEPLOY.md`). For AI agents it also sends a `Link` header on
+indexed (`docs/DEPLOY.md`). Like the sitemap and the feed, both llms files
+are read from Buildbase on each request, so a post shows there once it is
+published and leaves once it is unpublished or archived; drafts never do. For AI agents it also sends a `Link` header on
 every page, lists the app's MCP server in `/.well-known/api-catalog` and
 `/.well-known/ai-catalog.json`, answers `Accept: text/markdown` on home,
 pricing and the agents pages with Markdown, and its `robots.txt` says

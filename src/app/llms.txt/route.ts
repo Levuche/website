@@ -1,12 +1,39 @@
+import { getContentTree, type ContentTree } from '@/lib/content';
 import { examplesLlms } from '@/lib/examples/catalog';
 import { llmsTxt } from '@/lib/gallery-ai';
+import { entryListLlms } from '@/lib/llms-content';
+import { absoluteUrl } from '@/lib/site';
 
-/** Built once at build time: it only changes with a release. */
-export const dynamic = 'force-static';
+// Lists the published posts and docs in Buildbase, so it is built per request
+// like the sitemap (the SDK client caches the reads, and the content webhook
+// clears that cache).
+export const dynamic = 'force-dynamic';
 
-/** /llms.txt: a short map of the site for AI agents (llmstxt.org). */
-export function GET() {
-  return new Response(`${llmsTxt()}\n${examplesLlms()}`, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+const EMPTY: ContentTree = { folders: [], entries: [], all: [] };
+
+/**
+ * /llms.txt: a short map of the site for AI agents (llmstxt.org): what
+ * Levuche is, the guides, every section, the example pages, then every
+ * published blog post and help doc by folder. With no posts (or no
+ * Buildbase) those two parts are left out and the rest still answers.
+ */
+export async function GET() {
+  const [blog, docs] = await Promise.all([
+    getContentTree('blogs').catch(() => EMPTY),
+    getContentTree('docs').catch(() => EMPTY),
+  ]);
+  const body = [
+    llmsTxt(),
+    examplesLlms(),
+    entryListLlms('Blog', blog, '/blog', absoluteUrl),
+    entryListLlms('Help docs', docs, '/docs', absoluteUrl),
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=600',
+    },
   });
 }

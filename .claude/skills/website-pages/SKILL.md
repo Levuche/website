@@ -206,9 +206,11 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   `PANEL_LOOK` and `PICTURE_NOTE` in step with the app. The example call
   drops any setting the schema doesn't take, so it's never refused.
 - `/components.json` (catalog: goals, the look, each section's guide,
-  settings rows, `schema`, example and link) and `/llms.txt` (llmstxt.org
-  map) are static route handlers (`src/app/components.json/route.ts`,
-  `src/app/llms.txt/route.ts`), linked from `/agents` "For developers".
+  settings rows, `schema`, example and link) is a static route handler
+  (`src/app/components.json/route.ts`); `/llms.txt` (llmstxt.org map,
+  `src/app/llms.txt/route.ts`) is dynamic since it lists the blog and docs
+  ("What AI agents find"). Both are linked from `/agents` "For developers",
+  with `/llms-full.txt`.
 - **Copy link** writes a component link with ui's `componentLink(siteUrl,
 id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,
@@ -479,17 +481,39 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   place of the old metadata `robots.ts`. On levuche.com: `User-agent: *`,
   `Allow: /`, `Disallow: /share/`,
   `Content-Signal: search=yes, ai-input=yes, ai-train=no`, the sitemap, and
-  llms.txt in a comment, then a group naming the SDK's `AI_BOT_USER_AGENTS`
+  llms.txt and llms-full.txt in a comment, then a group naming the SDK's `AI_BOT_USER_AGENTS`
   with the same rules (Buildbase's agent doctor warns `site.robots` without
   a group that names an AI crawler; the `*` group alone isn't enough for
   it, though isitagentready.com accepts it). `CONTENT_SIGNALS`
   is the one place to change the signals; `ai-train=no` is the owner's call
   to make. The dev site and previews: disallow all, no sitemap, no signals.
 - **Link header** on every page (`headers()` in `next.config.ts`):
-  `/llms.txt` (`service-doc`), `/sitemap.xml` (levuche.com only),
+  `/llms.txt` (`service-doc` and `llms-txt`), `/sitemap.xml` (levuche.com
+  only), `/llms-full.txt` (`llms-full-txt`),
   `/.well-known/api-catalog` (`api-catalog`) and the app's server card
   (`appUrl` + `/mcp/server-card`, `mcp-server`). The rule skips paths
   ending in `.md`, so a twin keeps its own `rel="canonical"` Link.
+- **llms.txt and llms-full.txt** (llmstxt.org), both `force-dynamic`
+  like the sitemap and sent with `Cache-Control: public, max-age=600` like
+  the feed. `/llms.txt` (`src/app/llms.txt/route.ts`): the intro
+  (`llmsIntro()` in `gallery-ai.ts`), the guides (with a line to
+  `/llms-full.txt`), every section, the example pages, then `## Blog` and
+  `## Help docs`: every published post and docs page as
+  `- [Title](absolute URL): description`, loose ones first, then each folder
+  under `### Folder` (`### Parent / Child` for a sub-folder).
+  `/llms-full.txt` (`src/app/llms-full.txt/route.ts`): the same intro, a
+  line back to `/llms.txt`, then each post and docs page in full under
+  `## Blog` / `## Help docs`: `### Title`, `URL:`, `Updated:` (YYYY-MM-DD),
+  the description, then the body with its headings moved two levels down
+  (code fences left alone) and its `](/path)` links made absolute. The
+  lists come from `getContentTree` (published, not archived, no legal
+  folder), bodies from `getEntryBodies` (one list read, same filter), with
+  `getEntry` as a fallback when the list gave an empty body. The text is
+  built in `src/lib/llms-content.ts` (type imports only, so
+  `llms-content.test.ts` loads it as it is). With no posts or no Buildbase
+  both still answer 200: the blog and docs parts are just left out. e2e:
+  `e2e/blog.spec.ts` (stand-in draft and archived post never listed) and
+  `e2e/site.spec.ts`.
 - **Catalogs**: `/.well-known/api-catalog` (RFC 9727,
   `application/linkset+json`) and `/.well-known/ai-catalog.json`
   (`application/ai-catalog+json`) name the app's MCP server (`appUrl` +

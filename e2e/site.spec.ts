@@ -361,6 +361,7 @@ test.describe('what AI agents find', () => {
     for (const path of ['/', '/pricing', '/agents', '/blog']) {
       const link = (await request.get(path)).headers()['link'] ?? '';
       expect(link, path).toContain('</llms.txt>; rel="service-doc"');
+      expect(link, path).toContain('</llms-full.txt>; rel="llms-full-txt"');
       expect(link, path).toContain(
         '</.well-known/api-catalog>; rel="api-catalog"'
       );
@@ -368,6 +369,21 @@ test.describe('what AI agents find', () => {
         /<https:\/\/[^>]+\/mcp\/server-card>; rel="mcp-server"/
       );
     }
+  });
+
+  test('llms.txt and llms-full.txt answer with the intro and point to each other', async ({
+    request,
+  }) => {
+    const short = await request.get('/llms.txt');
+    expect(short.status()).toBe(200);
+    expect(short.headers()['cache-control']).toBe('public, max-age=600');
+    expect(await short.text()).toMatch(/^# Levuche\n[\s\S]*\/llms-full\.txt/);
+    const full = await request.get('/llms-full.txt');
+    expect(full.status()).toBe(200);
+    expect(full.headers()['cache-control']).toBe('public, max-age=600');
+    const text = await full.text();
+    expect(text).toMatch(/^# Levuche\n\n> /);
+    expect(text).toMatch(/\/llms\.txt\./);
   });
 
   test('the API catalog lists the MCP server', async ({ request }) => {
