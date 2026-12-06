@@ -595,6 +595,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 
 ## Pitfalls
 
+- A link inside a sentence needs `underline` (with `underline-offset-2`),
+  not only `text-lv-link`: axe's `link-in-text-block` is serious, so the
+  page's e2e accessibility test fails on a colour-only link (#206's section
+  pages hit this).
+
 - Prerendered pages are served from the Worker's static assets by OpenNext's
   read-only `staticAssetsIncrementalCache` with cache interception
   (`open-next.config.ts`). OpenNext's default cache keeps nothing, so every
