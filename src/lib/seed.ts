@@ -1,4 +1,5 @@
 import type { Faq, RichContent } from '@buildbase/sdk/server';
+import docsHome from '../../content/buildbase/collections/docs-home.json';
 import homeFeatures from '../../content/buildbase/collections/home-features.json';
 import homeSteps from '../../content/buildbase/collections/home-steps.json';
 import homeFaq from '../../content/buildbase/faqs/home-faq.json';
@@ -15,6 +16,7 @@ import richContent from '../../content/buildbase/rich-content.json';
 const collections: Record<string, { records: Record<string, unknown>[] }> = {
   [homeSteps.slug]: homeSteps,
   [homeFeatures.slug]: homeFeatures,
+  [docsHome.slug]: docsHome,
 };
 
 const faqs: Record<string, { faqs: { question: string; answer: string }[] }> = {
@@ -24,6 +26,7 @@ const faqs: Record<string, { faqs: { question: string; answer: string }[] }> = {
 
 const rich: Record<string, { title: string; content: string }> = richContent;
 
+/** The seed records of a collection, also the docs home's stand-ins. */
 export function seedCollection(slug: string): Record<string, unknown>[] {
   return collections[slug]?.records ?? [];
 }
