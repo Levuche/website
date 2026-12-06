@@ -44,3 +44,19 @@ export function examplesUsing(id: string): ExampleUse[] {
 
 /** How many example pages there are in all. */
 export const EXAMPLE_COUNT = EXAMPLES.length;
+
+/**
+ * How a section gets onto a page, in plain sentences, for its Markdown twin
+ * and /components.json. SectionUse (src/components/gallery/section-use.tsx)
+ * says the same with bold words and links: keep the two in step.
+ */
+export function howToAdd(id: string, name: string): string[] {
+  return isLinkSection(id)
+    ? [
+        `Paste its link anywhere in the Levuche editor, or under Add a section, and the ${name} section is added for you. It isn’t in the list of sections to pick from.`,
+        'On your live page it shows its cover and a link out. What the other site shows inside a page (a player, a calendar or a booking form) appears in the editor only, because live pages run no scripts and load nothing from another site until a visitor chooses to go there.',
+      ]
+    : [
+        `In the Levuche editor, choose Add a section, then pick ${name}. It goes at the end of your page and opens, ready to fill in.`,
+      ];
+}

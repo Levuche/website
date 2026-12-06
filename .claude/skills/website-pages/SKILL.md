@@ -179,6 +179,9 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- `e2e/stand-in/docs.json` is read by unit tests too (`scripts/docs-check.test.mjs`),
+  not only e2e. When you add a stand-in folder, run `npm run check` on top of
+  current dev: two PRs that were each green can break dev together.
 - Long lists come 20 a page (#203): docs and blog folders, `/blog` and both
   searches read `?page=N` through `src/lib/paging.ts` (pure, unit tested) and
   `paging-route.ts` (`askedPage`, `pageOrNotFound`, `metadataPage`), and draw
@@ -643,6 +646,24 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   a heading on one of these pages, change its twin too.** The e2e "what AI
   agents find" (`e2e/site.spec.ts`) compares the h1, and on /agents and
   /pricing every h2, with the twin.
+- **Docs and section twins** (#208): every doc and docs folder
+  (`/docs/<path>`) and every section page (`/components/<id>`) has a twin
+  at `<page>.md`, and answers `Accept: text/markdown` with it. Both are
+  rewritten in `next.config.ts` (`DOC_PAGES`, `SECTION_PAGES`) to route
+  handlers under `src/app/markdown/` (a `.md` folder can't sit beside a
+  `[...path]` or `[id]` page). `/docs/search` and `/docs/feedback` are left
+  out of the Accept rewrite: **a new non-doc page under /docs needs adding
+  to that lookahead.** `next.config.ts` headers match the address asked
+  for, not the rewrite, so the site-wide discovery `Link` skips requests
+  whose Accept names Markdown (`missing`); without that it replaced every
+  twin's `rel="canonical"` Link. The builders are `docMarkdown` (Buildbase body, links
+  made absolute, front matter dropped) and `sectionMarkdown` (gallery
+  guide, `howToAdd` from `section-use.ts`, settings table, the add_section
+  call) in `page-markdown.ts`. Each page links its twin in its head
+  (`types: { 'text/markdown': … }`). `/components.json` gives each section
+  `help` (its twin, how to add it, the editing guide, example pages).
+  `howToAdd` and `SectionUse` say the same thing twice: change both.
+  Tests: `e2e/twins.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that
