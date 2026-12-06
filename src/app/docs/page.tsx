@@ -11,6 +11,7 @@ import {
 } from '@/lib/content';
 import {
   homeLinks,
+  liveLinks,
   SITE_HOSTS,
   TROUBLE_HEADING,
   TROUBLE_ID,
@@ -77,12 +78,25 @@ export default async function DocsIndex() {
   ]);
   // The console's words; the seed's three cards when it has none, so the
   // home is never bare.
+  // Every doc and folder that exists, so no card or Start here link leads
+  // to a guide that isn't in Buildbase yet.
+  const known = new Set<string>(tree.all.map((entry) => `/docs/${entry.path}`));
+  const addFolders = (folders: typeof tree.folders) => {
+    for (const folder of folders) {
+      known.add(`/docs/${folder.path}`);
+      addFolders(folder.folders);
+    }
+  };
+  addFolders(tree.folders);
   const cards = homeLinks(records, 'card', HOSTS);
-  const shownCards = cards.length
-    ? cards
-    : homeLinks(seedCollection(CONTENT.collections.docsHome), 'card');
+  const shownCards = liveLinks(
+    cards.length
+      ? cards
+      : homeLinks(seedCollection(CONTENT.collections.docsHome), 'card'),
+    known
+  );
   // The picked docs, or else the first guides in their order.
-  const picked = homeLinks(records, 'start-here', HOSTS);
+  const picked = liveLinks(homeLinks(records, 'start-here', HOSTS), known);
   const guides = tree.folders.find((folder) => folder.slug === 'guides');
   const startHere: HomeLink[] = picked.length
     ? picked
@@ -111,23 +125,25 @@ export default async function DocsIndex() {
           </div>
         </div>
 
-        <ul
-          className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-3"
-          data-docs-cards
-        >
-          {shownCards.map((link) => (
-            <li key={link.href} className="m-0">
-              <Link href={link.href} className={card}>
-                <span className="text-lead font-bold">{link.title}</span>
-                {link.text ? (
-                  <span className="text-lv-text-2 text-body leading-relaxed">
-                    {link.text}
-                  </span>
-                ) : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {shownCards.length > 0 ? (
+          <ul
+            className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-3"
+            data-docs-cards
+          >
+            {shownCards.map((link) => (
+              <li key={link.href} className="m-0">
+                <Link href={link.href} className={card}>
+                  <span className="text-lead font-bold">{link.title}</span>
+                  {link.text ? (
+                    <span className="text-lv-text-2 text-body leading-relaxed">
+                      {link.text}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         {startHere.length > 0 ? (
           <section

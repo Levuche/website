@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { homeLinks, sitePath, troubleItems } from './docs-home.ts';
+import { homeLinks, liveLinks, sitePath, troubleItems } from './docs-home.ts';
 
 test('homeLinks keeps one place, in order, with site paths only', () => {
   const records = [
@@ -100,4 +100,22 @@ test('sitePath takes a path, or the path of an address on this site', () => {
     sitePath('https://preview.example.dev/docs', ['preview.example.dev']),
     '/docs'
   );
+});
+
+test('liveLinks drops docs links to docs that are not there', () => {
+  const links = [
+    { title: 'Get started', text: '', href: '/docs/guides/sites' },
+    { title: 'Guides', text: '', href: '/docs/guides' },
+    { title: 'Fees', text: '', href: '/docs/legal/fees#md-who' },
+    { title: 'Docs', text: '', href: '/docs' },
+    { title: 'Sections', text: '', href: '/components' },
+  ];
+  const known = new Set(['/docs/legal', '/docs/legal/fees']);
+  assert.deepEqual(
+    liveLinks(links, known).map((link) => link.title),
+    ['Fees', 'Docs', 'Sections']
+  );
+  known.add('/docs/guides');
+  known.add('/docs/guides/sites');
+  assert.equal(liveLinks(links, known).length, 5);
 });

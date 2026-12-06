@@ -79,6 +79,23 @@ export function homeLinks(
     .map(({ title, text, href }) => ({ title, text, href }));
 }
 
+/**
+ * The links that lead somewhere: a link under /docs/ is kept only when it
+ * names a doc or folder in `known` (paths such as `/docs/guides/sites`), so
+ * a card never points at a guide that isn't in Buildbase yet. /docs itself
+ * and links elsewhere on the site are kept as they are.
+ */
+export function liveLinks(
+  links: readonly HomeLink[],
+  known: ReadonlySet<string>
+): HomeLink[] {
+  return links.filter((link) => {
+    const path = link.href.split(/[?#]/)[0].replace(/\/+$/, '');
+    if (!path.startsWith('/docs/')) return true;
+    return known.has(path);
+  });
+}
+
 /** The heading the index is built from, as every guide writes it. */
 export const TROUBLE_HEADING = 'If something goes wrong';
 
