@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import type { EntryLink, FolderNode } from '@/lib/content';
-import { entriesUnder } from '@/lib/content';
+import type { AuthorLink, EntryLink, FolderNode, TagLink } from '@/lib/content';
+import { authorsOf, entriesUnder, tagsOf } from '@/lib/content';
 
 export function formatDate(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -15,44 +15,140 @@ export function formatDate(value: string | null | undefined): string | null {
       });
 }
 
-/** Cards for the blog and docs index pages. */
+/** "A", "A and B", "A, B and C". */
+function namesOf(authors: AuthorLink[]): string {
+  const names = authors.map((author) => author.name);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    : (names[0] ?? '');
+}
+
+/** An author's picture, or their initials, small enough for a card. */
+function CardAvatar({ author }: { author: AuthorLink }) {
+  return author.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={author.image}
+      alt=""
+      width={24}
+      height={24}
+      className="border-lv-card size-6 shrink-0 rounded-full border-2 object-cover"
+      loading="lazy"
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      className="bg-lv-accent-soft text-lv-on-accent-soft border-lv-card flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-[0.625rem] font-bold"
+    >
+      {author.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('')}
+    </span>
+  );
+}
+
+/**
+ * Cards for the blog and docs index pages. Each card is one link, so its
+ * tags and authors are plain text here; the post page links them.
+ */
 export function EntryList({
   items,
   base,
   showDate,
   columns = 3,
+  tags = [],
+  authors = [],
 }: {
   items: EntryLink[];
   base: '/blog' | '/docs';
   showDate: boolean;
   /** Three across on wide screens, or one under the other. */
   columns?: 1 | 3;
+  /** The blog's tags, to show each post's own on its card. */
+  tags?: TagLink[];
+  /** The blog's authors, to show who wrote each post. */
+  authors?: AuthorLink[];
 }) {
+  const grid = columns === 3;
   return (
     <ul
       className={
-        columns === 1
-          ? 'm-0 grid list-none grid-cols-1 gap-4 p-0'
-          : 'm-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3'
+        grid
+          ? 'm-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3'
+          : 'm-0 grid list-none grid-cols-1 gap-4 p-0'
       }
     >
       {items.map((item) => {
         const date = showDate ? formatDate(item.publishedAt) : null;
+        // The cover only in the grid: in a one-column list it would fill
+        // the screen.
+        const image = grid ? item.image : null;
+        const itemTags = tags.length ? tagsOf(item.tagIds, tags) : [];
+        const writers = authors.length
+          ? authorsOf(item.authorIds, authors)
+          : [];
         return (
           <li key={item.id} className="m-0">
             <Link
               href={`${base}/${item.path}`}
-              className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col gap-2 border p-6 no-underline"
+              className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col overflow-hidden border no-underline"
             >
-              {date ? (
-                <span className="text-lv-text-3 text-small">{date}</span>
+              {image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={image}
+                  alt=""
+                  width={1200}
+                  height={630}
+                  className="border-lv-border aspect-[1200/630] w-full border-b object-cover"
+                  loading="lazy"
+                  data-testid="entry-cover"
+                />
               ) : null}
-              <span className="text-lead font-bold">{item.title}</span>
-              {item.description ? (
-                <span className="text-lv-text-2 text-body leading-relaxed">
-                  {item.description}
-                </span>
-              ) : null}
+              <span className="flex flex-1 flex-col gap-2 p-6">
+                {date ? (
+                  <span className="text-lv-text-3 text-small">{date}</span>
+                ) : null}
+                <span className="text-lead font-bold">{item.title}</span>
+                {item.description ? (
+                  <span className="text-lv-text-2 text-body leading-relaxed">
+                    {item.description}
+                  </span>
+                ) : null}
+                {itemTags.length > 0 ? (
+                  <span
+                    className="flex flex-wrap gap-1.5 pt-1"
+                    data-testid="entry-tags"
+                  >
+                    {itemTags.map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="bg-lv-surface-2 text-lv-text-2 text-small rounded-full px-2.5 py-0.5 font-semibold"
+                      >
+                        #{tag.title}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+                {writers.length > 0 ? (
+                  <span className="mt-auto flex items-center gap-2 pt-2">
+                    <span className="flex gap-1">
+                      {writers.map((author) => (
+                        <CardAvatar key={author.id} author={author} />
+                      ))}
+                    </span>
+                    <span
+                      className="text-lv-text-2 text-small"
+                      data-testid="entry-authors"
+                    >
+                      By {namesOf(writers)}
+                    </span>
+                  </span>
+                ) : null}
+              </span>
             </Link>
           </li>
         );

@@ -19,6 +19,14 @@ session needs on top of it.
   short, On this page, Written by, call to action, Read next) are in
   `src/components/content/post-parts.tsx`; questions, Read next and the
   updated date come from `src/lib/post.ts`.
+- Post cards (`EntryList` in `src/components/content/entry-list.tsx`) on
+  the blog index, folder pages and author pages show the cover (not the
+  placehold.co stand-in, via `coverImage`), the post's tags and every
+  credited author. Pass the page's `getTags('blogs')` and `getAuthors()`.
+  Each card is one link, so tags and names on it are plain text. Read next
+  (one column) has no cover.
+- Co-authors: a post may credit several authors in Buildbase; the byline
+  and the cards name them all, in the post's order.
 - Author pages: `src/app/blog/author/` (everyone with a published post) and
   `src/app/blog/author/[username]/` (their posts, `ProfilePage` data).
 - Authors and reading time: `getAuthors`, `authorsOf`, `readingMinutes` in
@@ -63,9 +71,16 @@ session needs on top of it.
   it, so it showed twice on 10 posts until fixed (Dec 2026).
 - Suggested blogs only read back once their target posts are published.
   Ids saved on drafts are kept and appear on publish; don't send them again.
-- Cover uploads through the Buildbase MCP (`POST /api/assets/uploads`) failed
-  in Dec 2026. A post left with the placehold.co stand-in shows
-  `/og/blog.png` instead; upload covers in the console.
+- Covers can go through the Buildbase MCP: `POST /api/assets/uploads`
+  (name, size, `contentType`, `public: true`), PUT the bytes to the signed
+  URL with exactly the headers it returns, then
+  `POST /api/assets/uploads/<uploadId>/complete` (a 409 "being finalized"
+  means try again). Set it with `PATCH /api/blogs/<id>` and
+  `{"assetFile": "<assetId>"}`: the field `image` is refused. The size you
+  declare must match the file exactly, so upload from a copy that won't
+  change; files in a synced folder can grow after writing and the PUT
+  then fails with 403. A post left with the placehold.co stand-in shows
+  `/og/blog.png` instead.
 - `description` is the In short box, not the search snippet: write a
   complete 40 to 60 word answer. The snippet is `seo.description`, and the
   page falls back to `description` when it is empty, which is too long for
