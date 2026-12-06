@@ -19,6 +19,7 @@
   // (src/lib/rate-limit.ts). namespace_id is any number unique in the
   // Cloudflare account; the dev Worker uses its own, so the two sites don't
   // share counters. Bindings aren't inherited, so env.dev repeats them.
+  // The app's Worker (Levuche/app) uses 47103 to 47105 and 47203 to 47205.
   "ratelimits": [
     // The contact form and its spam check: 5 a minute per address.
     {
@@ -32,6 +33,12 @@
       "name": "AUTH_LIMITER",
       "namespace_id": "47102",
       "simple": { "limit": 20, "period": 60 },
+    },
+    // "Was this helpful?" on the docs: 10 answers a minute per address.
+    {
+      "name": "DOCS_FEEDBACK_LIMITER",
+      "namespace_id": "47121",
+      "simple": { "limit": 10, "period": 60 },
     },
   ],
   // Production: levuche.com only (no workers.dev address). The levuche.com
@@ -64,6 +71,11 @@
           "name": "AUTH_LIMITER",
           "namespace_id": "47202",
           "simple": { "limit": 20, "period": 60 },
+        },
+        {
+          "name": "DOCS_FEEDBACK_LIMITER",
+          "namespace_id": "47221",
+          "simple": { "limit": 10, "period": 60 },
         },
       ],
     },

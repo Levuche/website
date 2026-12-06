@@ -77,7 +77,7 @@ Every setting is listed, with what it does, in `.env.example`. Copy it to `.env.
 | `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`                                          | Secret    | GitHub, repository secrets (tests against the dev site and previews, which are behind team login)                   |
 | `BUILDBASE_ORG_ID`, `BUILDBASE_ENVIRONMENT`, `BUILDBASE_CLIENT_ID`, `BUILDBASE_ANALYTICS` | Public    | GitHub, `development`, `preview` and `production` environments; the build turns them into `NEXT_PUBLIC_BUILDBASE_*` |
 | `BUILDBASE_API_TOKEN`, `BUILDBASE_CLIENT_SECRET`, `BUILDBASE_WEBHOOK_SECRET`              | Secret    | On each Cloudflare Worker (`wrangler secret put NAME`, add `--env dev` for the dev site)                            |
-| `BUILDBASE_CONTACT_FORM_ID`                                                               | Public id | On each Cloudflare Worker, next to the secrets                                                                      |
+| `BUILDBASE_CONTACT_FORM_ID`, `BUILDBASE_DOCS_FEEDBACK_FORM_ID`                            | Public id | On each Cloudflare Worker, next to the secrets                                                                      |
 
 `wrangler.jsonc` holds no secrets and must never get any. Full setup: [docs/DEPLOY.md](docs/DEPLOY.md) sections 3 and 4.
 

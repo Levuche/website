@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { DocFeedback } from '@/components/content/doc-feedback';
 import { ComponentStudio } from '@/components/gallery/component-studio';
 import { SectionGuide } from '@/components/gallery/section-guide';
 import { Container } from '@/components/marketing';
@@ -74,6 +75,9 @@ export default async function ComponentPage({
         </div>
         <SectionGuide id={id} />
         <ComponentStudio id={id} />
+        <div className="max-w-article w-full">
+          <DocFeedback page={`/components/${id}`} />
+        </div>
       </Container>
     </SiteShell>
   );
