@@ -1,29 +1,50 @@
 import type { Metadata } from 'next';
 import { RssIcon } from 'lucide-react';
 import { EntryList, FolderList } from '@/components/content/entry-list';
+import { Pager } from '@/components/content/pager';
 import { SearchBox } from '@/components/content/search-box';
 import { SiteShell } from '@/components/site-shell';
 import { getAuthors, getContentTree, getTags } from '@/lib/content';
 import { BLOG_FEED, pageMetadata } from '@/lib/metadata';
+import { pageHref, pagedTitle } from '@/lib/paging';
+import {
+  askedPage,
+  metadataPage,
+  pageOrNotFound,
+  type SearchParams,
+} from '@/lib/paging-route';
 
 // Read from Buildbase on each request (cached by the SDK client).
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/blog',
-  title: 'Blog',
-  image: '/og/blog.png',
-  description: 'News, guides and stories from Levuche.',
-});
+type Props = { searchParams: Promise<SearchParams> };
 
-export default async function BlogIndex() {
+/** Page 2 and on have their own address and title (#203). */
+export async function generateMetadata({
+  searchParams,
+}: Props): Promise<Metadata> {
+  const page = metadataPage(await searchParams);
+  return pageMetadata({
+    path: pageHref('/blog', page),
+    title: pagedTitle('Blog', page),
+    image: '/og/blog.png',
+    description: 'News, guides and stories from Levuche.',
+  });
+}
+
+export default async function BlogIndex({ searchParams }: Props) {
   // Every published post, newest first, with the blog's folders above them.
   const [tree, tags, authors] = await Promise.all([
     getContentTree('blogs'),
     getTags('blogs'),
     getAuthors(),
   ]);
-  const items = tree.all;
+  // 20 a page, newest first (#203).
+  const paged = pageOrNotFound(
+    tree.all,
+    askedPage(await searchParams, '/blog')
+  );
+  const items = paged.items;
   return (
     <SiteShell>
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-7 pb-16">
@@ -43,7 +64,7 @@ export default async function BlogIndex() {
           </a>
         </div>
         {items.length > 0 ? <SearchBox base="/blog" /> : null}
-        {tree.folders.length > 0 ? (
+        {paged.page === 1 && tree.folders.length > 0 ? (
           <FolderList
             folders={tree.folders}
             base="/blog"
@@ -61,6 +82,7 @@ export default async function BlogIndex() {
         ) : (
           <p className="text-lv-text-2 m-0">No posts yet. Check back soon.</p>
         )}
+        <Pager paged={paged} path="/blog" />
       </div>
     </SiteShell>
   );

@@ -1,16 +1,27 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/content/entry-page';
 import { FolderList, formatDate } from '@/components/content/entry-list';
+import { Pager } from '@/components/content/pager';
 import { SearchBox } from '@/components/content/search-box';
 import { TagList } from '@/components/content/tag-list';
-import type { SearchResult } from '@/lib/search';
+import type { Paged } from '@/lib/paging';
+import type { SearchHit, SearchResult } from '@/lib/search';
 
-/** The results of a blog or docs search, or of picking a tag. */
+/**
+ * The results of a blog or docs search, or of picking a tag, 20 a page
+ * (#203). Matching folders and tags show on page 1.
+ */
 export function SearchPage({
   result,
+  paged,
+  query: words,
   base,
 }: {
   result: SearchResult;
+  /** This page of `result.entries`. */
+  paged: Paged<SearchHit>;
+  /** The search's `q`, `tag` and `in`, kept on every page's link. */
+  query: Record<string, string | undefined>;
   base: '/blog' | '/docs';
 }) {
   const isBlog = base === '/blog';
@@ -18,13 +29,18 @@ export function SearchPage({
   const noun = isBlog
     ? { one: 'post', many: 'posts' }
     : { one: 'page', many: 'pages' };
-  const { query, tag, folder, entries, folders, tags } = result;
+  const { query, tag, folder } = result;
+  const firstPage = paged.page === 1;
+  const entries = paged.items;
+  const folders = firstPage ? result.folders : [];
+  const tags = firstPage ? result.tags : [];
   const heading = tag
     ? `${isBlog ? 'Posts' : 'Pages'} tagged ${tag.title}`
     : query
       ? `Results for “${query}”`
       : `Search the ${index.toLowerCase()}`;
-  const total = entries.length + folders.length + tags.length;
+  const found = result.entries.length;
+  const total = found + result.folders.length + result.tags.length;
 
   return (
     <div className="max-w-layout px-gutter mx-auto flex w-full min-w-0 flex-col gap-8 pt-7 pb-16">
@@ -48,7 +64,7 @@ export function SearchPage({
         <p role="status" className="text-lv-text-2 m-0">
           {total === 0
             ? `Nothing matched. Try other words${folder ? ', or search all of the ' + index.toLowerCase() : ''}.`
-            : `${entries.length} ${entries.length === 1 ? noun.one : noun.many} found.`}
+            : `${found} ${found === 1 ? noun.one : noun.many} found.`}
         </p>
       ) : null}
 
@@ -91,6 +107,8 @@ export function SearchPage({
           })}
         </ul>
       ) : null}
+
+      <Pager paged={paged} path={`${base}/search`} query={words} />
 
       {folder && total === 0 && query ? (
         <Link

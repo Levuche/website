@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server';
 
 /**
  * Per-address limits on the routes that reach Buildbase, using the Workers
- * rate limiting bindings in wrangler.jsonc (CONTACT_LIMITER, AUTH_LIMITER).
+ * rate limiting bindings in wrangler.jsonc (CONTACT_LIMITER, AUTH_LIMITER,
+ * DOCS_FEEDBACK_LIMITER).
  * Counts are kept per Cloudflare location and are approximate, so this
  * slows a burst from one address down; it is not an exact quota. The
  * dashboard rule in docs/DEPLOY.md stops a flood before the Worker runs.
@@ -16,7 +17,8 @@ type Limiter = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 };
 
-export type LimiterName = 'CONTACT_LIMITER' | 'AUTH_LIMITER';
+export type LimiterName =
+  'CONTACT_LIMITER' | 'AUTH_LIMITER' | 'DOCS_FEEDBACK_LIMITER';
 
 function limiter(name: LimiterName): Limiter | null {
   try {

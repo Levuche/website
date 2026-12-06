@@ -2,6 +2,7 @@ import type { BlogPost, DocPage } from '@buildbase/sdk/server';
 import Link from 'next/link';
 import { ArticleHtml } from '@/components/article-html';
 import { JsonLd } from '@/components/json-ld';
+import { DocFeedback } from '@/components/content/doc-feedback';
 import { formatDate } from '@/components/content/entry-list';
 import { SearchBox } from '@/components/content/search-box';
 import {
@@ -257,6 +258,8 @@ export function EntryPage({
       {post ? <PostCta /> : null}
       {post ? <RelatedPosts items={post.related} /> : null}
       {turn ? <PageTurnLinks turn={turn} /> : null}
+      {/* "Was this helpful?" on every doc (#214). */}
+      {base === '/docs' ? <DocFeedback page={`/docs/${path}`} /> : null}
       {/* The docs have a search box beside every page; the blog has it here. */}
       {base === '/blog' ? (
         <SearchBox base="/blog" className="border-lv-border border-t pt-6" />
