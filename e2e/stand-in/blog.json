@@ -125,6 +125,35 @@
       "tags": [],
       "suggestedBlogs": [],
       "archived": false
+    },
+    {
+      "_id": "p00000000000000000000004",
+      "title": "Archived placeholder",
+      "slug": "archived-placeholder",
+      "description": "An archived post that must not show.",
+      "content": "Archived.",
+      "image": "",
+      "published": true,
+      "publishedAt": "2026-11-29T09:00:00.000Z",
+      "updatedAt": "2026-11-29T09:00:00.000Z",
+      "seo": {
+        "title": "",
+        "description": "",
+        "keywords": []
+      },
+      "folder": {
+        "_id": "f00000000000000000000001",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/blogs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "authors": ["a00000000000000000000001"],
+      "tags": [],
+      "suggestedBlogs": [],
+      "archived": true
     }
   ]
 }

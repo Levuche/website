@@ -26,10 +26,18 @@ session needs on top of it.
   `blog-authors` (`username`, `role`, `bio`), matched by username.
 - Feed: `src/app/blog/rss.xml/route.ts` (author as `dc:creator`, folder as
   `category`). Sitemap: author pages are listed once they have a post.
+- For AI agents: `/llms.txt` lists every published post by folder (title,
+  address, description) and `/llms-full.txt` gives each one in full
+  (title, address, updated date, description, body). Both are read on each
+  request with the same published and archived filter as the sitemap
+  (`website-pages`, "What AI agents find"). So the description is what an
+  agent sees first: another reason to write it as a complete answer.
 - Checker: `scripts/blog-lint.mjs`, tests `scripts/blog-lint.test.mjs`,
   hook in `.claude/settings.json`.
 - Tests: `e2e/blog.spec.ts` against `e2e/stand-in/blog.json` (placeholders
-  only, read when `E2E_STAND_IN=1` and there is no token).
+  only, read when `E2E_STAND_IN=1` and there is no token). It holds two
+  published posts, a draft and an archived post; the last two must never
+  show on a page, in the feed or in either llms file.
 
 ## How to do a post
 
@@ -51,6 +59,13 @@ session needs on top of it.
 
 ## Traps
 
+- The SEO title must not end in ` | Levuche`: the site's title template adds
+  it, so it showed twice on 10 posts until fixed (Dec 2026).
+- Suggested blogs only read back once their target posts are published.
+  Ids saved on drafts are kept and appear on publish; don't send them again.
+- Cover uploads through the Buildbase MCP (`POST /api/assets/uploads`) failed
+  in Dec 2026. A post left with the placehold.co stand-in shows
+  `/og/blog.png` instead; upload covers in the console.
 - `description` is the In short box, not the search snippet: write a
   complete 40 to 60 word answer. The snippet is `seo.description`, and the
   page falls back to `description` when it is empty, which is too long for

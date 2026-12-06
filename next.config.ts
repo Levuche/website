@@ -123,9 +123,9 @@ const securityHeaders = [
 
 /**
  * Sent with every page so agents find what's there without guessing paths
- * (#173): llms.txt, the sitemap, the API catalog and the app's MCP server
- * card (src/lib/agent-discovery.ts). The Markdown twins (*.md) leave it
- * out: they point at their page instead.
+ * (#173): llms.txt, the sitemap, llms-full.txt, the API catalog and the
+ * app's MCP server card (src/lib/agent-discovery.ts). The Markdown twins
+ * (*.md) leave it out: they point at their page instead.
  */
 const discoveryLink = discoveryLinkHeader({ appUrl, indexable: isIndexable });
 
