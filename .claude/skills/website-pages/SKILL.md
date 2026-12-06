@@ -179,6 +179,9 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- `e2e/stand-in/docs.json` is read by unit tests too (`scripts/docs-check.test.mjs`),
+  not only e2e. When you add a stand-in folder, run `npm run check` on top of
+  current dev: two PRs that were each green can break dev together.
 - Long lists come 20 a page (#203): docs and blog folders, `/blog` and both
   searches read `?page=N` through `src/lib/paging.ts` (pure, unit tested) and
   `paging-route.ts` (`askedPage`, `pageOrNotFound`, `metadataPage`), and draw
@@ -188,6 +191,18 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   search folders and tags show on page 1 only. The stand-in has 22 docs in
   Reference and 22 posts in Archive for `e2e/paging.spec.ts`; keep stand-in
   posts newest first, as the API sorts them.
+- The docs home `/docs` (#205): cards and Start here come from the
+  `docs-home` collection (`title`, `text`, `link`, `place` = `card` or
+  `start-here`, `order`), read through `homeLinks` in `src/lib/docs-home.ts`.
+  The console's Link field takes only full addresses, so `sitePath` keeps the
+  path of an https address on levuche.com, dev.levuche.com or the running
+  site, and drops anything else (app.levuche.com included). With no cards the seed's three
+  (content/buildbase/collections/docs-home.json) show, and with no Start here
+  the first three guides do, so the page is never bare. The "If something
+  goes wrong" index is built from that `##` section in every doc: the bold
+  words opening each list item, each linked to the doc's
+  `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
+  that shape (`- **Problem**: what to do`) and the index picks them up.
 - One search (#207): what a section is found by lives only in
   `src/lib/gallery-search.ts` (name, id, group, summary, good for, tip,
   keywords, goals); `/components` and `/docs/search` both read it. Add a
@@ -424,6 +439,27 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Card test ids start `example-`, never `gallery-` (the gallery e2e counts
   those).
 
+## Docs health check (#213)
+
+- `scripts/docs-check.mjs` reads the help docs from Buildbase (a read-only
+  content key) and checks them against a running site's `/components.json`
+  and pages. Errors: a **bold** name in a section's doc (front matter
+  `components:`) that isn't a section name, a setting label or choice, a
+  look setting or one of `EDITOR_WORDS`; a site link that answers 404; a
+  picture with no alt text; a section no doc's `components:` covers.
+  Warning: `reviewed:` over six months old. `--stand-in e2e/stand-in/docs.json`
+  runs it without Buildbase. Rules are exported and unit-tested
+  (`docs-check.test.mjs`).
+- `.github/workflows/docs-check.yml` runs it daily and by hand against
+  levuche.com with the repository secret `DOCS_CHECK_BUILDBASE_TOKEN`; with
+  no secret it passes with a warning. A new editor button that docs bold
+  goes in `EDITOR_WORDS`.
+- The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
+  fails when this site's `@levuche/ui` tag differs from the app's on `main`
+  (read from GitHub; the app repo is public). Move both to the same tag.
+- Node runs these `.mjs` files with `.ts` imports (`front-matter.ts`) by
+  its type stripping; keep such imports free of `@/` paths and JSX.
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
@@ -621,6 +657,24 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   a heading on one of these pages, change its twin too.** The e2e "what AI
   agents find" (`e2e/site.spec.ts`) compares the h1, and on /agents and
   /pricing every h2, with the twin.
+- **Docs and section twins** (#208): every doc and docs folder
+  (`/docs/<path>`) and every section page (`/components/<id>`) has a twin
+  at `<page>.md`, and answers `Accept: text/markdown` with it. Both are
+  rewritten in `next.config.ts` (`DOC_PAGES`, `SECTION_PAGES`) to route
+  handlers under `src/app/markdown/` (a `.md` folder can't sit beside a
+  `[...path]` or `[id]` page). `/docs/search` and `/docs/feedback` are left
+  out of the Accept rewrite: **a new non-doc page under /docs needs adding
+  to that lookahead.** `next.config.ts` headers match the address asked
+  for, not the rewrite, so the site-wide discovery `Link` skips requests
+  whose Accept names Markdown (`missing`); without that it replaced every
+  twin's `rel="canonical"` Link. The builders are `docMarkdown` (Buildbase body, links
+  made absolute, front matter dropped) and `sectionMarkdown` (gallery
+  guide, `howToAdd` from `section-use.ts`, settings table, the add_section
+  call) in `page-markdown.ts`. Each page links its twin in its head
+  (`types: { 'text/markdown': … }`). `/components.json` gives each section
+  `help` (its twin, how to add it, the editing guide, example pages).
+  `howToAdd` and `SectionUse` say the same thing twice: change both.
+  Tests: `e2e/twins.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that

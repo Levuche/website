@@ -14,6 +14,7 @@ import {
   variations,
 } from './gallery';
 import { GOALS, guideFor } from './gallery-guide';
+import { examplesUsing, howToAdd } from './section-use';
 import { absoluteUrl, appUrl, siteUrl } from './site';
 
 /*
@@ -302,6 +303,17 @@ function catalogSection(entry: (typeof GALLERY)[number], info: BlockInfo) {
     group: GALLERY_GROUPS.find((group) => group.id === entry.group)?.title,
     summary: info.summary,
     page: absoluteUrl(`/components/${entry.id}`),
+    // How to add it and where it's used, as its page says (#208), with its
+    // page as Markdown.
+    help: {
+      markdown: absoluteUrl(`/components/${entry.id}.md`),
+      addIt: howToAdd(entry.id, entry.name),
+      guide: absoluteUrl('/docs/guides/editing'),
+      examples: examplesUsing(entry.id).map((example) => ({
+        name: example.name,
+        url: absoluteUrl(example.href),
+      })),
+    },
     goals: guide.goals,
     goodFor: guide.goodFor,
     tip: guide.tip,

@@ -63,6 +63,8 @@ export async function generateMetadata({
   if (item) {
     return pageMetadata({
       path: `/docs/${path}`,
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
       title: item.seo?.title || item.title,
       description: item.seo?.description || item.description || DESCRIPTION,
       // The thumbnail set on it in Buildbase, else the docs' image.
@@ -73,6 +75,8 @@ export async function generateMetadata({
     const page = metadataPage(await searchParams);
     return pageMetadata({
       path: pageHref(`/docs/${path}`, page),
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
       title: pagedTitle(`${folder.folder.name} · Docs`, page),
       description: DESCRIPTION,
       image: '/og/docs.png',

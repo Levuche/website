@@ -1,0 +1,52 @@
+{
+  "slug": "docs-home",
+  "title": "Docs home: cards and Start here",
+  "fields": [
+    { "slug": "title", "type": "text", "required": true },
+    { "slug": "text", "type": "text", "required": false },
+    { "slug": "link", "type": "text", "required": true },
+    { "slug": "place", "type": "text", "required": true },
+    { "slug": "order", "type": "integer", "required": true }
+  ],
+  "records": [
+    {
+      "title": "Get started",
+      "text": "Make your first page, change it and put it live.",
+      "link": "/docs/guides/sites",
+      "place": "card",
+      "order": 1
+    },
+    {
+      "title": "Guides",
+      "text": "Every screen of the Levuche app, step by step.",
+      "link": "/docs/guides",
+      "place": "card",
+      "order": 2
+    },
+    {
+      "title": "Sections",
+      "text": "Everything a page can hold, with its settings and how it looks.",
+      "link": "/components",
+      "place": "card",
+      "order": 3
+    },
+    {
+      "title": "Make your first page",
+      "link": "/docs/guides/sites",
+      "place": "start-here",
+      "order": 1
+    },
+    {
+      "title": "Edit your page",
+      "link": "/docs/guides/editing",
+      "place": "start-here",
+      "order": 2
+    },
+    {
+      "title": "Publish your page",
+      "link": "/docs/guides/publishing",
+      "place": "start-here",
+      "order": 3
+    }
+  ]
+}
