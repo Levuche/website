@@ -173,7 +173,10 @@ describe('the stand-in docs', () => {
     const json = JSON.parse(readFileSync('e2e/stand-in/docs.json', 'utf8'));
     const docs = docsFromStandIn(json);
     assert.ok(docs.length > 0);
-    assert.ok(docs.every((d) => d.path.startsWith('guides/')));
+    // Every doc keeps its folder path (the stand-in has Guides and, since
+    // #203, Reference).
+    assert.ok(docs.every((d) => /^(guides|reference)\//.test(d.path)));
+    assert.ok(docs.some((d) => d.path.startsWith('guides/')));
     assert.ok(!docs.some((d) => d.title === 'Draft doc'));
   });
 });

@@ -179,6 +179,9 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- `e2e/stand-in/docs.json` is read by unit tests too (`scripts/docs-check.test.mjs`),
+  not only e2e. When you add a stand-in folder, run `npm run check` on top of
+  current dev: two PRs that were each green can break dev together.
 - Long lists come 20 a page (#203): docs and blog folders, `/blog` and both
   searches read `?page=N` through `src/lib/paging.ts` (pure, unit tested) and
   `paging-route.ts` (`askedPage`, `pageOrNotFound`, `metadataPage`), and draw
