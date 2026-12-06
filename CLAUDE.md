@@ -14,7 +14,7 @@ account ids, emails or anyone's personal data.
    `gh api repos/Levuche/design/contents/.claude/skills/<name>/SKILL.md -H "Accept: application/vnd.github.raw"`.
    This repo's own skills are in `.claude/skills/`; if your Skill tool
    doesn't list them, read the files.
-2. Read README "Start here", then `docs/` (BUILDBASE, BRANCHES, DEPLOY, TESTING).
+2. Read README "Start here", then `docs/` (BUILDBASE, BRANCHES, DEPLOY, TESTING, DOCS, BLOG).
 3. Load the skills for the job (each one's description says when).
 
 ## The rule
@@ -32,6 +32,7 @@ from this one (see `levuche-skills`).
 | --------------- | ----------------------------------------------------------------------------- |
 | `website-pages` | Routes, Buildbase content slugs, contact form, components, SEO and Lighthouse |
 | `website-blog`  | Blog posts: planning, writing, the draft checker and hook, publishing         |
+| `website-docs`  | Help docs: one home per fact, voice, front matter, screenshots, the review    |
 
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
