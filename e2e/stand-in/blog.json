@@ -73,7 +73,7 @@
       "title": "Second placeholder post",
       "slug": "second-placeholder",
       "description": "Another placeholder post for the tests.",
-      "content": "Second placeholder post for the end-to-end tests, in the same folder, so the first one has a post to read next.\n\n## Only section\n\nPlaceholder text.\n",
+      "content": "Second placeholder post for the end-to-end tests, in the same folder, so the first one has a post to read next.\n\n## Only section\n\nPlaceholder text.\n\n| Tool | Who owned it | What happened | Where people went | How we know |\n| --- | --- | --- | --- | --- |\n| Koji | Placeholder owner, which announced buying it | Placeholder text that runs long enough to wrap onto more than one line in a cell. | Placeholder place | Placeholder source |\n",
       "image": "https://example.com/cover.png",
       "published": true,
       "publishedAt": "2026-11-30T09:00:00.000Z",
