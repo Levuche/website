@@ -413,6 +413,27 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Card test ids start `example-`, never `gallery-` (the gallery e2e counts
   those).
 
+## Docs health check (#213)
+
+- `scripts/docs-check.mjs` reads the help docs from Buildbase (a read-only
+  content key) and checks them against a running site's `/components.json`
+  and pages. Errors: a **bold** name in a section's doc (front matter
+  `components:`) that isn't a section name, a setting label or choice, a
+  look setting or one of `EDITOR_WORDS`; a site link that answers 404; a
+  picture with no alt text; a section no doc's `components:` covers.
+  Warning: `reviewed:` over six months old. `--stand-in e2e/stand-in/docs.json`
+  runs it without Buildbase. Rules are exported and unit-tested
+  (`docs-check.test.mjs`).
+- `.github/workflows/docs-check.yml` runs it daily and by hand against
+  levuche.com with the repository secret `DOCS_CHECK_BUILDBASE_TOKEN`; with
+  no secret it passes with a warning. A new editor button that docs bold
+  goes in `EDITOR_WORDS`.
+- The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
+  fails when this site's `@levuche/ui` tag differs from the app's on `main`
+  (read from GitHub; the app repo is public). Move both to the same tag.
+- Node runs these `.mjs` files with `.ts` imports (`front-matter.ts`) by
+  its type stripping; keep such imports free of `@/` paths and JSX.
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit

@@ -1,0 +1,56 @@
+name: Docs check
+
+# The docs health check (#213, scripts/docs-check.mjs): reads the help docs
+# from Buildbase and checks them against levuche.com. Bold names in a
+# section's doc the editor doesn't show, links that answer 404, pictures
+# with no alt text and sections no doc covers fail it; reviews over six
+# months old are warnings. Daily, and by hand from the Actions tab.
+#
+# Needs the repository secret DOCS_CHECK_BUILDBASE_TOKEN: a production
+# content key that can only read (<orgId>:<secret>). Until it is set, the
+# job says so and passes.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      site:
+        description: The site to check links and sections against
+        required: false
+        default: https://levuche.com
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Docs check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the docs
+        env:
+          BUILDBASE_API_TOKEN: ${{ secrets.DOCS_CHECK_BUILDBASE_TOKEN }}
+          SITE: ${{ inputs.site || 'https://levuche.com' }}
+        run: |
+          if [ -z "$BUILDBASE_API_TOKEN" ]; then
+            echo "::warning::DOCS_CHECK_BUILDBASE_TOKEN isn't set, so the docs weren't checked (docs/DEPLOY.md)."
+            exit 0
+          fi
+          node scripts/docs-check.mjs --site "$SITE"
