@@ -731,6 +731,17 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
 
+- Never use Next's fetch cache (`next: { revalidate }`, `cache:
+'force-cache'`) on the website: on Workers it writes to the read-only
+  static-assets cache above, and each write logged "StaticAssetsIncrementalCache:
+  Failed to set to read-only cache ... type=fetch" (about 800 a day from the
+  billing reads, 7 Dec 2026). Use `cache: 'no-store'` and, if the answer is
+  worth keeping, an in-memory map of finished answers (`src/lib/billing.ts`).
+  Never keep a pending promise between requests: on Workers another request
+  can't await it ("This promise was created by a request that has since
+  ended"). That's also why `src/lib/content.ts` builds its Buildbase client
+  once per request around one shared `memoryCache()`.
+
 - The pages that render per request (home, pricing, blog, docs) have an edge
   copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
   keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5

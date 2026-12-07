@@ -1,21 +1,29 @@
 name: CI
 
 # Lint, Prettier, the type check, the OpenNext build and a Wrangler dry run
-# on every push and pull request. No secrets and no Buildbase values: every
-# Buildbase feature switches itself off, so this builds what any fork can.
+# on every pull request and every push to dev and main. No secrets and no
+# Buildbase values: every Buildbase feature switches itself off, so this
+# builds what any fork can.
 
 on:
   workflow_dispatch:
+  # Work branches are checked once, by their pull request. A push runs only
+  # on dev and main, after a merge.
   push:
-    branches: ['**']
+    branches: [dev, main]
   pull_request:
     branches: [dev, main]
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. On dev and main each
+# commit gets its own group, so every merged commit is tested to the end and
+# the deploy can wait for its result.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: >-
+    ci-${{ (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -73,7 +81,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -116,7 +124,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -159,7 +167,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
