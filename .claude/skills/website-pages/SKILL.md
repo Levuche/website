@@ -54,7 +54,12 @@ the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
 The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
-The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
+Extras for a page already bought (an add-on that doesn't grant `site`,
+such as the yearly own domain, a `one_time` add-on of 365 days, app#590)
+are `Offer.extra`: priced "a year", no Buy button (they're bought in the
+app, on the page they're for, which checks the page is bought) but "Open
+the app", left out of home's pricing card and of "Pay once". The pricing
+add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
 A page that already has every feature the add-on grants (`Offer.grants`,

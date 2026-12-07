@@ -76,7 +76,8 @@ export default async function HomePage() {
   );
   // The home card shows the first add-on on sale (Buildbase Billing).
   const offer =
-    addOns.map(addOnOffer).find((o): o is Offer => o !== null) ?? null;
+    addOns.map(addOnOffer).find((o): o is Offer => o !== null && !o.extra) ??
+    null;
 
   return (
     // Get started shows once at a time: the hero's (so not the header's
