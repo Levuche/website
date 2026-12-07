@@ -49,6 +49,16 @@ const tagConnectHosts = [
 ];
 
 /**
+ * Cloudflare Web Analytics, which Cloudflare adds to the levuche.com zone's
+ * pages itself (the site has no code for it): the beacon script, and the host
+ * it sends page views to. The app allows the same two hosts.
+ */
+const cloudflareAnalytics = {
+  script: 'https://static.cloudflareinsights.com',
+  connect: 'https://cloudflareinsights.com',
+};
+
+/**
  * New Relic Browser (src/lib/new-relic.ts): where its agent loads from and
  * the hosts it reports errors and timings to, in either account region.
  */
@@ -76,11 +86,11 @@ const crisp = {
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
+  `script-src 'self' 'unsafe-inline' ${cloudflareAnalytics.script} ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
   `style-src 'self' 'unsafe-inline' ${crisp.script}`,
   "img-src 'self' data: blob: https:",
   `font-src 'self' data: ${crisp.script}`,
-  `connect-src 'self' ${buildbaseApi} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
+  `connect-src 'self' ${buildbaseApi} ${cloudflareAnalytics.connect} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
