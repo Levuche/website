@@ -7,6 +7,8 @@ import {
   freshness,
   fromStored,
   isCachedPath,
+  isFailure,
+  KEEP_SECONDS,
   isStorable,
   STALE_SECONDS,
   toStored,
@@ -107,15 +109,24 @@ test('isStorable keeps only whole HTML pages that set no cookie', () => {
   );
 });
 
-test('freshness: fresh, then stale, then expired', () => {
+test('freshness: fresh, then stale, then expired, then gone', () => {
   const now = 1_000_000_000;
   assert.equal(freshness(now, now), 'fresh');
   assert.equal(freshness(now - FRESH_SECONDS * 1000, now), 'fresh');
   assert.equal(freshness(now - (FRESH_SECONDS + 1) * 1000, now), 'stale');
   assert.equal(freshness(now - STALE_SECONDS * 1000, now), 'stale');
   assert.equal(freshness(now - (STALE_SECONDS + 1) * 1000, now), 'expired');
-  assert.equal(freshness(Number.NaN, now), 'expired');
-  assert.equal(freshness(now + 5000, now), 'expired');
+  assert.equal(freshness(now - KEEP_SECONDS * 1000, now), 'expired');
+  assert.equal(freshness(now - (KEEP_SECONDS + 1) * 1000, now), 'gone');
+  assert.equal(freshness(Number.NaN, now), 'gone');
+  assert.equal(freshness(now + 5000, now), 'gone');
+});
+
+test('isFailure is a server error, not a missing page', () => {
+  assert.equal(isFailure(new Response('x', { status: 500 })), true);
+  assert.equal(isFailure(new Response('x', { status: 503 })), true);
+  assert.equal(isFailure(new Response('x', { status: 404 })), false);
+  assert.equal(isFailure(new Response('x', { status: 200 })), false);
 });
 
 test('the copy gives the visitor the page headers back', async () => {
@@ -130,7 +141,7 @@ test('the copy gives the visitor the page headers back', async () => {
   const stored = toStored(page, 42);
   assert.equal(
     stored.headers.get('cache-control'),
-    `public, max-age=${STALE_SECONDS}`
+    `public, max-age=${KEEP_SECONDS}`
   );
   assert.equal(stored.headers.get('vary'), null);
   assert.equal(stored.headers.get('x-page-cache-stored-at'), '42');

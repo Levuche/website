@@ -435,13 +435,15 @@ setup, binding or bucket, and costs nothing.
   background, so a content edit or price change shows within about 5
   minutes of the next visit.
 - **Older:** rendered again before answering.
+- **Render fails:** when that render errors (a 5xx, such as Buildbase being
+  down), a copy up to a day old answers instead, marked `FALLBACK`.
 - **Never cached:** a visitor with a session cookie, Markdown asks
   (`Accept: text/markdown`, `/docs/x.md`), Next's client navigations (RSC),
   search pages, anything but GET, and any page that sets a cookie or isn't
   a 200.
 
-Every answer on those pages carries `X-Page-Cache`: `HIT`, `STALE`, `MISS`
-or `BYPASS`. To check it, signed out:
+Every answer on those pages carries `X-Page-Cache`: `HIT`, `STALE`, `MISS`,
+`FALLBACK` or `BYPASS`. To check it, signed out:
 
 ```sh
 curl -sI https://dev.levuche.com/pricing | grep -i x-page-cache
