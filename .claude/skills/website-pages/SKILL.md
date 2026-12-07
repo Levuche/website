@@ -728,8 +728,9 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   session cookie, Markdown asks, RSC requests, search and non-GET skip it,
   and a page that sets a cookie isn't kept. A new dynamic page that should
   share the copy goes in `isCachedPath`; one that differs per visitor (beyond
-  the session cookie) must stay out of it. `X-Page-Cache` shows HIT, STALE,
-  MISS or BYPASS (docs/DEPLOY.md, "Page cache").
+  the session cookie) must stay out of it. A copy is kept a day so that a
+  failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
+  shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.

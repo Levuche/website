@@ -10,6 +10,8 @@
  *   background (stale while revalidate), so content edits and price changes
  *   show within about 5 minutes of the next visit.
  * - Older than an hour: rendered again before answering.
+ * - If that render fails (an error page or a thrown error, such as Buildbase
+ *   being down), a copy up to a day old is served instead of the error.
  *
  * A visitor with a session cookie always gets the page rendered for them,
  * since the header shows signed-in places for them. So do Markdown asks,
@@ -18,8 +20,10 @@
 
 /** Served from the copy without a new render. */
 export const FRESH_SECONDS = 5 * 60;
-/** Served from the copy while a new one renders; older ones aren't used. */
+/** Served from the copy while a new one renders. */
 export const STALE_SECONDS = 60 * 60;
+/** Kept this long, to stand in for a page whose render fails. */
+export const KEEP_SECONDS = 24 * 60 * 60;
 
 /** Headers on the stored copy that carry what the edge cache needs. */
 export const STORED_AT = 'x-page-cache-stored-at';
@@ -27,7 +31,7 @@ const ORIGINAL_CACHE_CONTROL = 'x-page-cache-cache-control';
 const ORIGINAL_VARY = 'x-page-cache-vary';
 
 /** What worker.ts reports in `X-Page-Cache`, for measuring. */
-export type PageCacheState = 'HIT' | 'STALE' | 'MISS' | 'BYPASS';
+export type PageCacheState = 'HIT' | 'STALE' | 'MISS' | 'BYPASS' | 'FALLBACK';
 
 /** Home, pricing, and the blog and docs pages, but not their search. */
 export function isCachedPath(pathname: string): boolean {
@@ -81,16 +85,23 @@ export function isStorable(response: Response): boolean {
 export function freshness(
   storedAt: number,
   now: number
-): 'fresh' | 'stale' | 'expired' {
+): 'fresh' | 'stale' | 'expired' | 'gone' {
   const age = (now - storedAt) / 1000;
-  if (!Number.isFinite(age) || age < 0) return 'expired';
+  if (!Number.isFinite(age) || age < 0) return 'gone';
   if (age <= FRESH_SECONDS) return 'fresh';
   if (age <= STALE_SECONDS) return 'stale';
-  return 'expired';
+  // Rendered again before answering, but kept in case that render fails.
+  if (age <= KEEP_SECONDS) return 'expired';
+  return 'gone';
+}
+
+/** A render that failed, so a kept copy should answer instead. */
+export function isFailure(response: Response): boolean {
+  return response.status >= 500;
 }
 
 /**
- * The copy to put in the cache: kept for an hour, with the page's own
+ * The copy to put in the cache: kept for a day, with the page's own
  * Cache-Control and Vary set aside so the visitor gets them back.
  */
 export function toStored(response: Response, now: number): Response {
@@ -100,7 +111,7 @@ export function toStored(response: Response, now: number): Response {
   if (cacheControl) headers.set(ORIGINAL_CACHE_CONTROL, cacheControl);
   if (vary) headers.set(ORIGINAL_VARY, vary);
   headers.delete('vary');
-  headers.set('cache-control', `public, max-age=${STALE_SECONDS}`);
+  headers.set('cache-control', `public, max-age=${KEEP_SECONDS}`);
   headers.set(STORED_AT, String(now));
   return new Response(response.body, { status: 200, headers });
 }

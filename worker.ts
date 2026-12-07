@@ -8,6 +8,7 @@ import {
   freshness,
   fromStored,
   isCachedPath,
+  isFailure,
   isStorable,
   STORED_AT,
   toStored,
@@ -61,17 +62,30 @@ export default {
         : response;
     }
     const cache = edgeCache();
-    const stored = await cache.match(cacheKey(request)).catch(() => undefined);
-    const age = stored
-      ? freshness(Number(stored.headers.get(STORED_AT)), Date.now())
-      : 'expired';
+    const found = await cache.match(cacheKey(request)).catch(() => undefined);
+    const age = found
+      ? freshness(Number(found.headers.get(STORED_AT)), Date.now())
+      : 'gone';
+    const stored = age === 'gone' ? undefined : found;
     if (stored && age === 'fresh') return fromStored(stored, 'HIT');
     if (stored && age === 'stale') {
       // Answer now from the copy, and render a new one for the next visitor.
       ctx.waitUntil(refresh(request.clone(), env, ctx).catch(() => undefined));
       return fromStored(stored, 'STALE');
     }
-    const response = await handler.fetch(request, env, ctx);
+    // A failed render answers with the kept copy, if there is one, rather
+    // than an error page.
+    let response: Response;
+    try {
+      response = await handler.fetch(request, env, ctx);
+    } catch (error) {
+      if (stored) return fromStored(stored, 'FALLBACK');
+      throw error;
+    }
+    if (stored && isFailure(response)) {
+      await response.body?.cancel();
+      return fromStored(stored, 'FALLBACK');
+    }
     return withState(store(request, response, ctx), 'MISS');
   },
 };
