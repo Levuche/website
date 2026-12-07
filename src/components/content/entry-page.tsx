@@ -2,6 +2,7 @@ import type { BlogPost, DocPage } from '@buildbase/sdk/server';
 import Link from 'next/link';
 import { ArticleHtml } from '@/components/article-html';
 import { JsonLd } from '@/components/json-ld';
+import { DocFeedback } from '@/components/content/doc-feedback';
 import { formatDate } from '@/components/content/entry-list';
 import { SearchBox } from '@/components/content/search-box';
 import {
@@ -16,6 +17,8 @@ import {
 } from '@/components/content/post-parts';
 import { TagList } from '@/components/content/tag-list';
 import type { AuthorLink, EntryLink, TagLink } from '@/lib/content';
+import { withoutFrontMatter } from '@/lib/front-matter';
+import { cn } from '@/lib/utils';
 import { renderMarkdown } from '@/lib/markdown';
 import { coverImage } from '@/lib/metadata';
 import { questionsOf } from '@/lib/post';
@@ -32,6 +35,57 @@ export interface PostExtras {
 export interface Crumb {
   label: string;
   href: string;
+}
+
+/** A doc's neighbours in its folder, in the folder's order. */
+export interface PageTurn {
+  previous: EntryLink | null;
+  next: EntryLink | null;
+}
+
+/** The pages before and after `id` in `entries` (already in order). */
+export function pageTurn(entries: EntryLink[], id: string): PageTurn {
+  const at = entries.findIndex((entry) => entry.id === id);
+  if (at < 0) return { previous: null, next: null };
+  return {
+    previous: entries[at - 1] ?? null,
+    next: entries[at + 1] ?? null,
+  };
+}
+
+/** Previous and next links at the foot of a doc, within its folder. */
+function PageTurnLinks({ turn }: { turn: PageTurn }) {
+  if (!turn.previous && !turn.next) return null;
+  const card =
+    'border-lv-border rounded-card hover:border-lv-text-3 flex flex-col gap-1 border px-5 py-4 no-underline';
+  return (
+    <nav
+      aria-label="Previous and next"
+      data-page-turn
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+    >
+      {turn.previous ? (
+        <Link href={`/docs/${turn.previous.path}`} rel="prev" className={card}>
+          <span className="text-lv-text-3 text-small">Previous</span>
+          <span className="text-lv-link font-semibold">
+            {turn.previous.title}
+          </span>
+        </Link>
+      ) : (
+        <span aria-hidden="true" className="max-sm:hidden" />
+      )}
+      {turn.next ? (
+        <Link
+          href={`/docs/${turn.next.path}`}
+          rel="next"
+          className={cn(card, 'sm:text-right')}
+        >
+          <span className="text-lv-text-3 text-small">Next</span>
+          <span className="text-lv-link font-semibold">{turn.next.title}</span>
+        </Link>
+      ) : null}
+    </nav>
+  );
 }
 
 /** Links back up the folder tree: the index, then each folder above a page. */
@@ -57,8 +111,10 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
 }
 
 /**
- * One blog post or doc page: title, cover and the Markdown body. A blog post
- * also gets its byline, the short answer (its description), contents, its
+ * One blog post or doc page: title, cover, On this page (3 or more `##`
+ * headings) and the Markdown body, with FAQPage JSON-LD from a Questions
+ * section. A doc also gets previous and next links in its folder. A blog
+ * post also gets its byline, the short answer (its description), contents, its
  * authors' cards, posts to read next and the way to start a page, with
  * BlogPosting, BreadcrumbList and (from its FAQ section) FAQPage JSON-LD.
  */
@@ -69,6 +125,7 @@ export function EntryPage({
   crumbs,
   tags = [],
   post,
+  turn,
 }: {
   item: BlogPost | DocPage;
   path: string;
@@ -79,15 +136,20 @@ export function EntryPage({
   tags?: TagLink[];
   /** A blog post's authors and related posts. */
   post?: PostExtras;
+  /** A doc's previous and next pages in its folder. */
+  turn?: PageTurn;
 }) {
-  const body = renderMarkdown(item.content);
+  // Front matter (a doc's `order:` and the like) is never drawn.
+  const markdown = withoutFrontMatter(item.content);
+  const body = renderMarkdown(markdown);
   const isPost = base === '/blog';
   const date = isPost && !post ? formatDate(item.publishedAt) : null;
   const image = coverImage(item.image);
   const url = absoluteUrl(`${base}/${path}`);
   const updatedAt = typeof item.updatedAt === 'string' ? item.updatedAt : null;
   const authors = post?.authors ?? [];
-  const questions = isPost ? questionsOf(item.content) : [];
+  // Posts and docs alike: a Questions section becomes FAQPage data.
+  const questions = questionsOf(markdown);
   const keywords = [
     ...(item.seo?.keywords ?? []),
     ...tags.map((tag) => tag.title),
@@ -187,7 +249,7 @@ export function EntryPage({
           loading="lazy"
         />
       ) : null}
-      {post ? <Contents headings={body.headings} /> : null}
+      <Contents headings={body.headings} />
       <ArticleHtml html={body.html} />
       <TagList tags={tags} base={base} />
       {authors.map((author) => (
@@ -195,6 +257,9 @@ export function EntryPage({
       ))}
       {post ? <PostCta /> : null}
       {post ? <RelatedPosts items={post.related} /> : null}
+      {turn ? <PageTurnLinks turn={turn} /> : null}
+      {/* "Was this helpful?" on every doc (#214). */}
+      {base === '/docs' ? <DocFeedback page={`/docs/${path}`} /> : null}
       {/* The docs have a search box beside every page; the blog has it here. */}
       {base === '/blog' ? (
         <SearchBox base="/blog" className="border-lv-border border-t pt-6" />

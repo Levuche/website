@@ -1,0 +1,593 @@
+{
+  "folders": [
+    {
+      "_id": "f00000000000000000000101",
+      "name": "Guides",
+      "slug": "guides",
+      "path": "",
+      "url": "/docs/guides",
+      "parentFolder": null,
+      "subFolders": []
+    },
+    {
+      "_id": "f00000000000000000000102",
+      "name": "Reference",
+      "slug": "reference",
+      "path": "",
+      "url": "/docs/reference",
+      "parentFolder": null,
+      "subFolders": []
+    }
+  ],
+  "authors": [],
+  "tags": [],
+  "posts": [
+    {
+      "_id": "d00000000000000000000101",
+      "title": "Publish your page",
+      "slug": "publish-your-page",
+      "description": "Placeholder doc 1 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 3\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.\n\n## If something goes wrong\n\n- **\"Placeholder error\"**: placeholder fix for the docs home's index.\n- **A second placeholder problem**: another placeholder fix.\n",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000102",
+      "title": "About these docs",
+      "slug": "about-these-docs",
+      "description": "Placeholder doc 2 for the end-to-end tests. Not real content.",
+      "content": "Placeholder doc with no order line, so it comes last.",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000103",
+      "title": "Make your first page",
+      "slug": "make-your-first-page",
+      "description": "Placeholder doc 3 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 1\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.\n\n## First step\n\nPlaceholder text for the first step.\n\n## Second step\n\nPlaceholder text for the second step.\n\n## Third step\n\nPlaceholder text for the third step.\n\n## Questions\n\n### Is this a placeholder question?\n\nYes. It stands in for a question people search for.\n",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000104",
+      "title": "Edit your page",
+      "slug": "edit-your-page",
+      "description": "Placeholder doc 4 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 2\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nPlaceholder doc for the end-to-end tests. Not real content.",
+      "published": true,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000105",
+      "title": "Draft doc",
+      "slug": "draft-doc",
+      "description": "Placeholder doc 5 for the end-to-end tests. Not real content.",
+      "content": "---\norder: 4\nkind: how-to\nreviewed: 2026-12-06\nowner: docs\nappVersion: 0000000\n---\n\nA draft, never shown.",
+      "published": false,
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000101",
+        "name": "Guides",
+        "slug": "guides",
+        "path": "",
+        "url": "/docs/guides",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000201",
+      "title": "Reference page 01",
+      "slug": "reference-page-01",
+      "description": "Placeholder doc 1 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 1\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-01T09:00:00.000Z",
+      "updatedAt": "2026-01-01T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000202",
+      "title": "Reference page 02",
+      "slug": "reference-page-02",
+      "description": "Placeholder doc 2 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 2\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-02T09:00:00.000Z",
+      "updatedAt": "2026-01-02T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000203",
+      "title": "Reference page 03",
+      "slug": "reference-page-03",
+      "description": "Placeholder doc 3 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 3\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-03T09:00:00.000Z",
+      "updatedAt": "2026-01-03T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000204",
+      "title": "Reference page 04",
+      "slug": "reference-page-04",
+      "description": "Placeholder doc 4 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 4\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-04T09:00:00.000Z",
+      "updatedAt": "2026-01-04T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000205",
+      "title": "Reference page 05",
+      "slug": "reference-page-05",
+      "description": "Placeholder doc 5 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 5\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-05T09:00:00.000Z",
+      "updatedAt": "2026-01-05T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000206",
+      "title": "Reference page 06",
+      "slug": "reference-page-06",
+      "description": "Placeholder doc 6 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 6\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-06T09:00:00.000Z",
+      "updatedAt": "2026-01-06T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000207",
+      "title": "Reference page 07",
+      "slug": "reference-page-07",
+      "description": "Placeholder doc 7 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 7\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-07T09:00:00.000Z",
+      "updatedAt": "2026-01-07T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000208",
+      "title": "Reference page 08",
+      "slug": "reference-page-08",
+      "description": "Placeholder doc 8 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 8\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-08T09:00:00.000Z",
+      "updatedAt": "2026-01-08T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000209",
+      "title": "Reference page 09",
+      "slug": "reference-page-09",
+      "description": "Placeholder doc 9 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 9\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-09T09:00:00.000Z",
+      "updatedAt": "2026-01-09T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000210",
+      "title": "Reference page 10",
+      "slug": "reference-page-10",
+      "description": "Placeholder doc 10 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 10\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-10T09:00:00.000Z",
+      "updatedAt": "2026-01-10T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000211",
+      "title": "Reference page 11",
+      "slug": "reference-page-11",
+      "description": "Placeholder doc 11 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 11\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-11T09:00:00.000Z",
+      "updatedAt": "2026-01-11T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000212",
+      "title": "Reference page 12",
+      "slug": "reference-page-12",
+      "description": "Placeholder doc 12 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 12\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-12T09:00:00.000Z",
+      "updatedAt": "2026-01-12T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000213",
+      "title": "Reference page 13",
+      "slug": "reference-page-13",
+      "description": "Placeholder doc 13 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 13\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-13T09:00:00.000Z",
+      "updatedAt": "2026-01-13T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000214",
+      "title": "Reference page 14",
+      "slug": "reference-page-14",
+      "description": "Placeholder doc 14 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 14\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-14T09:00:00.000Z",
+      "updatedAt": "2026-01-14T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000215",
+      "title": "Reference page 15",
+      "slug": "reference-page-15",
+      "description": "Placeholder doc 15 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 15\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-15T09:00:00.000Z",
+      "updatedAt": "2026-01-15T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000216",
+      "title": "Reference page 16",
+      "slug": "reference-page-16",
+      "description": "Placeholder doc 16 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 16\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-16T09:00:00.000Z",
+      "updatedAt": "2026-01-16T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000217",
+      "title": "Reference page 17",
+      "slug": "reference-page-17",
+      "description": "Placeholder doc 17 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 17\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-17T09:00:00.000Z",
+      "updatedAt": "2026-01-17T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000218",
+      "title": "Reference page 18",
+      "slug": "reference-page-18",
+      "description": "Placeholder doc 18 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 18\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-18T09:00:00.000Z",
+      "updatedAt": "2026-01-18T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000219",
+      "title": "Reference page 19",
+      "slug": "reference-page-19",
+      "description": "Placeholder doc 19 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 19\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-19T09:00:00.000Z",
+      "updatedAt": "2026-01-19T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000220",
+      "title": "Reference page 20",
+      "slug": "reference-page-20",
+      "description": "Placeholder doc 20 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 20\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-20T09:00:00.000Z",
+      "updatedAt": "2026-01-20T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000221",
+      "title": "Reference page 21",
+      "slug": "reference-page-21",
+      "description": "Placeholder doc 21 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 21\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-21T09:00:00.000Z",
+      "updatedAt": "2026-01-21T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000222",
+      "title": "Reference page 22",
+      "slug": "reference-page-22",
+      "description": "Placeholder doc 22 of 22 for the paging tests. Not real content.",
+      "content": "---\norder: 22\n---\n\nPlaceholder for the paging tests (#203). Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-22T09:00:00.000Z",
+      "updatedAt": "2026-01-22T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000102",
+        "name": "Reference",
+        "slug": "reference",
+        "path": "",
+        "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    }
+  ]
+}

@@ -3,7 +3,8 @@
 How a post on levuche.com/blog is planned, written, checked and published.
 The page itself is code in this repo; every post is content in Buildbase
 (Content, Blogs), so publishing a post never needs a deploy. Read this with
-`docs/BUILDBASE.md` (Content model) and the `website-blog` skill.
+`docs/BUILDBASE.md` (Content model) and the `website-blog` skill. Posts in
+Guides are help, so they also follow [DOCS.md](DOCS.md).
 
 Who does what: anyone (or Claude) can plan, draft and check a post and put
 it in Buildbase **dev** as a draft. Only the owner publishes to production,

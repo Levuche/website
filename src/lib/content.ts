@@ -10,7 +10,14 @@ import {
   type Testimonial,
 } from '@buildbase/sdk/server';
 import { buildbase } from '@/lib/buildbase-config';
+import {
+  byOrder,
+  docMeta,
+  readFrontMatter,
+  withoutFrontMatter,
+} from '@/lib/front-matter';
 import { coverImage } from '@/lib/metadata';
+import { PAGE_SIZE, readAllPages } from '@/lib/read-all';
 import { seedCollection, seedFaqs, seedRichContent } from '@/lib/seed';
 import { readStandIn, standInOn } from '@/lib/stand-in';
 
@@ -51,6 +58,8 @@ export const CONTENT = {
     homeFeatures: 'home-features',
     /** One record per blog author: username, role, bio. */
     blogAuthors: 'blog-authors',
+    /** The docs home's cards and Start here list (#205). */
+    docsHome: 'docs-home',
   },
   /** Docs folder holding the legal and trust pages, one doc per page. */
   legalFolder: 'legal',
@@ -157,6 +166,11 @@ export interface EntryLink {
   minutes: number;
   /** Its own cover (an https URL), or null for none or the stand-in. */
   image: string | null;
+  /**
+   * A doc's place in its folder, from its front matter's `order:` line
+   * (docs/DOCS.md); null for posts and docs without one.
+   */
+  order: number | null;
 }
 
 export interface FolderNode {
@@ -226,12 +240,16 @@ function isLive(item: Entry): boolean {
 
 async function listEntries(kind: ContentKind): Promise<Entry[]> {
   if (!client) return (await standInBlog(kind))?.posts ?? [];
-  const page = await read(kind, (c) =>
-    kind === 'blogs'
-      ? c.blogs.list({ limit: 100, sort: { publishedAt: -1 } })
-      : c.docs.list({ limit: 100, sort: { title: 1 } })
+  // Every page, not just the first (website#202). Drafts are left out by
+  // the SDK, and isLive is the second check.
+  const entries = await readAllPages((page) =>
+    read(kind, (c) =>
+      kind === 'blogs'
+        ? c.blogs.list({ page, limit: PAGE_SIZE, sort: { publishedAt: -1 } })
+        : c.docs.list({ page, limit: PAGE_SIZE, sort: { title: 1 } })
+    )
   );
-  return (page?.docs ?? []) as Entry[];
+  return (entries ?? []) as Entry[];
 }
 
 async function folderTree(kind: ContentKind): Promise<ContentFolderTreeNode[]> {
@@ -339,6 +357,7 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
       byId.set(id, folder);
       roots.push(folder);
     }
+    const { fields, body } = readFrontMatter(item.content);
     const link: EntryLink = {
       id: item._id,
       title: item.title,
@@ -351,8 +370,9 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
       folder: folder
         ? { id: folder.id, name: folder.name, path: folder.path }
         : null,
-      minutes: readingMinutes(plainText(item.content)),
+      minutes: readingMinutes(plainText(body)),
       image: coverImage('image' in item ? item.image : undefined),
+      order: kind === 'docs' ? docMeta(fields).order : null,
     };
     (folder ? folder.entries : tree.entries).push(link);
     tree.all.push(link);
@@ -366,6 +386,18 @@ export async function getContentTree(kind: ContentKind): Promise<ContentTree> {
         (folder) => folder.entries.length > 0 || folder.folders.length > 0
       );
   tree.folders = prune(roots);
+  if (kind === 'docs') {
+    // Docs read in their folder's order (`order:`, then title), so Get
+    // started can go 1, 2, 3; the blog keeps newest first.
+    const sort = (list: FolderNode[]) => {
+      for (const folder of list) {
+        folder.entries.sort(byOrder);
+        sort(folder.folders);
+      }
+    };
+    sort(tree.folders);
+    tree.entries.sort(byOrder);
+  }
   return tree;
 }
 
@@ -491,10 +523,12 @@ export interface TagLink {
  * Archived and private tags are left out.
  */
 export async function getTags(kind: ContentKind): Promise<TagLink[]> {
-  const page = client
-    ? await read(`${kind} tags`, (c) => c[kind].tags({ limit: 100 }))
-    : { docs: (await standInBlog(kind))?.tags ?? [] };
-  return (page?.docs ?? [])
+  const tags = client
+    ? await readAllPages((page) =>
+        read(`${kind} tags`, (c) => c[kind].tags({ page, limit: PAGE_SIZE }))
+      )
+    : ((await standInBlog(kind))?.tags ?? []);
+  return (tags ?? [])
     .filter((tag) => tag.public !== false && tag.archived !== true)
     .map((tag) => ({ id: tag._id, title: tag.title, slug: tag.slug }))
     .filter((tag) => tag.id && tag.slug && tag.title);
@@ -522,8 +556,8 @@ export async function getEntryTexts(
 }
 
 /**
- * The Markdown of every published post, by id, as its page renders it, for
- * /llms-full.txt. One list read, cached like the others; drafts and archived
+ * The Markdown of every published post, by id, as its page renders it
+ * (front matter taken off), for /llms-full.txt. One list read, cached like the others; drafts and archived
  * posts are left out.
  */
 export async function getEntryBodies(
@@ -531,14 +565,16 @@ export async function getEntryBodies(
 ): Promise<Map<string, string>> {
   const items = await listEntries(kind);
   return new Map(
-    items.filter(isLive).map((item) => [item._id, item.content ?? ''])
+    items
+      .filter(isLive)
+      .map((item) => [item._id, withoutFrontMatter(item.content)])
   );
 }
 
 /** Markdown as plain words: no links' addresses, markup or HTML. */
 export function plainText(markdown: string | undefined): string {
   return (
-    (markdown ?? '')
+    withoutFrontMatter(markdown)
       .replace(/```[^\n]*/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -606,10 +642,14 @@ function authorLinkOf(
  * the `blog-authors` collection when it has a record for their username.
  */
 export async function getAuthors(): Promise<AuthorLink[]> {
-  const [page, records] = await Promise.all([
+  const [authors, records] = await Promise.all([
     client
-      ? read('blogs authors', (c) => c.blogs.authors({ limit: 100 }))
-      : Promise.resolve({ docs: (await standInBlog('blogs'))?.authors ?? [] }),
+      ? readAllPages((page) =>
+          read('blogs authors', (c) =>
+            c.blogs.authors({ page, limit: PAGE_SIZE })
+          )
+        )
+      : Promise.resolve((await standInBlog('blogs'))?.authors ?? []),
     getCollection<{ username?: string; role?: string; bio?: string }>(
       CONTENT.collections.blogAuthors
     ),
@@ -625,7 +665,7 @@ export async function getAuthors(): Promise<AuthorLink[]> {
         },
       ])
   );
-  return (page?.docs ?? [])
+  return (authors ?? [])
     .filter((author) => author.archived !== true)
     .map((author) => authorLinkOf(author, about))
     .filter((author): author is AuthorLink => author !== null);
@@ -640,11 +680,12 @@ export function authorsOf(ids: string[], authors: AuthorLink[]): AuthorLink[] {
 }
 
 /**
- * The e2e tests' placeholder blog (e2e/stand-in/blog.json), read only with
+ * The e2e tests' placeholder blog and docs (e2e/stand-in/blog.json and
+ * docs.json), read only with
  * `E2E_STAND_IN=1` and no token (src/lib/stand-in.ts). Never real posts.
  */
 interface StandInBlog {
-  posts: BlogPost[];
+  posts: (BlogPost | DocPage)[];
   folders: ContentFolderTreeNode[];
   authors: ContentAuthor[];
   tags: {
@@ -657,8 +698,8 @@ interface StandInBlog {
 }
 
 async function standInBlog(kind: ContentKind): Promise<StandInBlog | null> {
-  if (kind !== 'blogs' || !standInOn()) return null;
-  const text = await readStandIn('blog.json');
+  if (!standInOn()) return null;
+  const text = await readStandIn(kind === 'blogs' ? 'blog.json' : 'docs.json');
   if (!text) return null;
   try {
     return JSON.parse(text) as StandInBlog;

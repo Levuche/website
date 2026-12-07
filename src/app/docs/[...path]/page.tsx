@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { DocsNav } from '@/components/content/docs-nav';
-import { EntryPage, folderCrumbs } from '@/components/content/entry-page';
+import {
+  EntryPage,
+  folderCrumbs,
+  pageTurn,
+} from '@/components/content/entry-page';
 import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
 import { SearchBox } from '@/components/content/search-box';
@@ -14,10 +18,20 @@ import {
   tagsOf,
 } from '@/lib/content';
 import { entryImage, pageMetadata } from '@/lib/metadata';
+import { pageHref, pagedTitle } from '@/lib/paging';
+import {
+  askedPage,
+  metadataPage,
+  pageOrNotFound,
+  type SearchParams,
+} from '@/lib/paging-route';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ path: string[] }> };
+type Props = {
+  params: Promise<{ path: string[] }>;
+  searchParams: Promise<SearchParams>;
+};
 
 const DESCRIPTION = 'How to set up and run your Levuche site.';
 
@@ -40,12 +54,17 @@ async function pathOf(params: Props['params']) {
   return (await params).path.map(decodeURIComponent).join('/');
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const path = await pathOf(params);
   const { item, folder } = await load(path);
   if (item) {
     return pageMetadata({
       path: `/docs/${path}`,
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
       title: item.seo?.title || item.title,
       description: item.seo?.description || item.description || DESCRIPTION,
       // The thumbnail set on it in Buildbase, else the docs' image.
@@ -53,9 +72,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
   if (folder) {
+    const page = metadataPage(await searchParams);
     return pageMetadata({
-      path: `/docs/${path}`,
-      title: `${folder.folder.name} · Docs`,
+      path: pageHref(`/docs/${path}`, page),
+      // Its Markdown twin, for agents (#208).
+      types: { 'text/markdown': `/docs/${path}.md` },
+      title: pagedTitle(`${folder.folder.name} · Docs`, page),
       description: DESCRIPTION,
       image: '/og/docs.png',
     });
@@ -63,11 +85,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {};
 }
 
-export default async function DocsEntry({ params }: Props) {
+export default async function DocsEntry({ params, searchParams }: Props) {
   const path = await pathOf(params);
   const { tree, item, folder, parents } = await load(path);
   if (!item && !folder) notFound();
+  // A folder's pages come 20 at a time (#203).
+  const paged = folder
+    ? pageOrNotFound(
+        folder.folder.entries,
+        askedPage(await searchParams, `/docs/${path}`)
+      )
+    : null;
   const link = item ? tree.all.find((entry) => entry.id === item._id) : null;
+  // Previous and next within its folder, in the folder's order (`order:`).
+  const siblings = link?.folder
+    ? (findFolder(tree, link.folder.path)?.folder.entries ?? [])
+    : tree.entries;
+  const turn = link ? pageTurn(siblings, link.id) : undefined;
   const tags = link?.tagIds.length
     ? tagsOf(link.tagIds, await getTags('docs'))
     : [];
@@ -85,11 +119,12 @@ export default async function DocsEntry({ params }: Props) {
             base="/docs"
             crumbs={folderCrumbs('/docs', 'Docs', parents)}
             tags={tags}
+            turn={turn}
           />
-        ) : folder ? (
+        ) : folder && paged ? (
           <FolderPage
             folder={folder.folder}
-            entries={folder.folder.entries}
+            paged={paged}
             base="/docs"
             crumbs={folderCrumbs('/docs', 'Docs', folder.parents)}
           />

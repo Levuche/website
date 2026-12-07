@@ -5,6 +5,7 @@ import {
   type ContentKind,
   type ContentTree,
 } from '@/lib/content';
+import { withoutFrontMatter } from '@/lib/front-matter';
 import { llmsIntro } from '@/lib/gallery-ai';
 import { llmsFullTxt, type FullEntry } from '@/lib/llms-content';
 import { absoluteUrl } from '@/lib/site';
@@ -33,7 +34,7 @@ async function fullEntries(kind: ContentKind): Promise<FullEntry[]> {
       let body = bodies.get(link.id);
       if (!body) {
         const item = await getEntry(kind, link.path, tree).catch(() => null);
-        if (item) body = item.content ?? '';
+        if (item) body = withoutFrontMatter(item.content);
       }
       if (body === undefined) return null;
       return {

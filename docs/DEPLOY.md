@@ -77,6 +77,11 @@ In GitHub, `Levuche/website` > **Settings**:
 1. **Secrets and variables** > **Actions**:
    - New repository secret `CLOUDFLARE_API_TOKEN`: the token from step 2.
    - New repository variable `CLOUDFLARE_ACCOUNT_ID`: the account id.
+   - Optional, new repository secret `DOCS_CHECK_BUILDBASE_TOKEN`: a
+     production Buildbase content key that can only read
+     (`<orgId>:<secret>`), for the daily **Docs check** workflow
+     (`scripts/docs-check.mjs`, #213). Without it the workflow passes and
+     says it didn't check.
 2. **Environments**: create `development` and `production` (`preview` is
    created by the first preview run; give it the same variables as
    `development`). In each, add
@@ -121,16 +126,18 @@ The first line of each pair is the dev site (Buildbase development values),
 the second is production. Or add them in the dashboard: the Worker >
 **Settings** > **Variables and Secrets** > **Add** > type **Secret**.
 
-| Secret                      | What it is                                       |
-| --------------------------- | ------------------------------------------------ |
-| `BUILDBASE_API_TOKEN`       | Content-reader org API token, `<orgId>:<secret>` |
-| `BUILDBASE_CLIENT_SECRET`   | The sign-in client's secret                      |
-| `BUILDBASE_WEBHOOK_SECRET`  | The content webhook's signing secret             |
-| `BUILDBASE_CONTACT_FORM_ID` | The Contact form's public id                     |
+| Secret                            | What it is                                       |
+| --------------------------------- | ------------------------------------------------ |
+| `BUILDBASE_API_TOKEN`             | Content-reader org API token, `<orgId>:<secret>` |
+| `BUILDBASE_CLIENT_SECRET`         | The sign-in client's secret                      |
+| `BUILDBASE_WEBHOOK_SECRET`        | The content webhook's signing secret             |
+| `BUILDBASE_CONTACT_FORM_ID`       | The Contact form's public id                     |
+| `BUILDBASE_DOCS_FEEDBACK_FORM_ID` | The Docs feedback form's public id               |
 
 Until a value is set, the matching part of the site switches itself off: no
 sign-in, sample content from `content/buildbase` on the home and pricing
-pages, and a contact form that says it isn't open yet.
+pages, a contact form that says it isn't open yet, and a "Was this page
+helpful?" form that says answers aren't open yet.
 
 ## 5. Deploying
 
@@ -382,13 +389,14 @@ Two layers slow down a burst of requests from one address on the routes that
 call Buildbase.
 
 **In the Worker (already on).** `wrangler.jsonc` gives each Worker two rate
-limiting bindings, and `src/lib/rate-limit.ts` checks them by the visitor's
+limiting bindings (three with the docs feedback), and `src/lib/rate-limit.ts` checks them by the visitor's
 address:
 
-| Binding           | Routes                                      | Limit per address |
-| ----------------- | ------------------------------------------- | ----------------- |
-| `CONTACT_LIMITER` | `/api/contact` and `/api/contact/challenge` | 5 a minute each   |
-| `AUTH_LIMITER`    | `/api/auth/token` and `/api/auth/signout`   | 20 a minute each  |
+| Binding                 | Routes                                          | Limit per address |
+| ----------------------- | ----------------------------------------------- | ----------------- |
+| `CONTACT_LIMITER`       | `/api/contact` and `/api/contact/challenge`     | 5 a minute each   |
+| `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`       | 20 a minute each  |
+| `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?") | 10 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare

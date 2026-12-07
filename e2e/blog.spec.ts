@@ -93,6 +93,32 @@ test.describe('a blog post', () => {
     expect(types).not.toContain('FAQPage');
   });
 
+  test('a table keeps its words whole', async ({ page }) => {
+    await page.goto('/blog/guides/second-placeholder');
+    // A one-word cell stays on one line rather than breaking letter by
+    // letter when the table is wide.
+    for (const cell of [
+      page.getByRole('columnheader', { name: 'Tool' }),
+      page.getByRole('cell', { name: 'Koji' }),
+    ]) {
+      // A cell is as tall as its row, so count the text's own lines.
+      const lines = await cell.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const tops = [...range.getClientRects()].map((box) =>
+          Math.round(box.top)
+        );
+        return new Set(tops).size;
+      });
+      expect(lines).toBe(1);
+    }
+    // The page itself never scrolls sideways; a wide table scrolls alone.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('a draft is not served', async ({ request }) => {
     const response = await request.get('/blog/guides/draft-placeholder');
     expect(response.status()).toBe(404);
