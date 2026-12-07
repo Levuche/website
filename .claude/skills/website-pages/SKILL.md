@@ -125,8 +125,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
 - Collections need a published version; records sort by `order`.
-- Content edits need no deploy; the webhook clears the cache, otherwise
-  about a minute.
+- Content edits need no deploy. Signed-in visitors see them at once (the
+  webhook clears the in-memory cache, otherwise about a minute). Signed-out
+  visitors get home, pricing, blog and docs from the edge copy, which shows
+  an edit within about 5 minutes of the next visit (`src/lib/page-cache.ts`).
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
   (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
@@ -718,6 +720,16 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   with error 1102 (503). The preview workflow uploads with wrangler's
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
+
+- The pages that render per request (home, pricing, blog, docs) have an edge
+  copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
+  keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
+  minutes, then served stale while a new one renders, up to an hour. A
+  session cookie, Markdown asks, RSC requests, search and non-GET skip it,
+  and a page that sets a cookie isn't kept. A new dynamic page that should
+  share the copy goes in `isCachedPath`; one that differs per visitor (beyond
+  the session cookie) must stay out of it. `X-Page-Cache` shows HIT, STALE,
+  MISS or BYPASS (docs/DEPLOY.md, "Page cache").
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.

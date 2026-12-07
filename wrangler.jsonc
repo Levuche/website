@@ -4,7 +4,9 @@
   // GitHub Actions. Setup, domains and secrets: docs/DEPLOY.md. No secrets
   // belong in this file.
   "name": "levuche-com",
-  "main": ".open-next/worker.js",
+  // worker.ts wraps OpenNext's Worker (.open-next/worker.js) with the edge
+  // copy of home, pricing, blog and docs (docs/DEPLOY.md, "Page cache").
+  "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Next.js inlines the next-themes no-flash script into the HTML, where

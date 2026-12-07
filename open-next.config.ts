@@ -11,7 +11,9 @@ import staticAssetsIncrementalCache from '@opennextjs/cloudflare/overrides/incre
  * the page: a burst of section pages in e2e ran the preview Worker out of
  * its limits, and it answered every route with Cloudflare error 1102 (503).
  * The site never revalidates a page, so a read-only cache is all it needs;
- * the dynamic pages (home, blog, docs, pricing) still render per request.
+ * the dynamic pages (home, blog, docs, pricing) still render per request,
+ * and worker.ts keeps an edge copy of them for signed-out visitors
+ * (src/lib/page-cache.ts).
  */
 export default defineCloudflareConfig({
   incrementalCache: staticAssetsIncrementalCache,
