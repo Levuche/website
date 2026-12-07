@@ -126,6 +126,7 @@ export function EntryPage({
   tags = [],
   post,
   turn,
+  section,
 }: {
   item: BlogPost | DocPage;
   path: string;
@@ -138,6 +139,8 @@ export function EntryPage({
   post?: PostExtras;
   /** A doc's previous and next pages in its folder. */
   turn?: PageTurn;
+  /** The section a help doc covers, linked to its page (#211). */
+  section?: { id: string; name: string };
 }) {
   // Front matter (a doc's `order:` and the like) is never drawn.
   const markdown = withoutFrontMatter(item.content);
@@ -238,6 +241,17 @@ export function EntryPage({
       {item.description && !post ? (
         <p className="text-lv-text-2 text-body m-0 leading-relaxed">
           {item.description}
+        </p>
+      ) : null}
+      {section ? (
+        <p className="text-body m-0">
+          <Link
+            href={`/components/${section.id}`}
+            prefetch={false}
+            className="text-lv-link font-semibold"
+          >
+            Try {section.name} and copy it to your page
+          </Link>
         </p>
       ) : null}
       {image ? (
