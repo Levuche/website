@@ -549,8 +549,8 @@ stable`).
 - Only `https://levuche.com` is indexable (`isIndexable` in
   `src/lib/site.ts`, mirrored in `next.config.ts` and
   `scripts/write-asset-headers.mjs`). Anything else gets noindex headers
-  and meta, a disallow-all robots.txt, no sitemap, and a generated
-  `public/_headers` (never commit it). Never build non-production with
+  and meta, a disallow-all robots.txt, no sitemap, and a noindex rule in
+  the generated `public/_headers` (never commit it). Never build non-production with
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
 - `pageMetadata({ path, title, description, keywords?, types? })` for
   every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
@@ -690,6 +690,13 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   starts to pass, the script prints a `note`: take it off the list.
 
 ## Pitfalls
+
+- `/_next/static` files are served by Workers Static Assets, which sends
+  `max-age=0, must-revalidate` unless `public/_headers` says otherwise.
+  `scripts/write-asset-headers.mjs` writes the year-long immutable rule on
+  every build, production too; never drop it, or every repeat visit
+  re-checks each JS and CSS file. `headers()` in `next.config.ts` can't
+  reach these files.
 
 - A link inside a sentence needs `underline` (with `underline-offset-2`),
   not only `text-lv-link`: axe's `link-in-text-block` is serious, so the
