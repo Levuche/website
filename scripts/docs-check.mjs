@@ -240,6 +240,27 @@ export function docsFromStandIn(json) {
     }));
 }
 
+/**
+ * The docs' folder tree, or none when Buildbase can't give it. Each listed
+ * doc already carries its folder (name, slug and url), so the paths come
+ * out the same without the tree; it only helps a doc that names its folder
+ * by id. Buildbase's folder tree route answered 500 in December 2026, and
+ * the check shouldn't fail on that.
+ */
+export async function folderTree(load, log = console.warn) {
+  try {
+    const tree = await load();
+    return Array.isArray(tree) ? tree : [];
+  } catch (error) {
+    log(
+      `note  Buildbase's docs folder tree didn't load (${
+        error instanceof Error ? error.message : String(error)
+      }), so each doc's own folder is used.`
+    );
+    return [];
+  }
+}
+
 async function docsFromBuildbase() {
   const token = process.env.BUILDBASE_API_TOKEN?.trim() ?? '';
   if (!token.includes(':')) {
@@ -257,7 +278,7 @@ async function docsFromBuildbase() {
   });
   const [page, tree] = await Promise.all([
     client.docs.list({ limit: 100, sort: { title: 1 } }),
-    client.docs.tree(),
+    folderTree(() => client.docs.tree()),
   ]);
   // The tree's folders, flat, so a doc that names its folder by id still
   // gets its path (src/lib/content.ts reads the same two lists).

@@ -459,7 +459,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - `.github/workflows/docs-check.yml` runs it daily and by hand against
   levuche.com with the repository secret `DOCS_CHECK_BUILDBASE_TOKEN`; with
   no secret it passes with a warning. A new editor button that docs bold
-  goes in `EDITOR_WORDS`.
+  goes in `EDITOR_WORDS`. Buildbase's docs folder tree route
+  (`docs.tree()`, `/api/docs/folders/tree`) answered 500 in December 2026,
+  for blogs too and in both environments; `folderTree()` carries on without
+  it, since each listed doc already carries its folder's slug and url.
 - The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
   fails when this site's `@levuche/ui` tag differs from the app's on `main`
   (read from GitHub; the app repo is public). Move both to the same tag.

@@ -6,6 +6,7 @@ import {
   boldNames,
   checkDocs,
   docsFromStandIn,
+  folderTree,
   monthsBetween,
   picturesWithoutAlt,
   sectionsWithoutDoc,
@@ -178,5 +179,37 @@ describe('the stand-in docs', () => {
     assert.ok(docs.every((d) => /^(guides|reference)\//.test(d.path)));
     assert.ok(docs.some((d) => d.path.startsWith('guides/')));
     assert.ok(!docs.some((d) => d.title === 'Draft doc'));
+  });
+});
+
+describe('the folder tree', () => {
+  test('a tree that fails to load leaves the docs on their own folders', async () => {
+    const notes = [];
+    const tree = await folderTree(
+      () => Promise.reject(new Error('Internal server error')),
+      (line) => notes.push(line)
+    );
+    assert.deepEqual(tree, []);
+    assert.equal(notes.length, 1);
+    const docs = docsFromStandIn({
+      folders: tree,
+      posts: [
+        {
+          title: 'Editing your page',
+          slug: 'editing',
+          published: true,
+          folder: { _id: 'f1', slug: 'guides', url: '/docs/guides' },
+        },
+      ],
+    });
+    assert.deepEqual(
+      docs.map((d) => d.path),
+      ['guides/editing']
+    );
+  });
+
+  test('a tree that loads is passed on', async () => {
+    const tree = await folderTree(async () => [{ _id: 'f1', slug: 'guides' }]);
+    assert.deepEqual(tree, [{ _id: 'f1', slug: 'guides' }]);
   });
 });
