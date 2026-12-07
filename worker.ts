@@ -1,0 +1,77 @@
+// The Worker's entry (wrangler.jsonc "main"): OpenNext's Worker, with an
+// edge copy in front of the pages that render per request (home, pricing,
+// blog and docs). The rules are in src/lib/page-cache.ts; docs/DEPLOY.md
+// says how to measure it.
+import {
+  cacheKey,
+  canUseCache,
+  freshness,
+  fromStored,
+  isCachedPath,
+  isStorable,
+  STORED_AT,
+  toStored,
+  withState,
+} from './src/lib/page-cache.ts';
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore `opennextjs-cloudflare build` writes this file.
+import { default as openNext } from './.open-next/worker.js';
+
+type Context = { waitUntil(promise: Promise<unknown>): void };
+type Handler = {
+  fetch(request: Request, env: unknown, ctx: Context): Promise<Response>;
+};
+
+const handler = openNext as Handler;
+
+/** Cloudflare's cache in this data centre (`caches.default`). */
+function edgeCache(): Cache {
+  return (caches as unknown as { default: Cache }).default;
+}
+
+/** Keeps a copy of the page when it's one that may be kept. */
+function store(request: Request, response: Response, ctx: Context): Response {
+  if (!isStorable(response)) return response;
+  const forCache = response.clone();
+  ctx.waitUntil(
+    edgeCache()
+      .put(cacheKey(request), toStored(forCache, Date.now()))
+      .catch(() => undefined)
+  );
+  return response;
+}
+
+/** Renders a new copy in the background, for the next visitor. */
+async function refresh(request: Request, env: unknown, ctx: Context) {
+  const response = await handler.fetch(request, env, ctx);
+  if (!isStorable(response)) {
+    await response.body?.cancel();
+    return;
+  }
+  await edgeCache().put(cacheKey(request), toStored(response, Date.now()));
+}
+
+export default {
+  async fetch(request: Request, env: unknown, ctx: Context) {
+    if (!canUseCache(request)) {
+      const response = await handler.fetch(request, env, ctx);
+      // Marked on the cached pages only, so other routes pass untouched.
+      return isCachedPath(new URL(request.url).pathname)
+        ? withState(response, 'BYPASS')
+        : response;
+    }
+    const cache = edgeCache();
+    const stored = await cache.match(cacheKey(request)).catch(() => undefined);
+    const age = stored
+      ? freshness(Number(stored.headers.get(STORED_AT)), Date.now())
+      : 'expired';
+    if (stored && age === 'fresh') return fromStored(stored, 'HIT');
+    if (stored && age === 'stale') {
+      // Answer now from the copy, and render a new one for the next visitor.
+      ctx.waitUntil(refresh(request.clone(), env, ctx).catch(() => undefined));
+      return fromStored(stored, 'STALE');
+    }
+    const response = await handler.fetch(request, env, ctx);
+    return withState(store(request, response, ctx), 'MISS');
+  },
+};

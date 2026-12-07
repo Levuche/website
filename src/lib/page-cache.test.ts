@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  cacheKey,
+  canUseCache,
+  FRESH_SECONDS,
+  freshness,
+  fromStored,
+  isCachedPath,
+  isStorable,
+  STALE_SECONDS,
+  toStored,
+} from './page-cache.ts';
+
+const HTML = 'text/html,application/xhtml+xml,*/*;q=0.8';
+
+function get(path: string, headers: Record<string, string> = {}) {
+  return new Request(`https://levuche.com${path}`, {
+    headers: { accept: HTML, ...headers },
+  });
+}
+
+test('isCachedPath takes home, pricing, blog and docs, not search', () => {
+  for (const path of [
+    '/',
+    '/pricing',
+    '/blog',
+    '/blog/launch-day',
+    '/blog/tag/news',
+    '/docs',
+    '/docs/guides/editing',
+  ]) {
+    assert.equal(isCachedPath(path), true, path);
+  }
+  for (const path of [
+    '/blog/search',
+    '/docs/search',
+    '/blog/rss.xml',
+    '/docs/guides/editing.md',
+    '/pricing.md',
+    '/agents',
+    '/api/webhooks/content',
+    '/contact',
+    '/blogs',
+    '/docsx',
+  ]) {
+    assert.equal(isCachedPath(path), false, path);
+  }
+});
+
+test('canUseCache takes a signed-out visitor asking for HTML', () => {
+  assert.equal(canUseCache(get('/')), true);
+  assert.equal(canUseCache(get('/blog?page=2')), true);
+  assert.equal(
+    canUseCache(get('/docs', { cookie: 'theme=dark; bb_consent=v1.a0.m0' })),
+    true
+  );
+});
+
+test('canUseCache leaves out signed-in visitors and everything else', () => {
+  assert.equal(canUseCache(get('/', { cookie: 'bb-session-id=abc' })), false);
+  assert.equal(
+    canUseCache(get('/', { cookie: 'x=1; bb-session-id-dev=abc' })),
+    false
+  );
+  assert.equal(canUseCache(get('/', { rsc: '1' })), false);
+  assert.equal(canUseCache(get('/?_rsc=abc')), false);
+  assert.equal(canUseCache(get('/', { 'next-router-prefetch': '1' })), false);
+  assert.equal(canUseCache(get('/', { accept: 'text/markdown' })), false);
+  assert.equal(canUseCache(get('/', { accept: '*/*' })), false);
+  assert.equal(
+    canUseCache(
+      new Request('https://levuche.com/', {
+        method: 'POST',
+        headers: { accept: HTML },
+      })
+    ),
+    false
+  );
+  assert.equal(canUseCache(get('/agents')), false);
+});
+
+test('cacheKey keeps the query and drops the fragment', () => {
+  const key = cacheKey(get('/blog?page=2#top'));
+  assert.equal(key.url, 'https://levuche.com/blog?page=2');
+  assert.equal(key.method, 'GET');
+});
+
+test('isStorable keeps only whole HTML pages that set no cookie', () => {
+  const html = { 'content-type': 'text/html; charset=utf-8' };
+  assert.equal(isStorable(new Response('x', { headers: html })), true);
+  assert.equal(
+    isStorable(new Response('x', { status: 404, headers: html })),
+    false
+  );
+  assert.equal(
+    isStorable(
+      new Response('x', { headers: { ...html, 'set-cookie': 'a=1' } })
+    ),
+    false
+  );
+  assert.equal(
+    isStorable(
+      new Response('x', { headers: { 'content-type': 'text/x-component' } })
+    ),
+    false
+  );
+});
+
+test('freshness: fresh, then stale, then expired', () => {
+  const now = 1_000_000_000;
+  assert.equal(freshness(now, now), 'fresh');
+  assert.equal(freshness(now - FRESH_SECONDS * 1000, now), 'fresh');
+  assert.equal(freshness(now - (FRESH_SECONDS + 1) * 1000, now), 'stale');
+  assert.equal(freshness(now - STALE_SECONDS * 1000, now), 'stale');
+  assert.equal(freshness(now - (STALE_SECONDS + 1) * 1000, now), 'expired');
+  assert.equal(freshness(Number.NaN, now), 'expired');
+  assert.equal(freshness(now + 5000, now), 'expired');
+});
+
+test('the copy gives the visitor the page headers back', async () => {
+  const page = new Response('<p>hi</p>', {
+    headers: {
+      'content-type': 'text/html',
+      'cache-control': 'private, no-cache, no-store',
+      vary: 'RSC, Accept',
+      'content-security-policy': "default-src 'self'",
+    },
+  });
+  const stored = toStored(page, 42);
+  assert.equal(
+    stored.headers.get('cache-control'),
+    `public, max-age=${STALE_SECONDS}`
+  );
+  assert.equal(stored.headers.get('vary'), null);
+  assert.equal(stored.headers.get('x-page-cache-stored-at'), '42');
+
+  const served = fromStored(stored, 'HIT');
+  assert.equal(
+    served.headers.get('cache-control'),
+    'private, no-cache, no-store'
+  );
+  assert.equal(served.headers.get('vary'), 'RSC, Accept');
+  assert.equal(
+    served.headers.get('content-security-policy'),
+    "default-src 'self'"
+  );
+  assert.equal(served.headers.get('x-page-cache'), 'HIT');
+  assert.equal(served.headers.get('x-page-cache-stored-at'), null);
+  assert.equal(await served.text(), '<p>hi</p>');
+});
