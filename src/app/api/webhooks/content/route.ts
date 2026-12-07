@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createContentWebhookHandler } from '@buildbase/sdk/server';
-import { contentClient } from '@/lib/content';
+import { contentCache } from '@/lib/content';
 
 /**
  * Content webhook: an edit in the Buildbase console (a post, doc, FAQ,
  * testimonial, rich content or collection record) arrives here signed, and
- * the handler drops what changed from the content client's cache so the
+ * the handler drops what changed from the content cache so the
  * next request reads it fresh. Without the webhook an edit shows within
  * about a minute, when the cached copy goes stale.
  *
@@ -17,8 +17,8 @@ import { contentClient } from '@/lib/content';
 const secret = process.env.BUILDBASE_WEBHOOK_SECRET?.trim();
 
 const handler =
-  secret && contentClient
-    ? createContentWebhookHandler({ secret, cache: contentClient.cache })
+  secret && contentCache
+    ? createContentWebhookHandler({ secret, cache: contentCache })
     : null;
 
 export async function POST(request: Request) {
