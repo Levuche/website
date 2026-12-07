@@ -135,6 +135,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   page with a `limit`: past 100 entries the nav, search and sitemap silently
   lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+- **Claims that rest on the app.** Copy may only promise what live pages
+  do. "Clicks by source" and "where visitors come from" (home feature
+  "Tracked short links", seed in `home-features.json`, and any pricing
+  line) rest on app#458 (sources on short links and views), app#457 (link
+  presses) and app#461 (the Stats tab), under app#455. website#199 took
+  the claim out of Buildbase while only totals were counted; website#200
+  puts it back once those are live on app.levuche.com. Before publishing
+  such a line in Buildbase, open a live page's Stats and check it shows
+  what the line says. If the app takes a feature away, take the line out
+  of Buildbase first.
 - **Docs front matter** (#204): `src/lib/front-matter.ts` reads the block
   at the top of a doc for legal docs (`legal-doc.ts`) and help docs
   (`docMeta`: order, kind, reviewed, owner, components, appVersion, as in

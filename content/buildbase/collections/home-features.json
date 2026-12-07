@@ -29,7 +29,7 @@
     },
     {
       "title": "Tracked short links",
-      "body": "A short link and QR code for every reel, with clicks by source.",
+      "body": "A short link and QR code for every reel, with clicks by source, and Stats that show where visitors come from and what they press.",
       "order": 5
     },
     {
