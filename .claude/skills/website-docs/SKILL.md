@@ -14,9 +14,16 @@ needs on top of it. Plan and issues: parent #217.
   `src/lib/help.ts` there and shown on the app's Help screen. Copied into
   Buildbase Docs, folder `guides`, tag `synced` (app#469). Never edit a
   synced doc in the console.
-- Component docs: Buildbase Docs, hidden folder `components`, one doc per
+- Component docs: Buildbase Docs, folder `components`, one doc per
   offered section, slug = the section id. Only the four written parts
-  (`DOCS.md`, Page shapes).
+  (`DOCS.md`, Page shapes). Shown live at `/docs/components/<id>`
+  (`src/lib/section-help.ts`); the section page links to it and it links
+  back. Until a doc is published in production, its section page's help
+  link is a 404, so publish all of them before a website release.
+- Live pages run no scripts: before writing what a setting does, check
+  the block in `@levuche/ui` for what a page with no script shows (a
+  player or map is a cover and a link; an editable message box never
+  shows; a map's style never applies). Say that plainly in the doc.
 - How-to posts: Buildbase Blogs, folder `guides` (`BLOG.md`,
   `website-blog`).
 - Docs home words: collection `docs-home`; feedback: collection

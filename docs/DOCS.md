@@ -13,13 +13,13 @@ Parent issue: #217. Session notes: the `website-docs` skill.
 
 Each fact is written once. Everywhere else links to it.
 
-| What it's about                              | Its one home                                                | Written in                       |
-| -------------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
-| Using a screen of the app (steps, buttons)   | An app help guide, `Levuche/app` `docs/help/<slug>.md`      | The app repo, never in Buildbase |
-| One section (Links, Video, Shop …)           | Its page, `/components/<id>`                                | Code, plus one Buildbase doc     |
-| A goal someone searches for ("sell a guide") | A how-to post in Blog > Guides                              | Buildbase Blogs (`BLOG.md`)      |
-| What Levuche is, what it costs               | The home page and `/pricing`                                | Buildbase copy (`BUILDBASE.md`)  |
-| Agents, tools and developer files            | `/agents`, `/agents/tools`, `/components.json`, `/llms.txt` | Code                             |
+| What it's about                              | Its one home                                                        | Written in                       |
+| -------------------------------------------- | ------------------------------------------------------------------- | -------------------------------- |
+| Using a screen of the app (steps, buttons)   | An app help guide, `Levuche/app` `docs/help/<slug>.md`              | The app repo, never in Buildbase |
+| One section (Links, Video, Shop …)           | Its page, `/components/<id>`, and its help, `/docs/components/<id>` | Code, plus one Buildbase doc     |
+| A goal someone searches for ("sell a guide") | A how-to post in Blog > Guides                                      | Buildbase Blogs (`BLOG.md`)      |
+| What Levuche is, what it costs               | The home page and `/pricing`                                        | Buildbase copy (`BUILDBASE.md`)  |
+| Agents, tools and developer files            | `/agents`, `/agents/tools`, `/components.json`, `/llms.txt`         | Code                             |
 
 - **Guides are copied, not written.** The app's guides are copied into
   Buildbase Docs (`guides` folder, tagged `synced`) on every app deploy
@@ -120,6 +120,11 @@ app's `docs/help/*.md`. Blog posts keep their own fields (`BLOG.md`) and add
 
 ### A component doc (Buildbase `components/<id>`)
 
+It's read live at `/docs/components/<id>` (an edit shows once it's
+published), and the section's page links to it as "How to set up <name>";
+the doc links back to the section's page. Section pages are built ahead and
+can't read Buildbase, so the help has its own page (#211).
+
 Only the parts code can't make, under these headings, in this order:
 
 1. `## Customise it`: combinations that work, beyond the tip the page
@@ -127,7 +132,7 @@ Only the parts code can't make, under these headings, in this order:
 2. `## On phones, tablets and computers`: how it lays out at each size.
 3. `## If something goes wrong`: common problems and their fixes.
 4. `## Questions`: 3 to 6 questions people search for, each a `###` with a
-   short answer. They become FAQ data on the page.
+   short answer. They become FAQ data on the help page.
 
 Everything else on `/components/<id>` (summary, preview, looks, settings,
 privacy, accessibility, related sections, agent schema) is generated. Don't

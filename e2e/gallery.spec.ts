@@ -99,6 +99,15 @@ test('every section has its own page with its variations', async ({
   expect((await request.get('/components/not-a-section')).status()).toBe(404);
 });
 
+test('a section page links to its written help in the docs', async ({
+  page,
+}) => {
+  await page.goto('/components/qr-code');
+  await expect(
+    page.getByRole('link', { name: 'How to set up QR code' })
+  ).toHaveAttribute('href', '/docs/components/qr-code');
+});
+
 test('a variation can be kept, and its link carries it', async ({ page }) => {
   await page.goto('/components/creator-header');
   await expect(

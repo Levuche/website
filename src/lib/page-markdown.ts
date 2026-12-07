@@ -52,6 +52,7 @@ import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
+import { sectionHelpPath } from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
 
 /** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
@@ -417,6 +418,7 @@ export function sectionMarkdown(id: string): string | null {
     `> ${line(info.summary)}.`,
     [
       `Page: ${absoluteUrl(`/components/${id}`)}`,
+      `Help: ${absoluteUrl(twinOf(sectionHelpPath(id)))}`,
       `Type: ${code(id)}`,
       group && `Group: ${group}`,
     ]
