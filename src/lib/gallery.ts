@@ -101,6 +101,16 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'local-time',
+    name: 'Local time',
+    group: 'profile',
+    sample: {
+      city: 'bengaluru',
+      showOffset: true,
+    },
+  },
+
+  {
     id: 'link-list',
     name: 'Links',
     group: 'links',
@@ -211,6 +221,35 @@ export const GALLERY: GalleryEntry[] = [
       featuredLabel: 'Most loved',
     },
   },
+  {
+    id: 'collection',
+    name: 'Collection',
+    group: 'offers',
+    sample: {
+      title: 'Prints from the studio',
+      items: [
+        {
+          title: 'Sunrise print',
+          detail: 'A4, on cotton paper',
+          image: pic('sunrise'),
+          href: 'https://example.com/prints/sunrise',
+        },
+        {
+          title: 'Forest print',
+          detail: 'A4, on cotton paper',
+          image: pic('forest'),
+          href: 'https://example.com/prints/forest',
+        },
+        {
+          title: 'Ocean print',
+          detail: 'A3, framed',
+          image: pic('ocean'),
+          href: 'https://example.com/prints/ocean',
+        },
+      ],
+    },
+  },
+
   {
     id: 'booking-embed',
     name: 'Booking page',
@@ -444,6 +483,48 @@ export const GALLERY: GalleryEntry[] = [
       showTarget: false,
     },
   },
+  {
+    id: 'contact-form',
+    name: 'Contact form',
+    group: 'contact',
+    sample: {
+      title: 'Write to me',
+      detail:
+        'Recipe questions, cooking classes or brand work. I answer within two days.',
+    },
+  },
+  {
+    id: 'newsletter-band',
+    name: 'Newsletter sign-up',
+    group: 'contact',
+    sample: {
+      title: 'Friday recipes',
+      detail: 'One new recipe in your inbox every Friday.',
+      buttonLabel: 'Sign up',
+    },
+  },
+  {
+    id: 'form-section',
+    name: 'Form',
+    group: 'contact',
+    sample: {
+      title: 'Book a cooking class',
+      detail: 'Tell me a little and I’ll send dates that work.',
+      fields: [
+        { label: 'Your name', required: true },
+        { label: 'Email', type: 'email', required: true },
+        {
+          label: 'Which class?',
+          type: 'choice',
+          options: [
+            { label: 'South Indian breakfasts' },
+            { label: 'Weeknight curries' },
+          ],
+        },
+      ],
+    },
+  },
+
   {
     id: 'map-card',
     name: 'Map',
