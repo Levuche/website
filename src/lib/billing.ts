@@ -108,17 +108,39 @@ function linesHtml(text: string | undefined): string {
 
 const isConfigured = /^[0-9a-f]{24}$/i.test(buildbase.orgId);
 
+/*
+ * Billing answers kept in memory for 5 minutes, per Worker instance. Not
+ * Next's fetch cache (`next: { revalidate }`): on Workers that cache is
+ * OpenNext's read-only staticAssetsIncrementalCache, and every write to it
+ * logged "Failed to set to read-only cache" (about 800 a day on
+ * levuche.com). Only finished answers are kept, never a pending promise,
+ * since a promise started in one request can't be awaited by another.
+ * The pages that read billing have an edge copy too (src/lib/page-cache.ts).
+ */
+const BILLING_TTL_MS = 5 * 60 * 1000;
+const billingCache = new Map<string, { value: unknown; until: number }>();
+
 async function getPublic<T>(path: string): Promise<T | null> {
   const org = environmentId(buildbase.orgId, buildbase.environment);
   const url = `${buildbase.serverUrl.replace(/\/$/, '')}/api/v1/public/${org}/${path}`;
+  const kept = billingCache.get(url);
+  if (kept && kept.until > Date.now()) return kept.value as T | null;
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
-      next: { revalidate: 300 },
+      cache: 'no-store',
     });
-    if (res.status === 404) return null;
+    if (res.status === 404) {
+      billingCache.set(url, {
+        value: null,
+        until: Date.now() + BILLING_TTL_MS,
+      });
+      return null;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as T;
+    const value = (await res.json()) as T;
+    billingCache.set(url, { value, until: Date.now() + BILLING_TTL_MS });
+    return value;
   } catch (error) {
     console.warn(
       `Buildbase billing: ${path} unavailable:`,

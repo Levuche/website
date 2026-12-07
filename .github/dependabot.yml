@@ -25,6 +25,11 @@ updates:
       # The site builds and runs on Node 22, so its types stay on 22 or older.
       - dependency-name: '@types/node'
         versions: ['>=23']
+      # Our own packages are git tags, bumped by hand after each release
+      # (levuche-release). Dependabot misreads the tags and offered to move
+      # ui from v0.16.0 back to v0.12.0 and kit from v0.4.2 to v0.4.1 (#251, #252).
+      - dependency-name: '@levuche/ui'
+      - dependency-name: '@levuche/kit'
 
   - package-ecosystem: github-actions
     directory: /

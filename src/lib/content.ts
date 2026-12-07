@@ -1,5 +1,7 @@
+import { cache } from 'react';
 import {
   createServerClient,
+  memoryCache,
   type BlogPost,
   type ContentAuthor,
   type ContentFolder,
@@ -67,26 +69,40 @@ export const CONTENT = {
 
 const apiToken = process.env.BUILDBASE_API_TOKEN?.trim() ?? '';
 
-// Built once per server instance, so its in-memory cache is shared by every
-// request that instance serves. The content webhook (/api/webhooks/content)
-// drops entries when something is edited in the console.
-const client = apiToken.includes(':')
-  ? createServerClient({
-      serverUrl: buildbase.serverUrl,
-      apiToken,
-      source: 'levuche-website',
-    })
-  : null;
+const configured = apiToken.includes(':');
 
-export const contentClient = client;
+/*
+ * The cache is built once per server instance, so what one request read is
+ * there for the next. The content webhook (/api/webhooks/content) drops
+ * entries when something is edited in the console.
+ *
+ * The client is built once per request (React's cache), around that shared
+ * cache. One client for the whole instance shared its in-flight reads
+ * between requests: on Workers a request awaiting a read that another,
+ * finished request started fails with "This promise was created by a
+ * request that has since ended", and the home page lost its steps,
+ * features, FAQs or testimonials.
+ */
+export const contentCache = configured ? memoryCache() : null;
 
-async function read<T>(
-  what: string,
-  fn: (c: NonNullable<typeof client>) => Promise<T>
-) {
+const requestClient = cache(() =>
+  createServerClient({
+    serverUrl: buildbase.serverUrl,
+    apiToken,
+    source: 'levuche-website',
+    cache: contentCache ?? false,
+  })
+);
+
+type ContentClient = ReturnType<typeof requestClient>;
+
+/** Truthy when Buildbase is set up; the readers use the seed text if not. */
+const client = configured;
+
+async function read<T>(what: string, fn: (c: ContentClient) => Promise<T>) {
   if (!client) return null;
   try {
-    return await fn(client);
+    return await fn(requestClient());
   } catch (error) {
     console.warn(
       `Buildbase content: ${what} unavailable:`,
