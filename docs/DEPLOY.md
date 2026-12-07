@@ -3,7 +3,8 @@
 levuche.com runs on Cloudflare Workers, built with OpenNext and deployed by
 GitHub Actions. The repository is public, so Actions minutes are free.
 
-- `.github/workflows/ci.yml` checks and builds every push and pull request.
+- `.github/workflows/ci.yml` checks and builds every pull request and every
+  push to `dev` and `main` (once per change, not twice).
 - `.github/workflows/deploy.yml` deploys `dev` to the dev site
   (`dev.levuche.com`) and `main` to production (`levuche.com`), each time
   something is merged into that branch.
