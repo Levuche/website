@@ -33,5 +33,6 @@ SOFTWARE.
 
 ## Sora typeface (SIL Open Font License 1.1)
 
-`src/fonts/Sora-*.ttf`, Copyright 2019 The Sora Project Authors. Full
+`src/fonts/Sora-*.ttf` and `src/fonts/Sora-*.woff2` (the same fonts,
+compressed for the web), Copyright 2019 The Sora Project Authors. Full
 licence text: [src/fonts/OFL.txt](src/fonts/OFL.txt).
