@@ -734,6 +734,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
+- Cloudflare Web Analytics is added by Cloudflare on the levuche.com zone,
+  not by the site, so a grep finds no code for it. Its two hosts
+  (`static.cloudflareinsights.com`, `cloudflareinsights.com`) are in the CSP,
+  as in the app; removing them brings back a blocked `beacon.min.js` console
+  error on every page (docs/DEPLOY.md section 11).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).

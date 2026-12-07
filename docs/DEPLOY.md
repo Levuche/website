@@ -288,7 +288,13 @@ in Search Console and use **Removals**.
 Every page sends a Content-Security-Policy, `Strict-Transport-Security`,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
 `Permissions-Policy` (`next.config.ts`). The policy allows only this site, the
-Buildbase API and https images from Buildbase Content.
+Buildbase API, https images from Buildbase Content, the tags and tools below,
+and Cloudflare Web Analytics. Cloudflare adds that beacon
+(`static.cloudflareinsights.com/beacon.min.js`, reporting to
+`cloudflareinsights.com`) to the levuche.com zone's pages itself; it sets no
+cookies. Without the two hosts the browser blocks it with a console error on
+every page. To stop it instead, turn off its automatic setup in **Analytics &
+Logs** → **Web Analytics** for the zone, which also stops it on the app.
 
 The dev site and preview links send it as
 `Content-Security-Policy-Report-Only`: anything it would block shows as a
