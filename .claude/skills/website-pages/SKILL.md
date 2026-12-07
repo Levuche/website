@@ -243,7 +243,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   samples are `src/lib/gallery.ts`; keep it in step with `EDITOR_BLOCKS`
   and `LINK_BLOCKS` in the app's `src/lib/blocks.ts`, with the editor's
   names). Each is drawn by `src/components/gallery/draw-block.tsx` (as the
-  app's `page-blocks.tsx` does) inside `CreatorTheme` and `PreviewMode`, so
+  app's `page-blocks.tsx` does; a new one needs its component in `PLAIN`
+  there too, or its preview and share picture are an empty box and no test
+  fails, as Contact form, Newsletter sign-up, Form, Collection and Local
+  time first were) inside `CreatorTheme` and `PreviewMode`, so
   links don't open and players show a still picture. Previews draw only in the
   browser (`useInBrowser`): drawn on the server, a section's page with
   dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
