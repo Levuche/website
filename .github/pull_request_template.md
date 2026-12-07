@@ -17,3 +17,4 @@ Closes #
 - [ ] Docs and `.env.example` updated if setup changed
 - [ ] Screenshots for anything people see (light and dark, phone and desktop)
 - [ ] Works with a keyboard and a screen reader, with readable contrast
+- [ ] A new or changed section, component or setting has every step in `levuche-new-section` done for this repo, and what's left elsewhere is listed above with its issues
