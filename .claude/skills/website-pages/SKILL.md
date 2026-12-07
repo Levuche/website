@@ -533,6 +533,10 @@ old value set on a Worker wins over the default: check it there.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer **Status** links to the public status page (`statusUrl` in
+  `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
+  are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
+  test fetches it: it must answer 200.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
   test fetches every nav link). Its link carries every tag in
