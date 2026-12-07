@@ -133,9 +133,10 @@ export default async function ExampleDetailPage({
                 Make a page like this
               </h2>
               <p className="text-body text-lv-text-2 m-0">
-                Get started and your new page opens with these sections and this
-                theme, ready for your own words and pictures. Or copy a prompt
-                and your AI agent builds it for you.
+                Get started and your new page opens as a copy of this one, its
+                sample words and pictures included, for you to change to your
+                own. Or take its theme only. Or copy a prompt and your AI agent
+                builds it for you.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <GetStarted example={`${example.category}/${example.slug}`} />
