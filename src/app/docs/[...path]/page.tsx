@@ -17,6 +17,7 @@ import {
   getTags,
   tagsOf,
 } from '@/lib/content';
+import { galleryEntry } from '@/lib/gallery';
 import { entryImage, pageMetadata } from '@/lib/metadata';
 import { pageHref, pagedTitle } from '@/lib/paging';
 import {
@@ -25,6 +26,7 @@ import {
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
+import { helpSectionId } from '@/lib/section-help';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,6 +104,9 @@ export default async function DocsEntry({ params, searchParams }: Props) {
     ? (findFolder(tree, link.folder.path)?.folder.entries ?? [])
     : tree.entries;
   const turn = link ? pageTurn(siblings, link.id) : undefined;
+  // A section's help (components/<id>) links back to the section's page.
+  const sectionId = item ? helpSectionId(path) : null;
+  const section = sectionId ? galleryEntry(sectionId) : undefined;
   const tags = link?.tagIds.length
     ? tagsOf(link.tagIds, await getTags('docs'))
     : [];
@@ -120,6 +125,9 @@ export default async function DocsEntry({ params, searchParams }: Props) {
             crumbs={folderCrumbs('/docs', 'Docs', parents)}
             tags={tags}
             turn={turn}
+            {...(section
+              ? { section: { id: section.id, name: section.name } }
+              : {})}
           />
         ) : folder && paged ? (
           <FolderPage

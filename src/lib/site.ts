@@ -25,6 +25,12 @@ export const appUrl = (
   process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://app.levuche.com'
 ).replace(/\/+$/, '');
 
+/**
+ * The public status page (Better Stack): is levuche.com, the app or the
+ * creator pages up right now.
+ */
+export const statusUrl = 'https://status.levuche.com';
+
 export const site = {
   name: 'Levuche',
   wordmark: 'levuche',

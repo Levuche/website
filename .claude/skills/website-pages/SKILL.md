@@ -125,14 +125,26 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
 - Collections need a published version; records sort by `order`.
-- Content edits need no deploy; the webhook clears the cache, otherwise
-  about a minute.
+- Content edits need no deploy. Signed-in visitors see them at once (the
+  webhook clears the in-memory cache, otherwise about a minute). Signed-out
+  visitors get home, pricing, blog and docs from the edge copy, which shows
+  an edit within about 5 minutes of the next visit (`src/lib/page-cache.ts`).
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
   (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
   page with a `limit`: past 100 entries the nav, search and sitemap silently
   lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+- **Claims that rest on the app.** Copy may only promise what live pages
+  do. "Clicks by source" and "where visitors come from" (home feature
+  "Tracked short links", seed in `home-features.json`, and any pricing
+  line) rest on app#458 (sources on short links and views), app#457 (link
+  presses) and app#461 (the Stats tab), under app#455. website#199 took
+  the claim out of Buildbase while only totals were counted; website#200
+  puts it back once those are live on app.levuche.com. Before publishing
+  such a line in Buildbase, open a live page's Stats and check it shows
+  what the line says. If the app takes a feature away, take the line out
+  of Buildbase first.
 - **Docs front matter** (#204): `src/lib/front-matter.ts` reads the block
   at the top of a doc for legal docs (`legal-doc.ts`) and help docs
   (`docMeta`: order, kind, reviewed, owner, components, appVersion, as in
@@ -533,6 +545,10 @@ old value set on a Worker wins over the default: check it there.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer **Status** links to the public status page (`statusUrl` in
+  `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
+  are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
+  test fetches it: it must answer 200.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
   test fetches every nav link). Its link carries every tag in
@@ -715,8 +731,24 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
 
+- The pages that render per request (home, pricing, blog, docs) have an edge
+  copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
+  keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
+  minutes, then served stale while a new one renders, up to an hour. A
+  session cookie, Markdown asks, RSC requests, search and non-GET skip it,
+  and a page that sets a cookie isn't kept. A new dynamic page that should
+  share the copy goes in `isCachedPath`; one that differs per visitor (beyond
+  the session cookie) must stay out of it. A copy is kept a day so that a
+  failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
+  shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
+
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
+- Cloudflare Web Analytics is added by Cloudflare on the levuche.com zone,
+  not by the site, so a grep finds no code for it. Its two hosts
+  (`static.cloudflareinsights.com`, `cloudflareinsights.com`) are in the CSP,
+  as in the app; removing them brings back a blocked `beacon.min.js` console
+  error on every page (docs/DEPLOY.md section 11).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
