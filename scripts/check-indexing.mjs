@@ -14,7 +14,8 @@
 // Behind Cloudflare Access, set CF_ACCESS_CLIENT_ID and
 // CF_ACCESS_CLIENT_SECRET (an Access service token) to check the pages
 // themselves. With CHECK_ASSET_HEADERS=1 it also checks the generated
-// public/_headers file (local builds).
+// public/_headers file (local builds): the year-long cache rule for build
+// files always, and noindex only off levuche.com.
 
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -159,14 +160,23 @@ if (isAccessGate(home.response)) {
 
 if (process.env.CHECK_ASSET_HEADERS === '1') {
   const file = new URL('../public/_headers', import.meta.url);
+  const rules = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  expect(
+    /\/_next\/static\/\*\n\s+Cache-Control: public,max-age=31536000,immutable/.test(
+      rules
+    ),
+    'public/_headers keeps /_next/static files for a year'
+  );
   if (isPrivate) {
     expect(
-      existsSync(file) &&
-        /X-Robots-Tag: noindex/.test(readFileSync(file, 'utf8')),
+      /X-Robots-Tag: noindex/.test(rules),
       'public/_headers sends noindex for files in public/'
     );
   } else {
-    expect(!existsSync(file), 'no public/_headers on a levuche.com build');
+    expect(
+      !/X-Robots-Tag/.test(rules),
+      'public/_headers sends no X-Robots-Tag on a levuche.com build'
+    );
   }
 }
 
