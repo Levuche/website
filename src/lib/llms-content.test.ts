@@ -35,6 +35,7 @@ const entry = (
     ? { id: folder.id, name: folder.name, path: folder.path }
     : null,
   minutes: 1,
+  order: null,
 });
 
 const folder = (

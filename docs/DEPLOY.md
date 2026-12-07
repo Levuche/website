@@ -77,6 +77,11 @@ In GitHub, `Levuche/website` > **Settings**:
 1. **Secrets and variables** > **Actions**:
    - New repository secret `CLOUDFLARE_API_TOKEN`: the token from step 2.
    - New repository variable `CLOUDFLARE_ACCOUNT_ID`: the account id.
+   - Optional, new repository secret `DOCS_CHECK_BUILDBASE_TOKEN`: a
+     production Buildbase content key that can only read
+     (`<orgId>:<secret>`), for the daily **Docs check** workflow
+     (`scripts/docs-check.mjs`, #213). Without it the workflow passes and
+     says it didn't check.
 2. **Environments**: create `development` and `production` (`preview` is
    created by the first preview run; give it the same variables as
    `development`). In each, add
@@ -121,16 +126,18 @@ The first line of each pair is the dev site (Buildbase development values),
 the second is production. Or add them in the dashboard: the Worker >
 **Settings** > **Variables and Secrets** > **Add** > type **Secret**.
 
-| Secret                      | What it is                                       |
-| --------------------------- | ------------------------------------------------ |
-| `BUILDBASE_API_TOKEN`       | Content-reader org API token, `<orgId>:<secret>` |
-| `BUILDBASE_CLIENT_SECRET`   | The sign-in client's secret                      |
-| `BUILDBASE_WEBHOOK_SECRET`  | The content webhook's signing secret             |
-| `BUILDBASE_CONTACT_FORM_ID` | The Contact form's public id                     |
+| Secret                            | What it is                                       |
+| --------------------------------- | ------------------------------------------------ |
+| `BUILDBASE_API_TOKEN`             | Content-reader org API token, `<orgId>:<secret>` |
+| `BUILDBASE_CLIENT_SECRET`         | The sign-in client's secret                      |
+| `BUILDBASE_WEBHOOK_SECRET`        | The content webhook's signing secret             |
+| `BUILDBASE_CONTACT_FORM_ID`       | The Contact form's public id                     |
+| `BUILDBASE_DOCS_FEEDBACK_FORM_ID` | The Docs feedback form's public id               |
 
 Until a value is set, the matching part of the site switches itself off: no
 sign-in, sample content from `content/buildbase` on the home and pricing
-pages, and a contact form that says it isn't open yet.
+pages, a contact form that says it isn't open yet, and a "Was this page
+helpful?" form that says answers aren't open yet.
 
 ## 5. Deploying
 
@@ -281,7 +288,13 @@ in Search Console and use **Removals**.
 Every page sends a Content-Security-Policy, `Strict-Transport-Security`,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
 `Permissions-Policy` (`next.config.ts`). The policy allows only this site, the
-Buildbase API and https images from Buildbase Content.
+Buildbase API, https images from Buildbase Content, the tags and tools below,
+and Cloudflare Web Analytics. Cloudflare adds that beacon
+(`static.cloudflareinsights.com/beacon.min.js`, reporting to
+`cloudflareinsights.com`) to the levuche.com zone's pages itself; it sets no
+cookies. Without the two hosts the browser blocks it with a console error on
+every page. To stop it instead, turn off its automatic setup in **Analytics &
+Logs** → **Web Analytics** for the zone, which also stops it on the app.
 
 The dev site and preview links send it as
 `Content-Security-Policy-Report-Only`: anything it would block shows as a
@@ -382,13 +395,14 @@ Two layers slow down a burst of requests from one address on the routes that
 call Buildbase.
 
 **In the Worker (already on).** `wrangler.jsonc` gives each Worker two rate
-limiting bindings, and `src/lib/rate-limit.ts` checks them by the visitor's
+limiting bindings (three with the docs feedback), and `src/lib/rate-limit.ts` checks them by the visitor's
 address:
 
-| Binding           | Routes                                      | Limit per address |
-| ----------------- | ------------------------------------------- | ----------------- |
-| `CONTACT_LIMITER` | `/api/contact` and `/api/contact/challenge` | 5 a minute each   |
-| `AUTH_LIMITER`    | `/api/auth/token` and `/api/auth/signout`   | 20 a minute each  |
+| Binding                 | Routes                                          | Limit per address |
+| ----------------------- | ----------------------------------------------- | ----------------- |
+| `CONTACT_LIMITER`       | `/api/contact` and `/api/contact/challenge`     | 5 a minute each   |
+| `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`       | 20 a minute each  |
+| `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?") | 10 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare
@@ -413,6 +427,41 @@ levuche.com and dev.levuche.com, not preview links. In the dashboard: the
 
 These are the Free plan's values (one rule, 10-second periods). On Pro or
 above, use 1 minute and Managed Challenge instead.
+
+## 14. Page cache
+
+Home, pricing, blog and docs render per request, since they read Buildbase
+content. To save that render, `worker.ts` (the Worker's `main`) keeps the
+HTML a signed-out visitor gets in Cloudflare's cache in each data centre
+(`caches.default`); the rules are in `src/lib/page-cache.ts`. It needs no
+setup, binding or bucket, and costs nothing.
+
+- **Fresh for 5 minutes:** served from the copy.
+- **Up to an hour old:** served from the copy while a new one renders in the
+  background, so a content edit or price change shows within about 5
+  minutes of the next visit.
+- **Older:** rendered again before answering.
+- **Render fails:** when that render errors (a 5xx, such as Buildbase being
+  down), a copy up to a day old answers instead, marked `FALLBACK`.
+- **Never cached:** a visitor with a session cookie, Markdown asks
+  (`Accept: text/markdown`, `/docs/x.md`), Next's client navigations (RSC),
+  search pages, anything but GET, and any page that sets a cookie or isn't
+  a 200.
+
+Every answer on those pages carries `X-Page-Cache`: `HIT`, `STALE`, `MISS`,
+`FALLBACK` or `BYPASS`. To check it, signed out:
+
+```sh
+curl -sI https://dev.levuche.com/pricing | grep -i x-page-cache
+```
+
+(dev.levuche.com is behind Access, so use a browser signed in to Access and
+look at the response headers in the network panel.) The first visit in a
+data centre is a `MISS`; the next ones are `HIT`.
+
+To see an edit at once, purge the zone's cache for that page in the
+dashboard (**Caching** > **Configuration** > **Custom Purge**, by URL), or
+wait 5 minutes.
 
 ## Sources
 

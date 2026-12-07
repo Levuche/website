@@ -19,6 +19,8 @@
  * Worker, and the e2e specs may import it.
  */
 
+import { isRealDate, readFrontMatter } from './front-matter';
+
 export interface LegalVersion {
   /** As the doc writes it, such as `1.0` or `2026-12`. */
   version: string;
@@ -32,22 +34,7 @@ export interface LegalDocParts {
   body: string;
 }
 
-const FRONT_MATTER =
-  /^﻿?[ \t]*---[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*---[ \t]*(?:\r?\n|$)/;
 const VERSION = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function unquote(value: string): string {
-  const trimmed = value.trim();
-  const quoted = /^(["'])(.*)\1$/.exec(trimmed);
-  return quoted ? quoted[2].trim() : trimmed;
-}
-
-function isRealDate(value: string): boolean {
-  if (!DATE.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
 
 /**
  * Splits a legal doc into its version (null when the block is missing or
@@ -57,15 +44,7 @@ function isRealDate(value: string): boolean {
 export function readLegalDoc(
   markdown: string | null | undefined
 ): LegalDocParts {
-  const source = markdown ?? '';
-  const match = FRONT_MATTER.exec(source);
-  if (!match) return { version: null, body: source };
-
-  const fields = new Map<string, string>();
-  for (const line of match[1].split(/\r?\n/)) {
-    const pair = /^\s*([A-Za-z_-]+)\s*:\s*(.*)$/.exec(line);
-    if (pair) fields.set(pair[1].toLowerCase(), unquote(pair[2]));
-  }
+  const { fields, body } = readFrontMatter(markdown);
   const version = fields.get('version') ?? '';
   const effective = fields.get('effective') ?? '';
   return {
@@ -73,7 +52,7 @@ export function readLegalDoc(
       VERSION.test(version) && isRealDate(effective)
         ? { version, effective }
         : null,
-    body: source.slice(match[0].length),
+    body,
   };
 }
 

@@ -49,6 +49,16 @@ const tagConnectHosts = [
 ];
 
 /**
+ * Cloudflare Web Analytics, which Cloudflare adds to the levuche.com zone's
+ * pages itself (the site has no code for it): the beacon script, and the host
+ * it sends page views to. The app allows the same two hosts.
+ */
+const cloudflareAnalytics = {
+  script: 'https://static.cloudflareinsights.com',
+  connect: 'https://cloudflareinsights.com',
+};
+
+/**
  * New Relic Browser (src/lib/new-relic.ts): where its agent loads from and
  * the hosts it reports errors and timings to, in either account region.
  */
@@ -76,11 +86,11 @@ const crisp = {
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
+  `script-src 'self' 'unsafe-inline' ${cloudflareAnalytics.script} ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
   `style-src 'self' 'unsafe-inline' ${crisp.script}`,
   "img-src 'self' data: blob: https:",
   `font-src 'self' data: ${crisp.script}`,
-  `connect-src 'self' ${buildbaseApi} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
+  `connect-src 'self' ${buildbaseApi} ${cloudflareAnalytics.connect} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -129,6 +139,15 @@ const securityHeaders = [
  */
 const discoveryLink = discoveryLinkHeader({ appUrl, indexable: isIndexable });
 
+/**
+ * Docs and section pages, which have Markdown twins too (#208): any doc or
+ * folder under /docs (not search or the feedback thanks page, nor a twin's
+ * own .md address), and any section under /components.
+ */
+const DOC_PAGES =
+  '/docs/:path((?!search(?:/|$)|feedback(?:/|$))(?!.*\\.md$).+)';
+const SECTION_PAGES = '/components/:id([a-z0-9-]+)';
+
 const nextConfig: NextConfig = {
   // No `x-powered-by: Next.js` header.
   poweredByHeader: false,
@@ -163,14 +182,24 @@ const nextConfig: NextConfig = {
               { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
             ],
       },
+      // Not on a Markdown twin, asked for by .md or by Accept: the twin
+      // sends its own Link with rel="canonical" (src/lib/page-markdown.ts),
+      // and a header set here would replace it.
       {
         source: '/:path((?!.*\\.md$).*)',
+        missing: [
+          { type: 'header' as const, key: 'accept', value: MARKDOWN_ACCEPT },
+        ],
         headers: [{ key: 'Link', value: discoveryLink }],
       },
       // A page with a Markdown twin answers by the Accept header, so caches
       // keep the HTML and the Markdown apart.
-      ...MARKDOWN_PAGES.map(({ page }) => ({
-        source: page,
+      ...[
+        ...MARKDOWN_PAGES.map(({ page }) => page),
+        DOC_PAGES,
+        SECTION_PAGES,
+      ].map((source) => ({
+        source,
         headers: [{ key: 'Vary', value: 'Accept' }],
       })),
     ];
@@ -181,13 +210,29 @@ const nextConfig: NextConfig = {
   // Before the pages themselves, or the page would answer first.
   async rewrites() {
     return {
-      beforeFiles: MARKDOWN_PAGES.map(({ page, twin }) => ({
-        source: page,
-        destination: twin,
-        has: [
-          { type: 'header' as const, key: 'accept', value: MARKDOWN_ACCEPT },
-        ],
-      })),
+      beforeFiles: [
+        ...[
+          ...MARKDOWN_PAGES.map(({ page, twin }) => ({
+            source: page,
+            destination: twin,
+          })),
+          // Docs and section pages (#208), served by src/app/markdown.
+          { source: DOC_PAGES, destination: '/markdown/docs/:path' },
+          { source: SECTION_PAGES, destination: '/markdown/components/:id' },
+        ].map((rewrite) => ({
+          ...rewrite,
+          has: [
+            { type: 'header' as const, key: 'accept', value: MARKDOWN_ACCEPT },
+          ],
+        })),
+        // Each doc's and section's twin at its own address too, such as
+        // /docs/guides/editing.md and /components/creator-header.md.
+        { source: '/docs/:path(.+)\\.md', destination: '/markdown/docs/:path' },
+        {
+          source: '/components/:id([a-z0-9-]+)\\.md',
+          destination: '/markdown/components/:id',
+        },
+      ],
       afterFiles: [],
       fallback: [],
     };

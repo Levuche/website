@@ -125,9 +125,15 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
 - Collections need a published version; records sort by `order`.
-- Content edits need no deploy; the webhook clears the cache, otherwise
-  about a minute.
+- Content edits need no deploy. Signed-in visitors see them at once (the
+  webhook clears the in-memory cache, otherwise about a minute). Signed-out
+  visitors get home, pricing, blog and docs from the edge copy, which shows
+  an edit within about 5 minutes of the next visit (`src/lib/page-cache.ts`).
 - Failures log a warning and leave the section out; never crash a page.
+- Lists of docs, posts, tags and authors read every page with `readAllPages`
+  (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
+  page with a `limit`: past 100 entries the nav, search and sitemap silently
+  lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
@@ -139,6 +145,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   such a line in Buildbase, open a live page's Stats and check it shows
   what the line says. If the app takes a feature away, take the line out
   of Buildbase first.
+- **Docs front matter** (#204): `src/lib/front-matter.ts` reads the block
+  at the top of a doc for legal docs (`legal-doc.ts`) and help docs
+  (`docMeta`: order, kind, reviewed, owner, components, appVersion, as in
+  `docs/DOCS.md`). The block is taken off before a doc is drawn, counted,
+  searched or put in `/llms-full.txt`. `getContentTree('docs')` sorts each
+  folder by `order`, then title (`byOrder`; no `order` goes last); the blog
+  stays newest first. A doc gets On this page (3 or more `##`), previous
+  and next within its folder (`pageTurn`) and FAQPage data from
+  `## Questions`. e2e stand-in docs: `e2e/stand-in/docs.json`
+  (`e2e/docs.spec.ts`).
 
 ## Legal pages, versions and fees (website#139)
 
@@ -175,6 +191,47 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   their hashes are in `e2e/stand-in/legal-versions.json`, and Prettier skips
   them so a reformat can't change a hash.
 - Don't make a top-level blog or docs folder named `search`.
+- `e2e/stand-in/docs.json` is read by unit tests too (`scripts/docs-check.test.mjs`),
+  not only e2e. When you add a stand-in folder, run `npm run check` on top of
+  current dev: two PRs that were each green can break dev together.
+- Long lists come 20 a page (#203): docs and blog folders, `/blog` and both
+  searches read `?page=N` through `src/lib/paging.ts` (pure, unit tested) and
+  `paging-route.ts` (`askedPage`, `pageOrNotFound`, `metadataPage`), and draw
+  `<Pager>` on the server, so it works with no scripts. `?page=1` redirects to
+  the bare address; past the end or not a whole number is a 404. Page 2 and on
+  get "· Page N" in the title and a canonical with `?page=N`; sub-folders,
+  search folders and tags show on page 1 only. The stand-in has 22 docs in
+  Reference and 22 posts in Archive for `e2e/paging.spec.ts`; keep stand-in
+  posts newest first, as the API sorts them.
+- The docs home `/docs` (#205): cards and Start here come from the
+  `docs-home` collection (`title`, `text`, `link`, `place` = `card` or
+  `start-here`, `order`), read through `homeLinks` in `src/lib/docs-home.ts`.
+  The console's Link field takes only full addresses, so `sitePath` keeps the
+  path of an https address on levuche.com, dev.levuche.com or the running
+  site, and drops anything else (app.levuche.com included). With no cards the seed's three
+  (content/buildbase/collections/docs-home.json) show, and with no Start here
+  the first three guides do, so the page is never bare. The "If something
+  goes wrong" index is built from that `##` section in every doc: the bold
+  words opening each list item, each linked to the doc's
+  `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
+  that shape (`- **Problem**: what to do`) and the index picks them up.
+  A card or Start here link under `/docs/` shows only when that doc or folder
+  is in Buildbase (`liveLinks`); the guides arrive only when the app's help
+  copy writes them (app `HELP_DOCS_SYNC=write` and `BUILDBASE_DOCS_TOKEN`),
+  and until then a guide link would be Page not found, since empty folders
+  are hidden. The section pages' link to the editing guide is static and
+  still shows.
+- One search (#207): what a section is found by lives only in
+  `src/lib/gallery-search.ts` (name, id, group, summary, good for, tip,
+  keywords, goals); `/components` and `/docs/search` both read it. Add a
+  section's new written help to `sectionHaystack` and both find it.
+  `src/lib/site-search.ts` builds the results: a plain docs search lists
+  sections, then docs, then blog posts, paged as one list with a heading per
+  kind; a search in a tag or folder lists docs only, and `/blog/search` posts
+  only. A search that finds nothing logs one `search_no_results` JSON line
+  with the words only (no cookies, nothing about who searched).
+  `e2e/search.spec.ts` finds every section by its name and each keyword,
+  through `/components.json`, so a new keyword is tested without a change.
 - Blog posts, authors and the draft checker: the `website-blog` skill and
   `docs/BLOG.md`.
 - Markdown is sanitised (`src/lib/markdown.ts`); external links open in a
@@ -283,6 +340,16 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/gallery.spec.ts`. Playwright can't import `@levuche/ui` (it's
   TypeScript in node_modules), so the tests read links by hand.
 
+- **Section pages' generated help (#206)**: `SectionUse`
+  (`src/components/gallery/section-use.tsx`) says how a section is added
+  (**Add a section**, or a pasted link for `LINK_SECTIONS` in
+  `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
+  a link-only section shows on the live page (a cover and a link out) and
+  "Used in N of our 200 example pages" from the examples' `blocks`. The
+  settings table says "Up to N characters" from `maxLength` and "Starts as
+  …" from a field's `default`. Section pages stay static (OpenNext cache):
+  don't read Buildbase on them.
+
 ## Example pages (milestone "Example pages gallery", plan #137)
 
 - The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
@@ -390,6 +457,30 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Card test ids start `example-`, never `gallery-` (the gallery e2e counts
   those).
 
+## Docs health check (#213)
+
+- `scripts/docs-check.mjs` reads the help docs from Buildbase (a read-only
+  content key) and checks them against a running site's `/components.json`
+  and pages. Errors: a **bold** name in a section's doc (front matter
+  `components:`) that isn't a section name, a setting label or choice, a
+  look setting or one of `EDITOR_WORDS`; a site link that answers 404; a
+  picture with no alt text; a section no doc's `components:` covers.
+  Warning: `reviewed:` over six months old. `--stand-in e2e/stand-in/docs.json`
+  runs it without Buildbase. Rules are exported and unit-tested
+  (`docs-check.test.mjs`).
+- `.github/workflows/docs-check.yml` runs it daily and by hand against
+  levuche.com with the repository secret `DOCS_CHECK_BUILDBASE_TOKEN`; with
+  no secret it passes with a warning. A new editor button that docs bold
+  goes in `EDITOR_WORDS`. Buildbase's docs folder tree route
+  (`docs.tree()`, `/api/docs/folders/tree`) answered 500 in December 2026,
+  for blogs too and in both environments; `folderTree()` carries on without
+  it, since each listed doc already carries its folder's slug and url.
+- The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
+  fails when this site's `@levuche/ui` tag differs from the app's on `main`
+  (read from GitHub; the app repo is public). Move both to the same tag.
+- Node runs these `.mjs` files with `.ts` imports (`front-matter.ts`) by
+  its type stripping; keep such imports free of `@/` paths and JSX.
+
 ## Contact form
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
@@ -397,6 +488,33 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
 `/api/contact/challenge`. Turn the console captcha on only after this code
 is deployed in that environment.
+
+## Docs feedback
+
+"Was this page helpful?" (`doc-feedback.tsx`, #214) sits at the foot of every
+doc (`EntryPage` when `base === '/docs'`) and every section page
+(`/components/<id>`). It is a plain `<form method="post">` to
+`/api/docs-feedback`, so it works with no scripts: the route answers a 303
+to `/docs/feedback?result=…&from=…`, a noindex thanks page. With scripts it
+posts with `Accept: application/json` and shows the thanks in place.
+The `role="status"` line sits outside the form and stays in the page from
+the start; the form goes away on thanks. A live region that only appears
+with the thanks isn't announced, and a test that looks for the status
+inside the form finds nothing once the form is gone.
+
+- The route checks the post itself: Origin must be this host and
+  Sec-Fetch-Site same-origin when sent (kit's `refuseCrossSitePost` only
+  takes JSON, and this form posts urlencoded). Then `DOCS_FEEDBACK_LIMITER`
+  (10/min), honeypot `company`, and `readFeedback` (page must be
+  `/docs/...` or `/components/<id>`, helpful `yes`/`no`, note ≤1000).
+- It sends JSON `{page, helpful (boolean), note?}` to the Buildbase form
+  `BUILDBASE_DOCS_FEEDBACK_FORM_ID`; unset means 503 "answers aren't open
+  yet". The form has no captcha.
+- Don't make a docs folder or page named `feedback`: `/docs/feedback` is the
+  thanks page and wins over the catch-all.
+- Rate-limit `namespace_id`s are unique across the Cloudflare account; the
+  app's Worker uses 47103-47105 and 47203-47205, this one 47101-47102,
+  47121 and 47201-47202, 47221.
 
 ## Contact addresses
 
@@ -427,6 +545,10 @@ old value set on a Worker wins over the default: check it there.
   row; on phones the article comes before its menu.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
+- Footer **Status** links to the public status page (`statusUrl` in
+  `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
+  are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
+  test fetches it: it must answer 200.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
   test fetches every nav link). Its link carries every tag in
@@ -446,8 +568,8 @@ stable`).
 - Only `https://levuche.com` is indexable (`isIndexable` in
   `src/lib/site.ts`, mirrored in `next.config.ts` and
   `scripts/write-asset-headers.mjs`). Anything else gets noindex headers
-  and meta, a disallow-all robots.txt, no sitemap, and a generated
-  `public/_headers` (never commit it). Never build non-production with
+  and meta, a disallow-all robots.txt, no sitemap, and a noindex rule in
+  the generated `public/_headers` (never commit it). Never build non-production with
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
 - `pageMetadata({ path, title, description, keywords?, types? })` for
   every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
@@ -560,6 +682,24 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   a heading on one of these pages, change its twin too.** The e2e "what AI
   agents find" (`e2e/site.spec.ts`) compares the h1, and on /agents and
   /pricing every h2, with the twin.
+- **Docs and section twins** (#208): every doc and docs folder
+  (`/docs/<path>`) and every section page (`/components/<id>`) has a twin
+  at `<page>.md`, and answers `Accept: text/markdown` with it. Both are
+  rewritten in `next.config.ts` (`DOC_PAGES`, `SECTION_PAGES`) to route
+  handlers under `src/app/markdown/` (a `.md` folder can't sit beside a
+  `[...path]` or `[id]` page). `/docs/search` and `/docs/feedback` are left
+  out of the Accept rewrite: **a new non-doc page under /docs needs adding
+  to that lookahead.** `next.config.ts` headers match the address asked
+  for, not the rewrite, so the site-wide discovery `Link` skips requests
+  whose Accept names Markdown (`missing`); without that it replaced every
+  twin's `rel="canonical"` Link. The builders are `docMarkdown` (Buildbase body, links
+  made absolute, front matter dropped) and `sectionMarkdown` (gallery
+  guide, `howToAdd` from `section-use.ts`, settings table, the add_section
+  call) in `page-markdown.ts`. Each page links its twin in its head
+  (`types: { 'text/markdown': … }`). `/components.json` gives each section
+  `help` (its twin, how to add it, the editing guide, example pages).
+  `howToAdd` and `SectionUse` say the same thing twice: change both.
+  Tests: `e2e/twins.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that
@@ -570,6 +710,18 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 
 ## Pitfalls
 
+- `/_next/static` files are served by Workers Static Assets, which sends
+  `max-age=0, must-revalidate` unless `public/_headers` says otherwise.
+  `scripts/write-asset-headers.mjs` writes the year-long immutable rule on
+  every build, production too; never drop it, or every repeat visit
+  re-checks each JS and CSS file. `headers()` in `next.config.ts` can't
+  reach these files.
+
+- A link inside a sentence needs `underline` (with `underline-offset-2`),
+  not only `text-lv-link`: axe's `link-in-text-block` is serious, so the
+  page's e2e accessibility test fails on a colour-only link (#206's section
+  pages hit this).
+
 - Prerendered pages are served from the Worker's static assets by OpenNext's
   read-only `staticAssetsIncrementalCache` with cache interception
   (`open-next.config.ts`). OpenNext's default cache keeps nothing, so every
@@ -579,8 +731,24 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
 
+- The pages that render per request (home, pricing, blog, docs) have an edge
+  copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
+  keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
+  minutes, then served stale while a new one renders, up to an hour. A
+  session cookie, Markdown asks, RSC requests, search and non-GET skip it,
+  and a page that sets a cookie isn't kept. A new dynamic page that should
+  share the copy goes in `isCachedPath`; one that differs per visitor (beyond
+  the session cookie) must stay out of it. A copy is kept a day so that a
+  failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
+  shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
+
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
+- Cloudflare Web Analytics is added by Cloudflare on the levuche.com zone,
+  not by the site, so a grep finds no code for it. Its two hosts
+  (`static.cloudflareinsights.com`, `cloudflareinsights.com`) are in the CSP,
+  as in the app; removing them brings back a blocked `beacon.min.js` console
+  error on every page (docs/DEPLOY.md section 11).
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).

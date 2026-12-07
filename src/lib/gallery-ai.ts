@@ -14,6 +14,7 @@ import {
   variations,
 } from './gallery';
 import { GOALS, guideFor } from './gallery-guide';
+import { examplesUsing, howToAdd } from './section-use';
 import { absoluteUrl, appUrl, siteUrl } from './site';
 
 /*
@@ -114,7 +115,44 @@ export type SettingRow = {
   values: string;
   required: boolean;
   help?: string;
+  /** What a new section starts with, in a short line, when it has one. */
+  starts?: string;
 };
+
+/**
+ * A setting's starting value, in words: choices by their label, on/off as
+ * On and Off. Pictures, lists, groups and products are left out: their
+ * starting value is something to fill in, not a setting to read.
+ */
+function startsOf(field: SettingField): string | undefined {
+  if (!('default' in field) || field.default === undefined) return undefined;
+  const value = field.default;
+  switch (field.type) {
+    case 'toggle':
+      return value ? 'On' : 'Off';
+    case 'choice': {
+      const labels: Readonly<Record<string, string>> = field.optionLabels ?? {};
+      const words = (Array.isArray(value) ? value : [value]).map(
+        (option) => labels[String(option)] ?? String(option)
+      );
+      return words.length ? words.join(', ') : undefined;
+    }
+    case 'number': {
+      const unit = field.unit ? ` ${field.unit}` : '';
+      return `${String(value)}${unit}`;
+    }
+    case 'text':
+    case 'longText':
+    case 'link':
+    case 'colour':
+    case 'dateTime': {
+      const text = String(value).trim();
+      return text ? `“${text}”` : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
 
 const optionWords = (
   options: readonly unknown[],
@@ -132,7 +170,9 @@ function valuesOf(field: SettingField): string {
   switch (field.type) {
     case 'text':
     case 'longText':
-      return 'Any words';
+      return field.maxLength !== undefined
+        ? `Up to ${field.maxLength} characters`
+        : 'Any words';
     case 'link':
       return 'A web address, as https://…';
     case 'toggle':
@@ -157,9 +197,13 @@ function valuesOf(field: SettingField): string {
     case 'picture':
       return 'A picture on your page, or one brought in with upload_picture';
     case 'list': {
+      const limit =
+        field.maxLength !== undefined && !field.fields
+          ? ` of up to ${field.maxLength} characters`
+          : '';
       const each = field.fields
         ? `each with ${field.fields.map((item) => item.name).join(', ')}`
-        : `each ${TYPE_WORDS[field.of ?? 'text'].toLowerCase()}`;
+        : `each ${TYPE_WORDS[field.of ?? 'text'].toLowerCase()}${limit}`;
       const count =
         field.max !== undefined ? `Up to ${field.max} items` : 'Items';
       return `${count}, ${each}`;
@@ -182,6 +226,7 @@ export function settingRows(fields: readonly SettingField[]): SettingRow[] {
     values: valuesOf(field),
     required: Boolean(field.required),
     ...(field.help ? { help: field.help } : {}),
+    ...(startsOf(field) ? { starts: startsOf(field) } : {}),
   }));
 }
 
@@ -258,6 +303,17 @@ function catalogSection(entry: (typeof GALLERY)[number], info: BlockInfo) {
     group: GALLERY_GROUPS.find((group) => group.id === entry.group)?.title,
     summary: info.summary,
     page: absoluteUrl(`/components/${entry.id}`),
+    // How to add it and where it's used, as its page says (#208), with its
+    // page as Markdown.
+    help: {
+      markdown: absoluteUrl(`/components/${entry.id}.md`),
+      addIt: howToAdd(entry.id, entry.name),
+      guide: absoluteUrl('/docs/guides/editing'),
+      examples: examplesUsing(entry.id).map((example) => ({
+        name: example.name,
+        url: absoluteUrl(example.href),
+      })),
+    },
     goals: guide.goals,
     goodFor: guide.goodFor,
     tip: guide.tip,

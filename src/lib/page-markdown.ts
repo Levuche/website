@@ -38,10 +38,21 @@ import {
 } from '@/lib/billing';
 import {
   CONTENT,
+  type EntryLink,
+  findFolder,
   getCollection,
+  getContentTree,
+  getEntry,
   getFaqs,
   getTestimonials,
 } from '@/lib/content';
+import { withoutFrontMatter } from '@/lib/front-matter';
+import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
+import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
+import { goalTitle, guideFor } from '@/lib/gallery-guide';
+import { absoluteLinks, isoDay } from '@/lib/llms-content';
+import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
+import { sectionHelpPath } from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
 
 /** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
@@ -333,5 +344,124 @@ export async function agentToolsMarkdown(): Promise<string> {
     ]),
     '## For developers',
     `This list is also JSON, built from the server itself, at ${AGENT_TOOLS_URL}. Anyone can read it, without signing in. Each section’s settings, with how it looks, are in [every section for your page](${absoluteUrl('/components')}), and ${code('get_section_catalog')} gives them all to an agent in one call.`,
+  ]);
+}
+
+/** A doc's or section's twin: the address of its page and of its Markdown. */
+export const twinOf = (page: string) => `${page}.md`;
+
+/** A doc or folder as a list line, linking to its Markdown twin. */
+const docLine = (entry: EntryLink) =>
+  `- [${line(entry.title)}](${absoluteUrl(twinOf(`/docs/${entry.path}`))})${
+    entry.description ? `: ${line(entry.description)}` : ''
+  }`;
+
+/**
+ * A doc (src/app/docs/[...path]/page.tsx) as Markdown (#208): its title,
+ * page, last update and short answer, then its text with links made
+ * absolute. A folder lists its docs and sub-folders. Null when neither is
+ * at that path.
+ */
+export async function docMarkdown(path: string): Promise<string | null> {
+  const tree = await getContentTree('docs');
+  const item = await getEntry('docs', path, tree);
+  const page = absoluteUrl(`/docs/${path}`);
+  if (item) {
+    const link = tree.all.find((entry) => entry.id === item._id);
+    const updated = isoDay(link?.updatedAt ?? link?.publishedAt);
+    const body = withoutFrontMatter(item.content).trim();
+    return doc([
+      `# ${line(item.title)}`,
+      item.description && `> ${line(item.description)}`,
+      [`Page: ${page}`, updated && `Updated: ${updated}`]
+        .filter(Boolean)
+        .join('\n'),
+      body && absoluteLinks(body, absoluteUrl),
+    ]);
+  }
+  const found = findFolder(tree, path);
+  if (!found) return null;
+  const { folder } = found;
+  return doc([
+    `# ${line(folder.name)}`,
+    `Page: ${page}`,
+    folder.entries.length > 0 && folder.entries.map(docLine).join('\n'),
+    ...folder.folders.flatMap((sub) => [
+      `## ${line(sub.name)}`,
+      `Folder: ${absoluteUrl(twinOf(`/docs/${sub.path}`))}`,
+      sub.entries.map(docLine).join('\n'),
+    ]),
+  ]);
+}
+
+/**
+ * A section's page (src/app/components/[id]/page.tsx) as Markdown (#208):
+ * what it's for, how to add it, where it's used, its settings and the
+ * add_section call that adds it. Null for an unknown section.
+ */
+export function sectionMarkdown(id: string): string | null {
+  const entry = galleryEntry(id);
+  const info = galleryInfo(id);
+  if (!entry || !info) return null;
+  const guide = guideFor(id);
+  const group = GALLERY_GROUPS.find((item) => item.id === entry.group)?.title;
+  const related = guide.related.flatMap((other) => {
+    const found = galleryEntry(other);
+    return found
+      ? [`[${found.name}](${absoluteUrl(twinOf(`/components/${found.id}`))})`]
+      : [];
+  });
+  const used = examplesUsing(id);
+  const rows = settingRows(ownFields(info));
+  return doc([
+    `# ${line(entry.name)}`,
+    `> ${line(info.summary)}.`,
+    [
+      `Page: ${absoluteUrl(`/components/${id}`)}`,
+      `Help: ${absoluteUrl(twinOf(sectionHelpPath(id)))}`,
+      `Type: ${code(id)}`,
+      group && `Group: ${group}`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    '## What it’s for',
+    guide.goodFor.length > 0 &&
+      ['Good for:', ...guide.goodFor.map((item) => `- ${line(item)}`)].join(
+        '\n'
+      ),
+    guide.goals.length > 0 &&
+      `Helps you: ${guide.goals.map(goalTitle).join(', ')}.`,
+    guide.tip && `Tip: ${line(guide.tip)}`,
+    related.length > 0 && `Goes well with: ${related.join(', ')}.`,
+    '## Add it to your page',
+    ...howToAdd(id, entry.name),
+    `The [Editing your page guide](${absoluteUrl(twinOf('/docs/guides/editing'))}) has the steps to add, move, hide and remove sections.`,
+    used.length > 0
+      ? `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as ${used
+          .slice(0, 6)
+          .map((example) => `[${example.name}](${absoluteUrl(example.href)})`)
+          .join(', ')}.`
+      : `None of our ${EXAMPLE_COUNT} example pages uses it yet.`,
+    '## Settings',
+    rows.length > 0
+      ? table(
+          ['Setting', 'In the editor', 'Values', 'Required', 'Starts as'],
+          rows.map((row) => [
+            code(row.name),
+            row.label,
+            [row.values, row.help].filter(Boolean).join('. '),
+            row.required ? 'Yes' : 'No',
+            row.starts ?? '',
+          ])
+        )
+      : 'It has no settings of its own.',
+    `Every section also takes the shared look settings (colours, size, corners, alignment, shadow and screens), listed in ${absoluteUrl('/components.json')}.`,
+    '## Add it with an AI agent',
+    'An AI agent connected to Levuche’s MCP server adds it with this call:',
+    fence('json', JSON.stringify(addSectionCall(id, entry.sample), null, 2)),
+    '## Privacy',
+    line(info.privacy.reason),
+    '## Accessibility',
+    line(`${info.accessibility.keyboard} ${info.accessibility.screenReader}`),
   ]);
 }
