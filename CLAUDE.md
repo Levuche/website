@@ -26,6 +26,15 @@ and say so in the PR under What changes. This repo's skills live in
 `Levuche/design`: change it there, in a PR into `main`, and link that PR
 from this one (see `levuche-skills`).
 
+## A new section isn't done at the component
+
+When the app offers a new or changed section, read the shared skill
+`levuche-new-section` and do every step it lists for this repo: the ui
+bump, `GALLERY`, its `GUIDES` entry, its component doc in Buildbase Docs
+(written in dev, published by the owner), its share picture, the docs
+check and search. Say in the pull request what's left, with an issue for
+each. Nobody should have to ask.
+
 ## This repo's own skills
 
 | Skill           | Use it for                                                                    |
@@ -36,6 +45,7 @@ from this one (see `levuche-skills`).
 
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
+`levuche-new-section`,
 `levuche-live-check`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
 `github`, `stripe-checkout`, `google-analytics`, `nextjs`, `testing`.
 
