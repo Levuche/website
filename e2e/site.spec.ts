@@ -709,3 +709,37 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await nav.getByRole('link', { name: 'Components' }).click();
   await expect(page).toHaveURL(/\/components$/);
 });
+
+test('the header stays at the top while the page scrolls', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const header = page.locator('body > div > header').first();
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await expect
+    .poll(async () => (await header.boundingBox())?.y)
+    .toBeCloseTo(0, 0);
+  // A header link to a section lands the section below the header, not
+  // under it.
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+  }
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Features' })
+    .filter({ visible: true })
+    .click();
+  await expect(page).toHaveURL(/#features$/);
+  await expect
+    .poll(async () => {
+      const section = await page.locator('#features').boundingBox();
+      const bar = await header.boundingBox();
+      return section && bar ? section.y - (bar.y + bar.height) : -1;
+    })
+    .toBeGreaterThanOrEqual(0);
+  // Phones show Pricing in the Menu, so the header stays one row.
+  if (isMobile) {
+    expect((await header.boundingBox())?.height).toBeLessThan(100);
+  }
+});
