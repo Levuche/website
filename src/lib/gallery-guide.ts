@@ -378,7 +378,17 @@ export const GUIDES: Record<string, SectionGuide> = {
     ],
     tip: 'Use pictures of the same shape, so the grid lines up.',
     related: ['featured-link', 'image-grid'],
-    keywords: ['products', 'shop', 'grid', 'catalogue', 'items', 'store'],
+    keywords: [
+      'products',
+      'shop',
+      'grid',
+      'catalogue',
+      'items',
+      'store',
+      'carousel',
+      'swipe',
+      'masonry',
+    ],
   },
   'contact-form': {
     goals: ['reach'],
