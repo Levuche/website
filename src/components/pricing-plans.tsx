@@ -12,6 +12,10 @@ import { cn } from '@/lib/utils';
 
 type Period = 'monthly' | 'yearly';
 
+/** A card's button: at the bottom, full width, and a long label wraps
+ * inside its outline instead of spilling out. */
+const CARD_BUTTON = 'mt-auto h-auto w-full py-2 text-center whitespace-normal';
+
 /**
  * The pricing cards, one per Buildbase Billing offer (src/lib/billing.ts):
  * an add-on shows "$9 once" with a Buy button, a plan shows its monthly or
@@ -68,9 +72,12 @@ export function PricingPlans({
         <div
           className={cn(
             'grid grid-cols-1 gap-5',
-            offers.length === 1 && 'max-w-narrow',
-            offers.length === 2 && 'sm:grid-cols-2',
-            offers.length >= 3 && 'md:grid-cols-3'
+            offers.length === 1
+              ? 'max-w-narrow'
+              : // As many cards in a row as fit at 16rem each, never fewer
+                // than one: a long title, price or line can't squeeze a card
+                // into a one-word column (the pricing break of 8 Dec 2026).
+                'grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]'
           )}
         >
           {offers.map((offer, index) => {
@@ -96,7 +103,8 @@ export function PricingPlans({
               <Card
                 key={offer.key}
                 className={cn(
-                  'rounded-card',
+                  // min-w-0: a long word wraps inside the card, never past it.
+                  'rounded-card min-w-0',
                   main
                     ? 'border-primary bg-muted border-2 p-5.75'
                     : 'bg-background p-6'
@@ -109,10 +117,12 @@ export function PricingPlans({
                   {offer.badge && <Badge>{offer.badge}</Badge>}
                 </CardHeader>
                 {price && (
-                  <p className="m-0 flex items-baseline gap-1.5">
+                  <p className="m-0 flex flex-wrap items-baseline gap-x-1.5">
                     <span className="text-price tabular-nums">{price}</span>
                     {per && (
-                      <span className="text-lv-text-2 text-small">{per}</span>
+                      <span className="text-lv-text-2 text-small whitespace-nowrap">
+                        {per}
+                      </span>
                     )}
                   </p>
                 )}
@@ -125,14 +135,14 @@ export function PricingPlans({
                 {offer.extra ? (
                   <>
                     <p className="text-lv-text-2 text-small m-0">
-                      Added to a page you’ve bought, from its Settings in the
-                      app.
+                      Add it to a page you’ve bought, from the page’s Settings
+                      in the app. Its levuche.page link stays.
                     </p>
                     <GetStarted
                       variant="outline"
                       size="default"
                       label="Open the app"
-                      className="mt-auto w-full"
+                      className={CARD_BUTTON}
                     />
                   </>
                 ) : offer.addOnSlug ? (
@@ -146,14 +156,14 @@ export function PricingPlans({
                     className={buttonVariants({
                       variant,
                       size,
-                      className: 'mt-auto w-full',
+                      className: CARD_BUTTON,
                     })}
                   />
                 ) : (
                   <GetStarted
                     variant={variant}
                     size={size}
-                    className="mt-auto w-full"
+                    className={CARD_BUTTON}
                   />
                 )}
               </Card>

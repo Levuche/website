@@ -65,8 +65,12 @@ export default async function PricingPage() {
           // With nothing to compare, the questions sit beside the plans on a
           // desktop instead of under them, so the page isn't all on the left.
           // The heading spans both columns.
+          // Two or more cards need the wider column, and room for it: they
+          // sit beside the questions only on wide screens, else above them.
           !compare &&
-            'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:[&>:first-child]:col-span-2'
+            (offers.length > 1
+              ? 'xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-12 xl:[&>:first-child]:col-span-2'
+              : 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:[&>:first-child]:col-span-2')
         )}
       >
         <PricingPlans
