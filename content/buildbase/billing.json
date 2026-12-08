@@ -51,6 +51,32 @@
           }
         }
       ]
+    },
+    {
+      "id": "seed-no-badge",
+      "slug": "no-badge",
+      "name": "No Levuche badge",
+      "description": "Hide the floating \"Get your own page\" badge on your live page\nRenews once a year; if it lapses, the badge comes back",
+      "payerType": "workspace",
+      "shape": "one_time",
+      "validityDays": 365,
+      "items": [
+        {
+          "itemSlug": "no-badge",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        }
+      ],
+      "maxPerSubject": 2,
+      "pricingVariants": [
+        {
+          "currency": "usd",
+          "prices": {
+            "oneTime": 9900
+          }
+        }
+      ]
     }
   ]
 }

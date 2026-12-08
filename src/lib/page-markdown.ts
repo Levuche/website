@@ -33,6 +33,7 @@ import {
   addOnOffer,
   compareRows,
   getAddOns,
+  hasExtras,
   getPlanGroup,
   planOffer,
 } from '@/lib/billing';
@@ -142,7 +143,10 @@ export async function homeMarkdown(): Promise<string> {
     getFaqs(CONTENT.faqs.home),
   ]);
   // The home card shows the first add-on on sale, as the page does.
-  const addOn = addOns.find((item) => addOnOffer(item) !== null);
+  const addOn = addOns.find((item) => {
+    const o = addOnOffer(item);
+    return o !== null && !o.extra;
+  });
   const offer = addOn ? addOnOffer(addOn) : null;
   const count = steps.length === 3 ? 'three' : steps.length;
   return doc([
@@ -186,10 +190,15 @@ export async function pricingMarkdown(): Promise<string> {
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
+  // Only what the page shows: extras for a bought page stay in the app
+  // (publicOffers in src/lib/billing.ts).
   const sold = addOns.flatMap((addOn) => {
     const offer = addOnOffer(addOn);
-    return offer ? [{ offer, description: addOn.description }] : [];
+    return offer && !offer.extra
+      ? [{ offer, description: addOn.description }]
+      : [];
   });
+  const extras = hasExtras(addOns);
   const offers = [
     ...sold,
     ...planOffers.map((offer) => ({ offer, description: '' })),
@@ -209,6 +218,8 @@ export async function pricingMarkdown(): Promise<string> {
       points(description),
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
+    extras &&
+      'Optional extras, such as your own domain, are added in the app after you buy.',
     rows.length > 0 && columns.length > 0 && '## Compare plans',
     rows.length > 0 &&
       columns.length > 0 &&
