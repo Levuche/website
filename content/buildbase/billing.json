@@ -17,7 +17,40 @@
         }
       ],
       "maxPerSubject": 1,
-      "pricingVariants": [{ "currency": "usd", "prices": { "oneTime": 900 } }]
+      "pricingVariants": [
+        {
+          "currency": "usd",
+          "prices": {
+            "oneTime": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-own-domain",
+      "slug": "own-domain",
+      "name": "Your own domain",
+      "description": "Add a domain you own, such as yourname.com, to this page\nYour yourname.levuche.page link keeps working\nHTTPS set up for you\nRenews once a year; if it lapses, your domain sends visitors to your levuche.page link",
+      "payerType": "workspace",
+      "shape": "one_time",
+      "validityDays": 365,
+      "items": [
+        {
+          "itemSlug": "domain",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        }
+      ],
+      "maxPerSubject": 1,
+      "pricingVariants": [
+        {
+          "currency": "usd",
+          "prices": {
+            "oneTime": 1200
+          }
+        }
+      ]
     }
   ]
 }

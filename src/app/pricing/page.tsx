@@ -45,7 +45,9 @@ export default async function PricingPage() {
   ];
   const columns = planOffers.map((o) => o.name);
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
-  const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
+  // "Pay once" speaks of the page itself; a yearly extra beside it is
+  // priced on its own card.
+  const onlyOnce = offers.length > 0 && offers.every((o) => o.once || o.extra);
   const compare = rows.length > 0 && columns.length > 0;
   // Only a visitor who sent a session cookie can turn out signed in, so only
   // their header and add-on card hold places while that's checked. A hint
@@ -63,8 +65,12 @@ export default async function PricingPage() {
           // With nothing to compare, the questions sit beside the plans on a
           // desktop instead of under them, so the page isn't all on the left.
           // The heading spans both columns.
+          // Two or more cards need the wider column, and room for it: they
+          // sit beside the questions only on wide screens, else above them.
           !compare &&
-            'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:[&>:first-child]:col-span-2'
+            (offers.length > 1
+              ? 'xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-12 xl:[&>:first-child]:col-span-2'
+              : 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:[&>:first-child]:col-span-2')
         )}
       >
         <PricingPlans

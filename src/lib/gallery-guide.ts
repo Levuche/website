@@ -350,6 +350,56 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['save-contact', 'app-badges'],
     keywords: ['qr', 'scan', 'code', 'print', 'flyer'],
   },
+  'local-time': {
+    goals: ['reach', 'trust'],
+    goodFor: [
+      'Visitors in other countries who want to know when you’re around',
+      'Freelancers and coaches who work across time zones',
+    ],
+    tip: 'Add your working hours, so it can say whether you’re around now.',
+    related: ['creator-header', 'message-card'],
+    keywords: ['time', 'clock', 'time zone', 'city', 'hours', 'where'],
+  },
+  collection: {
+    goals: ['sell', 'show'],
+    goodFor: [
+      'A few products, prints or guides, each with its own link',
+      'A grid of work people can open one by one',
+    ],
+    tip: 'Use pictures of the same shape, so the grid lines up.',
+    related: ['featured-link', 'image-grid'],
+    keywords: ['products', 'shop', 'grid', 'catalogue', 'items', 'store'],
+  },
+  'contact-form': {
+    goals: ['reach'],
+    goodFor: [
+      'Enquiries from people who won’t message you on an app',
+      'Brand and booking requests that need a few lines',
+    ],
+    tip: 'Say how soon you answer, so people know when to expect it.',
+    related: ['message-card', 'form-section'],
+    keywords: ['contact', 'email', 'message', 'enquiry', 'get in touch'],
+  },
+  'newsletter-band': {
+    goals: ['grow'],
+    goodFor: [
+      'Growing an email list you own',
+      'A tile that opens a sign-up box, for a page of tiles',
+    ],
+    tip: 'Say what people get and how often, in one line.',
+    related: ['contact-form', 'social-icons'],
+    keywords: ['newsletter', 'email list', 'subscribe', 'sign up', 'mailing'],
+  },
+  'form-section': {
+    goals: ['reach', 'sell'],
+    goodFor: [
+      'Booking requests with the details you need',
+      'Sign-ups for a class, a waitlist or a giveaway',
+    ],
+    tip: 'Ask only what you need: every extra question loses people.',
+    related: ['contact-form', 'booking-card'],
+    keywords: ['form', 'questions', 'survey', 'waitlist', 'application'],
+  },
 };
 
 /** The guide for a block, or an empty one. */

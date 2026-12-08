@@ -54,7 +54,23 @@ the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
 The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
-The pricing add-on card (`buy-add-on.tsx`) holds still the same way. For an
+Extras for a page already bought (an add-on that doesn't grant `site`,
+such as the yearly own domain, a `one_time` add-on of 365 days, app#590)
+are `Offer.extra`: priced "a year", no Buy button (they're bought in the
+app, on the page they're for, which checks the page is bought) but "Open
+the app", left out of home's pricing card and of "Pay once". The pricing
+cards must hold any Buildbase title or line, however long (8 Dec 2026:
+production showed the own-domain line in a one-word column, an address past
+the card and "Get Own domain, one year" past its button, because main was
+behind dev and two cards sat in the narrow 5fr column). So: two or more
+cards use an auto-fit grid (min 16rem each) and sit beside the questions
+only from `xl`; cards are `min-w-0`; feature lines are not flex and use
+`overflow-wrap: anywhere`; card buttons wrap (`CARD_BUTTON`). Write an
+example domain in an offer line without `www.` (`yourname.com`): GFM turns
+`www.…` into a link to someone's real site. Own-domain wording says "add",
+never "buy" or "get", and that the levuche.page link stays.
+`e2e/pricing.spec.ts` checks the seed's two cards at 320 to 1440px. The pricing
+add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
 A page that already has every feature the add-on grants (`Offer.grants`,
@@ -87,7 +103,17 @@ don't add a closing call to action back.
 Header links (`LINKS` in `site-header.tsx`): How it works, Features,
 Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
 the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
-outside or a link closes it). The Menu has no Get started: the e2e counts
+outside or a link closes it). Below `sm` Pricing moves into the Menu too and
+the Menu button shows only its icon (its name stays "Menu"), so the header
+is one row on phones from 360px.
+
+The header is sticky (`sticky top-0 z-30`, page background, hairline under
+it; owner asked, Dec 2026). `--lv-header-h` (globals.css, 77px with no
+script; `HeaderMenu` keeps it exact with a ResizeObserver) is its height:
+`html` has `scroll-padding-top: var(--lv-header-h)`, so every anchor lands
+below it on top of its own `scroll-mt-4`. Anything else sticky on a page
+must sit under it: `top-(--lv-header-h)` or
+`top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
 (`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
 
@@ -243,7 +269,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   samples are `src/lib/gallery.ts`; keep it in step with `EDITOR_BLOCKS`
   and `LINK_BLOCKS` in the app's `src/lib/blocks.ts`, with the editor's
   names). Each is drawn by `src/components/gallery/draw-block.tsx` (as the
-  app's `page-blocks.tsx` does) inside `CreatorTheme` and `PreviewMode`, so
+  app's `page-blocks.tsx` does; a new one needs its component in `PLAIN`
+  there too, or its preview and share picture are an empty box and no test
+  fails, as Contact form, Newsletter sign-up, Form, Collection and Local
+  time first were) inside `CreatorTheme` and `PreviewMode`, so
   links don't open and players show a still picture. Previews draw only in the
   browser (`useInBrowser`): drawn on the server, a section's page with
   dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
@@ -257,7 +286,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
   creator. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
-  fits. The search bar is sticky from `lg` only (it's tall on a phone).
+  fits. The search bar is sticky from `lg` only (it's tall on a phone), under
+  the site header (`lg:top-(--lv-header-h)`).
 - `/components/<id>` (built at build time from `GALLERY`) has "What it's
   for" (`SectionGuide`, with the block's privacy and accessibility notes from
   ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
@@ -345,7 +375,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
-  "Used in N of our 200 example pages" from the examples' `blocks`. The
+  "Used in N of our 220 example pages" from the examples' `blocks`. The
   settings table says "Up to N characters" from `maxLength` and "Starts as
   …" from a field's `default`. Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
@@ -356,9 +386,22 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
   hover, page background; through `fixContrast`), `content-a.ts` and
   `content-b.ts` (10 categories: 20 made-up brands each plus their links,
-  offers, quotes, FAQs and picture names), `recipes.ts` (8 layouts: sections
-  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 200 pages built
+  offers, quotes, FAQs and picture names), `recipes.ts` (9 layouts: sections
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 220 pages built
   the same way every time, so addresses stay put).
+- Pages of tiles (ui 0.18.0): the ninth layout, `tiles`, is not in any
+  category's `recipes` rotation. `tiles.ts` (`TILE_BRANDS`) has two more
+  brands per category, built by `buildTiles` after the category's own 20,
+  so the first 200 keep their addresses, layouts and themes (220 in all,
+  22 a category). A tiles example carries `grid`: a place for each of its
+  sections, in order, on a phone, a tablet and a computer. `ExampleDrawn`
+  then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
+  section's `blockGridSize` and a wrapper that grows (`flex grow flex-col
+*:grow`, not `contents`, or nothing fills its cell). The grid picks its
+  screen from its own width: the "Desktop" frame is under 896 px in the
+  example page's column, so it shows the tablet places. Check new places
+  with ui's `fitLayout`: it must give them back unchanged (a profile is at
+  least 3 rows, a card 2).
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
@@ -414,7 +457,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
   category uses with its `why`.
-- `/examples/[category]/[slug]` (200 pages, static) shows the example in
+- `/examples/[category]/[slug]` (220 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
@@ -432,7 +475,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
   `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 200
+  page uses its category's), the sitemap (`/examples`, 10 categories, 220
   examples), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the

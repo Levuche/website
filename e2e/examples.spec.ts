@@ -28,16 +28,16 @@ test('the home page shows 20 example pages and links to the gallery', async ({
     cards.first().locator('[data-example-block]').first()
   ).toBeAttached();
   await expect(
-    section.getByRole('link', { name: /Browse all 200 examples/ })
+    section.getByRole('link', { name: /Browse all 220 examples/ })
   ).toHaveAttribute('href', '/examples');
 
-  // A category shows its own 20.
+  // A category shows its own 22.
   await section.getByRole('button', { name: /^Food/ }).click();
   await expect(section.getByRole('button', { name: /^Food/ })).toHaveAttribute(
     'aria-pressed',
     'true'
   );
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(22);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/food\//
@@ -65,18 +65,18 @@ test('the gallery filters example pages and keeps the filters in the address', a
   // Every example is a plain link in the page's HTML.
   await expect(
     page.locator('#every-example ~ div a[href^="/examples/"]')
-  ).toHaveCount(210);
+  ).toHaveCount(230);
   const grid = page.getByTestId('examples-browser');
   const cards = grid.locator('[data-example-card]');
   await expect(cards).toHaveCount(24);
   await expect(page.getByTestId('examples-count')).toHaveText(
-    '200 example pages'
+    '220 example pages'
   );
 
   // Fitness has both light and dark themes.
   await grid.getByRole('button', { name: /^Fitness/ }).click();
   await expect(page).toHaveURL(/\?category=fitness$/);
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(22);
   await grid.getByRole('button', { name: 'Dark', exact: true }).click();
   await expect(page).toHaveURL(/category=fitness&style=dark/);
   const dark = await cards.count();
@@ -86,7 +86,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   // Back undoes the last filter.
   await page.goBack();
   await expect(page).toHaveURL(/\?category=fitness$/);
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(22);
 
   // Words search names, taglines and sections; no match offers a way out.
   await grid.getByRole('searchbox', { name: 'Search examples' }).fill('zzzz');
@@ -102,7 +102,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   await expect(cards).toHaveCount(48);
 });
 
-test('each category has its page with its 20 examples', async ({ page }) => {
+test('each category has its page with its 22 examples', async ({ page }) => {
   const response = await page.goto('/examples/music');
   expect(response?.status()).toBe(200);
   await expect(
@@ -112,12 +112,12 @@ test('each category has its page with its 20 examples', async ({ page }) => {
     page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')
   ).toHaveAttribute('href', '/examples');
   const cards = page.locator('[data-example-card]');
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(22);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/music\/[a-z0-9-]+$/
   );
-  // Its structured data lists the same 20.
+  // Its structured data lists the same 22.
   const data = await page
     .locator('script[type="application/ld+json"]')
     .allTextContents();
@@ -125,7 +125,7 @@ test('each category has its page with its 20 examples', async ({ page }) => {
     .map((text) => JSON.parse(text))
     .flatMap((item) => item['@graph'] ?? [item])
     .find((item) => item['@type'] === 'CollectionPage');
-  expect(list.mainEntity.numberOfItems).toBe(20);
+  expect(list.mainEntity.numberOfItems).toBe(22);
 
   const unknown = await page.goto('/examples/not-a-category');
   expect(unknown?.status()).toBe(404);
@@ -183,7 +183,7 @@ test('agents can read every example as JSON and find it in llms.txt', async ({
   expect(response.status()).toBe(200);
   const catalog = await response.json();
   expect(catalog.categories).toHaveLength(10);
-  expect(catalog.examples).toHaveLength(200);
+  expect(catalog.examples).toHaveLength(220);
   const types = new Set<string>();
   for (const example of catalog.examples) {
     expect(typeof example.name).toBe('string');
@@ -296,4 +296,21 @@ test.describe('the home page hero', () => {
     );
     expect(width).toBeLessThanOrEqual(375);
   });
+});
+
+test('a page of tiles is drawn on the grid, squares lined up on even rows', async ({
+  page,
+}) => {
+  await page.goto('/examples/food/crumb-and-ember');
+  const drawn = page.locator('[data-example-drawn="crumb-and-ember"]').first();
+  await expect(drawn.locator('[data-rows="even"]')).toHaveCount(1);
+  await expect(drawn.locator('[data-example-block]')).toHaveCount(10);
+  // On the phone frame two small tiles share a row and are squares.
+  const tiles = drawn.locator('[data-example-block="logo-tile"]');
+  const first = (await tiles.nth(0).locator('a').first().boundingBox())!;
+  const second = (await tiles.nth(1).locator('a').first().boundingBox())!;
+  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
+  expect(Math.abs(first.width - first.height)).toBeLessThan(3);
+  expect(Math.abs(second.width - second.height)).toBeLessThan(3);
+  await expect(page.getByText('Page of tiles').first()).toBeVisible();
 });

@@ -115,7 +115,7 @@ export function ComponentStudio({ id }: { id: string }) {
         aria-labelledby="yours"
         className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
       >
-        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--lv-header-h)+1rem)]">
           <h2 id="yours" className="text-title m-0">
             Your version
           </h2>

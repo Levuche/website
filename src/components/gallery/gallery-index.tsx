@@ -79,7 +79,7 @@ export function GalleryIndex() {
       <div
         role="search"
         aria-label="Sections"
-        className="bg-lv-bg border-lv-border z-20 -mx-2 flex flex-col gap-4 border-b px-2 py-4 lg:sticky lg:top-0"
+        className="bg-lv-bg border-lv-border z-20 -mx-2 flex flex-col gap-4 border-b px-2 py-4 lg:sticky lg:top-(--lv-header-h)"
       >
         <div className="flex flex-col gap-1.5">
           <label htmlFor={searchId} className="text-small font-semibold">

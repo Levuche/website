@@ -4,7 +4,13 @@ import type { Goal } from '@/lib/gallery-guide';
 import { categoryById, examplePath } from './index';
 import { RECIPES } from './recipes';
 import { siteThemeOf, themeById } from './themes';
-import type { CategoryId, Example, ExampleBlock, RecipeId } from './types';
+import type {
+  CategoryId,
+  Example,
+  ExampleBlock,
+  ExampleGrid,
+  RecipeId,
+} from './types';
 
 /**
  * What a page needs to show one example (its card or its preview), worked
@@ -31,6 +37,8 @@ export type ExampleCardData = {
   href: string;
   theme: SiteTheme;
   blocks: ExampleBlock[];
+  /** Set on a page of tiles: each section's place on each screen. */
+  grid?: ExampleGrid;
 };
 
 export function exampleCard(example: Example): ExampleCardData {
@@ -57,5 +65,6 @@ export function exampleCard(example: Example): ExampleCardData {
     href: examplePath(example),
     theme: siteThemeOf(theme),
     blocks: example.blocks,
+    ...(example.grid ? { grid: example.grid } : {}),
   };
 }

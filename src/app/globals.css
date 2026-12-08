@@ -152,6 +152,15 @@ body {
 html {
   scroll-padding-bottom: var(--lv-cookie-banner-space, 0px);
 }
+/* The sticky site header (site-header.tsx): its height, kept exact by
+   HeaderMenu once scripts run. Anchors (#how, #features, a docs heading)
+   scroll to just below it, and a page's own sticky parts sit under it. */
+:root {
+  --lv-header-h: 77px;
+}
+html {
+  scroll-padding-top: var(--lv-header-h);
+}
 body {
   padding-bottom: var(--lv-cookie-banner-space, 0px);
 }
@@ -271,7 +280,7 @@ body {
   color: var(--lv-text-2);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .lv-prose > :first-child {
   margin-top: 0;
@@ -393,15 +402,20 @@ body {
   padding: 0;
 }
 .lv-plan-features li {
-  display: flex;
-  gap: 0.625rem;
+  /* Not flex: a link inside a line would become its own column. "anywhere"
+     also lets a long address (yourname.levuche.page) break inside a narrow
+     card instead of widening it. */
+  position: relative;
+  padding-left: calc(18px + 0.625rem);
+  overflow-wrap: anywhere;
 }
 .lv-plan-features li::before {
   content: '';
-  flex: none;
+  position: absolute;
+  left: 0;
+  top: 2px;
   width: 18px;
   height: 18px;
-  margin-top: 2px;
   background-color: var(--lv-success);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")
     center / contain no-repeat;
