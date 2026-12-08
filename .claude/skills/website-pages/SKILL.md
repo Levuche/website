@@ -353,7 +353,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
-  "Used in N of our 200 example pages" from the examples' `blocks`. The
+  "Used in N of our 220 example pages" from the examples' `blocks`. The
   settings table says "Up to N characters" from `maxLength` and "Starts as
   …" from a field's `default`. Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
@@ -364,9 +364,22 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
   hover, page background; through `fixContrast`), `content-a.ts` and
   `content-b.ts` (10 categories: 20 made-up brands each plus their links,
-  offers, quotes, FAQs and picture names), `recipes.ts` (8 layouts: sections
-  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 200 pages built
+  offers, quotes, FAQs and picture names), `recipes.ts` (9 layouts: sections
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 220 pages built
   the same way every time, so addresses stay put).
+- Pages of tiles (ui 0.18.0): the ninth layout, `tiles`, is not in any
+  category's `recipes` rotation. `tiles.ts` (`TILE_BRANDS`) has two more
+  brands per category, built by `buildTiles` after the category's own 20,
+  so the first 200 keep their addresses, layouts and themes (220 in all,
+  22 a category). A tiles example carries `grid`: a place for each of its
+  sections, in order, on a phone, a tablet and a computer. `ExampleDrawn`
+  then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
+  section's `blockGridSize` and a wrapper that grows (`flex grow flex-col
+*:grow`, not `contents`, or nothing fills its cell). The grid picks its
+  screen from its own width: the "Desktop" frame is under 896 px in the
+  example page's column, so it shows the tablet places. Check new places
+  with ui's `fitLayout`: it must give them back unchanged (a profile is at
+  least 3 rows, a card 2).
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
@@ -422,7 +435,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
   category uses with its `why`.
-- `/examples/[category]/[slug]` (200 pages, static) shows the example in
+- `/examples/[category]/[slug]` (220 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
@@ -440,7 +453,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
   `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 200
+  page uses its category's), the sitemap (`/examples`, 10 categories, 220
   examples), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the
