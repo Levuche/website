@@ -34,6 +34,10 @@ below), `not-found.tsx`, `error.tsx`. APIs:
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
+The header's links (`LINKS` in site-header.tsx) are How it works, Features,
+Components, Examples, AI agents, Docs and Pricing; a page marks its own
+with `SiteShell current=` (every /docs page passes `docs`, website#209),
+and all seven still fit one row at 1024 px. A new link must keep that.
 The header has one action (`AuthButtons`): **Get started** signed out (it
 opens Buildbase's hosted page, which also signs people in) and
 **Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
@@ -409,6 +413,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   example page's column, so it shows the tablet places. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
+- **An example is added in ui first, never here alone.** "Get started"
+  sends `?example=<category>/<slug>` to the app, which finds the example in
+  `@levuche/ui` (`exampleBySlug`) and copies it; one that is only here
+  opens an ordinary new page. That happened with the first 20 pages of
+  tiles. `src/lib/examples/app-match.ts` (`assertExamplesInApp`, called by
+  the example page's `generateStaticParams`) now stops the build when an
+  example isn't in ui, or its sections or grid places differ. The order
+  for a new or changed example: ui (`src/system/examples`, its story on
+  all examples, release and tag), then the app (bump; a copy keeps a
+  grid's places), then this site (bump, the same example here, pictures,
+  counts in `e2e/examples.spec.ts`). The shared skill
+  `levuche-new-section` lists it under "Example pages".
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
@@ -878,6 +894,14 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   run). Never swap in photos of real people or another site's images. To
   add a category, add its palette and a draw function there and run it;
   keep each picture under 80 KB (all 50 come to about 1.1 MB).
+
+- **A row to swipe and the layout check** (ui 0.19.0, #279): a list
+  section laid out to swipe (`itemLayout: 'carousel'`) shows part of the
+  next item, cut off by its scroll box. `e2e/layout.ts` trims every text
+  box to what its clipping parents let through before it looks for words
+  on top of each other; without that, the cut-off card read as overlapping
+  the next one. Gallery samples no longer take `columns`: give
+  `itemLayout` with `perPhone`, `perTablet` and `perComputer`.
 
 ## When you learn something
 

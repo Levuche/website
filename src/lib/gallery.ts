@@ -305,7 +305,10 @@ export const GALLERY: GalleryEntry[] = [
         { src: pic('desk'), alt: 'A tidy desk' },
         { src: pic('night'), alt: 'A starry night' },
       ],
-      columns: 3,
+      itemLayout: 'grid',
+      perPhone: 3,
+      perTablet: 3,
+      perComputer: 3,
     },
   },
   {
@@ -438,8 +441,25 @@ export const GALLERY: GalleryEntry[] = [
           detail: 'Kitchen club member',
           rating: 5,
         },
+        {
+          quote: 'Clear steps, kind answers and bread I’m proud of.',
+          name: 'Lena',
+          detail: 'Sourdough course',
+          rating: 5,
+        },
+        {
+          quote: 'Worth it.',
+          name: 'Sam',
+          detail: 'Bread workshop',
+          rating: 5,
+        },
       ],
-      columns: 2,
+      // A row to swipe: one on a phone, two on a tablet, three on a
+      // computer, with part of the next one showing.
+      itemLayout: 'carousel',
+      perPhone: 1,
+      perTablet: 2,
+      perComputer: 3,
     },
   },
   {

@@ -111,7 +111,7 @@ export default async function DocsEntry({ params, searchParams }: Props) {
     ? tagsOf(link.tagIds, await getTags('docs'))
     : [];
   return (
-    <SiteShell>
+    <SiteShell current="docs">
       <div className="max-w-layout md:px-gutter mx-auto grid grid-cols-1 items-start md:grid-cols-[240px_minmax(0,1fr)] md:gap-6">
         <aside className="max-md:border-lv-border max-md:px-gutter pt-7 max-md:order-last max-md:border-t max-md:pb-14">
           <SearchBox base="/docs" className="mb-5" />

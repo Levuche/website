@@ -369,7 +369,7 @@ body {
      until each word breaks letter by letter. In a cell, words stay whole
      and the table scrolls sideways on a narrow screen instead. */
   overflow-wrap: break-word;
-  min-width: 7.5rem;
+  min-width: 10rem;
 }
 .lv-prose th {
   color: var(--lv-text-3);

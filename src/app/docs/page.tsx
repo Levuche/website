@@ -113,7 +113,7 @@ export default async function DocsIndex() {
     .filter((doc) => doc.items.length > 0);
 
   return (
-    <SiteShell>
+    <SiteShell current="docs">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-10 pt-7 pb-16">
         <div className="flex flex-col gap-4">
           <h1 className="text-h1 m-0">Docs</h1>
