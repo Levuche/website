@@ -55,21 +55,22 @@ The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
-such as the yearly own domain, a `one_time` add-on of 365 days, app#590)
-are `Offer.extra`: priced "a year", no Buy button (they're bought in the
-app, on the page they're for, which checks the page is bought) but "Open
-the app", left out of home's pricing card and of "Pay once". The pricing
-cards must hold any Buildbase title or line, however long (8 Dec 2026:
-production showed the own-domain line in a one-word column, an address past
-the card and "Get Own domain, one year" past its button, because main was
-behind dev and two cards sat in the narrow 5fr column). So: two or more
-cards use an auto-fit grid (min 16rem each) and sit beside the questions
-only from `xl`; cards are `min-w-0`; feature lines are not flex and use
-`overflow-wrap: anywhere`; card buttons wrap (`CARD_BUTTON`). Write an
-example domain in an offer line without `www.` (`yourname.com`): GFM turns
-`www.…` into a link to someone's real site. Own-domain wording says "add",
-never "buy" or "get", and that the levuche.page link stays.
-`e2e/pricing.spec.ts` checks the seed's two cards at 320 to 1440px. The pricing
+such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
+app#590) are `Offer.extra` and are **never shown on levuche.com** (owner,
+8 Dec 2026: extras and their prices on the public page made visitors
+curious and could put them off the $9 page). `publicOffers()` in
+`src/lib/billing.ts` drops them for /pricing, home and the Markdown twins,
+so a new extra stays off by default; each is sold with its price on its own
+screen in the app. While any extra is on sale, the $9 card ends with one
+quiet line, "Optional extras, such as your own domain, are added in the app
+after you buy." (no names of other extras, no prices). The pricing card
+must hold any Buildbase title or line, however long (8 Dec 2026 break: a
+one-word column, an address past the card, a label past its button): cards
+are `min-w-0`, feature lines are not flex and use `overflow-wrap:
+anywhere`, card buttons wrap (`CARD_BUTTON`), several cards use an auto-fit
+grid. Write an example domain without `www.` (`yourname.com`): GFM turns
+`www.…` into a link to someone's real site. `e2e/pricing.spec.ts` checks
+one card at 320 to 1440px and that the seed's extras stay off. The pricing
 add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).

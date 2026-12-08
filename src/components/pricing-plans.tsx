@@ -26,8 +26,11 @@ export function PricingPlans({
   offers,
   currency,
   maybeSignedIn = true,
+  footnote,
 }: {
   intro: React.ReactNode;
+  /** A quiet line at the bottom of the first card, under its button. */
+  footnote?: React.ReactNode;
   offers: Offer[];
   currency: string;
   /** The request carried a session cookie (see BuyAddOn). */
@@ -132,20 +135,7 @@ export function PricingPlans({
                     dangerouslySetInnerHTML={{ __html: offer.featuresHtml }}
                   />
                 )}
-                {offer.extra ? (
-                  <>
-                    <p className="text-lv-text-2 text-small m-0">
-                      Add it to a page you’ve bought, from the page’s Settings
-                      in the app. Its levuche.page link stays.
-                    </p>
-                    <GetStarted
-                      variant="outline"
-                      size="default"
-                      label="Open the app"
-                      className={CARD_BUTTON}
-                    />
-                  </>
-                ) : offer.addOnSlug ? (
+                {offer.addOnSlug ? (
                   <BuyAddOn
                     slug={offer.addOnSlug}
                     payerType={offer.payerType}
@@ -165,6 +155,11 @@ export function PricingPlans({
                     size={size}
                     className={CARD_BUTTON}
                   />
+                )}
+                {index === 0 && footnote && (
+                  <p className="text-lv-text-2 text-small m-0 text-center">
+                    {footnote}
+                  </p>
                 )}
               </Card>
             );

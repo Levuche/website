@@ -1,19 +1,20 @@
 import { expect } from '@playwright/test';
 import { test } from './fixtures';
 
-// The pricing cards come from Buildbase offers, whose titles and lines can be
-// long (the own-domain card broke the page on 8 Dec 2026: a one-word column,
-// an address past the card, a button label past its outline). The seed in
-// content/buildbase/billing.json has two cards with long lines, so this
-// checks nothing in a card reaches past it, at every width the site serves.
+// The public pricing page shows only what makes a page live (the $9 page).
+// Extras for a bought page (own domain, no badge, any future add-on that
+// doesn't grant `site`) are sold in the app, never listed here (owner, 8 Dec
+// 2026). The seed in content/buildbase/billing.json has both extras, so this
+// checks they stay off, and that the card holds a long title or line at
+// every width (the pricing break of 8 Dec 2026).
 for (const width of [320, 390, 820, 1100, 1440]) {
-  test(`pricing cards keep their content inside at ${width}px`, async ({
+  test(`pricing shows one card that keeps its content inside at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pricing');
     const cards = page.locator('main [data-slot="card"]');
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(1);
     const problems = await cards.evaluateAll((all) =>
       all.flatMap((card) => {
         const box = card.getBoundingClientRect();
@@ -36,16 +37,23 @@ for (const width of [320, 390, 820, 1100, 1440]) {
   });
 }
 
-test('the own-domain card leads to the app and keeps the levuche.page link', async ({
+test('extras stay in the app, with one quiet line on the page', async ({
   page,
 }) => {
   await page.goto('/pricing');
-  const card = page
-    .locator('main [data-slot="card"]')
-    .filter({ hasText: 'Your own domain' });
-  await expect(card).toContainText('a year');
-  await expect(card).toContainText('levuche.page link stays');
-  await expect(card.getByRole('link', { name: 'Open the app' })).toBeVisible();
-  // An example domain is never a link to someone's real site.
-  await expect(card.getByRole('link', { name: /yourname/ })).toHaveCount(0);
+  const main = page.locator('main');
+  await expect(main).not.toContainText('Your own domain');
+  await expect(main).not.toContainText('No Levuche badge');
+  await expect(main).toContainText(
+    'Optional extras, such as your own domain, are added in the app after you buy.'
+  );
+});
+
+test('the pricing twin for agents leaves the extras out too', async ({
+  request,
+}) => {
+  const text = await (await request.get('/pricing.md')).text();
+  expect(text).not.toContain('Your own domain');
+  expect(text).not.toContain('No Levuche badge');
+  expect(text).toContain('Optional extras');
 });
