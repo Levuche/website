@@ -92,7 +92,17 @@ don't add a closing call to action back.
 Header links (`LINKS` in `site-header.tsx`): How it works, Features,
 Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
 the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
-outside or a link closes it). The Menu has no Get started: the e2e counts
+outside or a link closes it). Below `sm` Pricing moves into the Menu too and
+the Menu button shows only its icon (its name stays "Menu"), so the header
+is one row on phones from 360px.
+
+The header is sticky (`sticky top-0 z-30`, page background, hairline under
+it; owner asked, Dec 2026). `--lv-header-h` (globals.css, 77px with no
+script; `HeaderMenu` keeps it exact with a ResizeObserver) is its height:
+`html` has `scroll-padding-top: var(--lv-header-h)`, so every anchor lands
+below it on top of its own `scroll-mt-4`. Anything else sticky on a page
+must sit under it: `top-(--lv-header-h)` or
+`top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
 (`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
 
@@ -265,7 +275,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
   creator. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
-  fits. The search bar is sticky from `lg` only (it's tall on a phone).
+  fits. The search bar is sticky from `lg` only (it's tall on a phone), under
+  the site header (`lg:top-(--lv-header-h)`).
 - `/components/<id>` (built at build time from `GALLERY`) has "What it's
   for" (`SectionGuide`, with the block's privacy and accessibility notes from
   ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or

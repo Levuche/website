@@ -14,8 +14,12 @@ export type HeaderLink = {
 
 /**
  * The header's Menu on narrower screens: the links that don't fit on the
- * row (all but Pricing, which stays there), in a panel under the header.
- * Escape, a click outside or choosing a link closes it.
+ * row (all but Pricing, which stays there from `sm`), in a panel under the
+ * header. Escape, a click outside or choosing a link closes it.
+ *
+ * It also keeps `--lv-header-h` on <html> equal to the sticky header's
+ * real height (it can wrap on the narrowest phones), so anchors and sticky
+ * parts of a page land below it. globals.css holds the no-script value.
  */
 export function HeaderMenu({
   links,
@@ -30,6 +34,21 @@ export function HeaderMenu({
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const header = root.current?.closest('header');
+    if (!header || typeof ResizeObserver === 'undefined') return;
+    const html = document.documentElement;
+    const keep = () =>
+      html.style.setProperty('--lv-header-h', `${header.offsetHeight}px`);
+    keep();
+    const watch = new ResizeObserver(keep);
+    watch.observe(header);
+    return () => {
+      watch.disconnect();
+      html.style.removeProperty('--lv-header-h');
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -64,33 +83,34 @@ export function HeaderMenu({
         ) : (
           <Menu aria-hidden className="size-5" />
         )}
-        Menu
+        <span className="max-sm:sr-only">Menu</span>
       </button>
       {open ? (
         <ul
           id={panelId}
           className="bg-lv-card border-lv-border rounded-card absolute top-full right-[var(--spacing-gutter,16px)] z-40 m-0 flex min-w-56 list-none flex-col gap-1 border p-2 shadow-lg"
         >
-          {links
-            .filter((item) => item.id !== 'pricing')
-            .map((item) => {
-              const isHere = item.id !== undefined && item.id === current;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={isHere ? 'page' : undefined}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      'text-lv-text hover:bg-lv-bg rounded-tile block px-3 py-2.5 no-underline',
-                      isHere && 'font-semibold'
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+          {links.map((item) => {
+            const isHere = item.id !== undefined && item.id === current;
+            return (
+              <li
+                key={item.href}
+                className={item.id === 'pricing' ? 'sm:hidden' : undefined}
+              >
+                <Link
+                  href={item.href}
+                  aria-current={isHere ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    'text-lv-text hover:bg-lv-bg rounded-tile block px-3 py-2.5 no-underline',
+                    isHere && 'font-semibold'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

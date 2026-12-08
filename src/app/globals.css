@@ -152,6 +152,15 @@ body {
 html {
   scroll-padding-bottom: var(--lv-cookie-banner-space, 0px);
 }
+/* The sticky site header (site-header.tsx): its height, kept exact by
+   HeaderMenu once scripts run. Anchors (#how, #features, a docs heading)
+   scroll to just below it, and a page's own sticky parts sit under it. */
+:root {
+  --lv-header-h: 77px;
+}
+html {
+  scroll-padding-top: var(--lv-header-h);
+}
 body {
   padding-bottom: var(--lv-cookie-banner-space, 0px);
 }
