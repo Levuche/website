@@ -29,7 +29,7 @@ export function FeeExamples({ schedule }: { schedule: FeeSchedule | null }) {
           tabIndex={0}
           className="border-lv-border rounded-card overflow-x-auto border"
         >
-          <table className="text-body w-full border-collapse tabular-nums">
+          <table className="text-body w-full min-w-120 border-collapse tabular-nums">
             <caption className="sr-only">
               What the buyer pays, Levuche’s fee, Stripe’s card fee and what you
               get, for example prices
