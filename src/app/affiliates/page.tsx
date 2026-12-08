@@ -168,7 +168,7 @@ export default async function AffiliatesPage() {
               </p>
             </div>
             <div className="bg-lv-card border-lv-border rounded-card overflow-x-auto border">
-              <table className="text-body w-full border-collapse">
+              <table className="text-body w-full min-w-120 border-collapse">
                 <caption className="sr-only">
                   What a customer pays for each add-on, and what you earn
                 </caption>

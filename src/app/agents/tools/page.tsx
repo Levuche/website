@@ -39,7 +39,7 @@ function Arguments({ schema }: { schema: JsonSchema }) {
       aria-label="Arguments"
       className="overflow-x-auto"
     >
-      <table className="text-small w-full border-collapse text-left">
+      <table className="text-small w-full min-w-120 border-collapse text-left">
         <thead>
           <tr className="border-lv-border border-b">
             <th scope="col" className="py-2 pr-4">
@@ -240,7 +240,10 @@ export default async function AgentToolsPage() {
           </h2>
           <p className={p}>
             This list is also JSON, built from the server itself, at{' '}
-            <a href={AGENT_TOOLS_URL} className="text-lv-link font-semibold">
+            <a
+              href={AGENT_TOOLS_URL}
+              className="text-lv-link font-semibold wrap-anywhere"
+            >
               {AGENT_TOOLS_URL}
             </a>
             . Anyone can read it, without signing in. Each section’s settings,

@@ -97,7 +97,7 @@ export default async function ExampleDetailPage({
     <SiteShell current="examples" getStarted={false}>
       <JsonLd data={exampleJsonLd(example, category)} />
       <Container className="flex flex-col gap-12 pt-7 pb-16">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
           <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--lv-header-h)+1.5rem)] lg:order-2">
             <nav aria-label="Breadcrumb">
               <ol className="text-small m-0 flex list-none flex-wrap gap-1.5 p-0">
