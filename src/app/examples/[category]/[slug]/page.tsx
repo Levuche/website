@@ -14,6 +14,7 @@ import {
   exampleBySlug,
   relatedExamples,
 } from '@/lib/examples';
+import { assertExamplesInApp } from '@/lib/examples/app-match';
 import { exampleCard } from '@/lib/examples/cards';
 import { examplePrompt } from '@/lib/examples/prompt';
 import { RECIPES } from '@/lib/examples/recipes';
@@ -27,6 +28,8 @@ type Params = { category: string; slug: string };
 
 /** One page per example, made when the site is built. */
 export function generateStaticParams(): Params[] {
+  // The build stops here if the app couldn't copy one of them.
+  assertExamplesInApp(EXAMPLES);
   return EXAMPLES.map((example) => ({
     category: example.category,
     slug: example.slug,

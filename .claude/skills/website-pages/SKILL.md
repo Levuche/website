@@ -409,6 +409,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   example page's column, so it shows the tablet places. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
+- **An example is added in ui first, never here alone.** "Get started"
+  sends `?example=<category>/<slug>` to the app, which finds the example in
+  `@levuche/ui` (`exampleBySlug`) and copies it; one that is only here
+  opens an ordinary new page. That happened with the first 20 pages of
+  tiles. `src/lib/examples/app-match.ts` (`assertExamplesInApp`, called by
+  the example page's `generateStaticParams`) now stops the build when an
+  example isn't in ui, or its sections or grid places differ. The order
+  for a new or changed example: ui (`src/system/examples`, its story on
+  all examples, release and tag), then the app (bump; a copy keeps a
+  grid's places), then this site (bump, the same example here, pictures,
+  counts in `e2e/examples.spec.ts`). The shared skill
+  `levuche-new-section` lists it under "Example pages".
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
