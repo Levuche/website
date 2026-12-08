@@ -176,6 +176,25 @@ export async function getPlanGroup(): Promise<{
   return { plans: body?.plans ?? [], items: body?.items ?? [] };
 }
 
+/**
+ * The add-ons levuche.com shows: only those that make a page live (grant
+ * `site`). Extras for a bought page (own domain, no badge, and any future
+ * add-on that doesn't grant `site`) stay off the public site by default;
+ * each is offered with its price on its own screen in the app (owner's
+ * decision, 8 Dec 2026: extras and their prices on the public page made
+ * visitors curious and could put them off the $9 page).
+ */
+export function publicOffers(addOns: IAddOn[]): Offer[] {
+  return addOns
+    .map(addOnOffer)
+    .filter((o): o is Offer => o !== null && !o.extra);
+}
+
+/** Whether any extra for a bought page is on sale (see publicOffers). */
+export function hasExtras(addOns: IAddOn[]): boolean {
+  return addOns.some((addOn) => addOnOffer(addOn)?.extra === true);
+}
+
 export function addOnOffer(addOn: IAddOn): Offer | null {
   const variant = addOn.pricingVariants.find(
     (v) => v.currency.toLowerCase() === BILLING.currency
