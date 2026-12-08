@@ -366,11 +366,16 @@ function checkInPage(options: LayoutOptions): LayoutProblem[] {
         );
       }
     }
-    const drawn = rects.filter(
-      (r) =>
-        Math.min(r.right, clip.right) - Math.max(r.left, clip.left) > 1 &&
-        Math.min(r.bottom, clip.bottom) - Math.max(r.top, clip.top) > 1
-    );
+    // Each piece trimmed to the clip, not only kept or dropped: a card
+    // that peeks into a row to swipe is drawn up to the row's edge, and
+    // the rest of it lies under whatever sits beside the row.
+    const drawn = rects.flatMap((r) => {
+      const l = Math.max(r.left, clip.left);
+      const t = Math.max(r.top, clip.top);
+      const w = Math.min(r.right, clip.right) - l;
+      const h = Math.min(r.bottom, clip.bottom) - t;
+      return w > 1 && h > 1 ? [new DOMRect(l, t, w, h)] : [];
+    });
     if (!rects.length) continue;
     const text = texts.map((t) => t.data).join(' ');
     leaves.push({ el, rects, drawn, text, box: el.getBoundingClientRect() });
