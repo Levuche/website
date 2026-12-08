@@ -4,7 +4,8 @@ import { AuthButtons } from '@/components/auth-buttons';
 import { HeaderMenu, type HeaderLink } from '@/components/header-menu';
 import { cn } from '@/lib/utils';
 
-export type Current = 'pricing' | 'components' | 'examples' | 'agents' | null;
+export type Current =
+  'pricing' | 'components' | 'examples' | 'agents' | 'docs' | null;
 
 /** The header's links, in order. `id` marks the page a link is for. */
 const LINKS: HeaderLink[] = [
@@ -13,6 +14,7 @@ const LINKS: HeaderLink[] = [
   { href: '/components', label: 'Components', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
   { href: '/agents', label: 'AI agents', id: 'agents' },
+  { href: '/docs', label: 'Docs', id: 'docs' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
 ];
 

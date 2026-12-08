@@ -34,6 +34,10 @@ below), `not-found.tsx`, `error.tsx`. APIs:
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
+The header's links (`LINKS` in site-header.tsx) are How it works, Features,
+Components, Examples, AI agents, Docs and Pricing; a page marks its own
+with `SiteShell current=` (every /docs page passes `docs`, website#209),
+and all seven still fit one row at 1024 px. A new link must keep that.
 The header has one action (`AuthButtons`): **Get started** signed out (it
 opens Buildbase's hosted page, which also signs people in) and
 **Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
