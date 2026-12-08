@@ -87,7 +87,41 @@ export async function findLayoutProblems(
   options: LayoutOptions = {}
 ): Promise<LayoutProblem[]> {
   await settle(page);
-  return page.evaluate(checkInPage, options);
+  if (options.stress?.length) await page.evaluate(stretchText, options.stress);
+  // Check twice, a moment apart, and keep what both saw: a screen still
+  // swapping a loading state for its content is not a broken layout, and a
+  // real break is there both times.
+  const first = await page.evaluate(checkInPage, options);
+  if (!first.length) return first;
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForTimeout(400);
+  const again = await page.evaluate(checkInPage, options);
+  const key = (p: LayoutProblem) => `${p.kind} ${p.where} ${p.text}`;
+  const seen = new Set(first.map(key));
+  return again.filter((p) => seen.has(key(p)));
+}
+
+/**
+ * Content stress, inside the page: inside these parts, every piece of text
+ * gets longer, the way an owner might write it (doubled, plus a long
+ * unbroken address; a single word gets longer).
+ */
+function stretchText(selectors: string[]) {
+  const parts = selectors.flatMap((s) => [...document.querySelectorAll(s)]);
+  // A set, so text inside two of the parts grows once.
+  const texts = new Set<Text>();
+  for (const part of parts) {
+    const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+      texts.add(n as Text);
+  }
+  for (const t of texts) {
+    const words = t.data.trim();
+    if (words.length < 2) continue;
+    t.data = /\s/.test(words)
+      ? `${t.data} ${words} www.a-long-address.example.com`
+      : `${t.data}${t.data.length > 3 ? t.data.slice(0, 6) : ''}`;
+  }
 }
 
 /**
@@ -307,23 +341,6 @@ function checkInPage(options: LayoutOptions): LayoutProblem[] {
     byElement.set(el, list);
   }
 
-  // Content stress: longer words, the way an owner might write them.
-  if (options.stress?.length) {
-    const parts = options.stress.flatMap((s) => [
-      ...document.querySelectorAll(s),
-    ]);
-    for (const [el, texts] of byElement) {
-      if (!parts.some((p) => p.contains(el))) continue;
-      for (const t of texts) {
-        const words = t.data.trim();
-        if (words.length < 2) continue;
-        t.data = /\s/.test(words)
-          ? `${t.data} ${words} www.a-long-address.example.com`
-          : `${t.data}${t.data.length > 3 ? t.data.slice(0, 6) : ''}`;
-      }
-    }
-  }
-
   for (const [el, texts] of byElement) {
     if (hidden(el)) continue;
     const rects: DOMRect[] = [];
@@ -335,7 +352,7 @@ function checkInPage(options: LayoutOptions): LayoutProblem[] {
     }
     // Keep only what is drawn: a box that hides its overflow trims the rest.
     let clip = new DOMRect(-1e6, -1e6, 2e6, 2e6);
-    for (let n = el.parentElement; n; n = n.parentElement) {
+    for (let n: Element | null = el; n; n = n.parentElement) {
       const s = getComputedStyle(n);
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
         const b = n.getBoundingClientRect();
