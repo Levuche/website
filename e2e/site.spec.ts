@@ -703,12 +703,31 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('link', { name: 'AI agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Docs' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
   await menu.click();
   await nav.getByRole('link', { name: 'Components' }).click();
   await expect(page).toHaveURL(/\/components$/);
+});
+
+test('the header links Docs, and marks it on a docs page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones keep Docs in Menu.');
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const docs = nav.getByRole('link', { name: 'Docs', exact: true });
+  await expect(docs).toBeVisible();
+  await docs.click();
+  await expect(page).toHaveURL(/\/docs$/);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Docs', exact: true })
+  ).toHaveAttribute('aria-current', 'page');
 });
 
 test('the header stays at the top while the page scrolls', async ({

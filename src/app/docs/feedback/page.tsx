@@ -52,7 +52,7 @@ export default async function DocsFeedback({ searchParams }: Props) {
   const from = feedbackPage(one(params.from));
   const said = SAID[result];
   return (
-    <SiteShell>
+    <SiteShell current="docs">
       <div className="max-w-narrow px-gutter mx-auto flex flex-col gap-4 pt-10 pb-16">
         <h1 className="text-h1 m-0" data-feedback-result={result}>
           {said.title}

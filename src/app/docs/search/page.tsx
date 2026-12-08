@@ -60,7 +60,7 @@ export default async function DocsSearch({ searchParams }: Props) {
   // 20 results a page (#203).
   const paged = pageOrNotFound(search.items, page);
   return (
-    <SiteShell>
+    <SiteShell current="docs">
       <SearchPage search={search} paged={paged} query={query} base="/docs" />
     </SiteShell>
   );
