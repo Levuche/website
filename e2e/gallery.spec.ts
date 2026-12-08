@@ -301,7 +301,7 @@ test('a section’s page says how to add it, its limits and where it’s used', 
     use.getByRole('link', { name: 'Editing your page guide' })
   ).toHaveAttribute('href', '/docs/guides/editing');
   await expect(use.locator('[data-example-use]')).toContainText(
-    /Used in \d+ of our 200 example pages/
+    /Used in \d+ of our 220 example pages/
   );
   const table = page.getByRole('table', { name: 'Its settings' });
   await expect(table).toContainText(/Up to \d+ characters/);
