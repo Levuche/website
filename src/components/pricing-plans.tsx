@@ -122,7 +122,20 @@ export function PricingPlans({
                     dangerouslySetInnerHTML={{ __html: offer.featuresHtml }}
                   />
                 )}
-                {offer.addOnSlug ? (
+                {offer.extra ? (
+                  <>
+                    <p className="text-lv-text-2 text-small m-0">
+                      Added to a page you’ve bought, from its Settings in the
+                      app.
+                    </p>
+                    <GetStarted
+                      variant="outline"
+                      size="default"
+                      label="Open the app"
+                      className="mt-auto w-full"
+                    />
+                  </>
+                ) : offer.addOnSlug ? (
                   <BuyAddOn
                     slug={offer.addOnSlug}
                     payerType={offer.payerType}

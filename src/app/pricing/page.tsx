@@ -45,7 +45,9 @@ export default async function PricingPage() {
   ];
   const columns = planOffers.map((o) => o.name);
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
-  const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
+  // "Pay once" speaks of the page itself; a yearly extra beside it is
+  // priced on its own card.
+  const onlyOnce = offers.length > 0 && offers.every((o) => o.once || o.extra);
   const compare = rows.length > 0 && columns.length > 0;
   // Only a visitor who sent a session cookie can turn out signed in, so only
   // their header and add-on card hold places while that's checked. A hint

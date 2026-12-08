@@ -49,6 +49,12 @@ export interface Offer {
    */
   grants: string[];
   isFree: boolean;
+  /**
+   * An extra for a page that is already bought, such as the yearly own
+   * domain (Levuche/app#590): sold in the app, on the page it's for, never
+   * from this site, so its card leads there instead of to a checkout.
+   */
+  extra: boolean;
 }
 
 /** A pricing group row: a billing product the plans include. */
@@ -175,10 +181,15 @@ export function addOnOffer(addOn: IAddOn): Offer | null {
     (v) => v.currency.toLowerCase() === BILLING.currency
   );
   const prices = variant?.prices ?? {};
-  const oneTime = prices.oneTime;
+  // A time-boxed add-on of a year (the own domain) reads as a yearly price.
+  const shape = (addOn as { shape?: string }).shape;
+  const days = (addOn as { validityDays?: number }).validityDays;
+  const year = shape === 'one_time' && days === 365;
+  const oneTime = year ? undefined : prices.oneTime;
   const monthly = prices.monthly;
-  const yearly = prices.yearly;
+  const yearly = year ? prices.oneTime : prices.yearly;
   if (oneTime == null && monthly == null && yearly == null) return null;
+  const grants = addOnFeatures(addOn);
   return {
     key: `add-on-${addOn.slug}`,
     name: addOn.name,
@@ -191,8 +202,9 @@ export function addOnOffer(addOn: IAddOn): Offer | null {
     yearlyMinor: yearly ?? null,
     addOnSlug: addOn.slug,
     payerType: addOn.payerType,
-    grants: addOnFeatures(addOn),
+    grants,
     isFree: false,
+    extra: !grants.includes('site'),
   };
 }
 
@@ -226,6 +238,7 @@ export function planOffer(plan: PublicPlanVersion): Offer | null {
     payerType: 'workspace',
     grants: [],
     isFree: free,
+    extra: false,
   };
 }
 
