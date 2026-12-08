@@ -393,10 +393,12 @@ body {
   padding: 0;
 }
 .lv-plan-features li {
-  /* Not flex: a link inside a line would become its own column. */
+  /* Not flex: a link inside a line would become its own column. "anywhere"
+     also lets a long address (yourname.levuche.page) break inside a narrow
+     card instead of widening it. */
   position: relative;
   padding-left: calc(18px + 0.625rem);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .lv-plan-features li::before {
   content: '';

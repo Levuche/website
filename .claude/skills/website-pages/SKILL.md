@@ -59,6 +59,17 @@ such as the yearly own domain, a `one_time` add-on of 365 days, app#590)
 are `Offer.extra`: priced "a year", no Buy button (they're bought in the
 app, on the page they're for, which checks the page is bought) but "Open
 the app", left out of home's pricing card and of "Pay once". The pricing
+cards must hold any Buildbase title or line, however long (8 Dec 2026:
+production showed the own-domain line in a one-word column, an address past
+the card and "Get Own domain, one year" past its button, because main was
+behind dev and two cards sat in the narrow 5fr column). So: two or more
+cards use an auto-fit grid (min 16rem each) and sit beside the questions
+only from `xl`; cards are `min-w-0`; feature lines are not flex and use
+`overflow-wrap: anywhere`; card buttons wrap (`CARD_BUTTON`). Write an
+example domain in an offer line without `www.` (`yourname.com`): GFM turns
+`www.…` into a link to someone's real site. Own-domain wording says "add",
+never "buy" or "get", and that the levuche.page link stays.
+`e2e/pricing.spec.ts` checks the seed's two cards at 320 to 1440px. The pricing
 add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
