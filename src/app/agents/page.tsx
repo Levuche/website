@@ -217,7 +217,7 @@ export default function AgentsPage() {
             aria-label="Tools"
             className="overflow-x-auto"
           >
-            <table className="text-small w-full border-collapse text-left">
+            <table className="text-small w-full min-w-120 border-collapse text-left">
               <thead>
                 <tr className="border-lv-border border-b">
                   <th scope="col" className="py-2 pr-4">

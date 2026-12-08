@@ -51,6 +51,8 @@ export function CopyText({
       <Button
         type="button"
         variant={variant}
+        // A long label wraps inside the button on a small phone.
+        className="max-w-full py-2 text-center whitespace-normal"
         aria-label={`${label}: ${name}`}
         {...attributes}
         onClick={async () => {
