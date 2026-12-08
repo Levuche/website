@@ -879,6 +879,14 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   add a category, add its palette and a draw function there and run it;
   keep each picture under 80 KB (all 50 come to about 1.1 MB).
 
+- **A row to swipe and the layout check** (ui 0.19.0, #279): a list
+  section laid out to swipe (`itemLayout: 'carousel'`) shows part of the
+  next item, cut off by its scroll box. `e2e/layout.ts` trims every text
+  box to what its clipping parents let through before it looks for words
+  on top of each other; without that, the cut-off card read as overlapping
+  the next one. Gallery samples no longer take `columns`: give
+  `itemLayout` with `perPhone`, `perTablet` and `perComputer`.
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).
