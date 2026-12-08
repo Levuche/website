@@ -42,6 +42,9 @@ export function SiteFooter() {
           <Link href="/agents" className="text-lv-link">
             AI agents
           </Link>
+          <Link href="/affiliates" className="text-lv-link">
+            Affiliates
+          </Link>
           <Link href="/terms" className="text-lv-link">
             Terms
           </Link>

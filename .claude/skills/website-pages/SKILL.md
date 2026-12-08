@@ -55,21 +55,22 @@ The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
-such as the yearly own domain, a `one_time` add-on of 365 days, app#590)
-are `Offer.extra`: priced "a year", no Buy button (they're bought in the
-app, on the page they're for, which checks the page is bought) but "Open
-the app", left out of home's pricing card and of "Pay once". The pricing
-cards must hold any Buildbase title or line, however long (8 Dec 2026:
-production showed the own-domain line in a one-word column, an address past
-the card and "Get Own domain, one year" past its button, because main was
-behind dev and two cards sat in the narrow 5fr column). So: two or more
-cards use an auto-fit grid (min 16rem each) and sit beside the questions
-only from `xl`; cards are `min-w-0`; feature lines are not flex and use
-`overflow-wrap: anywhere`; card buttons wrap (`CARD_BUTTON`). Write an
-example domain in an offer line without `www.` (`yourname.com`): GFM turns
-`www.…` into a link to someone's real site. Own-domain wording says "add",
-never "buy" or "get", and that the levuche.page link stays.
-`e2e/pricing.spec.ts` checks the seed's two cards at 320 to 1440px. The pricing
+such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
+app#590) are `Offer.extra` and are **never shown on levuche.com** (owner,
+8 Dec 2026: extras and their prices on the public page made visitors
+curious and could put them off the $9 page). `publicOffers()` in
+`src/lib/billing.ts` drops them for /pricing, home and the Markdown twins,
+so a new extra stays off by default; each is sold with its price on its own
+screen in the app. While any extra is on sale, the $9 card ends with one
+quiet line, "Optional extras, such as your own domain, are added in the app
+after you buy." (no names of other extras, no prices). The pricing card
+must hold any Buildbase title or line, however long (8 Dec 2026 break: a
+one-word column, an address past the card, a label past its button): cards
+are `min-w-0`, feature lines are not flex and use `overflow-wrap:
+anywhere`, card buttons wrap (`CARD_BUTTON`), several cards use an auto-fit
+grid. Write an example domain without `www.` (`yourname.com`): GFM turns
+`www.…` into a link to someone's real site. `e2e/pricing.spec.ts` checks
+one card at 320 to 1440px and that the seed's extras stay off. The pricing
 add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
@@ -181,6 +182,12 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   and next within its folder (`pageTurn`) and FAQPage data from
   `## Questions`. e2e stand-in docs: `e2e/stand-in/docs.json`
   (`e2e/docs.spec.ts`).
+
+## Affiliate program page (/affiliates)
+
+- `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
+- The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$50 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
+- "Join free" goes to the app's `/affiliates` (sign in or up first). Until the app's join screen ships, keep the production release of this page back.
 
 ## Legal pages, versions and fees (website#139)
 
@@ -883,6 +890,14 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   run). Never swap in photos of real people or another site's images. To
   add a category, add its palette and a draw function there and run it;
   keep each picture under 80 KB (all 50 come to about 1.1 MB).
+
+- **A row to swipe and the layout check** (ui 0.19.0, #279): a list
+  section laid out to swipe (`itemLayout: 'carousel'`) shows part of the
+  next item, cut off by its scroll box. `e2e/layout.ts` trims every text
+  box to what its clipping parents let through before it looks for words
+  on top of each other; without that, the cut-off card read as overlapping
+  the next one. Gallery samples no longer take `columns`: give
+  `itemLayout` with `perPhone`, `perTablet` and `perComputer`.
 
 ## When you learn something
 

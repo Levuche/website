@@ -144,6 +144,8 @@ function Phone({
   return (
     <div
       aria-hidden
+      // The fan's side phones lean past the edge on purpose (e2e/layout.ts).
+      data-layout-ignore="phones fanned past the edge"
       data-hero-phone={example.slug}
       data-place={place}
       onClick={onClick}

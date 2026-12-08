@@ -7,11 +7,12 @@ import { SiteShell } from '@/components/site-shell';
 import { TrackGoal } from '@/components/track-goal';
 import {
   BILLING,
-  addOnOffer,
   compareRows,
   getAddOns,
   getPlanGroup,
+  hasExtras,
   planOffer,
+  publicOffers,
   type Offer,
 } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
@@ -39,15 +40,11 @@ export default async function PricingPage() {
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
-  const offers = [
-    ...addOns.map(addOnOffer).filter((o): o is Offer => o !== null),
-    ...planOffers,
-  ];
+  const offers = [...publicOffers(addOns), ...planOffers];
   const columns = planOffers.map((o) => o.name);
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
-  // "Pay once" speaks of the page itself; a yearly extra beside it is
-  // priced on its own card.
-  const onlyOnce = offers.length > 0 && offers.every((o) => o.once || o.extra);
+  const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
+  const extras = hasExtras(addOns);
   const compare = rows.length > 0 && columns.length > 0;
   // Only a visitor who sent a session cookie can turn out signed in, so only
   // their header and add-on card hold places while that's checked. A hint
@@ -65,10 +62,13 @@ export default async function PricingPage() {
           // With nothing to compare, the questions sit beside the plans on a
           // desktop instead of under them, so the page isn't all on the left.
           // The heading spans both columns.
-          // Two or more cards need the wider column, and room for it: they
-          // sit beside the questions only on wide screens, else above them.
+          // Two cards need the wider column, and room for it: they sit
+          // beside the questions only on wide screens, else above them.
+          // Three or more always sit above the questions, in one row on a
+          // desktop, so none is left alone on a second row.
           !compare &&
-            (offers.length > 1
+            offers.length <= 2 &&
+            (offers.length === 2
               ? 'xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-12 xl:[&>:first-child]:col-span-2'
               : 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:[&>:first-child]:col-span-2')
         )}
@@ -77,6 +77,10 @@ export default async function PricingPage() {
           offers={offers}
           maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
+          footnote={
+            extras &&
+            'Optional extras, such as your own domain, are added in the app after you buy.'
+          }
           intro={
             <div className="max-w-form flex flex-col gap-2.5">
               <h1 className="text-h1 m-0">One price for your page</h1>

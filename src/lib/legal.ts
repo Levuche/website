@@ -79,6 +79,13 @@ export const legalPages: LegalPage[] = [
       'What to expect when you buy from a creator’s Levuche page, and how to report a page.',
   },
   {
+    slug: 'affiliate-terms',
+    title: 'Affiliate terms',
+    group: 'Legal',
+    description:
+      'The terms of the Levuche affiliate program: what you earn, how you are paid and how you may promote Levuche.',
+  },
+  {
     slug: 'refunds',
     title: 'Refund policy',
     group: 'Legal',

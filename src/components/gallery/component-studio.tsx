@@ -424,7 +424,7 @@ function SettingsTable({ id }: { id: string }) {
         aria-labelledby="settings-title"
         className="overflow-x-auto"
       >
-        <table className="text-small w-full border-collapse text-left">
+        <table className="text-small w-full min-w-120 border-collapse text-left">
           <caption
             id="settings-title"
             className="text-lead mb-2 text-left font-bold"

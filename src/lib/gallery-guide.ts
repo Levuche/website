@@ -301,7 +301,17 @@ export const GUIDES: Record<string, SectionGuide> = {
     ],
     tip: 'Two or three specific quotes beat ten vague ones.',
     related: ['booking-card', 'membership-card', 'quote-block'],
-    keywords: ['reviews', 'testimonials', 'social proof', 'feedback'],
+    keywords: [
+      'reviews',
+      'testimonials',
+      'social proof',
+      'feedback',
+      'carousel',
+      'slider',
+      'swipe',
+      'grid',
+      'masonry',
+    ],
   },
   'faq-list': {
     goals: ['trust', 'sell'],
