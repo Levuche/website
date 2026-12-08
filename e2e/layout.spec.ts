@@ -22,10 +22,30 @@ const KNOWN = [
 // Dark changes colours, rarely sizes: one phone and one desktop width.
 const DARK_WIDTHS = [390, 1280];
 
+const FALLBACK = [
+  '/',
+  '/pricing',
+  '/blog',
+  '/docs',
+  '/contact',
+  '/terms',
+  '/agents',
+  '/agents/tools',
+  '/components',
+  '/components/creator-header',
+  '/examples',
+  '/examples/food',
+  '/examples/food/crumb-theory',
+];
+
 async function pagesToCheck(
   request: import('@playwright/test').APIRequestContext
 ) {
-  const xml = await (await request.get('/sitemap.xml')).text();
+  const response = await request.get('/sitemap.xml');
+  // The dev site and previews have no sitemap (404, src/app/sitemap.ts):
+  // there, one page of each kind.
+  if (!response.ok()) return FALLBACK;
+  const xml = await response.text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname
   );
