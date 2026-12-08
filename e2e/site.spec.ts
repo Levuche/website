@@ -578,6 +578,7 @@ test('each page has its own share image', async ({ page, request }) => {
     '/blog': '/og/blog.png',
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
+    '/affiliates': '/og/affiliates.png',
     '/agents': '/og/agents.png',
     '/agents/tools': '/og/agents.png',
     '/components': '/og/components.png',
