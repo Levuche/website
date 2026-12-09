@@ -209,19 +209,21 @@ page. Seed text from the design boards is in `content/buildbase/`; the home
 and pricing pages show it only while `BUILDBASE_API_TOKEN` is unset, so a
 preview before setup still matches the boards.
 
-| Where on the site                | Buildbase      | Slug or path                |
-| -------------------------------- | -------------- | --------------------------- |
-| `/blog`, `/blog/<folder>/<slug>` | Content, Blogs | each post's folder and slug |
-| `/docs`, `/docs/<folder>/<slug>` | Content, Docs  | each page's folder and slug |
-| Home, Live in three steps        | Collection     | `home-steps`                |
-| Home, features                   | Collection     | `home-features`             |
-| Home, What creators say          | Testimonials   | all published               |
-| Home, Questions                  | FAQ collection | `home-faq`                  |
-| Pricing, Questions               | FAQ collection | `pricing-faq`               |
-| Blog author role and bio         | Collection     | `blog-authors`              |
-| Legal and trust pages            | Content, Docs  | `legal/<page>`, below       |
-| Docs home cards and Start here   | Collection     | `docs-home`, below          |
-| Was this helpful? on docs        | Form           | `docs-feedback`, below      |
+| Where on the site                 | Buildbase      | Slug or path                |
+| --------------------------------- | -------------- | --------------------------- |
+| `/blog`, `/blog/<folder>/<slug>`  | Content, Blogs | each post's folder and slug |
+| `/docs`, `/docs/<folder>/<slug>`  | Content, Docs  | each page's folder and slug |
+| Home, Live in three steps         | Collection     | `home-steps`                |
+| Home, features                    | Collection     | `home-features`             |
+| Home, What creators say           | Testimonials   | all published               |
+| Home, Questions                   | FAQ collection | `home-faq`                  |
+| Pricing, Questions                | FAQ collection | `pricing-faq`               |
+| Blog author role and bio          | Collection     | `blog-authors`              |
+| Legal and trust pages             | Content, Docs  | `legal/<page>`, below       |
+| Docs home cards and Start here    | Collection     | `docs-home`, below          |
+| Was this helpful? on docs         | Form           | `docs-feedback`, below      |
+| `/showcases`, `/showcases/<slug>` | Collection     | `showcases`, below          |
+| `/showcases` intro                | Rich content   | `showcases-intro`           |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
 folder's address is its parents' slugs and its own (`/docs/guides/setup`),
@@ -315,6 +317,40 @@ Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
   unpublished by hand.
 - Blog tags for the how-to posts, one per section id, are made with the
   first post that needs them (#212).
+
+### Showcases (`showcases` collection)
+
+Made in dev and production on 9 Dec 2026, version 1 live, no records.
+Each record is one case study on `/showcases` (`src/lib/showcase-data.ts`
+reads it; the fields' help text in the console says the same).
+
+| Field          | Type   | Required | Notes                                                                    |
+| -------------- | ------ | -------- | ------------------------------------------------------------------------ |
+| `title`        | text   | yes      | Page title and card title                                                |
+| `slug`         | text   | yes      | `a-z`, `0-9`, single hyphens; unique (the newest record wins)            |
+| `summary`      | text   | yes      | 1 to 2 sentences: card text and meta description                         |
+| `brand_name`   | text   | yes      |                                                                          |
+| `brand_url`    | link   | yes      | Shown as a nofollow link                                                 |
+| `relationship` | choice | yes      | `our-product` or `demo-public-info` (demo gets the not-endorsed note)    |
+| `cover_image`  | link   | yes      | A public asset URL (storage.googleapis.com/buildbase/...)                |
+| `screenshots`  | text   | yes      | JSON list of `{src, alt, caption, device}`; device computer/tablet/phone |
+| `tools_used`   | text   | no       | Comma separated                                                          |
+| `tags`         | text   | no       | Comma separated; the gallery's filter                                    |
+| `body`         | text   | yes      | MDX, up to 1,000,000 characters                                          |
+| `status`       | choice | yes      | `draft` (default) or `published`; only published is shown                |
+| `published_at` | date   | no       | Gallery order, newest first                                              |
+| `order`        | number | no       | Manual order, lowest first, before entries without one                   |
+| `image_sizes`  | text   | no       | JSON: each image's width, height and WebP copies (480, 960, 1440)        |
+
+- Collections have no list-of-objects, free list or unique field, and the
+  console API refuses a field `pattern`: hence the JSON and comma-separated
+  text fields, and the slug rule checked by the site instead.
+- Pictures must be public assets in Buildbase's storage (or, for the e2e
+  stand-in, a path on this site): any other address is dropped, so an entry
+  can't pull images from other sites.
+- Drafts: `?preview=<SHOWCASE_PREVIEW_KEY>` (a Worker secret, optional) on
+  any showcases page shows drafts, marked, with noindex. On dev, previews and
+  local runs `?preview=1` does too.
 
 Content blocks (rich content) are for copy the other types don't cover and
 that changes often or is shaped per page, such as changelog entries. Use

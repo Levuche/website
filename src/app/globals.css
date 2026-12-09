@@ -452,3 +452,59 @@ body {
     transform: scaleX(1);
   }
 }
+
+/*
+ * Showcase case studies (src/components/showcases): the components sit
+ * inside .lv-prose, whose own list, table and code styles would fight
+ * them, so these undo those for the components only.
+ */
+.lv-prose .lv-steps {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.lv-prose .lv-steps > li {
+  max-width: none;
+}
+.lv-prose :is(.lv-steps, .lv-callout) p {
+  margin: 0.25rem 0;
+}
+.lv-prose .lv-prompt p {
+  margin: 0;
+  max-width: none;
+}
+.lv-prose .lv-settings table {
+  display: table;
+  font-size: inherit;
+}
+.lv-prose .lv-settings :is(th, td) {
+  min-width: 0;
+  padding: 0.625rem 1rem;
+}
+.lv-prose .lv-settings tbody th {
+  color: var(--lv-text);
+}
+.lv-prose pre.lv-code {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  margin: 0;
+}
+/* Syntax colours (highlight.js classes from lowlight), light and dark. */
+.lv-code {
+  color: var(--lv-text);
+}
+.lv-code :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+  color: var(--lv-text-3);
+  font-style: italic;
+}
+.lv-code :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type) {
+  color: var(--lv-link);
+  font-weight: 600;
+}
+.lv-code :is(.hljs-string, .hljs-attr, .hljs-symbol, .hljs-template-variable) {
+  color: var(--lv-success);
+}
+.lv-code
+  :is(.hljs-number, .hljs-literal, .hljs-variable, .hljs-title, .hljs-name) {
+  color: var(--lv-danger);
+}
