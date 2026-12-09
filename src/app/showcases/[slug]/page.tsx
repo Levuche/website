@@ -73,7 +73,7 @@ export default async function ShowcasePage({
   const brand = item.brandName || 'the brand';
 
   return (
-    <SiteShell>
+    <SiteShell current="showcases">
       {item.status === 'published' ? (
         <JsonLd
           data={{

@@ -67,7 +67,7 @@ export default async function ShowcasesPage({
     return query ? `${path}?${query}` : path;
   };
   return (
-    <SiteShell>
+    <SiteShell current="showcases">
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <h1 className="text-title m-0">{intro.title}</h1>
