@@ -5,6 +5,7 @@ import { CATEGORIES, EXAMPLES, examplePath } from '@/lib/examples';
 import { GALLERY } from '@/lib/gallery';
 import { sectionImage } from '@/lib/gallery-seo';
 import { legalPages } from '@/lib/legal';
+import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, isIndexable } from '@/lib/site';
 
 // Lists the blog posts and docs in Buildbase, so it is built per request.
@@ -16,10 +17,11 @@ export const dynamic = 'force-dynamic';
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isIndexable) notFound();
-  const [blog, docs, authors] = await Promise.all([
+  const [blog, docs, authors, showcases] = await Promise.all([
     getContentTree('blogs'),
     getContentTree('docs'),
     getAuthors(),
+    getShowcases(),
   ]);
   const pages: MetadataRoute.Sitemap = [
     '/',
@@ -32,6 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/agents/tools',
     '/components',
     '/examples',
+    // Listed once something is published, so search engines don't find an
+    // empty gallery.
+    ...(showcases.length ? ['/showcases'] : []),
     ...legalPages.map((page) => `/${page.slug}`),
   ].map((path) => ({
     url: absoluteUrl(path),
@@ -61,6 +66,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: [absoluteUrl(`/og/examples-${example.category}.png`)],
     })),
   ];
+  // Published showcases only (getShowcases leaves drafts out).
+  const showcasePages: MetadataRoute.Sitemap = showcases.map((item) => ({
+    url: absoluteUrl(`/showcases/${item.slug}`),
+    ...(item.publishedAt ? { lastModified: item.publishedAt } : {}),
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+    ...(item.coverImage ? { images: [absoluteUrl(item.coverImage)] } : {}),
+  }));
   // Folder pages and posts, at the paths their Buildbase folders give them.
   const folders = [
     ...allFolders(blog).map((folder) => `/blog/${folder.path}`),
@@ -99,6 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pages,
     ...sections,
     ...examples,
+    ...showcasePages,
     ...folders,
     ...entries,
     ...people,

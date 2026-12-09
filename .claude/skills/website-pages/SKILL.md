@@ -774,6 +774,46 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   CI run doesn't have), each with its reason. When one of those
   starts to pass, the script prints a `note`: take it off the list.
 
+## Showcases (/showcases)
+
+- Case studies of Levuche pages the team built with the Levuche MCP. Data:
+  the Buildbase collection `showcases` (fields in `docs/BUILDBASE.md`,
+  read by `src/lib/showcase-data.ts`, pure and unit tested, and
+  `src/lib/showcases.ts`); intro: rich content `showcases-intro`, else
+  `DEFAULT_INTRO`. Only `status: published` is listed, opened or put in the
+  sitemap; `/showcases` itself joins the sitemap once one is published.
+  Drafts show with `?preview=<SHOWCASE_PREVIEW_KEY>` (Worker secret), or
+  `?preview=1` on a host that isn't indexed; previews send noindex.
+- Only the team writes entries (owner, 9 Dec 2026): through Buildbase or the
+  Levuche MCP's staff tools, never a public form. Visitors only read.
+- The body is MDX drawn **without running code** (`src/lib/mdx.ts`;
+  Workers can't eval): imports and `{expressions}` are dropped, `{...}`
+  attribute values are read as plain data only, a tag not in
+  `MDX_COMPONENTS` is unwrapped (script, style, iframe, form dropped with
+  their inside), fenced code becomes `<CodeBlock>`, `#` becomes `##`. The
+  inside of a multi-line `<CodeBlock>` or `<PromptBlock>` is fenced first
+  (`fenceVerbatim`), since MDX reads `{` in JSON or a prompt as an
+  expression and the whole entry would fail to parse (it then falls back to
+  plain Markdown and logs a warning).
+- `hast-util-to-jsx-runtime` asks the evaluator for each tag's component
+  (`<Steps>` is an identifier), so `literalEvaluater(components)` must
+  return the component for a known name; returning only literals gave
+  "Element type is invalid ... got: undefined".
+- Components live in `src/components/showcases/`. They sit in `.lv-prose`,
+  which is unlayered CSS and beats Tailwind utilities on `p`, `ol`, `table`
+  and `pre`: undo those in globals.css (`.lv-steps`, `.lv-callout`,
+  `.lv-prompt`, `.lv-settings`, `pre.lv-code`), not with utility classes.
+- Pictures: only Buildbase storage URLs (or a site path, for the stand-in)
+  are drawn (`allowedImage`); WebP copies come from `image_sizes`, since
+  Buildbase assets are never resized. Links to share or showcase links
+  (`expiringLevucheLink`) are drawn as plain text.
+- The screenshot lightbox's `<dialog>` closes from its effect's cleanup, and
+  React runs effects twice in dev; the `close` event arrives after it opened
+  again, so `onClose` checks `open` first.
+- Tests: `e2e/showcases.spec.ts` against `e2e/stand-in/showcases.json`
+  (every component, a demo, a draft), unit tests `showcase-data.test.ts`
+  and `mdx.test.ts`.
+
 ## Pitfalls
 
 - `/_next/static` files are served by Workers Static Assets, which sends
