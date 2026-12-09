@@ -129,4 +129,7 @@ test('expiring Levuche links are caught', () => {
   assert.ok(!expiringLevucheLink('https://maya.levuche.page/'));
   assert.ok(!expiringLevucheLink('https://levuche.com/showcases/a'));
   assert.ok(!expiringLevucheLink('https://example.com/showcase/x'));
+  // The dev pages' host exactly, or under it; nothing that only ends alike.
+  assert.ok(expiringLevucheLink('https://maya.sites-dev.levuche.com/share/a'));
+  assert.ok(!expiringLevucheLink('https://evilsites-dev.levuche.com/share/a'));
 });
