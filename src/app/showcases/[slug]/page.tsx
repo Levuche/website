@@ -1,14 +1,24 @@
-import { ChevronLeftIcon, ChevronRightIcon, InfoIcon } from 'lucide-react';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  InfoIcon,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
-import { MdxBody } from '@/components/showcases/mdx-body';
+import {
+  MdxBody,
+  StoryCover,
+  StoryScreenshots,
+} from '@/components/showcases/mdx-body';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { pageMetadata } from '@/lib/metadata';
-import { RELATIONSHIPS } from '@/lib/showcase-data';
+import { filterKey, RELATIONSHIPS, withUtm } from '@/lib/showcase-data';
 import { getShowcase, getShowcases, previewOn } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -32,8 +42,16 @@ export async function generateMetadata({
     path: `/showcases/${item.slug}`,
     title: `${item.title} | Showcases`,
     description: item.summary,
-    ...(item.coverImage ? { image: item.coverImage } : {}),
-    keywords: [item.brandName, ...item.tags, ...item.toolsUsed].filter(Boolean),
+    ...(item.coverImage
+      ? { image: item.coverImage, imageSize: item.imageSizes[item.coverImage] }
+      : {}),
+    keywords: [
+      item.brandName,
+      item.niche,
+      item.useCase,
+      ...item.tags,
+      ...item.toolsUsed,
+    ].filter(Boolean),
     article: {
       publishedTime: item.publishedAt,
       section: 'Showcases',
@@ -71,6 +89,12 @@ export default async function ShowcasePage({
     : '';
   const demo = item.relationship === 'demo-public-info';
   const brand = item.brandName || 'the brand';
+  const live = withUtm(item.liveUrl, item.slug);
+  const facts = [
+    { label: 'Niche', value: item.niche, param: 'niche' },
+    { label: 'Use case', value: item.useCase, param: 'use' },
+    { label: 'Style', value: item.style, param: '' },
+  ].filter((fact) => fact.value);
 
   return (
     <SiteShell current="showcases">
@@ -159,13 +183,110 @@ export default async function ShowcasePage({
                 </span>
               ) : null}
             </div>
+            {facts.length || live ? (
+              <div
+                data-testid="showcase-facts"
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                {facts.length ? (
+                  <dl className="text-small m-0 flex flex-wrap gap-x-5 gap-y-2">
+                    {facts.map((fact) => (
+                      <div key={fact.label} className="flex min-w-0 gap-1.5">
+                        <dt className="text-lv-text-2">{fact.label}</dt>
+                        <dd className="m-0 min-w-0 font-semibold break-words">
+                          {fact.param ? (
+                            <Link
+                              href={`/showcases?${new URLSearchParams({
+                                [fact.param]: filterKey(fact.value),
+                                ...(preview
+                                  ? {
+                                      preview: String(
+                                        Array.isArray(rawPreview)
+                                          ? rawPreview[0]
+                                          : rawPreview
+                                      ),
+                                    }
+                                  : {}),
+                              })}`}
+                              className="text-lv-link"
+                            >
+                              {fact.value}
+                            </Link>
+                          ) : (
+                            fact.value
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <span />
+                )}
+                {live ? (
+                  <a
+                    data-testid="showcase-live"
+                    href={live}
+                    target="_blank"
+                    rel="noopener"
+                    className={buttonVariants()}
+                  >
+                    See the live page
+                    <ExternalLinkIcon aria-hidden className="size-4" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
           </header>
+
+          {item.coverImage ? (
+            <StoryCover
+              src={item.coverImage}
+              alt={`${item.title}: the page`}
+              sizes={item.imageSizes}
+            />
+          ) : null}
 
           <MdxBody
             source={item.body}
             sizes={item.imageSizes}
             className="min-w-0"
           />
+
+          <StoryScreenshots shots={item.screenshots} sizes={item.imageSizes} />
+
+          {item.madeWith.length ? (
+            <section
+              aria-labelledby="showcase-made-with"
+              data-testid="showcase-made-with"
+              className="flex flex-col gap-3"
+            >
+              <h2 id="showcase-made-with" className="text-h2 m-0">
+                Made with
+              </h2>
+              <ul className="text-body m-0 flex flex-col gap-2 pl-5">
+                {item.madeWith.map((one, i) => (
+                  <li key={i} className="break-words whitespace-pre-line">
+                    {one}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {live ? (
+            <p className="text-body m-0">
+              <a
+                href={live}
+                target="_blank"
+                rel="noopener"
+                className="text-lv-link font-semibold"
+              >
+                Open {item.brandName || 'the page'} on Levuche
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          ) : null}
 
           {previous || next ? (
             <nav

@@ -3,23 +3,40 @@ import Link from 'next/link';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { MdxBody } from '@/components/showcases/mdx-body';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ShowcaseCard } from '@/components/showcases/showcase-card';
 import { pageMetadata } from '@/lib/metadata';
-import { tagCounts } from '@/lib/showcase-data';
+import {
+  filterKey,
+  searchShowcases,
+  tagCounts,
+  wordCounts,
+} from '@/lib/showcase-data';
 import { getShowcases, getShowcasesIntro, previewOn } from '@/lib/showcases';
 import { cn } from '@/lib/utils';
 
 // Reads Buildbase (and ?tag= and ?preview=) on each request.
 export const dynamic = 'force-dynamic';
 
-type Search = Promise<{ tag?: string | string[]; preview?: string | string[] }>;
+type Param = string | string[] | undefined;
+type Search = Promise<{
+  tag?: Param;
+  niche?: Param;
+  use?: Param;
+  q?: Param;
+  preview?: Param;
+}>;
+
+const one = (value: Param) =>
+  (Array.isArray(value) ? value[0] : value)?.trim() ?? '';
 
 export async function generateMetadata({
   searchParams,
 }: {
   searchParams: Search;
 }): Promise<Metadata> {
-  const { preview, tag } = await searchParams;
+  const { preview, tag, niche, use, q } = await searchParams;
   const meta = pageMetadata({
     path: '/showcases',
     title: 'Showcases',
@@ -33,7 +50,7 @@ export async function generateMetadata({
     ],
   });
   // A filtered list or a preview isn't a page of its own for search engines.
-  return previewOn(preview) || tag
+  return previewOn(preview) || one(tag) || one(niche) || one(use) || one(q)
     ? { ...meta, robots: { index: false, follow: true } }
     : meta;
 }
@@ -48,24 +65,64 @@ export default async function ShowcasesPage({
 }: {
   searchParams: Search;
 }) {
-  const { tag: rawTag, preview: rawPreview } = await searchParams;
-  const preview = previewOn(rawPreview);
+  const params = await searchParams;
+  const preview = previewOn(params.preview);
   const [intro, all] = await Promise.all([
     getShowcasesIntro(),
     getShowcases(preview),
   ]);
-  const tag = (Array.isArray(rawTag) ? rawTag[0] : rawTag)?.trim() || '';
-  const tags = tagCounts(all);
-  const shown = tag ? all.filter((item) => item.tags.includes(tag)) : all;
-  const keep: Record<string, string> = preview
-    ? {
-        preview: String(Array.isArray(rawPreview) ? rawPreview[0] : rawPreview),
-      }
-    : {};
-  const href = (path: string, extra: Record<string, string> = {}) => {
-    const query = new URLSearchParams({ ...extra, ...keep }).toString();
-    return query ? `${path}?${query}` : path;
+  // The filters (website#467): niche and use case by their key, a tag,
+  // and words to search for. All plain links and a GET form.
+  const current = {
+    niche: filterKey(one(params.niche)),
+    use: filterKey(one(params.use)),
+    tag: one(params.tag),
+    q: one(params.q).slice(0, 100),
   };
+  const filtering = Boolean(
+    current.niche || current.use || current.tag || current.q
+  );
+  const niches = wordCounts(all, 'niche');
+  const uses = wordCounts(all, 'useCase');
+  const tags = tagCounts(all);
+  const shown = searchShowcases(
+    all.filter(
+      (item) =>
+        (!current.niche || filterKey(item.niche) === current.niche) &&
+        (!current.use || filterKey(item.useCase) === current.use) &&
+        (!current.tag || item.tags.includes(current.tag))
+    ),
+    current.q
+  );
+  const keep: Record<string, string> = preview
+    ? { preview: one(params.preview) }
+    : {};
+  /** The gallery with these filters changed ('' takes one off). */
+  const href = (change: Partial<typeof current> = {}) => {
+    const next = { ...current, ...change };
+    const query = new URLSearchParams(
+      Object.entries({ ...next, ...keep }).filter(([, value]) => value)
+    ).toString();
+    return query ? `/showcases?${query}` : '/showcases';
+  };
+  const groups = [
+    {
+      label: 'Niche',
+      key: 'niche' as const,
+      values: niches.map((v) => ({ ...v, label: v.value })),
+    },
+    {
+      label: 'Use case',
+      key: 'use' as const,
+      values: uses.map((v) => ({ ...v, label: v.value })),
+    },
+    {
+      label: 'Tag',
+      key: 'tag' as const,
+      values: tags.map((v) => ({ key: v.tag, label: v.tag, count: v.count })),
+    },
+  ].filter((group) => group.values.length > 1 || current[group.key]);
+
   return (
     <SiteShell current="showcases">
       <Container className="flex flex-col gap-8 pt-7 pb-16">
@@ -80,28 +137,71 @@ export default async function ShowcasesPage({
           ) : null}
         </div>
 
-        {tags.length > 1 ? (
-          <nav aria-label="Filter by tag">
-            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-              <li>
-                <TagLink href={href('/showcases')} current={!tag}>
-                  All ({all.length})
-                </TagLink>
-              </li>
-              {tags.map((item) => (
-                <li key={item.tag}>
-                  <TagLink
-                    href={href('/showcases', { tag: item.tag })}
-                    current={tag === item.tag}
-                  >
-                    {item.tag} ({item.count})
-                  </TagLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        {all.length > 1 ? (
+          <div data-testid="showcase-filters" className="flex flex-col gap-4">
+            <form
+              action="/showcases"
+              method="get"
+              role="search"
+              className="max-w-form flex flex-wrap gap-2"
+            >
+              <label htmlFor="showcase-search" className="sr-only">
+                Search showcases
+              </label>
+              <Input
+                id="showcase-search"
+                type="search"
+                name="q"
+                defaultValue={current.q}
+                maxLength={100}
+                placeholder="Search showcases"
+                className="flex-1"
+              />
+              {Object.entries({
+                niche: current.niche,
+                use: current.use,
+                tag: current.tag,
+                ...keep,
+              })
+                .filter(([, value]) => value)
+                .map(([name, value]) => (
+                  <input key={name} type="hidden" name={name} value={value} />
+                ))}
+              <Button type="submit">Search</Button>
+            </form>
+            {groups.map((group) => (
+              <nav
+                key={group.key}
+                aria-label={`Filter by ${group.label.toLowerCase()}`}
+                className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-3"
+              >
+                <span className="text-small text-lv-text-2 shrink-0 font-semibold sm:w-20">
+                  {group.label}
+                </span>
+                <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                  <li>
+                    <TagLink
+                      href={href({ [group.key]: '' })}
+                      current={!current[group.key]}
+                    >
+                      All
+                    </TagLink>
+                  </li>
+                  {group.values.map((item) => (
+                    <li key={item.key}>
+                      <TagLink
+                        href={href({ [group.key]: item.key })}
+                        current={current[group.key] === item.key}
+                      >
+                        {item.label} ({item.count})
+                      </TagLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         ) : null}
-
         {shown.length ? (
           <ul
             data-testid="showcase-grid"
@@ -111,7 +211,11 @@ export default async function ShowcasesPage({
               <li key={item.slug} className="flex min-w-0">
                 <ShowcaseCard
                   item={item}
-                  href={href(`/showcases/${item.slug}`)}
+                  href={
+                    preview
+                      ? `/showcases/${item.slug}?${new URLSearchParams(keep)}`
+                      : `/showcases/${item.slug}`
+                  }
                   draft={item.status === 'draft'}
                 />
               </li>
@@ -119,11 +223,11 @@ export default async function ShowcasesPage({
           </ul>
         ) : (
           <p className="text-body text-lv-text-2 bg-lv-surface rounded-card m-0 p-6">
-            {tag ? (
+            {filtering ? (
               <>
-                No showcases with the tag {tag} yet.{' '}
+                No showcases match that yet.{' '}
                 <Link
-                  href={href('/showcases')}
+                  href={href({ niche: '', use: '', tag: '', q: '' })}
                   className="text-lv-link font-semibold"
                 >
                   See them all

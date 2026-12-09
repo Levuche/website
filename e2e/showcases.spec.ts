@@ -107,7 +107,9 @@ test.describe('showcases', () => {
       'showcase-code',
     ])
       await expect(page.getByTestId(id)).toHaveCount(1);
-    await expect(page.getByTestId('showcase-screenshot')).toHaveCount(3);
+    await expect(
+      page.locator('.lv-prose').getByTestId('showcase-screenshot')
+    ).toHaveCount(3);
     await expect(page.getByTestId('showcase-callout')).toHaveCount(3);
     await expect(page.getByTestId('showcase-steps').locator('li')).toHaveCount(
       3
@@ -167,6 +169,85 @@ test.describe('showcases', () => {
       page.getByRole('navigation', { name: 'More showcases' })
     ).toContainText('Next');
     await expectNoA11yViolations(page, 'main');
+  });
+
+  test('a story shows its cover, screenshots, facts and live page with UTM tags', async ({
+    page,
+  }) => {
+    await page.goto('/showcases/sample-studio');
+    const cover = page.getByTestId('showcase-cover').locator('img');
+    await expect(cover).toHaveAttribute('src', /desk/);
+    await expect(cover).toHaveAttribute('alt', /\S/);
+    const shots = page.getByTestId('showcase-screenshots');
+    await expect(shots.getByRole('heading')).toHaveText('Screenshots');
+    await expect(shots.getByTestId('showcase-screenshot')).not.toHaveCount(0);
+    const facts = page.getByTestId('showcase-facts');
+    await expect(facts).toContainText('Design studio');
+    await expect(facts).toContainText('Booking page');
+    await expect(facts).toContainText('Clean and light');
+    await expect(
+      facts.getByRole('link', { name: 'Design studio' })
+    ).toHaveAttribute('href', '/showcases?niche=design+studio');
+    const live = page.getByTestId('showcase-live');
+    const href = new URL((await live.getAttribute('href')) ?? '');
+    expect(href.host).toBe('sample-studio.levuche.page');
+    expect(href.searchParams.get('utm_source')).toBe('levuche.com');
+    expect(href.searchParams.get('utm_medium')).toBe('showcase');
+    expect(href.searchParams.get('utm_campaign')).toBe('sample-studio');
+    await expect(page.getByTestId('showcase-made-with')).toContainText(
+      'design studio & put the booking button first'
+    );
+    // The share image says its size, from the stored picture sizes.
+    await expect(
+      page.locator('meta[property="og:image:width"]')
+    ).toHaveAttribute('content', '1200');
+    await expectNoA11yViolations(page, 'main');
+  });
+
+  test('text stored escaped reads plain, and a claim link is never the live page', async ({
+    page,
+  }) => {
+    await page.goto('/showcases/artist-demo');
+    await expect(page.locator('main')).toContainText('Paint & prints.');
+    await expect(page.locator('main')).not.toContainText('&amp;');
+    await expect(page.getByTestId('showcase-live')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('levuche-story');
+  });
+
+  test('the gallery filters by niche and use case, and searches', async ({
+    page,
+  }) => {
+    await page.goto('/showcases');
+    await page
+      .getByRole('navigation', { name: 'Filter by niche' })
+      .getByRole('link', { name: /^Artist/ })
+      .click();
+    await expect(page).toHaveURL(/niche=artist/);
+    await expect(page.getByTestId('showcase-card')).toHaveCount(1);
+    await expect(page.getByTestId('showcase-card')).toContainText('artist');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /noindex/
+    );
+    await page.goto('/showcases');
+    await page
+      .getByRole('navigation', { name: 'Filter by use case' })
+      .getByRole('link', { name: /^Booking page/ })
+      .click();
+    await expect(page.getByTestId('showcase-card')).toHaveCount(1);
+    await expect(page.getByTestId('showcase-card')).toContainText(
+      'Sample Studio'
+    );
+    await page.goto('/showcases');
+    await page
+      .getByRole('searchbox', { name: 'Search showcases' })
+      .fill('painter');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/q=painter/);
+    await expect(page.getByTestId('showcase-card')).toHaveCount(1);
+    await page.goto('/showcases?q=nothing-like-this');
+    await expect(page.getByTestId('showcase-card')).toHaveCount(0);
+    await expect(page.getByText('No showcases match that yet.')).toBeVisible();
   });
 
   test('drafts open only in a preview, with noindex', async ({ page }) => {

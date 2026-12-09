@@ -10,9 +10,15 @@ const SHARE_IMAGE = '/og.png';
  * Buildbase, such as a blog post's thumbnail. The site's own are 1200x630
  * PNGs; a Buildbase image's size is left for the reader to find.
  */
-function shareImage(image: string, alt: string) {
-  return image.startsWith('/')
-    ? { url: image, width: 1200, height: 630, alt, type: 'image/png' }
+function shareImage(
+  image: string,
+  alt: string,
+  size?: { width: number; height: number }
+) {
+  if (image.startsWith('/'))
+    return { url: image, width: 1200, height: 630, alt, type: 'image/png' };
+  return size?.width && size.height
+    ? { url: image, width: size.width, height: size.height, alt }
     : { url: image, alt };
 }
 
@@ -52,6 +58,7 @@ export function pageMetadata({
   description,
   absoluteTitle = false,
   image = SHARE_IMAGE,
+  imageSize,
   keywords,
   types,
   article,
@@ -67,6 +74,8 @@ export function pageMetadata({
    * The brand image when left out.
    */
   image?: string;
+  /** An https share image's size in pixels, when known, so cards fit it. */
+  imageSize?: { width: number; height: number };
   /** Words people search for this page by, for the keywords meta tag. */
   keywords?: readonly string[];
   /**
@@ -87,7 +96,7 @@ export function pageMetadata({
     tags?: string[];
   };
 }): Metadata {
-  const share = shareImage(image, title);
+  const share = shareImage(image, title, imageSize);
   const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ? title : `${title} | ${site.name}`;
   return {
