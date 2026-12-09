@@ -787,6 +787,15 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   sitemap; `/showcases` itself joins the sitemap once one is published.
   Drafts show with `?preview=<SHOWCASE_PREVIEW_KEY>` (Worker secret), or
   `?preview=1` on a host that isn't indexed; previews send noindex.
+- A story page shows the cover, the facts (niche and use case link to the
+  gallery filtered), a "See the live page" button with UTM tags, the MDX
+  body, the saved screenshots (`StoryScreenshots`) and "Made with"
+  (website#466, #468). The gallery filters by niche (`?niche=`), use case
+  (`?use=`), tag and words (`?q=`, a GET form), all noindex (#467).
+- **Stored text is encoded** and story facts ride on the body as an MDX
+  comment (`decodeText`, `splitBody` in `showcase-data.ts`; why:
+  `docs/BUILDBASE.md`). Keep them in step with the app's
+  `src/lib/showcase-stories.ts`.
 - Home shows the three newest published showcases (`#showcases`, after
   the examples) with "See every showcase", only once one is published.
 - Only the team writes entries (owner, 9 Dec 2026): through Buildbase or the

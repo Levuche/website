@@ -7,6 +7,7 @@ import {
   expiringLevucheLink,
   readDevice,
   type ImageSize,
+  type ShowcaseScreenshot,
 } from '@/lib/showcase-data';
 import { cn } from '@/lib/utils';
 import { BeforeAfterView } from './before-after';
@@ -189,4 +190,69 @@ export async function MdxBody({
     ignoreInvalidStyle: true,
   });
   return <div className={cn('lv-prose', className)}>{content}</div>;
+}
+
+/**
+ * A story's own pictures (website#466): its cover, then its saved
+ * screenshots in their device frames, computer first, each opening larger.
+ */
+export function StoryCover({
+  src,
+  alt,
+  sizes = {},
+}: {
+  src: string;
+  alt: string;
+  sizes?: Sizes;
+}) {
+  if (!allowedImage(src)) return null;
+  return (
+    <div
+      data-testid="showcase-cover"
+      className="border-lv-border rounded-card bg-lv-surface overflow-hidden border"
+    >
+      <ShowcasePicture
+        src={src}
+        alt={alt}
+        size={sizes[src]}
+        sizes="(min-width: 768px) 720px, 100vw"
+        eager
+        className="block h-auto w-full"
+      />
+    </div>
+  );
+}
+
+const DEVICE_ORDER = { computer: 0, tablet: 1, phone: 2 } as const;
+
+export function StoryScreenshots({
+  shots,
+  sizes = {},
+}: {
+  shots: ShowcaseScreenshot[];
+  sizes?: Sizes;
+}) {
+  if (!shots.length) return null;
+  const { Screenshot } = components(sizes) as unknown as {
+    Screenshot: (props: Record<string, unknown>) => ReactNode;
+  };
+  const sorted = [...shots].sort(
+    (a, b) => DEVICE_ORDER[a.device] - DEVICE_ORDER[b.device]
+  );
+  return (
+    <section
+      aria-labelledby="showcase-screenshots"
+      data-testid="showcase-screenshots"
+      className="flex flex-col gap-4"
+    >
+      <h2 id="showcase-screenshots" className="text-h2 m-0">
+        Screenshots
+      </h2>
+      <div className="grid grid-cols-1 items-end justify-items-center gap-6 sm:grid-cols-2 [&>[data-device=computer]]:sm:col-span-2">
+        {sorted.map((shot) => (
+          <Screenshot key={`${shot.src}-${shot.device}`} {...shot} />
+        ))}
+      </div>
+    </section>
+  );
 }

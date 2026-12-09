@@ -55,6 +55,16 @@ export interface Showcase {
   imageSizes: Record<string, ImageSize>;
   /** When the record was made, for picking one of two with the same slug. */
   createdAt: string;
+  /** Who the page is for (bakery, fitness coach…): a filter. */
+  niche: string;
+  /** What the page is for (link in bio, portfolio…): a filter. */
+  useCase: string;
+  /** Its look in a few words. */
+  style: string;
+  /** The live example: a permanent showcase page's own address, or ''. */
+  liveUrl: string;
+  /** The sections and prompts it was made with. */
+  madeWith: string[];
 }
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -85,7 +95,7 @@ export function readList(value: unknown): string[] {
   if (Array.isArray(value))
     return value.map((v) => String(v).trim()).filter(Boolean);
   if (typeof value !== 'string') return [];
-  const text = value.trim();
+  const text = decodeText(value).trim();
   if (text.startsWith('[')) {
     try {
       return readList(JSON.parse(text));
@@ -119,8 +129,8 @@ export function readScreenshots(value: unknown): ShowcaseScreenshot[] {
     return [
       {
         src,
-        alt: alt.trim(),
-        caption: typeof caption === 'string' ? caption.trim() : '',
+        alt: decodeText(alt).trim(),
+        caption: decodeText(caption).trim(),
         device: readDevice(device),
       },
     ];
@@ -167,8 +177,113 @@ export function readRelationship(value: unknown): Relationship | null {
   return null;
 }
 
-const text = (value: unknown) =>
-  typeof value === 'string' ? value.trim() : '';
+/*
+ * How the app stores story text (app#737, app#738): Buildbase's collection
+ * API sanitises any text value holding a `<` (MDX components were dropped,
+ * `& < >` escaped), so the app writes `&`, `<` and `>` as `&amp;`, `&lt;`
+ * and `&gt;` in every text field and they're decoded here. Stories the
+ * sanitiser escaped before read back right too. Keep it in step with the
+ * app's src/lib/showcase-stories.ts.
+ */
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+  '#x27': "'",
+};
+
+/** Text as written, from how it's stored (one pass). */
+export function decodeText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(
+    /&(amp|lt|gt|quot|#39|#x27);/g,
+    (_, name: string) => ENTITIES[name]
+  );
+}
+
+export interface StoryFacts {
+  niche?: unknown;
+  use_case?: unknown;
+  style?: unknown;
+  live_url?: unknown;
+  made_with?: unknown;
+}
+
+const FACTS_LINE =
+  /^\{\/\*\s*levuche-story:\s*(\{.*?\})\s*\*\/\}[ \t]*(?:\r?\n)*/;
+
+/**
+ * A body's story facts (app#741: niche, use case, style, live example and
+ * what it was made with), kept as one MDX comment on its first line, and
+ * the MDX after it.
+ */
+export function splitBody(body: string): { facts: StoryFacts; mdx: string } {
+  const found = FACTS_LINE.exec(body);
+  if (!found) return { facts: {}, mdx: body };
+  let facts: StoryFacts = {};
+  try {
+    const value = JSON.parse(found[1]);
+    if (value && typeof value === 'object' && !Array.isArray(value))
+      facts = value as StoryFacts;
+  } catch {
+    facts = {};
+  }
+  return { facts, mdx: body.slice(found[0].length) };
+}
+
+/**
+ * The live example's address when it is a creator page's own address
+ * (`maya.levuche.page`, or `sites-dev.levuche.com/maya` on dev), never a
+ * share, preview or claim link; else ''.
+ */
+export function readLiveUrl(value: unknown): string {
+  const href = typeof value === 'string' ? value.trim() : '';
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return '';
+  }
+  if (url.protocol !== 'https:' || url.search || url.hash) return '';
+  if (expiringLevucheLink(href)) return '';
+  const host = url.hostname.toLowerCase();
+  if (/^[a-z0-9-]+\.levuche\.page$/.test(host) && /^\/?$/.test(url.pathname))
+    return `https://${host}/`;
+  if (
+    host === 'sites-dev.levuche.com' &&
+    /^\/[a-z0-9-]+\/?$/.test(url.pathname)
+  )
+    return url.href;
+  return '';
+}
+
+/**
+ * The live example's address with UTM tags (website#468), so its page
+ * stats show visits from the story. Tags already on it are kept.
+ */
+export function withUtm(href: string, slug: string): string {
+  if (!href) return '';
+  const url = new URL(href);
+  const tags = {
+    utm_source: 'levuche.com',
+    utm_medium: 'showcase',
+    utm_campaign: slug,
+  };
+  for (const [key, value] of Object.entries(tags))
+    if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+  return url.href;
+}
+
+/** A word filter's key: lower case, single spaces. */
+export const filterKey = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+const text = (value: unknown) => decodeText(value).trim();
+
+const word = (value: unknown) =>
+  typeof value === 'string' ? value.trim().slice(0, 60) : '';
 
 /** A record's data as a Showcase, or null when it lacks what a page needs. */
 export function toShowcase(
@@ -177,7 +292,7 @@ export function toShowcase(
 ): Showcase | null {
   const slug = text(data.slug);
   const title = text(data.title);
-  const body = typeof data.body === 'string' ? data.body : '';
+  const { facts, mdx: body } = splitBody(decodeText(data.body));
   const relationship = readRelationship(data.relationship);
   if (!SLUG_PATTERN.test(slug) || !title || !body.trim() || !relationship)
     return null;
@@ -206,12 +321,23 @@ export function toShowcase(
         : order,
     imageSizes: readImageSizes(data.image_sizes),
     createdAt: meta.createdAt ?? '',
+    niche: word(facts.niche),
+    useCase: word(facts.use_case),
+    style: word(facts.style),
+    liveUrl: readLiveUrl(facts.live_url),
+    madeWith: Array.isArray(facts.made_with)
+      ? facts.made_with
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter(Boolean)
+          .slice(0, 40)
+      : [],
   };
 }
 
 /**
  * The gallery's order: entries with an `order` first (lowest first), then
- * newest `published_at` first, then title. One entry per slug: when two
+ * newest `published_at` (or, without one, newest saved) first, then title. One entry per slug: when two
  * records share one, the newest record wins.
  */
 export function orderShowcases(list: Showcase[]): Showcase[] {
@@ -226,10 +352,53 @@ export function orderShowcases(list: Showcase[]): Showcase[] {
       if (b.order === null) return -1;
       if (a.order !== b.order) return a.order - b.order;
     }
-    const at = a.publishedAt ? Date.parse(a.publishedAt) : 0;
-    const bt = b.publishedAt ? Date.parse(b.publishedAt) : 0;
+    // Without a published_at, when it was saved (website#465).
+    const at = Date.parse(a.publishedAt ?? a.createdAt) || 0;
+    const bt = Date.parse(b.publishedAt ?? b.createdAt) || 0;
     if (at !== bt) return bt - at;
     return a.title.localeCompare(b.title);
+  });
+}
+
+/** Every value of a word field in use, sorted, with how many carry it. */
+export function wordCounts(
+  list: Showcase[],
+  field: 'niche' | 'useCase'
+): { value: string; key: string; count: number }[] {
+  const counts = new Map<string, { value: string; count: number }>();
+  for (const item of list) {
+    const value = item[field];
+    if (!value) continue;
+    const key = filterKey(value);
+    const seen = counts.get(key);
+    counts.set(key, {
+      value: seen?.value ?? value,
+      count: (seen?.count ?? 0) + 1,
+    });
+  }
+  return [...counts.entries()]
+    .map(([key, { value, count }]) => ({ key, value, count }))
+    .sort((a, b) => a.value.localeCompare(b.value));
+}
+
+/** The entries whose words hold every word of `query` (website#467). */
+export function searchShowcases(list: Showcase[], query: string): Showcase[] {
+  const words = filterKey(query).split(' ').filter(Boolean);
+  if (!words.length) return list;
+  return list.filter((item) => {
+    const hay = filterKey(
+      [
+        item.title,
+        item.summary,
+        item.brandName,
+        item.niche,
+        item.useCase,
+        item.style,
+        ...item.tags,
+        ...item.toolsUsed,
+      ].join(' ')
+    );
+    return words.every((one) => hay.includes(one));
   });
 }
 

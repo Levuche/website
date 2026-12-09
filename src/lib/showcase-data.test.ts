@@ -11,6 +11,12 @@ import {
   readScreenshots,
   tagCounts,
   toShowcase,
+  decodeText,
+  splitBody,
+  readLiveUrl,
+  withUtm,
+  wordCounts,
+  searchShowcases,
 } from './showcase-data.ts';
 
 const STORED =
@@ -132,4 +138,78 @@ test('expiring Levuche links are caught', () => {
   // The dev pages' host exactly, or under it; nothing that only ends alike.
   assert.ok(expiringLevucheLink('https://maya.sites-dev.levuche.com/share/a'));
   assert.ok(!expiringLevucheLink('https://evilsites-dev.levuche.com/share/a'));
+});
+
+test('stored text is decoded once, and story facts come off the body', () => {
+  assert.equal(decodeText('a &amp; b &lt;c&gt; &amp;amp;'), 'a & b <c> &amp;');
+  const body =
+    '{/* levuche-story: {"niche":"Bakery","use_case":"Link in bio","live_url":"https://sugar.levuche.page","made_with":["Hero"]} */}\n\n## Hi &amp; bye\n\n&lt;Callout&gt;x&lt;/Callout&gt;';
+  const item = toShowcase({
+    slug: 'sugar',
+    title: 'Sugar &amp; Loaf',
+    relationship: 'our-product',
+    body: body.replace(/</g, '&lt;'),
+    tags: 'a&amp;b, c',
+  });
+  assert.ok(item);
+  assert.equal(item.title, 'Sugar & Loaf');
+  assert.deepEqual(item.tags, ['a&b', 'c']);
+  assert.equal(item.body, '## Hi & bye\n\n<Callout>x</Callout>');
+  assert.equal(item.niche, 'Bakery');
+  assert.equal(item.useCase, 'Link in bio');
+  assert.equal(item.liveUrl, 'https://sugar.levuche.page/');
+  assert.deepEqual(item.madeWith, ['Hero']);
+  assert.deepEqual(splitBody('no facts').facts, {});
+});
+
+test('the live page is a page address only, and gets UTM tags', () => {
+  assert.equal(readLiveUrl('https://app.levuche.com/claim/x'), '');
+  assert.equal(readLiveUrl('https://m.levuche.page/share/x'), '');
+  assert.equal(readLiveUrl('https://m.levuche.page/?preview=1'), '');
+  assert.equal(readLiveUrl('http://m.levuche.page'), '');
+  assert.equal(readLiveUrl('https://example.com'), '');
+  assert.equal(
+    readLiveUrl('https://sites-dev.levuche.com/maya'),
+    'https://sites-dev.levuche.com/maya'
+  );
+  const tagged = new URL(withUtm('https://m.levuche.page/', 'my-story'));
+  assert.equal(tagged.searchParams.get('utm_campaign'), 'my-story');
+  assert.equal(tagged.searchParams.get('utm_source'), 'levuche.com');
+});
+
+test('search needs every word; niches are counted by their key', () => {
+  const make = (slug: string, niche: string, title: string) =>
+    toShowcase({
+      slug,
+      title,
+      relationship: 'our-product',
+      body: 'x',
+      status: 'published',
+    })!;
+  const a = { ...make('a', '', 'Warm bakery page'), niche: 'Bakery' };
+  const b = { ...make('b', '', 'Gym page'), niche: 'bakery ' };
+  assert.deepEqual(
+    wordCounts([a, b], 'niche').map((n) => [n.key, n.count]),
+    [['bakery', 2]]
+  );
+  assert.deepEqual(
+    searchShowcases([a, b], 'warm BAKERY').map((s) => s.slug),
+    ['a']
+  );
+  assert.equal(searchShowcases([a, b], '  ').length, 2);
+});
+
+test('without published_at, the newest saved comes first', () => {
+  const at = (slug: string, createdAt: string) =>
+    toShowcase(
+      { slug, title: slug, relationship: 'our-product', body: 'x' },
+      { createdAt }
+    )!;
+  assert.deepEqual(
+    orderShowcases([
+      at('old', '2026-12-01T00:00:00Z'),
+      at('new', '2026-12-09T00:00:00Z'),
+    ]).map((s) => s.slug),
+    ['new', 'old']
+  );
 });
