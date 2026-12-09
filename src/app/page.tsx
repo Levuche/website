@@ -8,6 +8,7 @@ import { JsonLd } from '@/components/json-ld';
 import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
 import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
+import { ShowcaseCard } from '@/components/showcases/showcase-card';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
 import { Card } from '@/components/ui/card';
@@ -29,6 +30,7 @@ import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { exampleCard } from '@/lib/examples/cards';
 import { heroExamples } from '@/lib/examples/hero';
 import { pageMetadata } from '@/lib/metadata';
+import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -61,13 +63,15 @@ export const dynamic = 'force-dynamic';
 type Item = { title?: string; body?: string; order?: number };
 
 export default async function HomePage() {
-  const [steps, features, addOns, testimonials, faqs] = await Promise.all([
-    getCollection<Item>(CONTENT.collections.homeSteps),
-    getCollection<Item>(CONTENT.collections.homeFeatures),
-    getAddOns(),
-    getTestimonials(),
-    getFaqs(CONTENT.faqs.home),
-  ]);
+  const [steps, features, addOns, testimonials, faqs, showcases] =
+    await Promise.all([
+      getCollection<Item>(CONTENT.collections.homeSteps),
+      getCollection<Item>(CONTENT.collections.homeFeatures),
+      getAddOns(),
+      getTestimonials(),
+      getFaqs(CONTENT.faqs.home),
+      getShowcases(),
+    ]);
   // Only a visitor who sent a session cookie can turn out signed in, so
   // only their header holds the Dashboard button's place while that's
   // checked. A hint for the layout, never for access.
@@ -137,6 +141,33 @@ export default async function HomePage() {
           </div>
         </Container>
       </Section>
+
+      {/* The newest published showcases (src/lib/showcases.ts); left out
+          until one is published, so home never shows an empty band. */}
+      {showcases.length > 0 && (
+        <Section id="showcases" className="pt-0">
+          <Container className="flex flex-col gap-4">
+            <SectionHeading>How we built real pages</SectionHeading>
+            <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
+              Pages we made with Levuche and an AI agent, with the prompts,
+              settings and screenshots from each one.
+            </p>
+            <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {showcases.slice(0, 3).map((item) => (
+                <li key={item.slug} className="flex min-w-0">
+                  <ShowcaseCard item={item} href={`/showcases/${item.slug}`} />
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/showcases"
+              className="text-lv-link text-body mt-2 w-fit font-semibold"
+            >
+              See every showcase
+            </Link>
+          </Container>
+        </Section>
+      )}
 
       {features.length > 0 && (
         <Section id="features">

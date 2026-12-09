@@ -35,9 +35,12 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, AI agents, Docs and Pricing; a page marks its own
-with `SiteShell current=` (every /docs page passes `docs`, website#209),
-and all seven still fit one row at 1024 px. A new link must keep that.
+Components, Examples, Showcases, AI agents, Docs and Pricing; a page marks
+its own with `SiteShell current=` (every /docs page passes `docs`,
+website#209). Seven fit one row at 1024 px and eight don't (the nav wrapped
+to a second row), so Showcases joins the row from `xl` (1280 px) only
+(`max-xl:hidden`); below `lg` it is in Menu, and it is always in the footer.
+A new link must keep the header one row at every width.
 The header has one action (`AuthButtons`): **Get started** signed out (it
 opens Buildbase's hosted page, which also signs people in) and
 **Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
@@ -784,6 +787,8 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   sitemap; `/showcases` itself joins the sitemap once one is published.
   Drafts show with `?preview=<SHOWCASE_PREVIEW_KEY>` (Worker secret), or
   `?preview=1` on a host that isn't indexed; previews send noindex.
+- Home shows the three newest published showcases (`#showcases`, after
+  the examples) with "See every showcase", only once one is published.
 - Only the team writes entries (owner, 9 Dec 2026): through Buildbase or the
   Levuche MCP's staff tools, never a public form. Visitors only read.
 - The body is MDX drawn **without running code** (`src/lib/mdx.ts`;
