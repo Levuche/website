@@ -62,6 +62,12 @@ export const CONTENT = {
     blogAuthors: 'blog-authors',
     /** The docs home's cards and Start here list (#205). */
     docsHome: 'docs-home',
+    /** The /showcases case studies (src/lib/showcases.ts). */
+    showcases: 'showcases',
+  },
+  rich: {
+    /** The /showcases intro: title and one paragraph. */
+    showcasesIntro: 'showcases-intro',
   },
   /** Docs folder holding the legal and trust pages, one doc per page. */
   legalFolder: 'legal',
@@ -149,6 +155,37 @@ export async function getCollection<T extends Record<string, unknown>>(
     .filter((r) => !r.archived)
     .map((r) => r.data)
     .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
+}
+
+/**
+ * A collection's live records with their ids and dates, archived ones
+ * dropped, in the order Buildbase gives them (newest first). Null when
+ * Buildbase can't be read, so the caller can tell "none" from "unknown".
+ */
+export async function getCollectionRecords(
+  slug: string
+): Promise<
+  { id: string; createdAt: string; data: Record<string, unknown> }[] | null
+> {
+  if (!client) return null;
+  const records = await read(`collection ${slug}`, (c) =>
+    c.collections.data<Record<string, unknown>>(slug)
+  );
+  if (!records) return null;
+  return records
+    .filter((r) => !r.archived)
+    .map((r) => {
+      const meta = r as unknown as {
+        _id?: string;
+        recordId?: string;
+        createdAt?: string;
+      };
+      return {
+        id: String(meta._id ?? meta.recordId ?? ''),
+        createdAt: String(meta.createdAt ?? ''),
+        data: r.data,
+      };
+    });
 }
 
 /*

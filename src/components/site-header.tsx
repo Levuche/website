@@ -5,7 +5,13 @@ import { HeaderMenu, type HeaderLink } from '@/components/header-menu';
 import { cn } from '@/lib/utils';
 
 export type Current =
-  'pricing' | 'components' | 'examples' | 'agents' | 'docs' | null;
+  | 'pricing'
+  | 'components'
+  | 'examples'
+  | 'showcases'
+  | 'agents'
+  | 'docs'
+  | null;
 
 /** The header's links, in order. `id` marks the page a link is for. */
 const LINKS: HeaderLink[] = [
@@ -13,6 +19,7 @@ const LINKS: HeaderLink[] = [
   { href: '/#features', label: 'Features' },
   { href: '/components', label: 'Components', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
+  { href: '/showcases', label: 'Showcases', id: 'showcases' },
   { href: '/agents', label: 'AI agents', id: 'agents' },
   { href: '/docs', label: 'Docs', id: 'docs' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
@@ -62,7 +69,14 @@ export function SiteHeader({
                 aria-current={isHere ? 'page' : undefined}
                 className={cn(
                   link,
-                  item.id === 'pricing' ? 'max-sm:hidden' : 'max-lg:hidden',
+                  item.id === 'pricing'
+                    ? 'max-sm:hidden'
+                    : // Eight links don't fit one row at 1024 px, so
+                      // Showcases joins the row from 1280 px (below lg it
+                      // is in Menu; between, in the footer and on home).
+                      item.id === 'showcases'
+                      ? 'max-xl:hidden'
+                      : 'max-lg:hidden',
                   isHere && here
                 )}
               >

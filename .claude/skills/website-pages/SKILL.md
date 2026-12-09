@@ -35,9 +35,12 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, AI agents, Docs and Pricing; a page marks its own
-with `SiteShell current=` (every /docs page passes `docs`, website#209),
-and all seven still fit one row at 1024 px. A new link must keep that.
+Components, Examples, Showcases, AI agents, Docs and Pricing; a page marks
+its own with `SiteShell current=` (every /docs page passes `docs`,
+website#209). Seven fit one row at 1024 px and eight don't (the nav wrapped
+to a second row), so Showcases joins the row from `xl` (1280 px) only
+(`max-xl:hidden`); below `lg` it is in Menu, and it is always in the footer.
+A new link must keep the header one row at every width.
 The header has one action (`AuthButtons`): **Get started** signed out (it
 opens Buildbase's hosted page, which also signs people in) and
 **Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
@@ -773,6 +776,48 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   protected resource and auth.md are the app's; WebMCP needs a browser the
   CI run doesn't have), each with its reason. When one of those
   starts to pass, the script prints a `note`: take it off the list.
+
+## Showcases (/showcases)
+
+- Case studies of Levuche pages the team built with the Levuche MCP. Data:
+  the Buildbase collection `showcases` (fields in `docs/BUILDBASE.md`,
+  read by `src/lib/showcase-data.ts`, pure and unit tested, and
+  `src/lib/showcases.ts`); intro: rich content `showcases-intro`, else
+  `DEFAULT_INTRO`. Only `status: published` is listed, opened or put in the
+  sitemap; `/showcases` itself joins the sitemap once one is published.
+  Drafts show with `?preview=<SHOWCASE_PREVIEW_KEY>` (Worker secret), or
+  `?preview=1` on a host that isn't indexed; previews send noindex.
+- Home shows the three newest published showcases (`#showcases`, after
+  the examples) with "See every showcase", only once one is published.
+- Only the team writes entries (owner, 9 Dec 2026): through Buildbase or the
+  Levuche MCP's staff tools, never a public form. Visitors only read.
+- The body is MDX drawn **without running code** (`src/lib/mdx.ts`;
+  Workers can't eval): imports and `{expressions}` are dropped, `{...}`
+  attribute values are read as plain data only, a tag not in
+  `MDX_COMPONENTS` is unwrapped (script, style, iframe, form dropped with
+  their inside), fenced code becomes `<CodeBlock>`, `#` becomes `##`. The
+  inside of a multi-line `<CodeBlock>` or `<PromptBlock>` is fenced first
+  (`fenceVerbatim`), since MDX reads `{` in JSON or a prompt as an
+  expression and the whole entry would fail to parse (it then falls back to
+  plain Markdown and logs a warning).
+- `hast-util-to-jsx-runtime` asks the evaluator for each tag's component
+  (`<Steps>` is an identifier), so `literalEvaluater(components)` must
+  return the component for a known name; returning only literals gave
+  "Element type is invalid ... got: undefined".
+- Components live in `src/components/showcases/`. They sit in `.lv-prose`,
+  which is unlayered CSS and beats Tailwind utilities on `p`, `ol`, `table`
+  and `pre`: undo those in globals.css (`.lv-steps`, `.lv-callout`,
+  `.lv-prompt`, `.lv-settings`, `pre.lv-code`), not with utility classes.
+- Pictures: only Buildbase storage URLs (or a site path, for the stand-in)
+  are drawn (`allowedImage`); WebP copies come from `image_sizes`, since
+  Buildbase assets are never resized. Links to share or showcase links
+  (`expiringLevucheLink`) are drawn as plain text.
+- The screenshot lightbox's `<dialog>` closes from its effect's cleanup, and
+  React runs effects twice in dev; the `close` event arrives after it opened
+  again, so `onClose` checks `open` first.
+- Tests: `e2e/showcases.spec.ts` against `e2e/stand-in/showcases.json`
+  (every component, a demo, a draft), unit tests `showcase-data.test.ts`
+  and `mdx.test.ts`.
 
 ## Pitfalls
 

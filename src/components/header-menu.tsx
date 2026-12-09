@@ -9,7 +9,7 @@ export type HeaderLink = {
   href: string;
   label: string;
   /** The page this link is for, to mark it as the one open. */
-  id?: 'pricing' | 'components' | 'examples' | 'agents' | 'docs';
+  id?: 'pricing' | 'components' | 'examples' | 'showcases' | 'agents' | 'docs';
 };
 
 /**

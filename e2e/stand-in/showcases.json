@@ -1,0 +1,65 @@
+{
+  "records": [
+    {
+      "id": "stand-in-a",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "data": {
+        "title": "Sample Studio's link in bio",
+        "slug": "sample-studio",
+        "summary": "A booking page for a design studio, made with Claude and the Levuche MCP in one afternoon.",
+        "brand_name": "Sample Studio",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/gallery/desk.jpg",
+        "screenshots": "[{\"src\": \"/gallery/desk.jpg\", \"alt\": \"The page on a computer\", \"caption\": \"Computer\", \"device\": \"computer\"}]",
+        "tools_used": "Claude, Levuche MCP",
+        "tags": "studio, booking",
+        "body": "## What we set out to do\n\nSample Studio wanted one page for its Instagram bio: its newest work, a way to book a call, and its prices.\n\n<DeviceGallery>\n  <Screenshot src=\"/gallery/desk.jpg\" alt=\"The finished page on a computer: a header, three projects and a booking button\" caption=\"On a computer\" device=\"computer\" />\n  <Screenshot src=\"/gallery/studio.jpg\" alt=\"The same page on a tablet\" caption=\"On a tablet\" device=\"tablet\" />\n  <Screenshot src=\"/gallery/forest.jpg\" alt=\"The same page on a phone, with the booking button at the top\" caption=\"On a phone\" device=\"phone\" />\n</DeviceGallery>\n\n## How we made it\n\n<Steps>\n  <Step title=\"Connect the agent\">\n    Add the Levuche MCP to Claude and sign in.\n  </Step>\n  <Step title=\"Describe the page\">\n    Paste the prompt below, with the brand's own words.\n  </Step>\n  <Step title=\"Check it on a phone\">\n    Open the draft on a phone and fix what reads badly.\n  </Step>\n</Steps>\n\n<PromptBlock>\nMake me a Levuche page for Sample Studio.\nUse the colours #24257A and #FFB627, and add a booking button first.\n</PromptBlock>\n\n<SettingsTable rows={[[\"Look\", \"Soft\"], [\"Corners\", \"Round\"], [\"Font\", \"Sora\"], [\"A very long setting name that has to wrap somewhere\", \"https://example.com/a/very/long/address/that/should/not/push/the/page/sideways\"]]} />\n\n<Callout type=\"tip\">\n  Ask for the phone layout first: most visitors come from Instagram.\n</Callout>\n\n<Callout type=\"limit\" title=\"What it can't do yet\">\n  Selling isn't on yet, so the prices are a list, not a checkout.\n</Callout>\n\n<BeforeAfter before={{ src: \"/gallery/night.jpg\", alt: \"The page before: one long list of links\" }} after={{ src: \"/gallery/sunrise.jpg\", alt: \"The page after: sections with pictures\" }} />\n\n<CodeBlock lang=\"json\">\n{\n  \"mcpServers\": {\n    \"levuche\": { \"url\": \"https://app.levuche.com/mcp\" }\n  }\n}\n</CodeBlock>\n\n<Callout type=\"note\">\n  Share links expire, so this story uses screenshots. [This link is left out](https://app.levuche.com/showcase/abc123), and [this one stays](https://example.com).\n</Callout>\n",
+        "status": "published",
+        "published_at": "2026-12-05",
+        "order": "",
+        "image_sizes": "{\"/gallery/desk.jpg\": {\"width\": 1200, \"height\": 800, \"webp\": {}}, \"/gallery/studio.jpg\": {\"width\": 1200, \"height\": 800, \"webp\": {}}, \"/gallery/forest.jpg\": {\"width\": 1200, \"height\": 800, \"webp\": {}}, \"/gallery/night.jpg\": {\"width\": 1200, \"height\": 800, \"webp\": {}}, \"/gallery/sunrise.jpg\": {\"width\": 1200, \"height\": 800, \"webp\": {}}}"
+      }
+    },
+    {
+      "id": "stand-in-b",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "An artist's page, rebuilt as a demo",
+        "slug": "artist-demo",
+        "summary": "A demo page for a painter, built only from public information to show the gallery sections.",
+        "brand_name": "Example Painter",
+        "brand_url": "https://example.org",
+        "relationship": "demo built from public info",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[{\"src\": \"/examples/art-1.jpg\", \"alt\": \"The demo page\", \"caption\": \"\", \"device\": \"computer\"}]",
+        "tools_used": "Claude",
+        "tags": "art",
+        "body": "## A demo from public information\n\nWe built this page from what the brand shows in public, to show what Levuche can do.\n\n<Screenshot src=\"/examples/art-1.jpg\" alt=\"The demo page's header with the artist's latest painting\" caption=\"The header\" device=\"computer\" />\n\n```bash\nnpx levuche-demo --brand example\n```\n\n<Foo>Text inside an unknown tag is kept.</Foo>\n\n{1 + 1}\n",
+        "status": "published",
+        "published_at": "2026-12-07",
+        "order": ""
+      }
+    },
+    {
+      "id": "stand-in-c",
+      "createdAt": "2026-12-03T00:00:00.000Z",
+      "data": {
+        "title": "A draft nobody should see",
+        "slug": "draft-entry",
+        "summary": "Only in a preview.",
+        "brand_name": "Draft Brand",
+        "brand_url": "https://example.net",
+        "relationship": "our-product",
+        "cover_image": "/examples/beauty-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "",
+        "body": "## Still a draft\n\n<Screenshot src=\"/examples/beauty-1.jpg\" alt=\"A draft picture\" device=\"phone\" />\n",
+        "status": "draft",
+        "published_at": "",
+        "order": ""
+      }
+    }
+  ]
+}
