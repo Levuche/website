@@ -351,6 +351,20 @@ reads it; the fields' help text in the console says the same).
 - Drafts: `?preview=<SHOWCASE_PREVIEW_KEY>` (a Worker secret, optional) on
   any showcases page shows drafts, marked, with noindex. On dev, previews and
   local runs `?preview=1` does too.
+- **Text is stored encoded** (app#737, app#738): Buildbase's collection API
+  sanitises any text value holding a `<` (drops tags it doesn't know, every
+  MDX component among them, and escapes `& < >`). So the app's
+  `save_showcase_story` writes `&`, `<` and `>` as `&amp;`, `&lt;` and
+  `&gt;` in every text field, and `decodeText` reads them back. Typing a
+  body with components straight into the console loses them the same way:
+  write stories through the Levuche MCP.
+- **Story facts** (app#741): `niche`, `use_case`, `style`, `live_url` and
+  `made_with` aren't collection fields. They sit on the body's first line as
+  one MDX comment, `{/* levuche-story: {"niche":"Bakery",...} */}`, so no new
+  collection version is needed. `live_url` must be a permanent showcase's own
+  address (`<handle>.levuche.page`); anything else, a share or claim link
+  included, is dropped. The live link gets `utm_source=levuche.com`,
+  `utm_medium=showcase`, `utm_campaign=<slug>`.
 
 Content blocks (rich content) are for copy the other types don't cover and
 that changes often or is shaped per page, such as changelog entries. Use
