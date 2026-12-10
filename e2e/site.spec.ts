@@ -29,7 +29,7 @@ test.describe('home page', () => {
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(
-      page.getByRole('region', { name: 'Example pages made with Levuche' })
+      page.getByRole('region', { name: 'Example pages with made-up creators' })
     ).toBeVisible();
     // Every "Get started" opens sign-up and lands in the dashboard. Levuche
     // is live, so there's no beta link or form.

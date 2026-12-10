@@ -127,8 +127,11 @@ exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
-`/components`. It loads in the browser only (`HomeShowcaseLazy`, next/dynamic
-with `ssr: false`), since home is built on every request.
+`/components`. The previews load in the browser only (`HomeShowcaseLazy`, with `BrowserOnly` and React.lazy),
+since home is built on every request and drawn on the server they made the
+Worker fail (error 1102). Until they load, it shows `HomeShowcaseList`, the
+names, summaries and links drawn on the server, so they are in the HTML
+(website#330). The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -450,6 +453,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
+- Say so wherever examples show (website#390): `/examples` and each
+  category page say the people and shops are made up, each example page
+  says "A made-up creator, built to show what you can make.", the home
+  heading is "Example pages you can copy" and the hero is labelled "Example
+  pages with made-up creators". The hero leaves out the examples'
+  reviews (`withoutReviews` in `hero.ts`): beside Get started they read as
+  real customers'.
 - Only sections in `GALLERY`, with settings the block takes. A layout and
   theme pair is never repeated within a category (`themeFor` moves the
   theme on each time the layouts come round). To add a brand, append it to
@@ -468,9 +478,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
   a link in a link, so never wrap a drawn page in `<a>`.
-- The home page's `#examples` (after `#how`) is `HomeExamplesLazy`: browser
-  only, with the catalog in its own chunk, so the home page's server work
-  and HTML don't grow. `mixedExamples(2)` picks, per category, the example
+- The home page's `#examples` (after `#how`), headed "Example pages you can
+  copy" with a line that the people are made up (website#390), is
+  `HomeExamplesLazy`: the row with its previews loads in the browser only,
+  and until then it shows `HomeExamplesList`, the same 20 names, lines,
+  categories and links drawn on the server as plain HTML, so search engines
+  and link previews see them (website#330). `mixedExamples(2)` picks, per category, the example
   whose theme then layout the row has shown least (19 themes in 20 cards,
   no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
   covers it.
