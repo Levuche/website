@@ -7,7 +7,9 @@ import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
 import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
 import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
+import { HomeExamplesList } from '@/components/examples/home-examples-list';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
+import { HomeShowcaseList } from '@/components/home-showcase-list';
 import { ShowcaseCard } from '@/components/showcases/showcase-card';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
@@ -131,13 +133,16 @@ export default async function HomePage() {
 
       <Section id="examples">
         <Container className="flex flex-col gap-4">
-          <SectionHeading>Pages made with Levuche</SectionHeading>
+          <SectionHeading>Example pages you can copy</SectionHeading>
           <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Example pages for food, fitness, music, coaching, shops and more.
-            Pick a category, open one, and see how it&apos;s put together.
+            Sample pages with made-up people and shops, for food, fitness,
+            music, coaching and more. Pick a category, open one, and see how
+            it&apos;s put together.
           </p>
           <div className="mt-4">
-            <HomeExamplesLazy />
+            <HomeExamplesLazy>
+              <HomeExamplesList />
+            </HomeExamplesLazy>
           </div>
         </Container>
       </Section>
@@ -191,7 +196,9 @@ export default async function HomePage() {
             look and colour, and you can change or copy any of them.
           </p>
           <div className="mt-6">
-            <HomeShowcaseLazy />
+            <HomeShowcaseLazy>
+              <HomeShowcaseList />
+            </HomeShowcaseLazy>
           </div>
         </Container>
       </Section>

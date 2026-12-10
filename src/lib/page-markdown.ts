@@ -164,8 +164,8 @@ export async function homeMarkdown(): Promise<string> {
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
     steps.length > 0 &&
       steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
-    '## Pages made with Levuche',
-    `Example pages for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
+    '## Example pages you can copy',
+    `Sample pages with made-up people and shops, for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
     features.length > 0 && '## Everything your page needs',
     features.length > 0 &&
       features.map((feature) => `- ${titled(feature)}`).join('\n'),

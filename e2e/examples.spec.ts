@@ -13,7 +13,10 @@ test('the home page shows 20 example pages and links to the gallery', async ({
   await page.goto('/');
   const section = page.locator('#examples');
   await expect(
-    section.getByRole('heading', { level: 2, name: 'Pages made with Levuche' })
+    section.getByRole('heading', {
+      level: 2,
+      name: 'Example pages you can copy',
+    })
   ).toBeVisible();
   const cards = section.locator('[data-example-card]');
   await expect(cards).toHaveCount(20);
@@ -42,6 +45,19 @@ test('the home page shows 20 example pages and links to the gallery', async ({
     'href',
     /^\/examples\/food\//
   );
+});
+
+test('the home page HTML has the examples and sections before scripts run', async ({
+  request,
+}) => {
+  // Search engines, link previews and AI fetchers read the server's HTML
+  // (website#330): the names and links are there, the previews come later.
+  const html = await (await request.get('/')).text();
+  expect(html).toContain('Example pages you can copy');
+  expect(html).toContain('Browse all 220 examples');
+  expect(html).toMatch(/href="\/examples\/[a-z]+\/[a-z0-9-]+"/);
+  expect(html).toMatch(/See all \d+ sections/);
+  expect(html).toContain('href="/components/creator-header"');
 });
 
 test('the row of examples does not make a phone page scroll sideways', async ({
@@ -246,7 +262,7 @@ test.describe('the home page hero', () => {
   }) => {
     await page.goto('/');
     const hero = page.getByRole('region', {
-      name: 'Example pages made with Levuche',
+      name: 'Example pages with made-up creators',
     });
     await expect(hero.locator('[data-hero-phone]')).toHaveCount(5);
     // The front phone draws its whole page.

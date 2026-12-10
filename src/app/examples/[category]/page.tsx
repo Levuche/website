@@ -80,6 +80,9 @@ export default async function ExampleCategoryPage({
           </nav>
           <h1 className="text-title m-0">{meta.heading}</h1>
           <p className="text-lv-text-2 text-lead m-0">{category.intro}</p>
+          <p className="text-lv-text-2 text-body m-0">
+            The people and shops are made up, built to show what you can make.
+          </p>
         </div>
 
         <section

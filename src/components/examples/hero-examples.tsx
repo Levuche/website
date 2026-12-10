@@ -199,7 +199,7 @@ export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
       ref={root}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Example pages made with Levuche"
+      aria-label="Example pages with made-up creators"
       data-testid="hero-examples"
       data-playing={playing}
       className="mx-auto flex w-full max-w-[480px] flex-col"

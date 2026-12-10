@@ -184,8 +184,8 @@ export function ComponentStudio({ id }: { id: string }) {
             </Button>
           </div>
           <p className="text-lv-text-2 text-body m-0">
-            Words and styles travel in the link. Lists, pictures and anything
-            else you fill in in the editor, with your own pictures.
+            The link carries your words and styles. Lists and pictures stay out
+            of it: you add those in the editor.
           </p>
           <SettingsForm fields={fields} settings={settings} onChange={setOne} />
         </div>

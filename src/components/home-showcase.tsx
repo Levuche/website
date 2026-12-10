@@ -4,19 +4,14 @@ import Link from 'next/link';
 import { BlockPreview } from '@/components/gallery/draw-block';
 import { DEFAULT_LOOK, galleryTheme } from '@/components/gallery/theme';
 import { buttonVariants } from '@/components/ui/button';
-import { GALLERY, galleryEntry, galleryInfo } from '@/lib/gallery';
+import {
+  GALLERY,
+  HOME_SECTIONS,
+  galleryEntry,
+  galleryInfo,
+} from '@/lib/gallery';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { cn } from '@/lib/utils';
-
-/** The sections the home page shows, one for most of what a page does. */
-const FEATURED = [
-  'creator-header',
-  'link-list',
-  'booking-card',
-  'youtube-video',
-  'testimonials',
-  'faq-list',
-];
 
 /**
  * A few real sections on the home page, drawn as a creator's page shows
@@ -25,7 +20,7 @@ const FEATURED = [
  */
 export function HomeShowcase() {
   const theme = galleryTheme(DEFAULT_LOOK);
-  const entries = FEATURED.flatMap((id) => {
+  const entries = HOME_SECTIONS.flatMap((id) => {
     const entry = galleryEntry(id);
     return entry ? [entry] : [];
   });

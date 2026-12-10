@@ -127,6 +127,9 @@ export default async function ExampleDetailPage({
               An example page for {category.people}, with the {recipe.name}{' '}
               layout and the {theme.name} theme.
             </p>
+            <p className="text-lv-text-2 text-body m-0">
+              A made-up creator, built to show what you can make.
+            </p>
             <p className="text-body m-0 italic">“{example.tagline}”</p>
             <section
               aria-labelledby="use-it"
