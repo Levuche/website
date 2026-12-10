@@ -4,11 +4,9 @@ import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NOT_FOUND_METADATA } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Page not found',
-  robots: { index: false },
-};
+export const metadata: Metadata = NOT_FOUND_METADATA;
 
 /** Where a lost visitor most likely meant to go (website#358). */
 const PLACES = [
