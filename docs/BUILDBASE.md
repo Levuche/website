@@ -289,7 +289,10 @@ failing test prints); never change the hash of a row already there.
 - `fees`: the fee rule in words. The worked-example table under it is not
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
   the one fee rule in Buildbase (Billing, Selling, Money), read through the
-  app. No fee number is ever written in code or in this repository.
+  app. Levuche's fee is 5% of each sale, plus Stripe's card fee, and the
+  5% comes back on a refund (owner, 10 Dec 2026). That one sentence lives
+  in `src/lib/seller-fee.ts` and must match the Buildbase fee rule; the
+  table's cents still come only from the schedule.
 
 ### Docs set-up (website#210)
 
@@ -405,8 +408,8 @@ the workspace model has to let one person have several workspaces.
 
 An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
 its description one point per line. Selling is live (owner, 10 Dec 2026):
-the description says creators can sell their products with a fee per sale,
-and names no fee number (the number lives only in the Buildbase fee rule).
+the description says creators can sell their products and that Levuche
+takes 5% of each sale, plus Stripe's card fee (owner, 10 Dec 2026).
 
 Console setup, in order (development first, then production):
 

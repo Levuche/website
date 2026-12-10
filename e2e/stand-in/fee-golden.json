@@ -1,11 +1,12 @@
 {
-  "_placeholder": "PLACEHOLDER rows for the end-to-end tests only, worked out with kit's feeSplit (v0.4.2) from the made-up rule in fee-schedule.json. Not Levuche's fees. Change both files together.",
+  "_placeholder": "Rows for the end-to-end tests only, worked out with kit's feeSplit (v0.4.2) from the stand-in schedule in fee-schedule.json (5% plus a US-card Stripe estimate). Change both files together.",
   "rows": [
-    { "amount": 100, "fee": 25, "stripe": 23, "net": 52 },
-    { "amount": 500, "fee": 60, "stripe": 33, "net": 407 },
-    { "amount": 1000, "fee": 110, "stripe": 45, "net": 845 },
-    { "amount": 5000, "fee": 510, "stripe": 145, "net": 4345 },
-    { "amount": 10000, "fee": 1010, "stripe": 270, "net": 8720 },
-    { "amount": 50000, "fee": 5010, "stripe": 1270, "net": 43720 }
+    { "amount": 100, "fee": 5, "stripe": 33, "net": 62 },
+    { "amount": 500, "fee": 25, "stripe": 45, "net": 430 },
+    { "amount": 1000, "fee": 50, "stripe": 59, "net": 891 },
+    { "amount": 2000, "fee": 100, "stripe": 88, "net": 1812 },
+    { "amount": 5000, "fee": 250, "stripe": 175, "net": 4575 },
+    { "amount": 10000, "fee": 500, "stripe": 320, "net": 9180 },
+    { "amount": 50000, "fee": 2500, "stripe": 1480, "net": 46020 }
   ]
 }

@@ -221,10 +221,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - `/fees` adds a worked-example table (`FeeExamples`) under the doc, from
   the fee schedule (`src/lib/fees.ts`): read from the app at
   `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
-  examples can't be shown when it can't read it. No fee number in code.
+  examples can't be shown when it can't read it. Above the table, /fees
+  says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
+  plus Stripe's card fee, with the 5% given back on a refund (owner,
+  10 Dec 2026). The home pricing section, its Markdown twin and the
+  /pricing description use `SELLER_FEE_LINE` from the same file; no other
+  fee number in code, and the cents come only from the schedule.
   Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
   `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
-  schedule, so change it whenever `fee-schedule.json` changes.
+  schedule (5%, with a US-card Stripe estimate), worked out with kit's
+  `feeSplit`, so change it whenever `fee-schedule.json` changes.
 - Selling is live (owner, 10 Dec 2026). The legal pages no longer carry a
   "coming soon" banner, and no page, seed, Markdown twin or llms text says
   selling, downloads, forms or newsletters are coming soon;

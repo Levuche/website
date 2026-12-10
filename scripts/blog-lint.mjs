@@ -145,6 +145,10 @@ const CUSTOM_DOMAIN = /\b(custom|your own) domains?\b/i;
 
 const FEE_WORD = /\b(fees?|per sale|commission|cut|take rate)\b/i;
 const PERCENT = /\d+(\.\d+)?\s?%/;
+// Levuche's seller fee (src/lib/seller-fee.ts). A sentence that gives
+// Levuche's fee as a number must give this one; rivals' fees are fine.
+const LEVUCHE_FEE = /(^|[^\d.])5\s?%/;
+const LEVUCHE_SUBJECT = /\b(levuche|we|our|us)\b/i;
 
 const FAIRNESS = [
   /\b(when|where|if)\b[^.!?]{0,80}\b(wins?|is better|better fit|makes more sense|suits|is enough|fits better|is the better)\b/i,
@@ -691,10 +695,15 @@ export function lintPost(text) {
           'Says Levuche gives your own domain: it does not, and it is not promised.'
         );
       }
-      if (PERCENT.test(sentence) && FEE_WORD.test(sentence)) {
+      if (
+        PERCENT.test(sentence) &&
+        FEE_WORD.test(sentence) &&
+        LEVUCHE_SUBJECT.test(sentence) &&
+        !LEVUCHE_FEE.test(sentence)
+      ) {
         block(
           part.line,
-          'A fee as a number: say "a fee per sale, shown before you turn selling on" and link /fees.'
+          `Levuche's fee as the wrong number: it is 5% of each sale, plus Stripe's card fee. "${sentence.slice(0, 90)}".`
         );
       }
     }

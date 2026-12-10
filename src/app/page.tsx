@@ -34,6 +34,7 @@ import { heroExamples } from '@/lib/examples/hero';
 import { pageMetadata } from '@/lib/metadata';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
+import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
@@ -218,8 +219,7 @@ export default async function HomePage() {
             <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
               $9 once for each page keeps it online. Selling costs nothing to
-              turn on: Levuche takes a fee only when you make a sale, and you
-              see it before you start.
+              turn on: {SELLER_FEE_LINE}
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">

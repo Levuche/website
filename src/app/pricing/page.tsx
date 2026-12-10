@@ -18,13 +18,13 @@ import {
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getFaqs } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
+import { SELLER_FEE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/pricing',
   title: 'Pricing',
   image: '/og/pricing.png',
-  description:
-    'Levuche pricing: pay once for your link-in-bio page, with no monthly fee, and a fee only when you sell a product.',
+  description: `Levuche pricing: pay once for your link-in-bio page, with no monthly fee. When you sell a product, Levuche takes ${SELLER_FEE} of the sale, plus Stripe’s card fee.`,
 });
 
 // The cards and the compare table come from Buildbase Billing (add-ons and

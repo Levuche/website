@@ -66,3 +66,17 @@ test('the worked examples match kit’s feeSplit for the stand-in schedule', asy
   ).rows;
   expect(rows).toEqual(golden);
 });
+
+// Levuche's fee is 5% of each sale, plus Stripe's card fee, and the 5% comes
+// back on a refund (src/lib/seller-fee.ts).
+test('the fee page and the home page say 5%', async ({ page }) => {
+  test.skip(!standIn, 'Needs the stand-in fees doc.');
+  await page.goto('/fees');
+  await expect(page.locator('[data-seller-fee]')).toHaveText(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee. If you refund a sale, Levuche gives back its 5%, and Stripe keeps its card fee.'
+  );
+  await page.goto('/');
+  await expect(page.locator('#pricing')).toContainText(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+  );
+});
