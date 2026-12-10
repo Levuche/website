@@ -219,8 +219,15 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   the fee schedule (`src/lib/fees.ts`): read from the app at
   `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
   examples can't be shown when it can't read it. No fee number in code.
-  Until Levuche/kit#20 ships `feeSplit`, `splitForExample` stands in
-  (TODO there and in `e2e/fees.spec.ts`).
+  Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
+  `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
+  schedule, so change it whenever `fee-schedule.json` changes.
+- Selling is live (owner, 10 Dec 2026). The legal pages no longer carry a
+  "coming soon" banner, and no page, seed, Markdown twin or llms text says
+  selling, downloads, forms or newsletters are coming soon;
+  `npm run blog:lint` blocks it in posts. Before this, the home page, the
+  pricing meta and the selling legal pages all said selling was coming
+  soon while the app sold.
 - `pack-terms` is retired: `/pack-terms` redirects (308) to
   `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
   people buy from Levuche (the page add-on, section packs). Never "pack" for a

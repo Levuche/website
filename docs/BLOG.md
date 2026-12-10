@@ -129,8 +129,8 @@ works, with no role or bio.
 ## Checklist before publishing
 
 - [ ] Answers the title in the first two lines; the In short box stands alone.
-- [ ] Every Levuche claim checked in production today. Coming soon features
-      say "coming soon".
+- [ ] Every Levuche claim checked in production today. Selling, downloads,
+      forms and newsletters are live: no "coming soon".
 - [ ] No fee numbers; prices match `/pricing` and link to it.
 - [ ] `npm run blog:lint` shows nothing to fix; each warning was looked at.
 - [ ] Title in sentence case, main keyword in the title and the first 100 words.
@@ -178,10 +178,11 @@ The brand rules are in `levuche-brand` (Levuche/design). For posts:
 ### What we can claim
 
 Only what a visitor can do in the production app today. Selling, instant
-downloads, forms and newsletters are **coming soon**: always say so, in
-lowercase and with no date, and never write as if they work now. Custom
-domains are not built and not promised. Never write a fee as a number: say
-"a fee per sale, shown before you turn selling on" and link `/fees`. A
+downloads, forms and newsletters are **live** (owner, 10 Dec 2026): never
+call them "coming soon"; the checker blocks it. A creator sells a
+"product". Custom domains are not built and not promised. Never write a
+fee as a number: say "a fee per sale, shown before you turn selling on"
+and link `/fees`. A
 feature on the dev app is not live until it is in production; the checker
 flags the usual ones.
 
@@ -329,8 +330,8 @@ pricing and the agents pages with Markdown, and its `robots.txt` says
   `npm run blog:lint -- path.md` checks one. It exits 1 when there is
   something to fix.
 - **Blocks** (must fix): dashes; beta, early access and words that are not
-  visitor copy; selling written as if live; a custom domain; a fee as a
-  number; dev or local links; missing or over-long title, SEO title or SEO
+  visitor copy; selling, downloads, forms or newsletters called coming
+  soon; a custom domain; a fee as a number; dev or local links; missing or over-long title, SEO title or SEO
   description; an In short box outside 35 to 70 words; a bad slug; no
   folder or author; an h1 in the body; an image with no alt text; a
   comparison with no fair word for the other option.

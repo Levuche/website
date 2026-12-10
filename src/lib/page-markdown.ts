@@ -158,7 +158,7 @@ export async function homeMarkdown(): Promise<string> {
   return doc([
     '# Your link in bio, now a website.',
     'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee.',
-    'Selling your packs, prompts and guides is coming soon.',
+    'Sell your prompts, guides and other products from your page too.',
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
@@ -179,7 +179,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    '$9 once for each page keeps it online. Selling is coming soon, and you’ll see what it costs before you turn it on.',
+    '$9 once for each page keeps it online. Selling costs nothing to turn on: Levuche takes a fee only when you make a sale, and you see it before you start.',
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,

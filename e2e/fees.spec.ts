@@ -49,14 +49,14 @@ test('the worked examples follow the fee schedule', async ({ page }) => {
   await expectNoA11yViolations(page, '[data-fee-examples]');
 });
 
-// TODO(Levuche/kit#20): un-skip once kit is released with `feeSplit` and the
-// website is on that tag. Playwright can't import kit's TypeScript from
-// node_modules, so copy kit's golden fixture (the owner's values at $1, $5,
-// $10, $50, $100 and $500) into e2e/stand-in/ and compare each row with it,
-// and with kit's `feeSplit` for the same rule.
-test.skip('the worked examples match kit’s feeSplit for the fixture amounts', async ({
+// The rows on the page come from kit's `feeSplit` (src/lib/fees.ts).
+// Playwright can't import kit's TypeScript from node_modules, so the expected
+// rows for the stand-in schedule are written out in
+// e2e/stand-in/fee-golden.json, worked out with kit's `feeSplit` (website#163).
+test('the worked examples match kit’s feeSplit for the stand-in schedule', async ({
   page,
 }) => {
+  test.skip(!standIn, 'Needs the stand-in fee schedule.');
   await page.goto('/fees');
   const rows = await rowsOf(page);
   const golden = readJson<{ rows: Row[] }>(

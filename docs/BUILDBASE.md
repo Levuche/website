@@ -404,9 +404,9 @@ already paid for shows as "already paid" and can't be picked. In Setup,
 the workspace model has to let one person have several workspaces.
 
 An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
-its description one point per line. While selling is coming soon, the
-description says so and names no fee per sale; once selling opens, the fee
-and other selling terms go there (they aren't on a public route yet).
+its description one point per line. Selling is live (owner, 10 Dec 2026):
+the description says creators can sell their products with a fee per sale,
+and names no fee number (the number lives only in the Buildbase fee rule).
 
 Console setup, in order (development first, then production):
 

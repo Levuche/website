@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Pricing',
   image: '/og/pricing.png',
   description:
-    'Levuche pricing: pay once for your link-in-bio page, with no monthly fee. Selling packs, prompts and guides is coming soon.',
+    'Levuche pricing: pay once for your link-in-bio page, with no monthly fee, and a fee only when you sell a product.',
 });
 
 // The cards and the compare table come from Buildbase Billing (add-ons and

@@ -131,15 +131,15 @@ const DEV_ONLY =
 const DEV_LINK =
   /(dev\.levuche\.com|app-dev\.|sites-dev\.|localhost|127\.0\.0\.1|\.workers\.dev|\.pages\.dev)/i;
 
-/* Selling is coming soon. A sentence that talks about it must say so. */
+/*
+ * Selling, instant downloads, forms and newsletters are live. A sentence
+ * that talks about one of them must not say it is coming soon.
+ */
 const SELLING =
   /\b(sell|sells|selling|(take|taking|accept|accepting) payments?|get(ting)? paid|checkout|payouts?|(instant|digital) downloads?|newsletters?|(email|mailing) lists?|(contact|sign-?up) forms?|storefront)\b/i;
 const STRONG_SUBJECT = /\b(levuche|your (levuche )?page)\b/i;
-const WEAK_SUBJECT =
-  /\b(you can|lets you|let you|allows you|helps you|you[’']ll be able to)\b/i;
-const IMPERATIVE_SELL = /^(start |begin )?(sell|take payments|get paid)\b/i;
-const NOT_LIVE =
-  /\b(coming soon|soon|yet|not|never|once (it|selling) (opens|ships|is live)|when (it|selling) (opens|ships|arrives|is live)|will|later|another shop|your existing|link card|links? to)\b|n[’']t\b/i;
+const SOON =
+  /\b(coming soon|not (open|live|here|available) yet|(once|when) (it|selling) (opens|ships|arrives|is live))\b|n[’']t (open|live|here|available) yet\b|\b(can[’']t|cannot) (sell|take payments)\b[^.!?]*\byet\b/i;
 const NEGATION = /\b(not|never|no)\b|n[’']t\b/i;
 const CUSTOM_DOMAIN = /\b(custom|your own) domains?\b/i;
 
@@ -525,7 +525,7 @@ export function lintPost(text) {
       block(line, `"${banned[0]}" is not visitor copy (docs/BLOG.md, Words).`);
     }
     if (/\bwaitlist\b/i.test(text)) {
-      warn(line, 'Says waitlist: selling is "coming soon", with no list.');
+      warn(line, 'Says waitlist: selling is live, with no list.');
     }
     if (/Coming Soon|coming Soon/.test(text)) {
       warn(line, 'Write "coming soon" in lowercase.');
@@ -675,18 +675,11 @@ export function lintPost(text) {
       if (part.kind === 'para') {
         lengths.push({ words: wordsOf(sentence).length, line: part.line });
       }
-      if (SELLING.test(sentence) && !NOT_LIVE.test(sentence)) {
-        if (STRONG_SUBJECT.test(sentence) || IMPERATIVE_SELL.test(sentence)) {
-          block(
-            part.line,
-            `Reads as if selling is live: "${sentence.slice(0, 90)}". Say it is coming soon.`
-          );
-        } else if (WEAK_SUBJECT.test(sentence)) {
-          warn(
-            part.line,
-            `Could read as if selling is live: "${sentence.slice(0, 90)}".`
-          );
-        }
+      if (SELLING.test(sentence) && SOON.test(sentence)) {
+        block(
+          part.line,
+          `Says selling is coming soon, but it is live: "${sentence.slice(0, 90)}".`
+        );
       }
       if (
         CUSTOM_DOMAIN.test(sentence) &&

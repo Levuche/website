@@ -10,12 +10,11 @@
  * doc's text and says the examples can't be shown. There is no saved copy:
  * a fee shown wrong is worse than none.
  *
- * TODO(Levuche/kit#20): once kit is released with `feeSplit` and its
- * labels, move the website to that tag and replace `splitForExample` and
- * `FEE_COLUMNS` below with kit's `feeSplit` and labels, so the website, the
- * app and Buildbase's Money preview agree to the cent. Then un-skip the
- * comparison in e2e/fees.spec.ts. The split below is a stand-in until then.
+ * Each row is kit's `feeSplit` and the headings are kit's labels, so the
+ * website, the app and Buildbase's Money preview agree to the cent
+ * (website#163). e2e/fees.spec.ts compares the rows with a golden fixture.
  */
+import { FEE_SPLIT_LABELS, feeSplit } from '@levuche/kit';
 import { appUrl } from '@/lib/site';
 import { readStandIn } from '@/lib/stand-in';
 
@@ -54,15 +53,12 @@ export interface FeeExample {
 /** Where the app publishes the fee schedule. */
 export const FEE_SCHEDULE_URL = `${appUrl}/api/selling/fee-schedule`;
 
-/**
- * The table's column headings, in order.
- * TODO(Levuche/kit#20): use kit's exported labels.
- */
+/** The table's column headings, in order: kit's words for the four lines. */
 export const FEE_COLUMNS = [
-  'Buyer pays',
-  'Levuche fee',
-  'Stripe’s card fee, about',
-  'You get about',
+  FEE_SPLIT_LABELS.buyerPays,
+  FEE_SPLIT_LABELS.fee,
+  FEE_SPLIT_LABELS.stripeFee,
+  FEE_SPLIT_LABELS.creatorGets,
 ] as const;
 
 const whole = (value: unknown, max = Number.MAX_SAFE_INTEGER) =>
@@ -95,42 +91,28 @@ export function isFeeSchedule(value: unknown): value is FeeSchedule {
   );
 }
 
-/** A share of an amount, in basis points, rounded half up, whole units. */
-const share = (amount: number, bps: number) =>
-  Math.floor((amount * bps + 5_000) / 10_000);
-
 /**
- * One row of the table, all in minor units, never negative.
- * TODO(Levuche/kit#20): replace with kit's `feeSplit`, whose rounding
- * matches Buildbase's Money preview.
+ * One row of the table, all in minor units, never negative: kit's
+ * `feeSplit`, whose rounding matches Buildbase's Money preview. The
+ * schedule's currency goes with the rule and the estimate, since kit refuses
+ * a fixed part or minimum in an unnamed currency.
  */
 export function splitForExample(
   amount: number,
   schedule: FeeSchedule
 ): FeeExample {
-  const { rule, stripeEstimate } = schedule;
-  const fee =
-    amount <= 0
-      ? 0
-      : Math.min(
-          amount,
-          Math.max(
-            rule.minimumMinor,
-            share(amount, rule.percentBps) + rule.fixedMinor
-          )
-        );
-  const stripe =
-    amount <= 0
-      ? 0
-      : Math.min(
-          amount - fee,
-          share(amount, stripeEstimate.percentBps) + stripeEstimate.fixedMinor
-        );
+  const currency = schedule.currency.toLowerCase();
+  const split = feeSplit(
+    amount,
+    currency,
+    { ...schedule.rule, currency },
+    { ...schedule.stripeEstimate, currency }
+  );
   return {
-    buyerPays: amount,
-    levucheFee: fee,
-    stripeFee: stripe,
-    youGet: amount - fee - stripe,
+    buyerPays: split.buyerPays,
+    levucheFee: split.fee,
+    stripeFee: split.stripeFee,
+    youGet: split.creatorGets,
   };
 }
 
