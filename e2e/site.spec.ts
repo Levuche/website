@@ -302,6 +302,12 @@ test('each contact purpose has its own address', async ({ page, request }) => {
   await expect(
     page.locator('#contact + p a[href="mailto:billing@levuche.com"]')
   ).toBeVisible();
+  for (const path of ['/seller-terms', '/buying-from-a-creator']) {
+    await page.goto(path);
+    await expect(
+      page.locator('#contact + p a[href="mailto:legal@levuche.com"]')
+    ).toBeVisible();
+  }
 });
 
 test('unknown address shows the not-found page', async ({ page }) => {
