@@ -184,9 +184,22 @@ test('an example has its own page that says how it is made', async ({
   const prompt = await page.evaluate(() => navigator.clipboard.readText());
   expect(prompt).toContain('set_design');
   expect(prompt).toContain('type "creator-header"');
+  // More like this stays in the example's category (website#454).
+  const more = page.locator(
+    'section[aria-labelledby="more"] [data-example-card]'
+  );
+  await expect(more).toHaveCount(6);
+  for (const link of await more.getByRole('link').all()) {
+    await expect(link).toHaveAttribute('href', /^\/examples\/music\//);
+  }
+  // The title keeps the category's capitals, and no keywords tag is left.
+  await expect(page).toHaveTitle(
+    /^Sitar & Sub: Music and DJs link in bio example/
+  );
+  await expect(page.locator('meta[name="keywords"]')).toHaveCount(0);
   await expect(
-    page.locator('section[aria-labelledby="more"] [data-example-card]')
-  ).toHaveCount(6);
+    page.getByText('A made-up creator, built to show what you can make.')
+  ).toBeVisible();
 
   const unknown = await page.goto('/examples/music/not-an-example');
   expect(unknown?.status()).toBe(404);

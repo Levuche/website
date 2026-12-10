@@ -251,6 +251,11 @@ test('an unknown address shows one header and one footer, and answers 404', asyn
   await expect(
     page.getByRole('navigation', { name: 'Legal and security' })
   ).toHaveCount(0);
+  // It names itself and points somewhere useful (website#358).
+  await expect(page).toHaveTitle(/^Page not found/);
+  const places = page.getByRole('navigation', { name: 'Pages you might want' });
+  await expect(places.getByRole('link')).toHaveCount(5);
+  await expect(page.getByRole('searchbox')).toBeVisible();
 });
 
 test('a legal page still has the legal menu', async ({ page }) => {
@@ -286,6 +291,8 @@ test('each contact purpose has its own address', async ({ page, request }) => {
     await request.get('/.well-known/security.txt')
   ).text();
   expect(securityTxt).toContain('Contact: mailto:security@levuche.com');
+  // A fixed date, not one a year from each request (website#360).
+  expect(securityTxt).toMatch(/^Expires: \d{4}-12-01T00:00:00\.000Z$/m);
 
   await page.goto('/terms');
   await expect(

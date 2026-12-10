@@ -33,12 +33,6 @@ export async function generateMetadata({
     title: meta.title,
     description: meta.description,
     image: `/og/examples-${category.id}.png`,
-    keywords: [
-      `${category.title} link in bio`,
-      `link in bio for ${category.people}`,
-      `${category.title} page examples`,
-      'link in bio templates',
-    ],
   });
 }
 
