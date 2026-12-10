@@ -80,3 +80,8 @@ test('the fee page and the home page say 5%', async ({ page }) => {
     'Levuche takes 5% of each sale, plus Stripe’s card fee.'
   );
 });
+
+test('llms.txt gives the 5% fee', async ({ request }) => {
+  const text = await (await request.get('/llms.txt')).text();
+  expect(text).toContain('Levuche takes 5% of each sale');
+});

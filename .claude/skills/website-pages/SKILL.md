@@ -225,7 +225,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
   10 Dec 2026). The home pricing section, its Markdown twin and the
-  /pricing description use `SELLER_FEE_LINE` from the same file; no other
+  /pricing description use `SELLER_FEE_LINE` from the same file, and
+  /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other
   fee number in code, and the cents come only from the schedule.
   Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
   `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
