@@ -412,8 +412,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
   "Used in N of our 220 example pages" from the examples' `blocks`. The
-  settings table says "Up to N characters" from `maxLength` and "Starts as
-  …" from a field's `default`. Section pages stay static (OpenNext cache):
+  settings table says "Up to N characters" from `maxLength` and "Default:
+  …" from a field's `default` ("1 row", not "1 rows"). Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
 
 ## Example pages (milestone "Example pages gallery", plan #137)
@@ -679,8 +679,11 @@ stable`).
   pages so AI crawlers find the catalog.
 - The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
   and its guide, so a new section needs nothing there: each section page's
-  title (`<Name> section for your link in bio`), description (summary plus
-  its first "good for", trimmed to 160 characters on a word), keywords
+  title (`<Name> section for your link in bio`), description (whole
+  sentences only, `fitSentences`, at most 155 characters: summary, its
+  first "good for", "Add it to your Levuche page." as far as they fit,
+  never cut with "…", website#339; so write each "good for" as a noun
+  phrase that follows "Good for"), keywords
   (name, group, guide keywords, goals) and share image, and the JSON-LD:
   `CollectionPage` + `ItemList` on `/components`, `WebPage` +
   `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
@@ -696,7 +699,20 @@ stable`).
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
-  page's share image as its image.
+  page's share image as its image. No priority or change frequency, and a
+  date only where the content has a real one (website#343).
+- A section's help, `/docs/components/<id>`, gets its title ("How to add
+  the <Name> section to your link in bio · Docs"), description and share
+  image from the section unless Buildbase sets its SEO title or
+  description (website#340). A blog folder's description names the folder
+  and its newest post titles (website#336).
+- Example pages have no keywords tag (website#457). An example's title is
+  `<Name>: <Category> link in bio example`, the category's own capitals
+  kept (website#451); "More like this" stays in its category (#454).
+- The 404 page (`not-found.tsx`) is titled "Page not found", sits on the
+  page grid and offers a docs search and links to the main pages (#358).
+  `security.txt` has a fixed Expires date: move it on a year before it
+  passes (#360).
 - Checks: `npm run check:indexing -- <base> production|private`;
   Lighthouse on previews (performance, accessibility, SEO ≥ 0.9); the
   agent-ready check (below).

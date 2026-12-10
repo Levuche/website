@@ -210,7 +210,7 @@ export const GALLERY: GalleryEntry[] = [
     sample: {
       title: 'Kitchen club',
       price: '$6',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A new recipe card every week',
         'Live cook-along once a month',

@@ -462,7 +462,7 @@ export function sectionMarkdown(id: string): string | null {
     '## Settings',
     rows.length > 0
       ? table(
-          ['Setting', 'In the editor', 'Values', 'Required', 'Starts as'],
+          ['Setting', 'In the editor', 'Values', 'Required', 'Default'],
           rows.map((row) => [
             code(row.name),
             row.label,

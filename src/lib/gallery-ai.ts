@@ -155,7 +155,10 @@ function startsOf(field: SettingField): string | undefined {
       return words.length ? words.join(', ') : undefined;
     }
     case 'number': {
-      const unit = field.unit ? ` ${field.unit}` : '';
+      // One of a plural unit reads as one: "1 row", not "1 rows".
+      const unit = field.unit
+        ? ` ${value === 1 ? field.unit.replace(/s$/, '') : field.unit}`
+        : '';
       return `${String(value)}${unit}`;
     }
     case 'text':

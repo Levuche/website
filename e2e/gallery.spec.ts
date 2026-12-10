@@ -489,6 +489,8 @@ test('each section page tells search engines and link previews about itself', as
     .getAttribute('content');
   expect(description!.length).toBeGreaterThan(60);
   expect(description!.length).toBeLessThanOrEqual(160);
+  // Whole sentences, never cut off with "…" (website#339).
+  expect(description).toMatch(/\.$/);
   await expect(page.locator('meta[name="keywords"]')).toHaveAttribute(
     'content',
     /youtube/i

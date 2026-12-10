@@ -460,7 +460,7 @@ function RowsTable({
                 {row.values}
                 {row.help ? <span className="block">{row.help}</span> : null}
                 {row.starts ? (
-                  <span className="block">Starts as {row.starts}.</span>
+                  <span className="block">Default: {row.starts}.</span>
                 ) : null}
               </td>
               <td className="py-2 align-top">{row.required ? 'Yes' : 'No'}</td>

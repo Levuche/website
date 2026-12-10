@@ -15,13 +15,6 @@ export const metadata: Metadata = pageMetadata({
   title: 'Example pages for creators',
   image: '/og/examples.png',
   description: EXAMPLES_DESCRIPTION,
-  keywords: [
-    'link in bio examples',
-    'creator page examples',
-    'link in bio templates',
-    'link in bio ideas',
-    ...CATEGORIES.map((category) => `${category.title} link in bio`),
-  ],
 });
 
 /**

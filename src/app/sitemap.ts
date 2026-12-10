@@ -14,6 +14,9 @@ export const dynamic = 'force-dynamic';
 /**
  * sitemap.xml: every public page, on levuche.com only. The dev site and
  * preview links have no sitemap at all (404), so nothing lists their pages.
+ * No priority or change frequency: search engines ignore them (website#343).
+ * A date is given only where the content has a real one (posts, docs and
+ * showcases), never the build's time.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isIndexable) notFound();
@@ -38,16 +41,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // empty gallery.
     ...(showcases.length ? ['/showcases'] : []),
     ...legalPages.map((page) => `/${page.slug}`),
-  ].map((path) => ({
-    url: absoluteUrl(path),
-    changeFrequency: path === '/' || path === '/blog' ? 'weekly' : 'monthly',
-    priority: path === '/' ? 1 : path === '/pricing' ? 0.8 : 0.5,
-  }));
+  ].map((path) => ({ url: absoluteUrl(path) }));
   // Each section's page, with its own share image.
   const sections: MetadataRoute.Sitemap = GALLERY.map((entry) => ({
     url: absoluteUrl(`/components/${entry.id}`),
-    changeFrequency: 'monthly',
-    priority: 0.5,
     images: [absoluteUrl(sectionImage(entry.id))],
   }));
   // The example pages: each category, then each example with its
@@ -55,14 +52,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const examples: MetadataRoute.Sitemap = [
     ...CATEGORIES.map((category) => ({
       url: absoluteUrl(`/examples/${category.id}`),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
       images: [absoluteUrl(`/og/examples-${category.id}.png`)],
     })),
     ...EXAMPLES.map((example) => ({
       url: absoluteUrl(examplePath(example)),
-      changeFrequency: 'monthly' as const,
-      priority: 0.4,
       images: [absoluteUrl(`/og/examples-${example.category}.png`)],
     })),
   ];
@@ -70,19 +63,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const showcasePages: MetadataRoute.Sitemap = showcases.map((item) => ({
     url: absoluteUrl(`/showcases/${item.slug}`),
     ...(item.publishedAt ? { lastModified: item.publishedAt } : {}),
-    changeFrequency: 'monthly' as const,
-    priority: 0.5,
     ...(item.coverImage ? { images: [absoluteUrl(item.coverImage)] } : {}),
   }));
   // Folder pages and posts, at the paths their Buildbase folders give them.
   const folders = [
     ...allFolders(blog).map((folder) => `/blog/${folder.path}`),
     ...allFolders(docs).map((folder) => `/docs/${folder.path}`),
-  ].map((path) => ({
-    url: absoluteUrl(path),
-    changeFrequency: 'weekly' as const,
-    priority: 0.5,
-  }));
+  ].map((path) => ({ url: absoluteUrl(path) }));
   const entries = [
     ...blog.all.map((item) => ({ item, base: '/blog' })),
     ...docs.all.map((item) => ({ item, base: '/docs' })),
@@ -91,8 +78,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return {
       url: absoluteUrl(`${base}/${item.path}`),
       ...(modified ? { lastModified: modified } : {}),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
     };
   });
   // Authors with a published post, and the page that lists them.
@@ -105,8 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : []
   ).map((path) => ({
     url: absoluteUrl(path),
-    changeFrequency: 'monthly' as const,
-    priority: 0.3,
   }));
   return [
     ...pages,
