@@ -136,34 +136,29 @@ describe('blocks', () => {
     assert.match(messages(blocks), /beta/);
   });
 
-  test('selling written as if it is live', () => {
+  test('selling said to be coming soon', () => {
+    for (const sentence of [
+      'Selling on Levuche is coming soon.',
+      'Levuche can’t take payments yet.',
+      'Newsletters aren’t live yet.',
+      'Once selling opens, you can sell presets.',
+    ]) {
+      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
+      assert.match(messages(blocks), /selling is coming soon/, sentence);
+    }
+  });
+
+  test('selling written as live, or as elsewhere', () => {
     for (const sentence of [
       'Levuche lets you sell presets to your followers.',
       'Take payments on your page.',
       'Sell your guide from Levuche.',
-    ]) {
-      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
-      assert.match(messages(blocks), /selling is live/, sentence);
-    }
-  });
-
-  test('selling that says it is coming soon or elsewhere', () => {
-    for (const sentence of [
-      'Selling on Levuche is coming soon.',
-      'Levuche can’t take payments yet.',
+      'You can sell a guide too.',
       'Your page links to the shop you already use to sell.',
     ]) {
       const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
       assert.deepEqual(blocks, [], sentence);
     }
-  });
-
-  test('selling with no subject is only a warning', () => {
-    const { blocks, warnings } = lintPost(
-      draft({ body: `${BODY}\n\nYou can sell a guide too.` })
-    );
-    assert.deepEqual(blocks, []);
-    assert.match(messages(warnings), /could read as if selling is live/i);
   });
 
   test('a fee as a number', () => {

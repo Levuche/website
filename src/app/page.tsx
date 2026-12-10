@@ -38,7 +38,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Levuche: Your link in bio, now a website',
   absoluteTitle: true,
   description:
-    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Selling your packs is coming soon.',
+    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Sell your prompts, guides and other products from it too.',
 });
 
 const organization = {
@@ -100,7 +100,7 @@ export default async function HomePage() {
               own, in your brand. Pay $9 once. No monthly fee.
             </p>
             <p className="text-lv-text-2 text-body m-0">
-              Selling your packs, prompts and guides is coming soon.
+              Sell your prompts, guides and other products from your page too.
             </p>
             <div>
               <GetStarted size="lg" />
@@ -210,8 +210,9 @@ export default async function HomePage() {
           <div className="flex flex-col gap-4">
             <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              $9 once for each page keeps it online. Selling is coming soon, and
-              you’ll see what it costs before you turn it on.
+              $9 once for each page keeps it online. Selling costs nothing to
+              turn on: Levuche takes a fee only when you make a sale, and you
+              see it before you start.
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">
