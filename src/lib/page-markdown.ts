@@ -49,7 +49,12 @@ import {
 } from '@/lib/content';
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
-import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
+import {
+  addSectionCall,
+  lookRows,
+  ownFields,
+  settingRows,
+} from '@/lib/gallery-ai';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
@@ -466,7 +471,15 @@ export function sectionMarkdown(id: string): string | null {
           ])
         )
       : 'It has no settings of its own.',
-    `Every section also takes the shared look settings (colours, size, corners, alignment, shadow and screens), listed in ${absoluteUrl('/components.json')}.`,
+    '## The look every section takes',
+    table(
+      ['Setting', 'In the editor', 'Values'],
+      lookRows().map((row) => [
+        code(row.name),
+        row.label,
+        [row.values, row.help].filter(Boolean).join('. '),
+      ])
+    ),
     '## Add it with an AI agent',
     'An AI agent connected to Levuche’s MCP server adds it with this call:',
     fence('json', JSON.stringify(addSectionCall(id, entry.sample), null, 2)),
