@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { DocFeedback } from '@/components/content/doc-feedback';
 import { ComponentStudio } from '@/components/gallery/component-studio';
 import { SectionGuide } from '@/components/gallery/section-guide';
+import { SectionParts } from '@/components/gallery/section-parts';
 import { SectionUse } from '@/components/gallery/section-use';
 import { Container } from '@/components/marketing';
 import { JsonLd } from '@/components/json-ld';
@@ -46,7 +47,8 @@ export async function generateMetadata({
 
 /**
  * A section's page: what it's for, a version to change and copy or hand
- * to an AI agent, its settings, and the section with
+ * to an AI agent, its settings, the part names its custom style can reach,
+ * and the section with
  * each value of each setting, in every look and colour. Opened from a copied
  * link, it shows that link's settings.
  */
@@ -93,6 +95,7 @@ export default async function ComponentPage({
         <SectionGuide id={id} />
         <SectionUse id={id} />
         <ComponentStudio id={id} />
+        <SectionParts id={id} />
         <div className="max-w-article w-full">
           <DocFeedback page={`/components/${id}`} />
         </div>

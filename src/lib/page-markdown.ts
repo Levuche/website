@@ -50,6 +50,7 @@ import {
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
 import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
+import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
@@ -407,8 +408,8 @@ export async function docMarkdown(path: string): Promise<string | null> {
 
 /**
  * A section's page (src/app/components/[id]/page.tsx) as Markdown (#208):
- * what it's for, how to add it, where it's used, its settings and the
- * add_section call that adds it. Null for an unknown section.
+ * what it's for, how to add it, where it's used, its settings, its part
+ * names and the add_section call that adds it. Null for an unknown section.
  */
 export function sectionMarkdown(id: string): string | null {
   const entry = galleryEntry(id);
@@ -467,6 +468,12 @@ export function sectionMarkdown(id: string): string | null {
         )
       : 'It has no settings of its own.',
     `Every section also takes the shared look settings (colours, size, corners, alignment, shadow and screens), listed in ${absoluteUrl('/components.json')}.`,
+    '## Style its parts',
+    `For a detail no setting covers, its **Custom style (advanced)** in the editor reaches a part by its name, such as ${code(partExample(sectionParts(id)))}. These names stay the same from one release to the next, and the same part has the same name in every section.`,
+    table(
+      ['Part', 'What it is'],
+      sectionParts(id).map((part) => [code(part.name), line(part.what)])
+    ),
     '## Add it with an AI agent',
     'An AI agent connected to Levuche’s MCP server adds it with this call:',
     fence('json', JSON.stringify(addSectionCall(id, entry.sample), null, 2)),

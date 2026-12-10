@@ -308,7 +308,13 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
   `add_section` call to copy, then every value of each choice and on/off
   setting plus the shared look (`variations()`), every look light and dark,
-  and every accent.
+  and every accent, then "Style its parts" (`SectionParts`).
+- Part names (website#471) come from ui's `blockParts(id)` and `PARTS`
+  through `src/lib/section-parts.ts`, for the page, its Markdown twin and
+  `parts` in `/components.json`. Never type a part name by hand: ui keeps
+  the list in step with the markup. A Node unit test can't import
+  `@levuche/ui` (type stripping is off under node_modules), so test what
+  reads ui in e2e.
 - AI facts are built in `src/lib/gallery-ai.ts` from ui, never typed by hand:
   the settings an agent may send are the app's (`blockPanel` in the app's
   `src/lib/blocks.ts`: editable types, no `forApp`, plus the look settings
