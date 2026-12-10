@@ -61,6 +61,7 @@ import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
 import { sectionHelpPath } from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
+import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 /** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
 export function markdownResponse(markdown: string, page: string): Response {
@@ -179,7 +180,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    '$9 once for each page keeps it online. Selling costs nothing to turn on: Levuche takes a fee only when you make a sale, and you see it before you start.',
+    `$9 once for each page keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,

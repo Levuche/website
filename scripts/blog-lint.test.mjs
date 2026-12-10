@@ -161,11 +161,21 @@ describe('blocks', () => {
     }
   });
 
-  test('a fee as a number', () => {
+  test('Levuche’s fee as any number but 5%', () => {
     const { blocks } = lintPost(
-      draft({ body: `${BODY}\n\nThere is a 9% fee on each order.` })
+      draft({ body: `${BODY}\n\nLevuche takes a 9% fee on each order.` })
     );
-    assert.match(messages(blocks), /fee as a number/);
+    assert.match(messages(blocks), /wrong number/);
+    for (const sentence of [
+      'Levuche takes 5% of each sale, plus Stripe’s card fee.',
+      'Levuche takes 5% per sale, and Stripe takes 2.9% + 30¢.',
+      'Gumroad takes a 10% fee on each sale.',
+    ]) {
+      const { blocks: none } = lintPost(
+        draft({ body: `${BODY}\n\n${sentence}` })
+      );
+      assert.deepEqual(none, [], sentence);
+    }
   });
 
   test('a custom domain, unless it says there is none', () => {

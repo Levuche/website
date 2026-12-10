@@ -17,6 +17,7 @@ import { GOALS, guideFor } from './gallery-guide';
 import { sectionParts } from './section-parts';
 import { examplesUsing, howToAdd } from './section-use';
 import { absoluteUrl, appUrl, siteUrl } from './site';
+import { SELLER_FEE_WITH_REFUND } from './seller-fee';
 
 /*
  * What the gallery hands an AI agent or a developer: each setting as a row
@@ -431,7 +432,8 @@ export function llmsTxt(): string {
     `- [What AI agents can do](${absoluteUrl('/agents/tools')}): every tool on the MCP server, its arguments as JSON Schema and an example call.`,
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
-    `- [Pricing](${absoluteUrl('/pricing')})`,
+    `- [Pricing](${absoluteUrl('/pricing')}): $9 once for each page, with no monthly fee.`,
+    `- [Fees](${absoluteUrl('/fees')}): ${SELLER_FEE_WITH_REFUND}`,
     `- [Help docs](${absoluteUrl('/docs')}): how to build, publish and share a page.`,
     `- [Blog](${absoluteUrl('/blog')}): guides, use cases and product news, newest first; every post as RSS at ${absoluteUrl('/blog/rss.xml')}.`,
     `- [Every blog post and help doc in full](${absoluteUrl('/llms-full.txt')}): the text of each published post and help page, as Markdown.`,

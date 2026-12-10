@@ -4,6 +4,7 @@ import {
   splitForExample,
   type FeeSchedule,
 } from '@/lib/fees';
+import { SELLER_FEE_WITH_REFUND } from '@/lib/seller-fee';
 
 /**
  * The worked-example table on /fees: one row per example price from the
@@ -21,6 +22,9 @@ export function FeeExamples({ schedule }: { schedule: FeeSchedule | null }) {
       <h2 id="examples" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
         Worked examples
       </h2>
+      <p className="text-body m-0" data-seller-fee>
+        {SELLER_FEE_WITH_REFUND}
+      </p>
       {schedule ? (
         // Focusable, so a keyboard can scroll it on a narrow screen.
         <div
