@@ -316,6 +316,39 @@ test('a section’s page says how to add it, its limits and where it’s used', 
   );
 });
 
+test('a section’s page lists the part names its custom style can reach (#471)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/booking-card');
+  const parts = page.getByRole('region', { name: 'Style its parts' });
+  await expect(parts).toContainText('Custom style (advanced)');
+  await expect(parts.locator('code').first()).toHaveText(
+    "[data-part='title'] { letter-spacing: -0.02em }"
+  );
+  // Its own parts in order, then the badge and status every section has.
+  await expect(parts.locator('[data-part-name]')).toHaveCount(9);
+  await expect(parts.locator('[data-part-name]').first()).toHaveAttribute(
+    'data-part-name',
+    'title'
+  );
+  await expect(parts.locator('[data-part-name="status"]')).toHaveCount(1);
+  await expectNoA11yViolations(page);
+
+  // The same list in its Markdown twin and in the catalog.
+  const twin = await (await request.get('/components/booking-card.md')).text();
+  expect(twin).toContain('## Style its parts');
+  expect(twin).toContain("`[data-part='title'] { letter-spacing: -0.02em }`");
+  const catalog = await (await request.get('/components.json')).json();
+  for (const section of catalog.sections) {
+    const names = section.parts.map((part: { name: string }) => part.name);
+    expect(names, section.type).toContain('tag');
+    expect(new Set(names).size, section.type).toBe(names.length);
+    for (const part of section.parts)
+      expect(part.selector).toBe(`[data-part='${part.name}']`);
+  }
+});
+
 test('the settings tables list each group’s fields with their limits, and the whole shared look (#472 to #481)', async ({
   page,
   request,

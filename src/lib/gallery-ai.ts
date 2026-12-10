@@ -14,6 +14,7 @@ import {
   variations,
 } from './gallery';
 import { GOALS, guideFor } from './gallery-guide';
+import { sectionParts } from './section-parts';
 import { examplesUsing, howToAdd } from './section-use';
 import { absoluteUrl, appUrl, siteUrl } from './site';
 
@@ -353,6 +354,8 @@ function catalogSection(entry: (typeof GALLERY)[number], info: BlockInfo) {
     keywords: guide.keywords,
     settings: settingRows(ownFields(info)),
     schema: sectionSchema(info),
+    // What its custom style can reach by name (website#471).
+    parts: sectionParts(entry.id),
     variations: variations(entry.id)
       .filter((variation) => !variation.look)
       .map((variation) => ({
