@@ -349,6 +349,50 @@ test('a section’s page lists the part names its custom style can reach (#471)'
   }
 });
 
+test('the settings tables list each group’s fields with their limits, and the whole shared look (#472 to #481)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/link-card');
+  const own = page.getByRole('table', { name: 'Its settings' });
+  // A group shows each of its fields and their limits, not just their names.
+  await expect(own.getByRole('row', { name: /buttonStyle/ })).toContainText(
+    'height (44 to 72 px)'
+  );
+  await expect(own.getByRole('row', { name: /rowStyle/ })).toContainText(
+    'arrowLineWidth (0 to 3 px)'
+  );
+  const look = page.getByRole('table', {
+    name: 'The look every section takes',
+  });
+  // The look the editor shows: card, badge, status, space and the rest.
+  for (const [name, limit] of [
+    ['surface', 'padding (0 to 48 px)'],
+    ['tag', 'lineWidth (0 to 4 px)'],
+    ['presence', 'state (one of:'],
+    ['space', 'top (0 to 96 px)'],
+  ])
+    await expect(
+      look.getByRole('row', { name: new RegExp(`^${name}\\b`) })
+    ).toContainText(limit);
+  await expectNoA11yViolations(page);
+
+  const twin = await (await request.get('/components/link-card.md')).text();
+  expect(twin).toContain('## The look every section takes');
+  expect(twin).toContain('height (44 to 72 px)');
+  const catalog = await (await request.get('/components.json')).json();
+  const names = catalog.look.settings.map((row: { name: string }) => row.name);
+  for (const name of ['surface', 'tag', 'presence', 'space', 'customCss'])
+    expect(names).toContain(name);
+  // Each look setting is in every section's schema, so an agent may send it.
+  for (const section of catalog.sections)
+    for (const name of names)
+      expect(
+        section.schema.properties,
+        `${section.type}.${name}`
+      ).toHaveProperty(name);
+});
+
 test('the catalog for agents lists every section with its schema', async ({
   request,
 }) => {

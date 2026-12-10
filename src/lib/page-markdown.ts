@@ -49,7 +49,12 @@ import {
 } from '@/lib/content';
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
-import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
+import {
+  addSectionCall,
+  lookRows,
+  ownFields,
+  settingRows,
+} from '@/lib/gallery-ai';
 import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
@@ -467,7 +472,15 @@ export function sectionMarkdown(id: string): string | null {
           ])
         )
       : 'It has no settings of its own.',
-    `Every section also takes the shared look settings (colours, size, corners, alignment, shadow and screens), listed in ${absoluteUrl('/components.json')}.`,
+    '## The look every section takes',
+    table(
+      ['Setting', 'In the editor', 'Values'],
+      lookRows().map((row) => [
+        code(row.name),
+        row.label,
+        [row.values, row.help].filter(Boolean).join('. '),
+      ])
+    ),
     '## Style its parts',
     `For a detail no setting covers, its **Custom style (advanced)** in the editor reaches a part by its name, such as ${code(partExample(sectionParts(id)))}. These names stay the same from one release to the next, and the same part has the same name in every section.`,
     table(

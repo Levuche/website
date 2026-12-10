@@ -318,10 +318,16 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - AI facts are built in `src/lib/gallery-ai.ts` from ui, never typed by hand:
   the settings an agent may send are the app's (`blockPanel` in the app's
   `src/lib/blocks.ts`: editable types, no `forApp`, plus the look settings
-  in `PANEL_LOOK`), and `sectionSchema` is what `get_section_schema` gives
+  in `PANEL_LOOK`, a copy of the app's `LOOK_NAMES`), and `sectionSchema` is
+  what `get_section_schema` gives
   (ui's `settingsToJsonSchema`, same picture note). Keep `PANEL_TYPES`,
   `PANEL_LOOK` and `PICTURE_NOTE` in step with the app. The example call
   drops any setting the schema doesn't take, so it's never refused.
+- A group's row lists each field with what it takes (`fieldsOf` in
+  `gallery-ai.ts`), so a new group's limits show with no change here; the
+  page and its Markdown twin show the shared look as a second table
+  (website#472 to #481). When the app adds a name to `LOOK_NAMES`, add it to
+  `PANEL_LOOK` in the same release.
 - `/components.json` (catalog: goals, the look, each section's guide,
   settings rows, `schema`, example and link) is a static route handler
   (`src/app/components.json/route.ts`); `/llms.txt` (llmstxt.org map,

@@ -48,7 +48,23 @@ const PANEL_TYPES: ReadonlySet<SettingField['type']> = new Set([
   'list',
   'group',
 ]);
-const PANEL_LOOK = ['tone', 'size', 'radius', 'align', 'shadow', 'hideOn'];
+const PANEL_LOOK = [
+  'tone',
+  'size',
+  'radius',
+  'align',
+  'shadow',
+  'surface',
+  'tag',
+  'presence',
+  'headingFont',
+  'highlightColor',
+  'hideOn',
+  'overlay',
+  'showWhen',
+  'customCss',
+  'space',
+];
 const PICTURE_NOTE =
   'Only a picture this site already has: an address from upload_picture, or one from get_page that starts with the app’s /files/ address.';
 
@@ -166,6 +182,22 @@ const optionWords = (
     })
     .join(', ');
 
+/**
+ * The fields of a group or a list item, each with what it takes, so a
+ * group's limits show too (website#472 to #481): `size` (10 to 48 px).
+ */
+function fieldsOf(fields: readonly SettingField[]): string {
+  return fields
+    .map(
+      (item) =>
+        `${item.name} (${item.type === 'colour' ? 'a colour' : lowerFirst(valuesOf(item))})`
+    )
+    .join('; ');
+}
+
+const lowerFirst = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+
 /** The values a setting takes, in a short line. */
 function valuesOf(field: SettingField): string {
   switch (field.type) {
@@ -203,14 +235,14 @@ function valuesOf(field: SettingField): string {
           ? ` of up to ${field.maxLength} characters`
           : '';
       const each = field.fields
-        ? `each with ${field.fields.map((item) => item.name).join(', ')}`
+        ? `each with ${fieldsOf(field.fields)}`
         : `each ${TYPE_WORDS[field.of ?? 'text'].toLowerCase()}${limit}`;
       const count =
         field.max !== undefined ? `Up to ${field.max} items` : 'Items';
       return `${count}, ${each}`;
     }
     case 'group':
-      return `With ${field.fields.map((item) => item.name).join(', ')}`;
+      return `With ${fieldsOf(field.fields)}`;
     case 'words':
       return 'Words for its buttons; left out, they follow the page’s language';
     case 'product':
@@ -352,7 +384,7 @@ export function galleryCatalog() {
     goals: GOALS,
     look: {
       about:
-        'Settings every section also takes, for its colours, size, corners, alignment, shadow and the screens it shows on. They are part of each section’s schema.',
+        'Settings every section also takes, as the editor shows them: its colours, size, corners, alignment and shadow, its card and badge, its live status, its headings font, the space above and below it, when and on which screens it shows, and its own custom style. A group lists each of its fields with their limits. They are part of each section’s schema.',
       settings: lookRows(),
     },
     sections: GALLERY.flatMap((entry) => {
