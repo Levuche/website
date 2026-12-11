@@ -128,8 +128,10 @@ test.describe('layout', () => {
         await page.goto('/examples', { waitUntil: 'load' });
         await page
           .getByTestId('examples-browser')
-          .locator('[data-example-card] a')
+          .locator('[data-example-card]')
           .first()
+          // The name: the small drawn page's own links are inert.
+          .getByRole('link')
           .click();
         const preview = page.getByTestId('example-preview');
         await expect(preview).toBeVisible();
