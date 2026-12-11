@@ -1,4 +1,40 @@
 {
   "about": "Each legal page's text hash per version (e2e/legal-versions.spec.ts). Add a row when a legal doc in Buildbase gets a new version: its slug, the version in the doc's front matter and the sha256 the page shows (data-legal-hash, also printed by the failing test). Never change the hash of a version already listed: a changed text needs a new version.",
-  "versions": []
+  "versions": [
+    {
+      "slug": "terms",
+      "version": "1.0",
+      "sha256": "53196b45976bb7226c29ea936fdd3afcecf1896d76a9c34bcf4bb3b9a248b286"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.0",
+      "sha256": "acc78d2867943fb677211ee88fb8c51cca389d9807777c3f038b1b9e00b6fd06"
+    },
+    {
+      "slug": "seller-terms",
+      "version": "1.0",
+      "sha256": "282caf0ab9a063db43be9a45180eaa3a7d7bc20af36b6c58fd47e945113592bc"
+    },
+    {
+      "slug": "fees",
+      "version": "1.0",
+      "sha256": "fda41820522fb4fa0722f38b8ac6bc3f63b0c45ba2394282223608f54ba2fc86"
+    },
+    {
+      "slug": "creator-rules",
+      "version": "1.0",
+      "sha256": "5a115f9752c4ba635caaf66a3cd99ae2cd8644131934594179685bc29e2c72a9"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.0",
+      "sha256": "0c4a45e27becfbc3ad7e6340d02a18754af9b316933c40b02513d6430b5c9d90"
+    },
+    {
+      "slug": "refunds",
+      "version": "1.0",
+      "sha256": "2ed5d5e0f08a090b1f925cf705931f53518094d9bcc914d1f0b6af29fc46c891"
+    }
+  ]
 }
