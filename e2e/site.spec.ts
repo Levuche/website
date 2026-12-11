@@ -43,19 +43,19 @@ test.describe('home page', () => {
       'aria-hidden',
       'true'
     );
-    // The places are typed one at a time, and the typing stops within
-    // five seconds on "anywhere you post.", with no caret left.
-    const typed = page.getByTestId('hero-platform-typed');
+    // The places rotate in one at a time, and the rotation stops within
+    // five seconds on "anywhere you post."
+    const current = page.getByTestId('hero-platform-current');
     await expect
-      .poll(() => typed.textContent(), { intervals: [50], timeout: 4_000 })
+      .poll(() => current.textContent(), { intervals: [50], timeout: 4_000 })
       .toBe('TikTok');
     await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
-      'data-typing',
+      'data-rotating',
       'false',
       { timeout: 7_000 }
     );
-    await expect(typed).toHaveText(`${HERO_PLATFORMS_END}.`);
-    await expect(page.locator('.lv-hero-caret')).toBeHidden();
+    await expect(current).toHaveText(`${HERO_PLATFORMS_END}.`);
+    await expect(page.locator('.lv-hero-platform-out')).toHaveCount(0);
   });
 
   test('with reduced motion, the place line shows whole and nothing moves', async ({

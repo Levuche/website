@@ -511,8 +511,9 @@ body {
 /* The home hero's place line (hero-platforms.tsx). By default, and with
    reduced motion, the whole sentence shows and nothing moves. With motion
    allowed, the sentence stays for screen readers and search, hidden from
-   view, and the places are typed in one cell held at the width of the
-   longest, so the line never shifts. The caret shows only while typing. */
+   view, and the places rotate in one cell held at the width of the
+   longest, so the line never shifts: each slides in from above as the
+   one before slides out below (HERO_ROTATE.slide, 250ms). */
 .lv-hero-platforms-moving {
   display: none;
 }
@@ -543,21 +544,22 @@ body {
   .lv-hero-platform-sizer {
     visibility: hidden;
   }
-  .lv-hero-caret {
-    display: none;
+  .lv-hero-platform-in {
+    animation: lv-hero-word-in 250ms ease-out both;
   }
-  .lv-hero-platforms-moving[data-typing='true'] .lv-hero-caret {
-    display: inline-block;
-    width: 2px;
-    height: 1.1em;
-    margin-left: 2px;
-    vertical-align: -0.15em;
-    background: var(--lv-text);
-    animation: lv-hero-caret 900ms steps(1) infinite;
+  .lv-hero-platform-out {
+    animation: lv-hero-word-out 250ms ease-in both;
   }
 }
-@keyframes lv-hero-caret {
-  50% {
+@keyframes lv-hero-word-in {
+  from {
     opacity: 0;
+    transform: translateY(-0.6em);
+  }
+}
+@keyframes lv-hero-word-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.6em);
   }
 }

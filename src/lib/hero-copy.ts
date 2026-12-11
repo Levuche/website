@@ -44,35 +44,26 @@ export const HOME_DESCRIPTION =
 
 /** Typing speeds, in milliseconds: one letter typed, one letter taken back,
  * and the pause on each whole place before it's taken back. */
-export const HERO_TYPING = { type: 45, erase: 18, hold: 450 } as const;
-
-/** Typing longer than this would need a pause button (WCAG 2.2.2). */
-export const HERO_TYPING_LIMIT = 5000;
+/** The words that rotate in the line, in order; it stops on the last. */
+export const HERO_ROTATE_WORDS: readonly string[] = [
+  ...HERO_PLATFORMS,
+  `${HERO_PLATFORMS_END}.`,
+];
 
 /**
- * Every frame of the typing, in order: the text to show and how long to
- * show it. Each place is typed letter by letter, held, and taken back; the
- * last is typed and stays. The whole run is under `HERO_TYPING_LIMIT`
- * (hero-copy.test.ts).
+ * How the words rotate: `delay` before the first change, `step` between
+ * words and `slide` for each word's slide in and out.
  */
-export function heroTypingFrames(
-  speed: { type: number; erase: number; hold: number } = HERO_TYPING
-): { text: string; ms: number }[] {
-  const frames: { text: string; ms: number }[] = [];
-  for (const place of HERO_PLATFORMS) {
-    for (let i = 1; i <= place.length; i += 1)
-      frames.push({
-        text: place.slice(0, i),
-        ms: i === place.length ? speed.hold : speed.type,
-      });
-    for (let i = place.length - 1; i >= 0; i -= 1)
-      frames.push({ text: place.slice(0, i), ms: speed.erase });
-  }
-  const end = `${HERO_PLATFORMS_END}.`;
-  for (let i = 1; i <= end.length; i += 1)
-    frames.push({
-      text: end.slice(0, i),
-      ms: i === end.length ? 0 : speed.type,
-    });
-  return frames;
+export const HERO_ROTATE = { delay: 300, step: 1000, slide: 250 } as const;
+
+/** Moving for longer than this would need a pause button (WCAG 2.2.2). */
+export const HERO_MOTION_LIMIT = 5000;
+
+/** How long the rotation moves, from the line coming on screen. */
+export function heroRotateMs(
+  rotate: { delay: number; step: number; slide: number } = HERO_ROTATE
+): number {
+  return (
+    rotate.delay + rotate.step * (HERO_ROTATE_WORDS.length - 1) + rotate.slide
+  );
 }

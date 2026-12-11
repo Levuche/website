@@ -4,58 +4,61 @@ import { useEffect, useRef, useState } from 'react';
 import {
   HERO_PLATFORM_LEAD,
   HERO_PLATFORM_LINE,
-  HERO_PLATFORMS_END,
-  heroTypingFrames,
+  HERO_ROTATE,
+  HERO_ROTATE_WORDS,
 } from '@/lib/hero-copy';
 
-const END = `${HERO_PLATFORMS_END}.`;
+const LAST = HERO_ROTATE_WORDS.length - 1;
 
 /**
- * The line under the home headline: "Your link in bio for", then Instagram,
- * TikTok, YouTube and your newsletter typed one at a time, each taken back,
- * and "anywhere you post." typed last, where it stops.
+ * The line under the home headline: "Your link in bio for", then a word that
+ * rotates up through Instagram, TikTok, YouTube and your newsletter, each
+ * sliding in from above as the last slides out below, and stops on
+ * "anywhere you post."
  *
  * The whole sentence (`HERO_PLATFORM_LINE`) is the text in the HTML that
- * search engines and screen readers read; the typed words are
- * `aria-hidden`. Typing starts when the line is on screen and lasts under
- * five seconds (WCAG 2.2.2, so no pause button); the caret goes with it.
- * With no script the line reads "…for anywhere you post." With reduced
- * motion, or a browser that can't tell, the whole sentence shows and
- * nothing moves (`.lv-hero-platforms` in globals.css).
+ * search engines and screen readers read; the rotating word is
+ * `aria-hidden`. The rotation starts when the line is on screen and moves
+ * for under five seconds (WCAG 2.2.2, so no pause button). With no script
+ * the line reads "…for anywhere you post." With reduced motion, or a
+ * browser that can't tell, the whole sentence shows and nothing moves
+ * (`.lv-hero-platforms` in globals.css).
  */
 export function HeroPlatforms({ className }: { className?: string }) {
-  const [text, setText] = useState(END);
-  const [typing, setTyping] = useState(false);
+  const [word, setWord] = useState(LAST);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const [rotating, setRotating] = useState(false);
   const slot = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = slot.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const frames = heroTypingFrames();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let stopped = false;
-    const play = (i: number) => {
-      if (stopped) return;
-      if (i >= frames.length) {
-        setTyping(false);
-        return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const show = (next: number, from: number) => {
+      setLeaving(from);
+      setWord(next);
+      if (next < LAST) {
+        timers.push(setTimeout(() => show(next + 1, next), HERO_ROTATE.step));
+      } else {
+        timers.push(
+          setTimeout(() => {
+            setLeaving(null);
+            setRotating(false);
+          }, HERO_ROTATE.slide)
+        );
       }
-      setText(frames[i].text);
-      timer = setTimeout(() => play(i + 1), frames[i].ms);
     };
     const seen = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       seen.disconnect();
-      setTyping(true);
-      setText('');
-      timer = setTimeout(() => play(0), 250);
+      setRotating(true);
+      timers.push(setTimeout(() => show(0, LAST), HERO_ROTATE.delay));
     });
     seen.observe(el);
     return () => {
-      stopped = true;
       seen.disconnect();
-      if (timer) clearTimeout(timer);
+      timers.forEach(clearTimeout);
     };
   }, []);
 
@@ -68,13 +71,26 @@ export function HeroPlatforms({ className }: { className?: string }) {
         className="lv-hero-platforms-moving"
         aria-hidden="true"
         data-testid="hero-platforms-moving"
-        data-typing={typing ? 'true' : 'false'}
+        data-rotating={rotating ? 'true' : 'false'}
       >
-        {/* Holds the width of the longest place, so nothing moves. */}
-        <span className="lv-hero-platform-sizer">{END}</span>
-        <span className="lv-hero-platform" data-testid="hero-platform-typed">
-          {text}
-          <span className="lv-hero-caret" />
+        {/* Holds the width of the longest word, so nothing moves. */}
+        <span className="lv-hero-platform-sizer">
+          {HERO_ROTATE_WORDS[LAST]}
+        </span>
+        {leaving !== null && leaving !== word ? (
+          <span
+            key={`out-${leaving}`}
+            className="lv-hero-platform lv-hero-platform-out"
+          >
+            {HERO_ROTATE_WORDS[leaving]}
+          </span>
+        ) : null}
+        <span
+          key={`in-${word}`}
+          className={`lv-hero-platform${rotating ? 'lv-hero-platform-in' : ''}`}
+          data-testid="hero-platform-current"
+        >
+          {HERO_ROTATE_WORDS[word]}
         </span>
       </span>
     </p>

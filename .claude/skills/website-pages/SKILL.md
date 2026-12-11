@@ -147,20 +147,22 @@ as an Instagram link. The words live only in `src/lib/hero-copy.ts`
 by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
 "link in bio" in the line and the title, since people search for it.
 
-`HeroPlatforms` (a client component) types the places one at a time and
-takes each back, then types "anywhere you post." and stops; the frames and
-speeds are `heroTypingFrames` and `HERO_TYPING` in hero-copy.ts. The whole
-sentence is in the server HTML for search and screen readers, the typed copy
-is `aria-hidden`, typing starts when the line is on screen, and the run ends
-within five seconds with the caret gone, so it needs no pause button (WCAG
-2.2.2; `hero-copy.test.ts` checks the total). Don't make it loop, and don't
-add places or slow it past five seconds. A hidden sizer holds the cell at the
-longest place, so the line never shifts. With no script it reads "…for
-anywhere you post."; with reduced motion, or no support for the media query,
-the whole sentence shows and nothing moves. `e2e/site.spec.ts` checks the
-HTML, the typing (it waits to see "TikTok") and reduced motion. (The first
-version faded the words with CSS only; the owner found it too easy to miss
-and asked for typing, 11 Dec 2026.) The headline stays one fixed `h1`: one that changes per visit hurts
+`HeroPlatforms` (a client component) rotates one word, like Magic UI's
+Word Rotate: Instagram, TikTok, YouTube and your newsletter each slide in
+from above as the one before slides out below, and it stops on "anywhere
+you post." The words and timing are `HERO_ROTATE_WORDS` and `HERO_ROTATE` in
+hero-copy.ts, in CSS keyframes, with no motion library. The whole sentence
+is in the server HTML for search and screen readers, the rotating word is
+`aria-hidden`, it starts when the line is on screen, and it moves for under
+five seconds, so it needs no pause button (WCAG 2.2.2; `hero-copy.test.ts`
+checks the total). Don't make it loop without adding a pause button, and
+don't add words or slow it past five seconds. A hidden sizer holds the cell
+at the longest word, so the line never shifts. With no script it reads
+"…for anywhere you post."; with reduced motion, or no support for the
+media query, the whole sentence shows and nothing moves.
+`e2e/site.spec.ts` checks the HTML, the rotation (it waits to see "TikTok")
+and reduced motion. (History, 11 Dec 2026: a CSS-only fade was too easy to
+miss, then typing was tried, and the owner pointed to Word Rotate.) The headline stays one fixed `h1`: one that changes per visit hurts
 search and can't be measured.
 
 ## Levuche is live, not a beta
