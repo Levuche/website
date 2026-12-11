@@ -511,11 +511,27 @@ body {
 /* The home hero's place line (hero-platforms.tsx). By default, and with
    reduced motion, the whole sentence shows and nothing moves. With motion
    allowed, the sentence stays for screen readers and search, hidden from
-   view, and the places rotate in one cell held at the width of the
-   longest, so the line never shifts: each slides in from above as the
-   one before slides out below (HERO_ROTATE.slide, 250ms). */
-.lv-hero-platforms-moving {
+   view, and one word rotates (ui/word-rotate.tsx) in a cell held at the
+   width of the longest word, clipped so each slides in from above and out
+   below, with a pause button after it. */
+.lv-hero-platforms-moving,
+.lv-hero-pause {
   display: none;
+}
+.lv-word-rotate {
+  display: inline-grid;
+  justify-items: start;
+  overflow: hidden;
+  padding-block: 0.25em;
+  margin-block: -0.25em;
+}
+.lv-word-rotate-sizer,
+.lv-word-rotate-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.lv-word-rotate-sizer {
+  visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
   .lv-hero-platforms-all {
@@ -530,36 +546,32 @@ body {
     border: 0;
   }
   .lv-hero-platforms-moving {
-    display: inline-grid;
-    justify-items: start;
-    vertical-align: bottom;
+    display: inline;
   }
-  .lv-hero-platform,
-  .lv-hero-platform-sizer {
-    grid-area: 1 / 1;
-    white-space: nowrap;
+  .lv-hero-platform {
     color: var(--lv-text);
     font-weight: 600;
   }
-  .lv-hero-platform-sizer {
-    visibility: hidden;
+  .lv-hero-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: 0.5rem;
+    vertical-align: middle;
+    border: 1px solid var(--lv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lv-text-2);
+    cursor: pointer;
   }
-  .lv-hero-platform-in {
-    animation: lv-hero-word-in 250ms ease-out both;
+  .lv-hero-pause:hover {
+    background: var(--lv-surface-2);
+    color: var(--lv-text);
   }
-  .lv-hero-platform-out {
-    animation: lv-hero-word-out 250ms ease-in both;
-  }
-}
-@keyframes lv-hero-word-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.6em);
-  }
-}
-@keyframes lv-hero-word-out {
-  to {
-    opacity: 0;
-    transform: translateY(0.6em);
+  .lv-hero-pause:focus-visible {
+    outline: 2px solid var(--lv-focus);
+    outline-offset: 2px;
   }
 }

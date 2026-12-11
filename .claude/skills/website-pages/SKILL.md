@@ -147,22 +147,22 @@ as an Instagram link. The words live only in `src/lib/hero-copy.ts`
 by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
 "link in bio" in the line and the title, since people search for it.
 
-`HeroPlatforms` (a client component) rotates one word, like Magic UI's
-Word Rotate: Instagram, TikTok, YouTube and your newsletter each slide in
-from above as the one before slides out below, and it stops on "anywhere
-you post." The words and timing are `HERO_ROTATE_WORDS` and `HERO_ROTATE` in
-hero-copy.ts, in CSS keyframes, with no motion library. The whole sentence
-is in the server HTML for search and screen readers, the rotating word is
-`aria-hidden`, it starts when the line is on screen, and it moves for under
-five seconds, so it needs no pause button (WCAG 2.2.2; `hero-copy.test.ts`
-checks the total). Don't make it loop without adding a pause button, and
-don't add words or slow it past five seconds. A hidden sizer holds the cell
-at the longest word, so the line never shifts. With no script it reads
-"…for anywhere you post."; with reduced motion, or no support for the
-media query, the whole sentence shows and nothing moves.
-`e2e/site.spec.ts` checks the HTML, the rotation (it waits to see "TikTok")
-and reduced motion. (History, 11 Dec 2026: a CSS-only fade was too easy to
-miss, then typing was tried, and the owner pointed to Word Rotate.) The headline stays one fixed `h1`: one that changes per visit hurts
+`HeroPlatforms` (a client component) rotates one word with Magic UI's
+Word Rotate, added from its shadcn registry as `src/components/ui/word-rotate.tsx`
+(needs the `motion` package; changed to render spans, take `paused`, skip the
+first word's entrance and hold its width with a hidden copy of the longest
+word). The word keeps looping through `HERO_ROTATE_WORDS` (Instagram,
+TikTok, YouTube, your newsletter, anywhere you post), `HERO_ROTATE_MS` each,
+as the owner asked (11 Dec 2026). Because it moves for more than five
+seconds, the round pause button after it is required (WCAG 2.2.2): don't
+remove it. The whole sentence is in the server HTML for search and screen
+readers and the rotating word is `aria-hidden`. With no script it reads
+"…for Instagram"; with reduced motion, or no support for the media query,
+the whole sentence shows, nothing moves and there's no button.
+`e2e/site.spec.ts` checks the HTML, the rotation, the pause button and
+reduced motion. (History, 11 Dec 2026: a CSS fade was too easy to miss,
+typing and a home-made rotate weren't what the owner wanted; they pointed
+to Magic UI's Word Rotate and asked for it to loop.) The headline stays one fixed `h1`: one that changes per visit hurts
 search and can't be measured.
 
 ## Levuche is live, not a beta

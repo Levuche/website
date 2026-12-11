@@ -44,26 +44,11 @@ export const HOME_DESCRIPTION =
 
 /** Typing speeds, in milliseconds: one letter typed, one letter taken back,
  * and the pause on each whole place before it's taken back. */
-/** The words that rotate in the line, in order; it stops on the last. */
+/** The words that rotate in the line, in order, over and over. */
 export const HERO_ROTATE_WORDS: readonly string[] = [
   ...HERO_PLATFORMS,
-  `${HERO_PLATFORMS_END}.`,
+  HERO_PLATFORMS_END,
 ];
 
-/**
- * How the words rotate: `delay` before the first change, `step` between
- * words and `slide` for each word's slide in and out.
- */
-export const HERO_ROTATE = { delay: 300, step: 1000, slide: 250 } as const;
-
-/** Moving for longer than this would need a pause button (WCAG 2.2.2). */
-export const HERO_MOTION_LIMIT = 5000;
-
-/** How long the rotation moves, from the line coming on screen. */
-export function heroRotateMs(
-  rotate: { delay: number; step: number; slide: number } = HERO_ROTATE
-): number {
-  return (
-    rotate.delay + rotate.step * (HERO_ROTATE_WORDS.length - 1) + rotate.slide
-  );
-}
+/** How long each word shows, as in Magic UI's Word Rotate. */
+export const HERO_ROTATE_MS = 2500;

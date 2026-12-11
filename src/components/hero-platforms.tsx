@@ -1,65 +1,38 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { WordRotate } from '@/components/ui/word-rotate';
 import {
   HERO_PLATFORM_LEAD,
   HERO_PLATFORM_LINE,
-  HERO_ROTATE,
+  HERO_ROTATE_MS,
   HERO_ROTATE_WORDS,
 } from '@/lib/hero-copy';
 
-const LAST = HERO_ROTATE_WORDS.length - 1;
-
 /**
- * The line under the home headline: "Your link in bio for", then a word that
- * rotates up through Instagram, TikTok, YouTube and your newsletter, each
- * sliding in from above as the last slides out below, and stops on
- * "anywhere you post."
+ * The line under the home headline: "Your link in bio for", then one word
+ * that keeps rotating through Instagram, TikTok, YouTube, your newsletter
+ * and anywhere you post, with Magic UI's Word Rotate (ui/word-rotate.tsx).
  *
  * The whole sentence (`HERO_PLATFORM_LINE`) is the text in the HTML that
  * search engines and screen readers read; the rotating word is
- * `aria-hidden`. The rotation starts when the line is on screen and moves
- * for under five seconds (WCAG 2.2.2, so no pause button). With no script
- * the line reads "…for anywhere you post." With reduced motion, or a
- * browser that can't tell, the whole sentence shows and nothing moves
- * (`.lv-hero-platforms` in globals.css).
+ * `aria-hidden`. It moves for more than five seconds, so a pause button
+ * sits after it (WCAG 2.2.2). With no script the line reads "…for
+ * Instagram". With reduced motion, or a browser that can't tell, the whole
+ * sentence shows, nothing moves and there's no button (`.lv-hero-platforms`
+ * in globals.css).
  */
 export function HeroPlatforms({ className }: { className?: string }) {
-  const [word, setWord] = useState(LAST);
-  const [leaving, setLeaving] = useState<number | null>(null);
-  const [rotating, setRotating] = useState(false);
-  const slot = useRef<HTMLSpanElement>(null);
+  const [motionOk, setMotionOk] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const el = slot.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const show = (next: number, from: number) => {
-      setLeaving(from);
-      setWord(next);
-      if (next < LAST) {
-        timers.push(setTimeout(() => show(next + 1, next), HERO_ROTATE.step));
-      } else {
-        timers.push(
-          setTimeout(() => {
-            setLeaving(null);
-            setRotating(false);
-          }, HERO_ROTATE.slide)
-        );
-      }
-    };
-    const seen = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      seen.disconnect();
-      setRotating(true);
-      timers.push(setTimeout(() => show(0, LAST), HERO_ROTATE.delay));
-    });
-    seen.observe(el);
-    return () => {
-      seen.disconnect();
-      timers.forEach(clearTimeout);
-    };
+    const query = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const update = () => setMotionOk(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, []);
 
   const rest = HERO_PLATFORM_LINE.slice(HERO_PLATFORM_LEAD.length + 1);
@@ -67,32 +40,34 @@ export function HeroPlatforms({ className }: { className?: string }) {
     <p className={`lv-hero-platforms ${className ?? ''}`}>
       {HERO_PLATFORM_LEAD} <span className="lv-hero-platforms-all">{rest}</span>
       <span
-        ref={slot}
         className="lv-hero-platforms-moving"
         aria-hidden="true"
         data-testid="hero-platforms-moving"
-        data-rotating={rotating ? 'true' : 'false'}
       >
-        {/* Holds the width of the longest word, so nothing moves. */}
-        <span className="lv-hero-platform-sizer">
-          {HERO_ROTATE_WORDS[LAST]}
-        </span>
-        {leaving !== null && leaving !== word ? (
-          <span
-            key={`out-${leaving}`}
-            className="lv-hero-platform lv-hero-platform-out"
-          >
-            {HERO_ROTATE_WORDS[leaving]}
-          </span>
-        ) : null}
-        <span
-          key={`in-${word}`}
-          className={`lv-hero-platform${rotating ? 'lv-hero-platform-in' : ''}`}
-          data-testid="hero-platform-current"
-        >
-          {HERO_ROTATE_WORDS[word]}
-        </span>
+        <WordRotate
+          words={HERO_ROTATE_WORDS}
+          duration={HERO_ROTATE_MS}
+          paused={paused || !motionOk}
+          className="lv-hero-platform"
+        />
       </span>
+      {motionOk ? (
+        <button
+          type="button"
+          className="lv-hero-pause"
+          onClick={() => setPaused((was) => !was)}
+          aria-label={
+            paused ? 'Play the moving words' : 'Pause the moving words'
+          }
+          data-testid="hero-platforms-pause"
+        >
+          {paused ? (
+            <Play size={14} aria-hidden="true" />
+          ) : (
+            <Pause size={14} aria-hidden="true" />
+          )}
+        </button>
+      ) : null}
     </p>
   );
 }
