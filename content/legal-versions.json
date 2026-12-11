@@ -17,6 +17,11 @@
       "sha256": "282caf0ab9a063db43be9a45180eaa3a7d7bc20af36b6c58fd47e945113592bc"
     },
     {
+      "slug": "seller-terms",
+      "version": "1.1",
+      "sha256": "711032794bc5f41a995737f264c95201b1f5bd2d3b781e0da3744a4c79f68562"
+    },
+    {
       "slug": "fees",
       "version": "1.0",
       "sha256": "fda41820522fb4fa0722f38b8ac6bc3f63b0c45ba2394282223608f54ba2fc86"
@@ -30,6 +35,11 @@
       "slug": "buying-from-a-creator",
       "version": "1.0",
       "sha256": "0c4a45e27becfbc3ad7e6340d02a18754af9b316933c40b02513d6430b5c9d90"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.1",
+      "sha256": "b0bce64e4f8a5c797960d0fa456cb59ce48e5eddf016a23059ba81cd3ddfec3c"
     },
     {
       "slug": "refunds",
