@@ -43,26 +43,19 @@ test.describe('home page', () => {
       'aria-hidden',
       'true'
     );
-    // The run ends within five seconds, on "anywhere you post."
+    // The places are typed one at a time, and the typing stops within
+    // five seconds on "anywhere you post.", with no caret left.
+    const typed = page.getByTestId('hero-platform-typed');
     await expect
-      .poll(
-        () =>
-          page.evaluate(() =>
-            document
-              .getAnimations()
-              .filter((a) =>
-                (
-                  (a as CSSAnimation).effect as KeyframeEffect | null
-                )?.target?.closest?.('.lv-hero-platforms')
-              )
-              .every((a) => a.playState === 'finished')
-          ),
-        { timeout: 7_000 }
-      )
-      .toBe(true);
-    await expect(
-      page.locator('.lv-hero-platform-end', { hasText: HERO_PLATFORMS_END })
-    ).toHaveCSS('opacity', '1');
+      .poll(() => typed.textContent(), { intervals: [50], timeout: 4_000 })
+      .toBe('TikTok');
+    await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
+      'data-typing',
+      'false',
+      { timeout: 7_000 }
+    );
+    await expect(typed).toHaveText(`${HERO_PLATFORMS_END}.`);
+    await expect(page.locator('.lv-hero-caret')).toBeHidden();
   });
 
   test('with reduced motion, the place line shows whole and nothing moves', async ({

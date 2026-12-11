@@ -147,14 +147,20 @@ as an Instagram link. The words live only in `src/lib/hero-copy.ts`
 by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
 "link in bio" in the line and the title, since people search for it.
 
-`HeroPlatforms` moves the place word with CSS only (globals.css,
-`.lv-hero-platforms`): the whole sentence is in the server HTML for search
-and screen readers, the moving copy is `aria-hidden`, and the run stops on
-"anywhere you post." within five seconds, so it needs no pause button
-(WCAG 2.2.2). Don't make it loop, and don't add places that push the run
-past five seconds. With reduced motion, or no support for the media query,
-the whole sentence shows and nothing moves. `e2e/site.spec.ts` checks all
-three. The headline stays one fixed `h1`: one that changes per visit hurts
+`HeroPlatforms` (a client component) types the places one at a time and
+takes each back, then types "anywhere you post." and stops; the frames and
+speeds are `heroTypingFrames` and `HERO_TYPING` in hero-copy.ts. The whole
+sentence is in the server HTML for search and screen readers, the typed copy
+is `aria-hidden`, typing starts when the line is on screen, and the run ends
+within five seconds with the caret gone, so it needs no pause button (WCAG
+2.2.2; `hero-copy.test.ts` checks the total). Don't make it loop, and don't
+add places or slow it past five seconds. A hidden sizer holds the cell at the
+longest place, so the line never shifts. With no script it reads "…for
+anywhere you post."; with reduced motion, or no support for the media query,
+the whole sentence shows and nothing moves. `e2e/site.spec.ts` checks the
+HTML, the typing (it waits to see "TikTok") and reduced motion. (The first
+version faded the words with CSS only; the owner found it too easy to miss
+and asked for typing, 11 Dec 2026.) The headline stays one fixed `h1`: one that changes per visit hurts
 search and can't be measured.
 
 ## Levuche is live, not a beta

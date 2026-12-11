@@ -511,8 +511,8 @@ body {
 /* The home hero's place line (hero-platforms.tsx). By default, and with
    reduced motion, the whole sentence shows and nothing moves. With motion
    allowed, the sentence stays for screen readers and search, hidden from
-   view, and the places fade up one at a time in one cell, as wide as the
-   widest, then stop on the last. The run ends inside five seconds. */
+   view, and the places are typed in one cell held at the width of the
+   longest, so the line never shifts. The caret shows only while typing. */
 .lv-hero-platforms-moving {
   display: none;
 }
@@ -529,44 +529,35 @@ body {
     border: 0;
   }
   .lv-hero-platforms-moving {
-    --lv-step: 1.15s;
     display: inline-grid;
     justify-items: start;
     vertical-align: bottom;
   }
-  .lv-hero-platform {
+  .lv-hero-platform,
+  .lv-hero-platform-sizer {
     grid-area: 1 / 1;
     white-space: nowrap;
     color: var(--lv-text);
     font-weight: 600;
-    opacity: 0;
-    animation: lv-hero-platform var(--lv-step) ease-out both;
-    animation-delay: calc(var(--lv-i) * var(--lv-step));
   }
-  .lv-hero-platform-end {
-    opacity: 1;
-    animation: lv-hero-platform-in 240ms ease-out both;
-    animation-delay: calc(var(--lv-i) * var(--lv-step));
+  .lv-hero-platform-sizer {
+    visibility: hidden;
   }
-}
-@keyframes lv-hero-platform {
-  0% {
-    opacity: 0;
-    transform: translateY(0.35em);
+  .lv-hero-caret {
+    display: none;
   }
-  20%,
-  80% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-0.35em);
+  .lv-hero-platforms-moving[data-typing='true'] .lv-hero-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--lv-text);
+    animation: lv-hero-caret 900ms steps(1) infinite;
   }
 }
-@keyframes lv-hero-platform-in {
-  from {
+@keyframes lv-hero-caret {
+  50% {
     opacity: 0;
-    transform: translateY(0.35em);
   }
 }
