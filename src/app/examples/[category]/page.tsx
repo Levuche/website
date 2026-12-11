@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExampleCard } from '@/components/examples/example-card';
+import { ExamplePreviews } from '@/components/examples/example-preview';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
@@ -86,16 +87,18 @@ export default async function ExampleCategoryPage({
           <h2 id="examples-heading" className="text-title m-0">
             {examples.length} example pages
           </h2>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
-            {examples.map((example) => (
-              <li key={example.slug} className="min-w-0">
-                <ExampleCard
-                  example={exampleCard(example)}
-                  className="h-full"
-                />
-              </li>
-            ))}
-          </ul>
+          <ExamplePreviews from="category">
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
+              {examples.map((example) => (
+                <li key={example.slug} className="min-w-0">
+                  <ExampleCard
+                    example={exampleCard(example)}
+                    className="h-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          </ExamplePreviews>
         </section>
 
         <section

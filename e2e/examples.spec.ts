@@ -157,14 +157,24 @@ test('an example has its own page that says how it is made', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'Sitar & Sub' })
   ).toBeVisible();
-  // The preview draws the page, and switches to a desktop's width.
+  // The preview draws the page, and switches between phone, tablet and
+  // desktop, each drawn at that screen's own width.
   const preview = page.getByTestId('example-page');
   await expect(preview.locator('[data-example-block]').first()).toBeAttached();
+  const screen = preview.locator('[data-example-screen]');
+  await expect(screen).toHaveCSS('width', '390px');
+  await preview.getByRole('button', { name: 'Tablet' }).click();
+  await expect(preview.locator('figure[data-width]')).toHaveAttribute(
+    'data-width',
+    'tablet'
+  );
+  await expect(screen).toHaveCSS('width', '820px');
   await preview.getByRole('button', { name: 'Desktop' }).click();
   await expect(preview.locator('figure[data-width]')).toHaveAttribute(
     'data-width',
-    'wide'
+    'desktop'
   );
+  await expect(screen).toHaveCSS('width', '1280px');
   // Each section links to its own page in the component gallery.
   const design = page.locator('section[aria-labelledby="design"]');
   await expect(
@@ -202,6 +212,129 @@ test('an example has its own page that says how it is made', async ({
   ).toBeVisible();
 
   const unknown = await page.goto('/examples/music/not-an-example');
+  expect(unknown?.status()).toBe(404);
+});
+
+test('a card in the gallery opens the example in a preview window', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/examples?category=food');
+  const grid = page.getByTestId('examples-browser');
+  const card = grid.locator('[data-example-card]').first();
+  const link = card.getByRole('link');
+  const href = (await link.getAttribute('href'))!;
+  const name = (await link.textContent())!.trim();
+  await link.click();
+
+  // The window shows the example on a desktop, and the address is the
+  // example's own page while it's open.
+  const preview = page.getByTestId('example-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview.getByRole('heading', { level: 2, name })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(preview.locator('[data-example-block]').first()).toBeAttached();
+  const switches = preview.getByRole('group', { name: 'Screen size' });
+  await expect(
+    switches.getByRole('button', { name: 'Desktop' })
+  ).toHaveAttribute('aria-pressed', 'true');
+  await switches.getByRole('button', { name: 'Tablet' }).click();
+  await expect(preview.locator('figure[data-width]')).toHaveAttribute(
+    'data-width',
+    'tablet'
+  );
+  await switches.getByRole('button', { name: 'Phone' }).click();
+  await expect(preview.locator('[data-example-screen]')).toHaveCSS(
+    'width',
+    '390px'
+  );
+
+  // The QR code opens the example's page on a phone.
+  await preview
+    .getByRole('button', { name: 'QR code to open it on your phone' })
+    .click();
+  await expect(
+    preview.getByRole('img', {
+      name: `QR code that opens ${name} on your phone`,
+    })
+  ).toBeVisible();
+
+  // It starts a page from this example, and links to its full screen and
+  // its page.
+  const id = href.replace('/examples/', '');
+  await expect(
+    preview.getByRole('link', { name: 'Make a page like this' })
+  ).toHaveAttribute('href', `/dashboard?example=${encodeURIComponent(id)}`);
+  await expect(
+    preview.getByRole('link', { name: 'Full screen' })
+  ).toHaveAttribute('href', `${href}/view`);
+  await expect(
+    preview.getByRole('link', { name: 'How it’s made' })
+  ).toHaveAttribute('href', href);
+  await expectNoA11yViolations(page, '[data-testid="example-preview"]');
+
+  // Back closes it and brings the gallery's address and filters back.
+  await page.goBack();
+  await expect(preview).toHaveCount(0);
+  await expect(page).toHaveURL(/\/examples\?category=food$/);
+  await expect(grid.getByRole('button', { name: /^Food/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+
+  // Escape closes it too, and focus goes back to the card.
+  await link.click();
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await expect(page).toHaveURL(/\/examples\?category=food$/);
+  await expect(link).toBeFocused();
+
+  // With a modifier key the card is a plain link, for a new tab.
+  await expect(link).toHaveAttribute('href', href);
+});
+
+test('a category page opens its examples in the preview window', async ({
+  page,
+}) => {
+  await page.goto('/examples/fitness');
+  const link = page.locator('[data-example-card]').first().getByRole('link');
+  const href = (await link.getAttribute('href'))!;
+  await link.click();
+  const preview = page.getByTestId('example-preview');
+  await expect(preview).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await preview.getByRole('button', { name: 'Close' }).click();
+  await expect(preview).toHaveCount(0);
+  await expect(page).toHaveURL(/\/examples\/fitness$/);
+});
+
+test('an example has a full-screen view that search engines skip', async ({
+  page,
+}) => {
+  const response = await page.goto('/examples/music/sitar-and-sub/view');
+  expect(response?.status()).toBe(200);
+  const view = page.getByTestId('example-full-screen');
+  await expect(view.locator('[data-example-block]').first()).toBeAttached();
+  // Only the example: no site header or footer.
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Make one like this' })
+  ).toHaveAttribute('href', '/dashboard?example=music%2Fsitar-and-sub');
+  await expect(
+    page.getByRole('link', { name: 'Leave full screen' })
+  ).toHaveAttribute('href', '/examples/music/sitar-and-sub');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    /noindex/
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/examples\/music\/sitar-and-sub$/
+  );
+  await expectNoA11yViolations(page);
+
+  const unknown = await page.goto('/examples/music/not-an-example/view');
   expect(unknown?.status()).toBe(404);
 });
 

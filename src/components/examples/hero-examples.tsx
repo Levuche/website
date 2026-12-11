@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ExampleCardData } from '@/lib/examples/cards';
 import { cn } from '@/lib/utils';
 import { PHONE, useScale } from './example-card';
-import { ExampleDrawn } from './example-page';
+import { ExampleDrawn } from './example-drawn';
 
 /*
  * The home page hero's example pages: a fan of phones, each showing a whole

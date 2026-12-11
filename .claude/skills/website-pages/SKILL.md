@@ -488,8 +488,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
   section's `blockGridSize` and a wrapper that grows (`flex grow flex-col
 *:grow`, not `contents`, or nothing fills its cell). The grid picks its
-  screen from its own width: the "Desktop" frame is under 896 px in the
-  example page's column, so it shows the tablet places. Check new places
+  screen from its own width, so `ExampleScreen` draws the page at the
+  screen's real width (390, 820 or 1280 px) and shrinks it with a CSS
+  scale to fit: the "Desktop" frame then shows the desktop places even in
+  the example page's narrower column. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
 - **An example is added in ui first, never here alone.** "Get started"
@@ -526,8 +528,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Pages hand the browser `exampleCard(example)` (`cards.ts`): plain data
   with the theme already a `SiteTheme` and the names worked out, so no
   page ships the catalog. `src/components/examples/`: `ExampleDrawn` (the
-  sections in the theme, browser only), `ExamplePage` (a phone or desktop
-  frame with a switch, scrolling on its own) and `ExampleCard` (a 390px
+  sections in the theme, browser only, in `example-drawn.tsx`),
+  `ExampleScreen` and `ScreenSwitch` (`example-screen.tsx`: Phone, Tablet
+  and Desktop at 390, 820 and 1280 px, drawn at that width and scaled to
+  fit, scrolling on its own; `data-width` and `data-scale` on the figure),
+  `ExamplePage` (the switch and the frame on an example's page) and
+  `ExampleCard` (a 390px
   page scaled into a phone shape, drawn only once near the screen, `inert`
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
@@ -563,6 +569,30 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   as a link, by category, for search engines and AI tools. Search covers
   name, tagline, category, layout, theme and section names
   (`exampleCard().sections`).
+- **The preview window** (`example-preview.tsx`, website#522): inside
+  `<ExamplePreviews from="gallery|category">` (the `/examples` grid and a
+  category page), a plain click on a card's link opens the example in a
+  modal `<dialog>` with Phone, Tablet and Desktop at the top right
+  (desktop first on a window 1024 px and wider), a QR code of the
+  example's page (ui's `qrEncode` and `qrSvg`), Full screen, Close, Make a
+  page like this and How it's made. With a modifier key or the middle
+  button the link opens the page as before; outside `ExamplePreviews`
+  (home row, More like this) a card is a plain link. Opening pushes the
+  example's own address (`history.pushState`, which Next's router keeps in
+  step), Back or Close goes back, and the links inside replace that entry.
+  While the address is the example's, `ExamplesBrowser` keeps the filters
+  it had (its `pathname` is no longer its own), or the grid behind would
+  reset and focus couldn't return to the card.
+- **The full-screen view** `/examples/[category]/[slug]/view`: only the
+  example, a small "Example" label with Make one like this and Leave full
+  screen. `robots: noindex, follow` and the example page as canonical; not
+  in the sitemap. No header or footer (no `SiteShell`).
+- **Goals** (`src/lib/goals.ts`): `example_open` (from gallery or
+  category), `example_screen` (screen, from page or preview),
+  `example_full_screen` and `example_qr`, each with `example:
+<category>/<slug>`; `get_started` also carries `example` when the button
+  starts from one. The plan to keep the example with the account and
+  sale is Levuche/app#826, the whole plan website#521.
 - `/examples/[category]` is built for the 10 categories only
   (`dynamicParams = false`, so anything else is 404). Its words and
   structured data (CollectionPage with an ItemList of its 20, and a

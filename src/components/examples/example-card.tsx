@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ExampleCardData } from '@/lib/examples/cards';
 import { cn } from '@/lib/utils';
-import { ExampleDrawn } from './example-page';
+import { ExampleDrawn } from './example-drawn';
+import { useExamplePreview } from './example-preview';
 
 /*
  * One example as a card: the top of its page, drawn small in a phone's
  * shape, with its name, category, layout and theme under it. The whole
- * card opens the example's page. The small page is drawn only when the card
+ * card opens the example's page, or, in a gallery, the preview window (see
+ * ExamplePreviews). The small page is drawn only when the card
  * comes near the screen, so a row or grid of dozens stays light; until
  * then it shows the theme's background.
  */
@@ -69,6 +71,7 @@ export function ExampleCard({
   const [nearRef, near] = useNear<HTMLDivElement>();
   const [boxRef, scale] = useScale<HTMLDivElement>();
   const Heading = `h${headingLevel}` as const;
+  const preview = useExamplePreview();
   return (
     <article
       data-testid={`example-${example.category}-${example.slug}`}
@@ -108,6 +111,22 @@ export function ExampleCard({
         <Heading className="text-body m-0 font-bold">
           <Link
             href={example.href}
+            aria-haspopup={preview ? 'dialog' : undefined}
+            onClick={(event) => {
+              // A plain click opens the preview window; with a modifier key
+              // or the middle button the link opens the page as usual.
+              if (
+                !preview ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
+              preview(example);
+            }}
             className="text-lv-text focus-visible:outline-lv-focus after:rounded-card after:absolute after:inset-0 hover:underline focus-visible:outline-2"
           >
             {example.name}
