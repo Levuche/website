@@ -262,9 +262,11 @@ redirects to `/buying-from-a-creator` (the creator is the seller, so the old
 `pack-terms` doc is no longer shown).
 
 Drafts of new or rewritten legal texts are reviewed in a pull request in
-`content/legal-drafts/` (its README says how to publish one). The site never
-reads that folder. Once a draft's doc is published in production, delete the
-draft in the same pull request that adds its `legal-versions.json` row.
+`content/legal-drafts/`, a folder made for the review (the site never reads
+it). Once a draft's doc is published in production, delete the draft in the
+same pull request that adds its `legal-versions.json` row, and the folder
+with its last draft. The selling pages went this way in website#496 and the
+pull request that published them.
 
 Every legal doc starts with its version and effective date, in a front
 matter block at the very top of its Markdown, which the page takes off and
