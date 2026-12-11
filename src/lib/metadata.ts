@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fitDescription, keepsSiteSuffix } from '@/lib/seo-fit';
 import { absoluteUrl, site } from '@/lib/site';
 
 /** The brand share image (brand kit social/levuche-og-1200x630.png). */
@@ -64,7 +65,7 @@ export const BLOG_FEED = {
 export function pageMetadata({
   path,
   title,
-  description,
+  description: written,
   absoluteTitle = false,
   image = SHARE_IMAGE,
   imageSize,
@@ -107,9 +108,13 @@ export function pageMetadata({
 }): Metadata {
   const share = shareImage(image, title, imageSize);
   const url = absoluteUrl(path);
-  const fullTitle = absoluteTitle ? title : `${title} | ${site.name}`;
+  // A title too long for " | Levuche" goes without it, and a description
+  // too long for search keeps its first whole sentences (website#519, #520).
+  const bare = absoluteTitle || !keepsSiteSuffix(title, site.name);
+  const fullTitle = bare ? title : `${title} | ${site.name}`;
+  const description = fitDescription(written);
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: bare ? { absolute: title } : title,
     description,
     ...(keywords?.length ? { keywords: [...new Set(keywords)] } : {}),
     alternates: {

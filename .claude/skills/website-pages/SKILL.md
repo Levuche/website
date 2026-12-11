@@ -728,7 +728,13 @@ stable`).
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
 - `pageMetadata({ path, title, description, keywords?, types? })` for
   every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
-  `%s | Levuche`. `types` adds alternates, as
+  `%s | Levuche`, but a title too long for the suffix (over 60 with it)
+  goes without it, and a description over 160 keeps its first whole
+  sentences up to 155 (`src/lib/seo-fit.ts`, website#519 and #520). So a
+  Buildbase blog post or docs guide whose title or opening paragraph runs
+  long still fits search; a short description (under about 70) is yours
+  to lengthen where it's written (legal pages in `src/lib/legal.ts`, the
+  docs' `DESCRIPTION`, author pages' `describe`). `types` adds alternates, as
   `{ 'application/json': '/components.json' }` on the gallery and agents
   pages so AI crawlers find the catalog.
 - The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
