@@ -21,7 +21,7 @@ development first, check it on `npm run dev`, then repeat it in production.
 | `NEXT_PUBLIC_BUILDBASE_ANALYTICS`    | `on` to turn on Buildbase web analytics. Off by default                                                        |
 | `NEXT_PUBLIC_APP_URL`                | The dashboard: `https://app-dev.levuche.com` for dev, `https://app.levuche.com` (the default) in production    |
 | `BUILDBASE_CLIENT_SECRET` (secret)   | The sign-in client's secret                                                                                    |
-| `BUILDBASE_API_TOKEN` (secret)       | Settings, API tokens: an app-server token with a content-reader role, `<orgId>:<secret>`                       |
+| `BUILDBASE_API_TOKEN` (secret)       | The environment's one org API key, shared by every Levuche Worker (docs/DEPLOY.md), `<orgId>:<secret>`         |
 | `BUILDBASE_WEBHOOK_SECRET` (secret)  | The signing secret of the content webhook below                                                                |
 | `BUILDBASE_CONTACT_FORM_ID`          | The Contact form's public id                                                                                   |
 | `BUILDBASE_DOCS_FEEDBACK_FORM_ID`    | The Docs feedback form's public id                                                                             |
@@ -303,14 +303,13 @@ failing test prints); never change the hash of a row already there.
 
 Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
 
-| What                 | Where in Buildbase     | Slug or name                                                          |
-| -------------------- | ---------------------- | --------------------------------------------------------------------- |
-| Guides folder        | Content, Docs          | `guides`: the app's help guides, copied in by Levuche/app#469         |
-| Components folder    | Content, Docs          | `components`: the written help for each section's page (#206, #211)   |
-| Synced tag           | Docs, Manage tags      | `synced`, not public: docs the app's copy writes, never edit by hand  |
-| Docs home collection | Collections            | `docs-home`: `title`, `text`, `link`, `place`, `order`                |
-| Docs feedback        | Collections and a form | `docs-feedback`: `page`, `helpful`, `note`                            |
-| Docs writer          | Settings, API roles    | `docs-writer`: create, read and update on docs, folders, tags, assets |
+| What                 | Where in Buildbase     | Slug or name                                                         |
+| -------------------- | ---------------------- | -------------------------------------------------------------------- |
+| Guides folder        | Content, Docs          | `guides`: the app's help guides, copied in by Levuche/app#469        |
+| Components folder    | Content, Docs          | `components`: the written help for each section's page (#206, #211)  |
+| Synced tag           | Docs, Manage tags      | `synced`, not public: docs the app's copy writes, never edit by hand |
+| Docs home collection | Collections            | `docs-home`: `title`, `text`, `link`, `place`, `order`               |
+| Docs feedback        | Collections and a form | `docs-feedback`: `page`, `helpful`, `note`                           |
 
 - `docs-home` records show on `/docs` (#205): `place` is `card` for the main
   cards or `start-here` for the Start here list, in `order`. `link` is a
@@ -318,11 +317,9 @@ Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
 - The **Docs feedback** form (no captcha, no links allowed, at most 2,000 a
   day, suspicious ones held for review) stays unpublished until "Was this
   helpful?" ships (#214); publish it then, in dev and production.
-- The `docs-writer` role is for the API key the app's copy step uses
-  (Levuche/app#469). The owner makes the key in Settings, API keys (its
-  secret shows once) and puts it in the app's Actions secrets. It has no
-  delete, so the copy can't remove a doc; a guide taken out of the app is
-  unpublished by hand.
+- The app's copy step (Levuche/app#469) writes with the environment's one
+  org API key, `BUILDBASE_API_TOKEN`. It never deletes a doc; a guide taken
+  out of the app is unpublished by hand.
 - Blog tags for the how-to posts, one per section id, are made with the
   first post that needs them (#212).
 

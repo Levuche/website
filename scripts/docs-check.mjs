@@ -15,8 +15,8 @@
  *   node scripts/docs-check.mjs --stand-in <file>    docs from a JSON file
  *                                                    (e2e/stand-in/docs.json)
  *
- * Docs come from Buildbase with BUILDBASE_API_TOKEN (`<orgId>:<secret>`, a
- * read-only content key) unless --stand-in is given. The section list
+ * Docs come from Buildbase with BUILDBASE_API_TOKEN (`<orgId>:<secret>`,
+ * the environment's one org key) unless --stand-in is given. The section list
  * comes from the site's /components.json, and links are checked against
  * the same site. Exits 1 on an error, 0 otherwise; warnings never fail it.
  * The scheduled workflow is .github/workflows/docs-check.yml.
@@ -265,7 +265,7 @@ async function docsFromBuildbase() {
   const token = process.env.BUILDBASE_API_TOKEN?.trim() ?? '';
   if (!token.includes(':')) {
     throw new Error(
-      'Set BUILDBASE_API_TOKEN to a read-only content key (<orgId>:<secret>), or pass --stand-in <file>.'
+      "Set BUILDBASE_API_TOKEN to the environment's Buildbase API key (<orgId>:<secret>), or pass --stand-in <file>."
     );
   }
   const { createServerClient } = await import('@buildbase/sdk/server');

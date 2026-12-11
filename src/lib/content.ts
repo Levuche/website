@@ -42,7 +42,7 @@ import { readStandIn, standInOn } from '@/lib/stand-in';
  *
  * The slugs below are the contract with the console; docs/BUILDBASE.md
  * lists every one with its fields. Reads use the org API token on the
- * server only (BUILDBASE_API_TOKEN, content-reader role). When an entry is
+ * server only (BUILDBASE_API_TOKEN, the environment's one org key). When an entry is
  * missing, a reader returns null or an empty list and the page leaves that
  * part out instead of failing. With no token at all (a local run or a
  * preview before Buildbase is set up) the home and pricing readers return
