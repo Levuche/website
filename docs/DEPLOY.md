@@ -78,9 +78,9 @@ In GitHub, `Levuche/website` > **Settings**:
 1. **Secrets and variables** > **Actions**:
    - New repository secret `CLOUDFLARE_API_TOKEN`: the token from step 2.
    - New repository variable `CLOUDFLARE_ACCOUNT_ID`: the account id.
-   - Optional, new repository secret `DOCS_CHECK_BUILDBASE_TOKEN`: a
-     production Buildbase content key that can only read
-     (`<orgId>:<secret>`), for the daily **Docs check** workflow
+   - Optional, new repository secret `BUILDBASE_API_TOKEN`: production's
+     one Buildbase API key, the same value as the `levuche-com` Worker's
+     secret below, for the daily **Docs check** workflow
      (`scripts/docs-check.mjs`, #213). Without it the workflow passes and
      says it didn't check.
 2. **Environments**: create `development` and `production` (`preview` is
@@ -127,13 +127,21 @@ The first line of each pair is the dev site (Buildbase development values),
 the second is production. Or add them in the dashboard: the Worker >
 **Settings** > **Variables and Secrets** > **Add** > type **Secret**.
 
-| Secret                            | What it is                                       |
-| --------------------------------- | ------------------------------------------------ |
-| `BUILDBASE_API_TOKEN`             | Content-reader org API token, `<orgId>:<secret>` |
-| `BUILDBASE_CLIENT_SECRET`         | The sign-in client's secret                      |
-| `BUILDBASE_WEBHOOK_SECRET`        | The content webhook's signing secret             |
-| `BUILDBASE_CONTACT_FORM_ID`       | The Contact form's public id                     |
-| `BUILDBASE_DOCS_FEEDBACK_FORM_ID` | The Docs feedback form's public id               |
+| Secret                            | What it is                                |
+| --------------------------------- | ----------------------------------------- |
+| `BUILDBASE_API_TOKEN`             | The environment's one org API key (below) |
+| `BUILDBASE_CLIENT_SECRET`         | The sign-in client's secret               |
+| `BUILDBASE_WEBHOOK_SECRET`        | The content webhook's signing secret      |
+| `BUILDBASE_CONTACT_FORM_ID`       | The Contact form's public id              |
+| `BUILDBASE_DOCS_FEEDBACK_FORM_ID` | The Docs feedback form's public id        |
+
+`BUILDBASE_API_TOKEN` is the one Buildbase org API key per environment that
+every Levuche Worker and workflow shares: the dev key (made in Buildbase's
+development environment, `<orgId>-<environment key>:<secret>`) on
+`levuche-com-dev`, production's (`<orgId>:<secret>`) on `levuche-com`. There
+is no separate content key. Its role is listed in Levuche/app
+`docs/DEPLOY.md` ("The Buildbase API key"); here it only reads content,
+collections and docs.
 
 Until a value is set, the matching part of the site switches itself off: no
 sign-in, sample content from `content/buildbase` on the home and pricing

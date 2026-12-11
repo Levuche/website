@@ -70,14 +70,14 @@ npm run build && npx playwright install chromium && npm run e2e
 
 Every setting is listed, with what it does, in `.env.example`. Copy it to `.env.local` for local work; `.gitignore` keeps every `.env*` file except the example out of git. The table says where each value lives for the deployed sites. Ask a Levuche admin for access; never paste a value into an issue, a pull request or a commit.
 
-| Name                                                                                      | Kind      | Where it lives                                                                                                      |
-| ----------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`                                                                    | Secret    | GitHub, repository secret (deploys)                                                                                 |
-| `CLOUDFLARE_ACCOUNT_ID`                                                                   | Public    | GitHub, repository variable                                                                                         |
-| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`                                          | Secret    | GitHub, repository secrets (tests against the dev site and previews, which are behind team login)                   |
-| `BUILDBASE_ORG_ID`, `BUILDBASE_ENVIRONMENT`, `BUILDBASE_CLIENT_ID`, `BUILDBASE_ANALYTICS` | Public    | GitHub, `development`, `preview` and `production` environments; the build turns them into `NEXT_PUBLIC_BUILDBASE_*` |
-| `BUILDBASE_API_TOKEN`, `BUILDBASE_CLIENT_SECRET`, `BUILDBASE_WEBHOOK_SECRET`              | Secret    | On each Cloudflare Worker (`wrangler secret put NAME`, add `--env dev` for the dev site)                            |
-| `BUILDBASE_CONTACT_FORM_ID`, `BUILDBASE_DOCS_FEEDBACK_FORM_ID`                            | Public id | On each Cloudflare Worker, next to the secrets                                                                      |
+| Name                                                                                      | Kind      | Where it lives                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`                                                                    | Secret    | GitHub, repository secret (deploys)                                                                                                                                          |
+| `CLOUDFLARE_ACCOUNT_ID`                                                                   | Public    | GitHub, repository variable                                                                                                                                                  |
+| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`                                          | Secret    | GitHub, repository secrets (tests against the dev site and previews, which are behind team login)                                                                            |
+| `BUILDBASE_ORG_ID`, `BUILDBASE_ENVIRONMENT`, `BUILDBASE_CLIENT_ID`, `BUILDBASE_ANALYTICS` | Public    | GitHub, `development`, `preview` and `production` environments; the build turns them into `NEXT_PUBLIC_BUILDBASE_*`                                                          |
+| `BUILDBASE_API_TOKEN`, `BUILDBASE_CLIENT_SECRET`, `BUILDBASE_WEBHOOK_SECRET`              | Secret    | On each Cloudflare Worker (`wrangler secret put NAME`, add `--env dev` for the dev site); production's `BUILDBASE_API_TOKEN` also as a GitHub repository secret (Docs check) |
+| `BUILDBASE_CONTACT_FORM_ID`, `BUILDBASE_DOCS_FEEDBACK_FORM_ID`                            | Public id | On each Cloudflare Worker, next to the secrets                                                                                                                               |
 
 `wrangler.jsonc` holds no secrets and must never get any. Full setup: [docs/DEPLOY.md](docs/DEPLOY.md) sections 3 and 4.
 
