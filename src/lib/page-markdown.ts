@@ -29,6 +29,11 @@ import {
   mcpInstallLinks,
 } from '@/lib/agents-guide';
 import {
+  HERO_HEADLINE,
+  HERO_PLATFORM_LINE,
+  HERO_PRICE_LINE,
+} from '@/lib/hero-copy';
+import {
   type Offer,
   addOnOffer,
   compareRows,
@@ -157,9 +162,9 @@ export async function homeMarkdown(): Promise<string> {
   const offer = addOn ? addOnOffer(addOn) : null;
   const count = steps.length === 3 ? 'three' : steps.length;
   return doc([
-    '# Your link in bio, now a website.',
-    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee.',
-    'Sell your prompts, guides and other products from your page too.',
+    `# ${HERO_HEADLINE}`,
+    HERO_PLATFORM_LINE,
+    HERO_PRICE_LINE,
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,

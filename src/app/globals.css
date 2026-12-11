@@ -508,3 +508,73 @@ body {
   :is(.hljs-number, .hljs-literal, .hljs-variable, .hljs-title, .hljs-name) {
   color: var(--lv-danger);
 }
+/* The home hero's place line (hero-platforms.tsx). By default, and with
+   reduced motion, the whole sentence shows and nothing moves. With motion
+   allowed, the sentence stays for screen readers and search, hidden from
+   view, and one word rotates (ui/word-rotate.tsx) in a cell held at the
+   width of the longest word, clipped so each slides in from above and out
+   below, with a pause button after it. */
+.lv-hero-platforms-moving,
+.lv-hero-pause {
+  display: none;
+}
+.lv-word-rotate {
+  display: inline-grid;
+  justify-items: start;
+  overflow: hidden;
+  /* Clip to the padding box, so a word sliding in or out never shows
+     above or below the line; the padding keeps descenders. */
+  clip-path: inset(0);
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+.lv-word-rotate-sizer,
+.lv-word-rotate-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.lv-word-rotate-sizer {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lv-hero-platforms-all {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .lv-hero-platforms-moving {
+    display: inline;
+  }
+  .lv-hero-platform {
+    color: var(--lv-text);
+    font-weight: 600;
+  }
+  .lv-hero-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: 0.5rem;
+    vertical-align: middle;
+    border: 1px solid var(--lv-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lv-text-2);
+    cursor: pointer;
+  }
+  .lv-hero-pause:hover {
+    background: var(--lv-surface-2);
+    color: var(--lv-text);
+  }
+  .lv-hero-pause:focus-visible {
+    outline: 2px solid var(--lv-focus);
+    outline-offset: 2px;
+  }
+}

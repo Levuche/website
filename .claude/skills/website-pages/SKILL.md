@@ -136,6 +136,37 @@ names, summaries and links drawn on the server, so they are in the HTML
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
 
+## The home hero (owner, 11 Dec 2026)
+
+The headline is "One page for everything you share and sell." and the line
+under it is "Your link in bio for Instagram, TikTok, YouTube, your
+newsletter and anywhere you post." Levuche is for every platform, not only
+Instagram: no page title, description, Markdown twin or llms text frames it
+as an Instagram link. The words live only in `src/lib/hero-copy.ts`
+(headline, places, the line, `SITE_DESCRIPTION`, `HOME_DESCRIPTION`), read
+by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
+"link in bio" in the line and the title, since people search for it.
+
+`HeroPlatforms` (a client component) rotates one word with Magic UI's
+Word Rotate, added from its shadcn registry as `src/components/ui/word-rotate.tsx`
+(needs the `motion` package; changed to render spans, take `paused`, skip the
+first word's entrance and hold its width with a hidden copy of the longest
+word). The word keeps looping through `HERO_ROTATE_WORDS` (Instagram,
+TikTok, YouTube, Facebook, X, Threads, Telegram, WhatsApp, Pinterest,
+Snapchat, LinkedIn, Twitch, Discord, your newsletter, anywhere you post, the
+owner's list), `HERO_ROTATE_MS` (1.8 s) each, as the owner asked (11 Dec
+2026). The owner chose to keep the pause button after being told why. Because it moves for more than five
+seconds, the round pause button after it is required (WCAG 2.2.2): don't
+remove it. The whole sentence is in the server HTML for search and screen
+readers and the rotating word is `aria-hidden`. With no script it reads
+"…for Instagram"; with reduced motion, or no support for the media query,
+the whole sentence shows, nothing moves and there's no button.
+`e2e/site.spec.ts` checks the HTML, the rotation, the pause button and
+reduced motion. (History, 11 Dec 2026: a CSS fade was too easy to miss,
+typing and a home-made rotate weren't what the owner wanted; they pointed
+to Magic UI's Word Rotate and asked for it to loop.) The headline stays one fixed `h1`: one that changes per visit hurts
+search and can't be measured.
+
 ## Levuche is live, not a beta
 
 The owner said on 30 Nov 2026: Levuche is a live product. Nothing on the

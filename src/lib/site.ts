@@ -1,3 +1,5 @@
+import { SITE_DESCRIPTION } from './hero-copy';
+
 /**
  * Site identity and addresses. One place for the name, the canonical host
  * and the ownership lines, so pages, metadata and JSON-LD agree.
@@ -34,8 +36,7 @@ export const statusUrl = 'https://status.levuche.com';
 export const site = {
   name: 'Levuche',
   wordmark: 'levuche',
-  description:
-    'Levuche turns your Instagram link into a small website of your own, in your brand. Sell your prompts, guides and other products from it too.',
+  description: SITE_DESCRIPTION,
   owner: {
     name: 'Jagodana LLC',
     url: 'https://jagodana.com',
