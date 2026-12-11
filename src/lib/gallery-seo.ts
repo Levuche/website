@@ -1,5 +1,6 @@
 import { GALLERY, GALLERY_GROUPS, galleryEntry, galleryInfo } from './gallery';
 import { goalTitle, guideFor } from './gallery-guide';
+import { fitSentences } from './seo-fit';
 import { absoluteUrl, site } from './site';
 
 /*
@@ -18,30 +19,7 @@ const GALLERY_WORDS = [
   'Levuche',
 ];
 
-/** A description for a meta tag: whole words, at most `max` characters. */
-export function trimDescription(text: string, max = 160): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`;
-}
-
-/**
- * Whole sentences, in order, for as long as they fit in `max` characters:
- * a description that never stops mid-sentence (website#339). The first is
- * cut to whole words only when it alone is too long.
- */
-export function fitSentences(sentences: string[], max = 155): string {
-  const [first = '', ...rest] = sentences;
-  let text = trimDescription(first, max);
-  // A first sentence that had to be cut ends there.
-  if (text !== first) return text;
-  for (const next of rest) {
-    if (`${text} ${next}`.length > max) break;
-    text = `${text} ${next}`;
-  }
-  return text;
-}
+export { fitSentences, trimDescription } from './seo-fit';
 
 /** A sentence's first letter in lower case, to follow "Good for". */
 const lower = (line: string) => line.charAt(0).toLowerCase() + line.slice(1);
