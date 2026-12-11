@@ -522,8 +522,11 @@ body {
   display: inline-grid;
   justify-items: start;
   overflow: hidden;
-  padding-block: 0.25em;
-  margin-block: -0.25em;
+  /* Clip to the padding box, so a word sliding in or out never shows
+     above or below the line; the padding keeps descenders. */
+  clip-path: inset(0);
+  padding-block: 0.2em;
+  margin-block: -0.2em;
 }
 .lv-word-rotate-sizer,
 .lv-word-rotate-word {

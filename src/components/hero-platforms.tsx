@@ -23,6 +23,18 @@ import {
  * sentence shows, nothing moves and there's no button (`.lv-hero-platforms`
  * in globals.css).
  */
+/**
+ * Word Rotate's own slide moves 50px, sized for a big heading; on this
+ * smaller line that throws the word well above the text. Here each word
+ * slides its own height, inside the clipped cell.
+ */
+const HERO_ROTATE_MOTION = {
+  initial: { opacity: 0, y: '-100%' },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: '100%' },
+  transition: { duration: 0.25, ease: 'easeOut' },
+} as const;
+
 export function HeroPlatforms({ className }: { className?: string }) {
   const [motionOk, setMotionOk] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -49,6 +61,7 @@ export function HeroPlatforms({ className }: { className?: string }) {
           duration={HERO_ROTATE_MS}
           paused={paused || !motionOk}
           className="lv-hero-platform"
+          motionProps={HERO_ROTATE_MOTION}
         />
       </span>
       {motionOk ? (
