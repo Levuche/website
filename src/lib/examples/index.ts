@@ -157,19 +157,23 @@ export function mixedExamples(perCategory = 2): Example[] {
 
 /** Examples like this one: the same layout elsewhere, then the same category. */
 export function relatedExamples(example: Example, count = 6): Example[] {
-  const sameLayout = EXAMPLES.filter(
-    (other) =>
-      other.recipe === example.recipe && other.category !== example.category
-  );
+  // The same category only (website#454): a food page shows food pages,
+  // up to half with the same layout, then the ones after it in the list.
   const sameCategory = examplesIn(example.category).filter(
     (other) => other.slug !== example.slug
   );
-  const start = EXAMPLES.indexOf(example);
-  const picked: Example[] = [];
-  for (let step = 0; picked.length < count && step < 40; step++) {
-    const list = step % 2 ? sameLayout : sameCategory;
-    const next = list[(start + step * 3) % list.length];
-    if (next && next !== example && !picked.includes(next)) picked.push(next);
+  const sameLayout = sameCategory.filter(
+    (other) => other.recipe === example.recipe
+  );
+  const start = Math.max(0, examplesIn(example.category).indexOf(example));
+  const picked: Example[] = sameLayout.slice(0, Math.ceil(count / 2));
+  for (
+    let step = 0;
+    picked.length < count && step < sameCategory.length;
+    step++
+  ) {
+    const next = sameCategory[(start + step) % sameCategory.length];
+    if (next && !picked.includes(next)) picked.push(next);
   }
   return picked;
 }

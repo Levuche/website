@@ -316,6 +316,83 @@ test('a section’s page says how to add it, its limits and where it’s used', 
   );
 });
 
+test('a section’s page lists the part names its custom style can reach (#471)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/booking-card');
+  const parts = page.getByRole('region', { name: 'Style its parts' });
+  await expect(parts).toContainText('Custom style (advanced)');
+  await expect(parts.locator('code').first()).toHaveText(
+    "[data-part='title'] { letter-spacing: -0.02em }"
+  );
+  // Its own parts in order, then the badge and status every section has.
+  await expect(parts.locator('[data-part-name]')).toHaveCount(9);
+  await expect(parts.locator('[data-part-name]').first()).toHaveAttribute(
+    'data-part-name',
+    'title'
+  );
+  await expect(parts.locator('[data-part-name="status"]')).toHaveCount(1);
+  await expectNoA11yViolations(page);
+
+  // The same list in its Markdown twin and in the catalog.
+  const twin = await (await request.get('/components/booking-card.md')).text();
+  expect(twin).toContain('## Style its parts');
+  expect(twin).toContain("`[data-part='title'] { letter-spacing: -0.02em }`");
+  const catalog = await (await request.get('/components.json')).json();
+  for (const section of catalog.sections) {
+    const names = section.parts.map((part: { name: string }) => part.name);
+    expect(names, section.type).toContain('tag');
+    expect(new Set(names).size, section.type).toBe(names.length);
+    for (const part of section.parts)
+      expect(part.selector).toBe(`[data-part='${part.name}']`);
+  }
+});
+
+test('the settings tables list each group’s fields with their limits, and the whole shared look (#472 to #481)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/link-card');
+  const own = page.getByRole('table', { name: 'Its settings' });
+  // A group shows each of its fields and their limits, not just their names.
+  await expect(own.getByRole('row', { name: /buttonStyle/ })).toContainText(
+    'height (44 to 72 px)'
+  );
+  await expect(own.getByRole('row', { name: /rowStyle/ })).toContainText(
+    'arrowLineWidth (0 to 3 px)'
+  );
+  const look = page.getByRole('table', {
+    name: 'The look every section takes',
+  });
+  // The look the editor shows: card, badge, status, space and the rest.
+  for (const [name, limit] of [
+    ['surface', 'padding (0 to 48 px)'],
+    ['tag', 'lineWidth (0 to 4 px)'],
+    ['presence', 'state (one of:'],
+    ['space', 'top (0 to 96 px)'],
+  ])
+    await expect(
+      look.getByRole('row', { name: new RegExp(`^${name}\\b`) })
+    ).toContainText(limit);
+  await expectNoA11yViolations(page);
+
+  const twin = await (await request.get('/components/link-card.md')).text();
+  expect(twin).toContain('## The look every section takes');
+  expect(twin).toContain('height (44 to 72 px)');
+  const catalog = await (await request.get('/components.json')).json();
+  const names = catalog.look.settings.map((row: { name: string }) => row.name);
+  for (const name of ['surface', 'tag', 'presence', 'space', 'customCss'])
+    expect(names).toContain(name);
+  // Each look setting is in every section's schema, so an agent may send it.
+  for (const section of catalog.sections)
+    for (const name of names)
+      expect(
+        section.schema.properties,
+        `${section.type}.${name}`
+      ).toHaveProperty(name);
+});
+
 test('the catalog for agents lists every section with its schema', async ({
   request,
 }) => {
@@ -412,6 +489,8 @@ test('each section page tells search engines and link previews about itself', as
     .getAttribute('content');
   expect(description!.length).toBeGreaterThan(60);
   expect(description!.length).toBeLessThanOrEqual(160);
+  // Whole sentences, never cut off with "…" (website#339).
+  expect(description).toMatch(/\.$/);
   await expect(page.locator('meta[name="keywords"]')).toHaveAttribute(
     'content',
     /youtube/i

@@ -49,14 +49,14 @@ test('the worked examples follow the fee schedule', async ({ page }) => {
   await expectNoA11yViolations(page, '[data-fee-examples]');
 });
 
-// TODO(Levuche/kit#20): un-skip once kit is released with `feeSplit` and the
-// website is on that tag. Playwright can't import kit's TypeScript from
-// node_modules, so copy kit's golden fixture (the owner's values at $1, $5,
-// $10, $50, $100 and $500) into e2e/stand-in/ and compare each row with it,
-// and with kit's `feeSplit` for the same rule.
-test.skip('the worked examples match kit’s feeSplit for the fixture amounts', async ({
+// The rows on the page come from kit's `feeSplit` (src/lib/fees.ts).
+// Playwright can't import kit's TypeScript from node_modules, so the expected
+// rows for the stand-in schedule are written out in
+// e2e/stand-in/fee-golden.json, worked out with kit's `feeSplit` (website#163).
+test('the worked examples match kit’s feeSplit for the stand-in schedule', async ({
   page,
 }) => {
+  test.skip(!standIn, 'Needs the stand-in fee schedule.');
   await page.goto('/fees');
   const rows = await rowsOf(page);
   const golden = readJson<{ rows: Row[] }>(
@@ -65,4 +65,23 @@ test.skip('the worked examples match kit’s feeSplit for the fixture amounts', 
     'fee-golden.json'
   ).rows;
   expect(rows).toEqual(golden);
+});
+
+// Levuche's fee is 5% of each sale, plus Stripe's card fee, and the 5% comes
+// back on a refund (src/lib/seller-fee.ts).
+test('the fee page and the home page say 5%', async ({ page }) => {
+  test.skip(!standIn, 'Needs the stand-in fees doc.');
+  await page.goto('/fees');
+  await expect(page.locator('[data-seller-fee]')).toHaveText(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee. If you refund a sale, Levuche gives back its 5%, and Stripe keeps its card fee.'
+  );
+  await page.goto('/');
+  await expect(page.locator('#pricing')).toContainText(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+  );
+});
+
+test('llms.txt gives the 5% fee', async ({ request }) => {
+  const text = await (await request.get('/llms.txt')).text();
+  expect(text).toContain('Levuche takes 5% of each sale');
 });

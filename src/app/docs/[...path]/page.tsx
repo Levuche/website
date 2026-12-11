@@ -17,7 +17,8 @@ import {
   getTags,
   tagsOf,
 } from '@/lib/content';
-import { galleryEntry } from '@/lib/gallery';
+import { GALLERY, galleryEntry } from '@/lib/gallery';
+import { fitSentences, sectionImage, sectionMeta } from '@/lib/gallery-seo';
 import { entryImage, pageMetadata } from '@/lib/metadata';
 import { pageHref, pagedTitle } from '@/lib/paging';
 import {
@@ -26,7 +27,7 @@ import {
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
-import { helpSectionId } from '@/lib/section-help';
+import { helpSectionId, SECTION_HELP_FOLDER } from '@/lib/section-help';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +36,7 @@ type Props = {
   searchParams: Promise<SearchParams>;
 };
 
-const DESCRIPTION = 'How to set up and run your Levuche site.';
+const DESCRIPTION = 'How to set up and run your Levuche page.';
 
 /**
  * A path under /docs names a page (`folder/slug`) or a folder (`folder`), as
@@ -63,14 +64,34 @@ export async function generateMetadata({
   const path = await pathOf(params);
   const { item, folder } = await load(path);
   if (item) {
+    // A section's help says which section it is for in its title and
+    // description, with the section's share picture (website#340), unless
+    // Buildbase sets its own SEO title or description.
+    const id = helpSectionId(path);
+    const section = id ? sectionMeta(id) : null;
     return pageMetadata({
       path: `/docs/${path}`,
       // Its Markdown twin, for agents (#208).
       types: { 'text/markdown': `/docs/${path}.md` },
-      title: item.seo?.title || item.title,
-      description: item.seo?.description || item.description || DESCRIPTION,
-      // The thumbnail set on it in Buildbase, else the docs' image.
-      image: entryImage(item.image, '/og/docs.png'),
+      title:
+        item.seo?.title ||
+        (section
+          ? `How to add the ${section.name} section to your link in bio · Docs`
+          : item.title),
+      description:
+        item.seo?.description ||
+        (section
+          ? fitSentences([
+              `How to add the ${section.name} section to your Levuche page and set it up.`,
+              `${section.summary}.`,
+            ])
+          : item.description || DESCRIPTION),
+      // The thumbnail set on it in Buildbase, else the section's or the
+      // docs' image.
+      image: entryImage(
+        item.image,
+        section && id ? sectionImage(id) : '/og/docs.png'
+      ),
     });
   }
   if (folder) {
@@ -80,7 +101,10 @@ export async function generateMetadata({
       // Its Markdown twin, for agents (#208).
       types: { 'text/markdown': `/docs/${path}.md` },
       title: pagedTitle(`${folder.folder.name} · Docs`, page),
-      description: DESCRIPTION,
+      description:
+        path === SECTION_HELP_FOLDER
+          ? `How to add and set up each of the ${GALLERY.length} sections on your Levuche page: links, video, music, booking, reviews and more.`
+          : DESCRIPTION,
       image: '/og/docs.png',
     });
   }

@@ -1,7 +1,7 @@
 {
-  "_placeholder": "PLACEHOLDER numbers for the end-to-end tests only. Not Levuche's fees: the real rule is in Buildbase (Billing, Selling, Money) and is the owner's.",
+  "_placeholder": "For the end-to-end tests only. The real schedule comes from the app and Buildbase's fee rule (Billing, Selling, Money). Levuche's part matches the 5% set on 10 Dec 2026; Stripe's part is a US-card estimate (2.9% + 30¢).",
   "currency": "USD",
-  "rule": { "percentBps": 1000, "fixedMinor": 10, "minimumMinor": 25 },
-  "stripeEstimate": { "percentBps": 250, "fixedMinor": 20 },
-  "examples": [100, 500, 1000, 5000, 10000, 50000]
+  "rule": { "percentBps": 500, "fixedMinor": 0, "minimumMinor": 0 },
+  "stripeEstimate": { "percentBps": 290, "fixedMinor": 30 },
+  "examples": [100, 500, 1000, 2000, 5000, 10000, 50000]
 }

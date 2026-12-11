@@ -14,8 +14,10 @@ import {
   variations,
 } from './gallery';
 import { GOALS, guideFor } from './gallery-guide';
+import { sectionParts } from './section-parts';
 import { examplesUsing, howToAdd } from './section-use';
 import { absoluteUrl, appUrl, siteUrl } from './site';
+import { SELLER_FEE_WITH_REFUND } from './seller-fee';
 
 /*
  * What the gallery hands an AI agent or a developer: each setting as a row
@@ -47,7 +49,23 @@ const PANEL_TYPES: ReadonlySet<SettingField['type']> = new Set([
   'list',
   'group',
 ]);
-const PANEL_LOOK = ['tone', 'size', 'radius', 'align', 'shadow', 'hideOn'];
+const PANEL_LOOK = [
+  'tone',
+  'size',
+  'radius',
+  'align',
+  'shadow',
+  'surface',
+  'tag',
+  'presence',
+  'headingFont',
+  'highlightColor',
+  'hideOn',
+  'overlay',
+  'showWhen',
+  'customCss',
+  'space',
+];
 const PICTURE_NOTE =
   'Only a picture this site already has: an address from upload_picture, or one from get_page that starts with the app’s /files/ address.';
 
@@ -138,7 +156,10 @@ function startsOf(field: SettingField): string | undefined {
       return words.length ? words.join(', ') : undefined;
     }
     case 'number': {
-      const unit = field.unit ? ` ${field.unit}` : '';
+      // One of a plural unit reads as one: "1 row", not "1 rows".
+      const unit = field.unit
+        ? ` ${value === 1 ? field.unit.replace(/s$/, '') : field.unit}`
+        : '';
       return `${String(value)}${unit}`;
     }
     case 'text':
@@ -164,6 +185,22 @@ const optionWords = (
       return label ? `${String(option)} (${label})` : String(option);
     })
     .join(', ');
+
+/**
+ * The fields of a group or a list item, each with what it takes, so a
+ * group's limits show too (website#472 to #481): `size` (10 to 48 px).
+ */
+function fieldsOf(fields: readonly SettingField[]): string {
+  return fields
+    .map(
+      (item) =>
+        `${item.name} (${item.type === 'colour' ? 'a colour' : lowerFirst(valuesOf(item))})`
+    )
+    .join('; ');
+}
+
+const lowerFirst = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
 
 /** The values a setting takes, in a short line. */
 function valuesOf(field: SettingField): string {
@@ -202,14 +239,14 @@ function valuesOf(field: SettingField): string {
           ? ` of up to ${field.maxLength} characters`
           : '';
       const each = field.fields
-        ? `each with ${field.fields.map((item) => item.name).join(', ')}`
+        ? `each with ${fieldsOf(field.fields)}`
         : `each ${TYPE_WORDS[field.of ?? 'text'].toLowerCase()}${limit}`;
       const count =
         field.max !== undefined ? `Up to ${field.max} items` : 'Items';
       return `${count}, ${each}`;
     }
     case 'group':
-      return `With ${field.fields.map((item) => item.name).join(', ')}`;
+      return `With ${fieldsOf(field.fields)}`;
     case 'words':
       return 'Words for its buttons; left out, they follow the page’s language';
     case 'product':
@@ -321,6 +358,8 @@ function catalogSection(entry: (typeof GALLERY)[number], info: BlockInfo) {
     keywords: guide.keywords,
     settings: settingRows(ownFields(info)),
     schema: sectionSchema(info),
+    // What its custom style can reach by name (website#471).
+    parts: sectionParts(entry.id),
     variations: variations(entry.id)
       .filter((variation) => !variation.look)
       .map((variation) => ({
@@ -349,7 +388,7 @@ export function galleryCatalog() {
     goals: GOALS,
     look: {
       about:
-        'Settings every section also takes, for its colours, size, corners, alignment, shadow and the screens it shows on. They are part of each section’s schema.',
+        'Settings every section also takes, as the editor shows them: its colours, size, corners, alignment and shadow, its card and badge, its live status, its headings font, the space above and below it, when and on which screens it shows, and its own custom style. A group lists each of its fields with their limits. They are part of each section’s schema.',
       settings: lookRows(),
     },
     sections: GALLERY.flatMap((entry) => {
@@ -367,7 +406,7 @@ export function llmsIntro(): string {
   return [
     '# Levuche',
     '',
-    '> Levuche turns a creator’s link in bio into a small website of their own (selling packs, prompts and guides is coming soon). Creators, and AI agents they connect, build a page from sections.',
+    '> Levuche turns a creator’s link in bio into a small website of their own, where they can also sell prompts, guides and other products. Creators, and AI agents they connect, build a page from sections.',
     '',
     `An AI agent connects to Levuche’s MCP server at ${MCP_URL} (MCP over HTTP, OAuth sign-in) and edits the creator’s draft with add_section, update_section, remove_section and reorder_sections. Anything beyond the draft, such as publish_draft, asks the creator first in Levuche unless they allow it without asking; buying always waits for them.`,
   ].join('\n');
@@ -393,7 +432,8 @@ export function llmsTxt(): string {
     `- [What AI agents can do](${absoluteUrl('/agents/tools')}): every tool on the MCP server, its arguments as JSON Schema and an example call.`,
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
-    `- [Pricing](${absoluteUrl('/pricing')})`,
+    `- [Pricing](${absoluteUrl('/pricing')}): $9 once for each page, with no monthly fee.`,
+    `- [Fees](${absoluteUrl('/fees')}): ${SELLER_FEE_WITH_REFUND}`,
     `- [Help docs](${absoluteUrl('/docs')}): how to build, publish and share a page.`,
     `- [Blog](${absoluteUrl('/blog')}): guides, use cases and product news, newest first; every post as RSS at ${absoluteUrl('/blog/rss.xml')}.`,
     `- [Every blog post and help doc in full](${absoluteUrl('/llms-full.txt')}): the text of each published post and help page, as Markdown.`,

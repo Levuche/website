@@ -42,6 +42,15 @@ export function entryImage(image: string | undefined, fallback: string) {
 }
 
 /** The blog's RSS feed (src/app/blog/rss.xml), linked in every page's head. */
+/**
+ * The not-found page's title, kept out of search (website#358). A route that
+ * calls notFound() keeps its own metadata, so one that can 404 returns this.
+ */
+export const NOT_FOUND_METADATA: Metadata = {
+  title: 'Page not found',
+  robots: { index: false },
+};
+
 export const BLOG_FEED = {
   url: '/blog/rss.xml',
   title: `${site.name} Blog`,

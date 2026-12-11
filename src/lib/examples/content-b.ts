@@ -135,7 +135,7 @@ export const COACHING: CategoryContent = {
     {
       title: 'Cohort membership',
       price: '$39',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Weekly group call',
         'All courses included',
@@ -145,7 +145,7 @@ export const COACHING: CategoryContent = {
     {
       title: 'Learning club',
       price: '$12',
-      period: 'a month',
+      period: 'month',
       perks: ['A new lesson every week', 'Practice sheets', 'Monthly live Q&A'],
     },
   ],
@@ -361,7 +361,7 @@ export const DIGITAL: CategoryContent = {
     {
       title: 'All-access pass',
       price: '$12',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Every pack, old and new',
         'A new drop every month',
@@ -371,7 +371,7 @@ export const DIGITAL: CategoryContent = {
     {
       title: 'Creator vault',
       price: '$19',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Templates and prompts',
         'Monthly workshop',
@@ -574,7 +574,7 @@ export const WRITERS: CategoryContent = {
     {
       title: 'Supporters',
       price: '$5',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Ad-free episodes',
         'A bonus episode every month',
@@ -584,7 +584,7 @@ export const WRITERS: CategoryContent = {
     {
       title: 'Paid newsletter',
       price: '$6',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Two essays a week',
         'The full archive',
@@ -800,7 +800,7 @@ export const LOCAL: CategoryContent = {
     {
       title: 'Regulars’ club',
       price: '$10',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A free drink every week',
         'Members’ evenings',
@@ -810,7 +810,7 @@ export const LOCAL: CategoryContent = {
     {
       title: 'Class pass',
       price: '$60',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Four classes a month',
         'Bring a friend once',
@@ -1012,7 +1012,7 @@ export const TRAVEL: CategoryContent = {
     {
       title: 'Travel club',
       price: '$6',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Cheap-flight alerts',
         'A new guide every month',
@@ -1022,7 +1022,7 @@ export const TRAVEL: CategoryContent = {
     {
       title: 'Nomad circle',
       price: '$9',
-      period: 'a month',
+      period: 'month',
       perks: [
         'City guides for remote work',
         'Monthly live Q&A',

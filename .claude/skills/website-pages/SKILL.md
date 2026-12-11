@@ -127,8 +127,11 @@ exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
-`/components`. It loads in the browser only (`HomeShowcaseLazy`, next/dynamic
-with `ssr: false`), since home is built on every request.
+`/components`. The previews load in the browser only (`HomeShowcaseLazy`, with `BrowserOnly` and React.lazy),
+since home is built on every request and drawn on the server they made the
+Worker fail (error 1102). Until they load, it shows `HomeShowcaseList`, the
+names, summaries and links drawn on the server, so they are in the HTML
+(website#330). The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -169,6 +172,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   page with a `limit`: past 100 entries the nav, search and sitemap silently
   lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+  Drafts under review sit in `content/legal-drafts/` (never read by the
+  site) and are deleted once their doc is published.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
   "Tracked short links", seed in `home-features.json`, and any pricing
@@ -218,13 +223,31 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 - `/fees` adds a worked-example table (`FeeExamples`) under the doc, from
   the fee schedule (`src/lib/fees.ts`): read from the app at
   `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
-  examples can't be shown when it can't read it. No fee number in code.
-  Until Levuche/kit#20 ships `feeSplit`, `splitForExample` stands in
-  (TODO there and in `e2e/fees.spec.ts`).
+  examples can't be shown when it can't read it. Above the table, /fees
+  says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
+  plus Stripe's card fee, with the 5% given back on a refund (owner,
+  10 Dec 2026). The home pricing section, its Markdown twin and the
+  /pricing description use `SELLER_FEE_LINE` from the same file, and
+  /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other
+  fee number in code, and the cents come only from the schedule.
+  Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
+  `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
+  schedule (5%, with a US-card Stripe estimate), worked out with kit's
+  `feeSplit`, so change it whenever `fee-schedule.json` changes.
+- Selling is live (owner, 10 Dec 2026). The legal pages no longer carry a
+  "coming soon" banner, and no page, seed, Markdown twin or llms text says
+  selling, downloads, forms or newsletters are coming soon;
+  `npm run blog:lint` blocks it in posts. Before this, the home page, the
+  pricing meta and the selling legal pages all said selling was coming
+  soon while the app sold.
 - `pack-terms` is retired: `/pack-terms` redirects (308) to
   `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
   people buy from Levuche (the page add-on, section packs). Never "pack" for a
   creator's product.
+- Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
+  built, Levuche would be the VAT seller there. The selling legal pages and
+  any copy must say so and must not promise EU or UK sales until the owner
+  opens them.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
@@ -308,14 +331,26 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
   `add_section` call to copy, then every value of each choice and on/off
   setting plus the shared look (`variations()`), every look light and dark,
-  and every accent.
+  and every accent, then "Style its parts" (`SectionParts`).
+- Part names (website#471) come from ui's `blockParts(id)` and `PARTS`
+  through `src/lib/section-parts.ts`, for the page, its Markdown twin and
+  `parts` in `/components.json`. Never type a part name by hand: ui keeps
+  the list in step with the markup. A Node unit test can't import
+  `@levuche/ui` (type stripping is off under node_modules), so test what
+  reads ui in e2e.
 - AI facts are built in `src/lib/gallery-ai.ts` from ui, never typed by hand:
   the settings an agent may send are the app's (`blockPanel` in the app's
   `src/lib/blocks.ts`: editable types, no `forApp`, plus the look settings
-  in `PANEL_LOOK`), and `sectionSchema` is what `get_section_schema` gives
+  in `PANEL_LOOK`, a copy of the app's `LOOK_NAMES`), and `sectionSchema` is
+  what `get_section_schema` gives
   (ui's `settingsToJsonSchema`, same picture note). Keep `PANEL_TYPES`,
   `PANEL_LOOK` and `PICTURE_NOTE` in step with the app. The example call
   drops any setting the schema doesn't take, so it's never refused.
+- A group's row lists each field with what it takes (`fieldsOf` in
+  `gallery-ai.ts`), so a new group's limits show with no change here; the
+  page and its Markdown twin show the shared look as a second table
+  (website#472 to #481). When the app adds a name to `LOOK_NAMES`, add it to
+  `PANEL_LOOK` in the same release.
 - `/components.json` (catalog: goals, the look, each section's guide,
   settings rows, `schema`, example and link) is a static route handler
   (`src/app/components.json/route.ts`); `/llms.txt` (llmstxt.org map,
@@ -390,8 +425,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
   "Used in N of our 220 example pages" from the examples' `blocks`. The
-  settings table says "Up to N characters" from `maxLength` and "Starts as
-  …" from a field's `default`. Section pages stay static (OpenNext cache):
+  settings table says "Up to N characters" from `maxLength` and "Default:
+  …" from a field's `default` ("1 row", not "1 rows"). Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
 
 ## Example pages (milestone "Example pages gallery", plan #137)
@@ -431,6 +466,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
   a `<handle>.levuche.page` address on an example: a creator may claim it.
+- Say so wherever examples show (website#390): `/examples` and each
+  category page say the people and shops are made up, each example page
+  says "A made-up creator, built to show what you can make.", the home
+  heading is "Example pages you can copy" and the hero is labelled "Example
+  pages with made-up creators". The hero leaves out the examples'
+  reviews (`withoutReviews` in `hero.ts`): beside Get started they read as
+  real customers'.
 - Only sections in `GALLERY`, with settings the block takes. A layout and
   theme pair is never repeated within a category (`themeFor` moves the
   theme on each time the layouts come round). To add a brand, append it to
@@ -449,9 +491,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
   a link in a link, so never wrap a drawn page in `<a>`.
-- The home page's `#examples` (after `#how`) is `HomeExamplesLazy`: browser
-  only, with the catalog in its own chunk, so the home page's server work
-  and HTML don't grow. `mixedExamples(2)` picks, per category, the example
+- The home page's `#examples` (after `#how`), headed "Example pages you can
+  copy" with a line that the people are made up (website#390), is
+  `HomeExamplesLazy`: the row with its previews loads in the browser only,
+  and until then it shows `HomeExamplesList`, the same 20 names, lines,
+  categories and links drawn on the server as plain HTML, so search engines
+  and link previews see them (website#330). `mixedExamples(2)` picks, per category, the example
   whose theme then layout the row has shown least (19 themes in 20 cards,
   no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
   covers it.
@@ -590,8 +635,8 @@ inside the form finds nothing once the form is gone.
 Never one address for everything. `src/lib/contact.ts` has one per
 purpose: `general` support@ (contact card, any other legal page),
 `privacy` privacy@ (privacy, cookies, subprocessors), `security` security@
-(Security page, legal sidebar, security.txt), `legal` legal@ (terms, pack
-terms, creator rules), `billing` billing@ (fees, refunds), `copyright`
+(Security page, legal sidebar, security.txt), `legal` legal@ (terms, seller
+terms, buying from a creator, creator rules), `billing` billing@ (fees, refunds), `copyright`
 copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
 address; a new legal page gets a line in its map. Each can be overridden
 by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an
@@ -647,8 +692,11 @@ stable`).
   pages so AI crawlers find the catalog.
 - The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
   and its guide, so a new section needs nothing there: each section page's
-  title (`<Name> section for your link in bio`), description (summary plus
-  its first "good for", trimmed to 160 characters on a word), keywords
+  title (`<Name> section for your link in bio`), description (whole
+  sentences only, `fitSentences`, at most 155 characters: summary, its
+  first "good for", "Add it to your Levuche page." as far as they fit,
+  never cut with "…", website#339; so write each "good for" as a noun
+  phrase that follows "Good for"), keywords
   (name, group, guide keywords, goals) and share image, and the JSON-LD:
   `CollectionPage` + `ItemList` on `/components`, `WebPage` +
   `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
@@ -664,7 +712,20 @@ stable`).
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
-  page's share image as its image.
+  page's share image as its image. No priority or change frequency, and a
+  date only where the content has a real one (website#343).
+- A section's help, `/docs/components/<id>`, gets its title ("How to add
+  the <Name> section to your link in bio · Docs"), description and share
+  image from the section unless Buildbase sets its SEO title or
+  description (website#340). A blog folder's description names the folder
+  and its newest post titles (website#336).
+- Example pages have no keywords tag (website#457). An example's title is
+  `<Name>: <Category> link in bio example`, the category's own capitals
+  kept (website#451); "More like this" stays in its category (#454).
+- The 404 page (`not-found.tsx`) is titled "Page not found", sits on the
+  page grid and offers a docs search and links to the main pages (#358).
+  `security.txt` has a fixed Expires date: move it on a year before it
+  passes (#360).
 - Checks: `npm run check:indexing -- <base> production|private`;
   Lighthouse on previews (performance, accessibility, SEO ≥ 0.9); the
   agent-ready check (below).

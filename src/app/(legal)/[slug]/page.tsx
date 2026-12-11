@@ -9,7 +9,7 @@ import { getFeeSchedule } from '@/lib/fees';
 import { getLegalPage, legalAnchors } from '@/lib/legal';
 import { legalTextHash, readLegalDoc } from '@/lib/legal-doc';
 import { renderMarkdown } from '@/lib/markdown';
-import { pageMetadata } from '@/lib/metadata';
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/metadata';
 import { site } from '@/lib/site';
 
 // The text comes from Buildbase on each request (cached by the SDK client
@@ -20,7 +20,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getLegalPage((await params).slug);
-  if (!page) return {};
+  // Any other top-level address lands here and is a 404 (website#358).
+  if (!page) return NOT_FOUND_METADATA;
   return pageMetadata({
     path: `/${page.slug}`,
     title: page.title,
@@ -103,16 +104,6 @@ export default async function LegalPage({ params }: Props) {
           </a>
           .
         </p>
-
-        {page.sellingSoon ? (
-          <p
-            role="note"
-            data-selling-soon
-            className="bg-lv-accent-soft text-lv-on-accent-soft rounded-tile text-body m-0 px-4 py-3 font-semibold"
-          >
-            Selling on Levuche is coming soon. This page applies once it opens.
-          </p>
-        ) : null}
 
         {body?.html ? (
           <div data-legal-body data-legal-hash={hash ?? undefined}>

@@ -56,6 +56,22 @@ const load = cache(async (path: string) => {
   return { tree, item, folder, parents, link, authors };
 });
 
+/**
+ * A blog folder's own description (website#336): the folder and the titles
+ * of its posts, as many whole titles as fit in 155 characters.
+ */
+function folderDescription(name: string, titles: string[]): string {
+  if (!titles.length) return DESCRIPTION;
+  let text = `${name} on the Levuche blog: ${titles[0]}`;
+  for (const title of titles.slice(1)) {
+    if (`${text}; ${title}; and more.`.length > 155) {
+      return `${text}; and more.`;
+    }
+    text = `${text}; ${title}`;
+  }
+  return text.length > 155 ? DESCRIPTION : `${text}.`;
+}
+
 /** The posts picked under Suggested blogs in Buildbase, by id. */
 function suggestedOf(item: object): string[] {
   const ids = (item as { suggestedBlogs?: unknown }).suggestedBlogs;
@@ -73,7 +89,7 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const path = await pathOf(params);
-  const { item, folder, link, authors } = await load(path);
+  const { tree, item, folder, link, authors } = await load(path);
   if (item) {
     const tags = link?.tagIds.length
       ? tagsOf(link.tagIds, await getTags('blogs'))
@@ -97,10 +113,14 @@ export async function generateMetadata({
   }
   if (folder) {
     const page = metadataPage(await searchParams);
+    const ids = new Set(entriesUnder(folder.folder).map((entry) => entry.id));
+    const titles = tree.all
+      .filter((entry) => ids.has(entry.id))
+      .map((entry) => entry.title);
     return pageMetadata({
       path: pageHref(`/blog/${path}`, page),
       title: pagedTitle(`${folder.folder.name} · Blog`, page),
-      description: DESCRIPTION,
+      description: folderDescription(folder.folder.name, titles),
       image: '/og/blog.png',
     });
   }

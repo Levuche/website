@@ -59,11 +59,6 @@ export async function generateMetadata({
     title: meta.title,
     description: meta.description,
     image: `/og/examples-${category.id}.png`,
-    keywords: [
-      `${category.title} link in bio example`,
-      `${RECIPES[example.recipe].name} link in bio`,
-      'link in bio template',
-    ],
   });
 }
 
@@ -126,6 +121,9 @@ export default async function ExampleDetailPage({
             <p className="text-lv-text-2 text-lead m-0">
               An example page for {category.people}, with the {recipe.name}{' '}
               layout and the {theme.name} theme.
+            </p>
+            <p className="text-lv-text-2 text-body m-0">
+              A made-up creator, built to show what you can make.
             </p>
             <p className="text-body m-0 italic">“{example.tagline}”</p>
             <section

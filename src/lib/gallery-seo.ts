@@ -26,6 +26,23 @@ export function trimDescription(text: string, max = 160): string {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`;
 }
 
+/**
+ * Whole sentences, in order, for as long as they fit in `max` characters:
+ * a description that never stops mid-sentence (website#339). The first is
+ * cut to whole words only when it alone is too long.
+ */
+export function fitSentences(sentences: string[], max = 155): string {
+  const [first = '', ...rest] = sentences;
+  let text = trimDescription(first, max);
+  // A first sentence that had to be cut ends there.
+  if (text !== first) return text;
+  for (const next of rest) {
+    if (`${text} ${next}`.length > max) break;
+    text = `${text} ${next}`;
+  }
+  return text;
+}
+
 /** A sentence's first letter in lower case, to follow "Good for". */
 const lower = (line: string) => line.charAt(0).toLowerCase() + line.slice(1);
 
@@ -41,14 +58,14 @@ export function sectionMeta(id: string) {
   const summary = info?.summary ?? entry.name;
   const group = GALLERY_GROUPS.find((item) => item.id === entry.group)?.title;
   const goodFor = guide.goodFor[0]
-    ? ` Good for ${lower(guide.goodFor[0])}.`
+    ? `Good for ${lower(guide.goodFor[0])}.`
     : '';
   return {
     name: entry.name,
     summary,
     title: `${entry.name} section for your link in bio`,
-    description: trimDescription(
-      `${summary}.${goodFor} See every variation, look and colour, then add it to your Levuche page.`
+    description: fitSentences(
+      [`${summary}.`, goodFor, 'Add it to your Levuche page.'].filter(Boolean)
     ),
     keywords: [
       entry.name,

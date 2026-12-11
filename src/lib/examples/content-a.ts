@@ -159,7 +159,7 @@ export const FOOD: CategoryContent = {
     {
       title: 'Supper Club',
       price: '$7',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A members-only recipe every week',
         'Monthly live cook-along',
@@ -169,7 +169,7 @@ export const FOOD: CategoryContent = {
     {
       title: 'Bakers’ Circle',
       price: '$9',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A new bake every Friday',
         'Video walk-throughs',
@@ -397,7 +397,7 @@ export const FITNESS: CategoryContent = {
     {
       title: 'Online studio',
       price: '$15',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Five live classes a week',
         'All replays, any time',
@@ -407,7 +407,7 @@ export const FITNESS: CategoryContent = {
     {
       title: 'Coaching club',
       price: '$29',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A plan written for you',
         'Weekly check-ins',
@@ -606,7 +606,7 @@ export const MUSIC: CategoryContent = {
     {
       title: 'Inner circle',
       price: '$5',
-      period: 'a month',
+      period: 'month',
       perks: [
         'Demos before anyone else',
         'Monthly live session',
@@ -616,7 +616,7 @@ export const MUSIC: CategoryContent = {
     {
       title: 'Backstage club',
       price: '$10',
-      period: 'a month',
+      period: 'month',
       perks: ['Presale tickets', 'Members-only merch', 'A thank-you video'],
     },
   ],
@@ -815,7 +815,7 @@ export const ART: CategoryContent = {
     {
       title: 'Studio patrons',
       price: '$8',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A small print every quarter',
         'Process videos',
@@ -825,7 +825,7 @@ export const ART: CategoryContent = {
     {
       title: 'Sketch club',
       price: '$5',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A drawing prompt every week',
         'Monthly live demo',
@@ -1043,7 +1043,7 @@ export const BEAUTY: CategoryContent = {
     {
       title: 'Beauty club',
       price: '$6',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A new tutorial every week',
         'Members-only discounts',
@@ -1053,7 +1053,7 @@ export const BEAUTY: CategoryContent = {
     {
       title: 'Style circle',
       price: '$9',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A seasonal lookbook',
         'Outfit feedback',

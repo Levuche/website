@@ -19,6 +19,7 @@ import {
   openInAi,
   ownFields,
   settingRows,
+  type SettingRow,
 } from '@/lib/gallery-ai';
 import { siteUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -183,8 +184,8 @@ export function ComponentStudio({ id }: { id: string }) {
             </Button>
           </div>
           <p className="text-lv-text-2 text-body m-0">
-            Words and styles travel in the link. Lists, pictures and anything
-            else you fill in in the editor, with your own pictures.
+            The link carries your words and styles. Lists and pictures stay out
+            of it: you add those in the editor.
           </p>
           <SettingsForm fields={fields} settings={settings} onChange={setOne} />
         </div>
@@ -410,76 +411,87 @@ export function ComponentStudio({ id }: { id: string }) {
   );
 }
 
-/** A section's settings, as an agent sends them: name, kind and values. */
+/** One table of settings: name and label, kind, what it takes, needed. */
+function RowsTable({
+  rows,
+  caption,
+  captionId,
+}: {
+  rows: readonly SettingRow[];
+  caption: string;
+  captionId: string;
+}) {
+  return (
+    <div
+      tabIndex={0}
+      role="region"
+      aria-labelledby={captionId}
+      className="overflow-x-auto"
+    >
+      <table className="text-small w-full min-w-120 border-collapse text-left">
+        <caption id={captionId} className="text-lead mb-2 text-left font-bold">
+          {caption}
+        </caption>
+        <thead>
+          <tr className="border-lv-border border-b">
+            <th scope="col" className="py-2 pr-4">
+              Setting
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Kind
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Takes
+            </th>
+            <th scope="col" className="py-2">
+              Needed
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name} className="border-lv-border border-b">
+              <th scope="row" className="py-2 pr-4 align-top font-normal">
+                <code>{row.name}</code>
+                <span className="text-lv-text-2 block">{row.label}</span>
+              </th>
+              <td className="py-2 pr-4 align-top">{row.kind}</td>
+              <td className="text-lv-text-2 py-2 pr-4 align-top">
+                {row.values}
+                {row.help ? <span className="block">{row.help}</span> : null}
+                {row.starts ? (
+                  <span className="block">Default: {row.starts}.</span>
+                ) : null}
+              </td>
+              <td className="py-2 align-top">{row.required ? 'Yes' : 'No'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * A section's settings, as an agent sends them: name, kind and values, a
+ * group with each of its fields and their limits; then the shared look every
+ * section takes, the same way (website#472 to #481).
+ */
 function SettingsTable({ id }: { id: string }) {
   const info = galleryInfo(id);
   if (!info) return null;
-  const rows = settingRows(ownFields(info));
-  const look = lookRows();
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        tabIndex={0}
-        role="region"
-        aria-labelledby="settings-title"
-        className="overflow-x-auto"
-      >
-        <table className="text-small w-full min-w-120 border-collapse text-left">
-          <caption
-            id="settings-title"
-            className="text-lead mb-2 text-left font-bold"
-          >
-            Its settings
-          </caption>
-          <thead>
-            <tr className="border-lv-border border-b">
-              <th scope="col" className="py-2 pr-4">
-                Setting
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Kind
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Takes
-              </th>
-              <th scope="col" className="py-2">
-                Needed
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.name} className="border-lv-border border-b">
-                <th scope="row" className="py-2 pr-4 align-top font-normal">
-                  <code>{row.name}</code>
-                  <span className="text-lv-text-2 block">{row.label}</span>
-                </th>
-                <td className="py-2 pr-4 align-top">{row.kind}</td>
-                <td className="text-lv-text-2 py-2 pr-4 align-top">
-                  {row.values}
-                  {row.help ? <span className="block">{row.help}</span> : null}
-                  {row.starts ? (
-                    <span className="block">Starts as {row.starts}.</span>
-                  ) : null}
-                </td>
-                <td className="py-2 align-top">
-                  {row.required ? 'Yes' : 'No'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-lv-text-2 text-small m-0">
-        Every section also takes the shared look:{' '}
-        {look.map((row, i) => (
-          <span key={row.name}>
-            {i ? ', ' : ''}
-            <code>{row.name}</code> ({row.label.toLowerCase()})
-          </span>
-        ))}
-        .
-      </p>
+    <div className="flex flex-col gap-6">
+      <RowsTable
+        rows={settingRows(ownFields(info))}
+        caption="Its settings"
+        captionId="settings-title"
+      />
+      <RowsTable
+        rows={lookRows()}
+        caption="The look every section takes"
+        captionId="look-title"
+      />
     </div>
   );
 }

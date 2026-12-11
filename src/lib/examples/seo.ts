@@ -129,7 +129,8 @@ export function exampleMeta(example: Example, category: CategoryContent) {
   const theme = themeById(example.theme);
   const layout = RECIPES[example.recipe].name;
   return {
-    title: `${example.name}: example ${category.title.toLowerCase()} page`,
+    // The category keeps its own capitals (DJs, AI) (website#451).
+    title: `${example.name}: ${category.title} link in bio example`,
     description: `${example.tagline} An example ${layout.toLowerCase()} page for ${category.people}, in the ${theme.name} theme, built from Levuche sections.`,
   };
 }

@@ -18,8 +18,8 @@ import { ExampleCard } from './example-card';
 /*
  * The home page's example pages: a row of 20 that scrolls sideways, two
  * from each category (or one category's 20), with a link to the gallery.
- * Loaded in the browser only (HomeExamplesLazy), with the catalog, so the
- * home page's server work and HTML stay as they were.
+ * Loaded in the browser only (HomeExamplesLazy), with the catalog; until
+ * then the page shows the server's plain list (HomeExamplesList).
  */
 
 type Pick = 'all' | CategoryId;

@@ -261,6 +261,11 @@ text is still being written and gives the contact address. `/pack-terms`
 redirects to `/buying-from-a-creator` (the creator is the seller, so the old
 `pack-terms` doc is no longer shown).
 
+Drafts of new or rewritten legal texts are reviewed in a pull request in
+`content/legal-drafts/` (its README says how to publish one). The site never
+reads that folder. Once a draft's doc is published in production, delete the
+draft in the same pull request that adds its `legal-versions.json` row.
+
 Every legal doc starts with its version and effective date, in a front
 matter block at the very top of its Markdown, which the page takes off and
 shows as its version line ("Version 1.0, effective December 15, 2026"):
@@ -289,7 +294,10 @@ failing test prints); never change the hash of a row already there.
 - `fees`: the fee rule in words. The worked-example table under it is not
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
   the one fee rule in Buildbase (Billing, Selling, Money), read through the
-  app. No fee number is ever written in code or in this repository.
+  app. Levuche's fee is 5% of each sale, plus Stripe's card fee, and the
+  5% comes back on a refund (owner, 10 Dec 2026). That one sentence lives
+  in `src/lib/seller-fee.ts` and must match the Buildbase fee rule; the
+  table's cents still come only from the schedule.
 
 ### Docs set-up (website#210)
 
@@ -404,9 +412,9 @@ already paid for shows as "already paid" and can't be picked. In Setup,
 the workspace model has to let one person have several workspaces.
 
 An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
-its description one point per line. While selling is coming soon, the
-description says so and names no fee per sale; once selling opens, the fee
-and other selling terms go there (they aren't on a public route yet).
+its description one point per line. Selling is live (owner, 10 Dec 2026):
+the description says creators can sell their products and that Levuche
+takes 5% of each sale, plus Stripe's card fee (owner, 10 Dec 2026).
 
 Console setup, in order (development first, then production):
 

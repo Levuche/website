@@ -7,7 +7,9 @@ import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
 import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
 import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
+import { HomeExamplesList } from '@/components/examples/home-examples-list';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
+import { HomeShowcaseList } from '@/components/home-showcase-list';
 import { ShowcaseCard } from '@/components/showcases/showcase-card';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
@@ -32,13 +34,14 @@ import { heroExamples } from '@/lib/examples/hero';
 import { pageMetadata } from '@/lib/metadata';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
+import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
   title: 'Levuche: Your link in bio, now a website',
   absoluteTitle: true,
   description:
-    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Selling your packs is coming soon.',
+    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Sell your prompts, guides and other products from it too.',
 });
 
 const organization = {
@@ -100,7 +103,7 @@ export default async function HomePage() {
               own, in your brand. Pay $9 once. No monthly fee.
             </p>
             <p className="text-lv-text-2 text-body m-0">
-              Selling your packs, prompts and guides is coming soon.
+              Sell your prompts, guides and other products from your page too.
             </p>
             <div>
               <GetStarted size="lg" />
@@ -131,13 +134,16 @@ export default async function HomePage() {
 
       <Section id="examples">
         <Container className="flex flex-col gap-4">
-          <SectionHeading>Pages made with Levuche</SectionHeading>
+          <SectionHeading>Example pages you can copy</SectionHeading>
           <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Example pages for food, fitness, music, coaching, shops and more.
-            Pick a category, open one, and see how it&apos;s put together.
+            Sample pages with made-up people and shops, for food, fitness,
+            music, coaching and more. Pick a category, open one, and see how
+            it&apos;s put together.
           </p>
           <div className="mt-4">
-            <HomeExamplesLazy />
+            <HomeExamplesLazy>
+              <HomeExamplesList />
+            </HomeExamplesLazy>
           </div>
         </Container>
       </Section>
@@ -191,7 +197,9 @@ export default async function HomePage() {
             look and colour, and you can change or copy any of them.
           </p>
           <div className="mt-6">
-            <HomeShowcaseLazy />
+            <HomeShowcaseLazy>
+              <HomeShowcaseList />
+            </HomeShowcaseLazy>
           </div>
         </Container>
       </Section>
@@ -210,8 +218,8 @@ export default async function HomePage() {
           <div className="flex flex-col gap-4">
             <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              $9 once for each page keeps it online. Selling is coming soon, and
-              you’ll see what it costs before you turn it on.
+              $9 once for each page keeps it online. Selling costs nothing to
+              turn on: {SELLER_FEE_LINE}
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">

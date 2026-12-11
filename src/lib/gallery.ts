@@ -210,7 +210,7 @@ export const GALLERY: GalleryEntry[] = [
     sample: {
       title: 'Kitchen club',
       price: '$6',
-      period: 'a month',
+      period: 'month',
       perks: [
         'A new recipe card every week',
         'Live cook-along once a month',
@@ -574,6 +574,16 @@ export const GALLERY: GalleryEntry[] = [
 ];
 
 /** The gallery's entry for a block, or undefined. */
+/** The sections the home page shows, one for most of what a page does. */
+export const HOME_SECTIONS = [
+  'creator-header',
+  'link-list',
+  'booking-card',
+  'youtube-video',
+  'testimonials',
+  'faq-list',
+];
+
 export function galleryEntry(id: string): GalleryEntry | undefined {
   return GALLERY.find((entry) => entry.id === id);
 }

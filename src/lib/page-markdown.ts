@@ -49,12 +49,19 @@ import {
 } from '@/lib/content';
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
-import { addSectionCall, ownFields, settingRows } from '@/lib/gallery-ai';
+import {
+  addSectionCall,
+  lookRows,
+  ownFields,
+  settingRows,
+} from '@/lib/gallery-ai';
+import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
 import { sectionHelpPath } from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
+import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 /** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
 export function markdownResponse(markdown: string, page: string): Response {
@@ -152,14 +159,14 @@ export async function homeMarkdown(): Promise<string> {
   return doc([
     '# Your link in bio, now a website.',
     'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee.',
-    'Selling your packs, prompts and guides is coming soon.',
+    'Sell your prompts, guides and other products from your page too.',
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
     steps.length > 0 &&
       steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
-    '## Pages made with Levuche',
-    `Example pages for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
+    '## Example pages you can copy',
+    `Sample pages with made-up people and shops, for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
     features.length > 0 && '## Everything your page needs',
     features.length > 0 &&
       features.map((feature) => `- ${titled(feature)}`).join('\n'),
@@ -173,7 +180,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    '$9 once for each page keeps it online. Selling is coming soon, and you’ll see what it costs before you turn it on.',
+    `$9 once for each page keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
@@ -407,8 +414,8 @@ export async function docMarkdown(path: string): Promise<string | null> {
 
 /**
  * A section's page (src/app/components/[id]/page.tsx) as Markdown (#208):
- * what it's for, how to add it, where it's used, its settings and the
- * add_section call that adds it. Null for an unknown section.
+ * what it's for, how to add it, where it's used, its settings, its part
+ * names and the add_section call that adds it. Null for an unknown section.
  */
 export function sectionMarkdown(id: string): string | null {
   const entry = galleryEntry(id);
@@ -456,7 +463,7 @@ export function sectionMarkdown(id: string): string | null {
     '## Settings',
     rows.length > 0
       ? table(
-          ['Setting', 'In the editor', 'Values', 'Required', 'Starts as'],
+          ['Setting', 'In the editor', 'Values', 'Required', 'Default'],
           rows.map((row) => [
             code(row.name),
             row.label,
@@ -466,7 +473,21 @@ export function sectionMarkdown(id: string): string | null {
           ])
         )
       : 'It has no settings of its own.',
-    `Every section also takes the shared look settings (colours, size, corners, alignment, shadow and screens), listed in ${absoluteUrl('/components.json')}.`,
+    '## The look every section takes',
+    table(
+      ['Setting', 'In the editor', 'Values'],
+      lookRows().map((row) => [
+        code(row.name),
+        row.label,
+        [row.values, row.help].filter(Boolean).join('. '),
+      ])
+    ),
+    '## Style its parts',
+    `For a detail no setting covers, its **Custom style (advanced)** in the editor reaches a part by its name, such as ${code(partExample(sectionParts(id)))}. These names stay the same from one release to the next, and the same part has the same name in every section.`,
+    table(
+      ['Part', 'What it is'],
+      sectionParts(id).map((part) => [code(part.name), line(part.what)])
+    ),
     '## Add it with an AI agent',
     'An AI agent connected to Levuche’s MCP server adds it with this call:',
     fence('json', JSON.stringify(addSectionCall(id, entry.sample), null, 2)),

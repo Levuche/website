@@ -136,21 +136,24 @@ describe('blocks', () => {
     assert.match(messages(blocks), /beta/);
   });
 
-  test('selling written as if it is live', () => {
+  test('selling said to be coming soon', () => {
+    for (const sentence of [
+      'Selling on Levuche is coming soon.',
+      'Levuche can’t take payments yet.',
+      'Newsletters aren’t live yet.',
+      'Once selling opens, you can sell presets.',
+    ]) {
+      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
+      assert.match(messages(blocks), /selling is coming soon/, sentence);
+    }
+  });
+
+  test('selling written as live, or as elsewhere', () => {
     for (const sentence of [
       'Levuche lets you sell presets to your followers.',
       'Take payments on your page.',
       'Sell your guide from Levuche.',
-    ]) {
-      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
-      assert.match(messages(blocks), /selling is live/, sentence);
-    }
-  });
-
-  test('selling that says it is coming soon or elsewhere', () => {
-    for (const sentence of [
-      'Selling on Levuche is coming soon.',
-      'Levuche can’t take payments yet.',
+      'You can sell a guide too.',
       'Your page links to the shop you already use to sell.',
     ]) {
       const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
@@ -158,19 +161,21 @@ describe('blocks', () => {
     }
   });
 
-  test('selling with no subject is only a warning', () => {
-    const { blocks, warnings } = lintPost(
-      draft({ body: `${BODY}\n\nYou can sell a guide too.` })
-    );
-    assert.deepEqual(blocks, []);
-    assert.match(messages(warnings), /could read as if selling is live/i);
-  });
-
-  test('a fee as a number', () => {
+  test('Levuche’s fee as any number but 5%', () => {
     const { blocks } = lintPost(
-      draft({ body: `${BODY}\n\nThere is a 9% fee on each order.` })
+      draft({ body: `${BODY}\n\nLevuche takes a 9% fee on each order.` })
     );
-    assert.match(messages(blocks), /fee as a number/);
+    assert.match(messages(blocks), /wrong number/);
+    for (const sentence of [
+      'Levuche takes 5% of each sale, plus Stripe’s card fee.',
+      'Levuche takes 5% per sale, and Stripe takes 2.9% + 30¢.',
+      'Gumroad takes a 10% fee on each sale.',
+    ]) {
+      const { blocks: none } = lintPost(
+        draft({ body: `${BODY}\n\n${sentence}` })
+      );
+      assert.deepEqual(none, [], sentence);
+    }
   });
 
   test('a custom domain, unless it says there is none', () => {

@@ -220,7 +220,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'spotify-embed': {
     goals: ['show', 'grow'],
     goodFor: ['Your latest release, playlist or podcast episode'],
-    tip: 'Use the compact size for a single track, the tall one for a playlist.',
+    tip: 'Show your newest release, or a playlist to keep people listening.',
     related: ['apple-music-embed', 'soundcloud-embed'],
     keywords: ['spotify', 'music', 'podcast', 'playlist', 'song', 'album'],
   },
@@ -262,7 +262,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'link-embed': {
     goals: ['show'],
     goodFor: [
-      'Paste a link from a listed service and it plays',
+      'A video or track from a listed service, played on your page',
       'When you’re not sure which player to pick',
     ],
     tip: 'Use the service’s own section when you want its own settings.',
