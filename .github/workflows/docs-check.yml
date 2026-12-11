@@ -6,9 +6,9 @@ name: Docs check
 # with no alt text and sections no doc covers fail it; reviews over six
 # months old are warnings. Daily, and by hand from the Actions tab.
 #
-# Needs the repository secret DOCS_CHECK_BUILDBASE_TOKEN: a production
-# content key that can only read (<orgId>:<secret>). Until it is set, the
-# job says so and passes.
+# Needs the repository secret BUILDBASE_API_TOKEN: production's one
+# Buildbase key, the same one the levuche-com Worker has (<orgId>:<secret>,
+# docs/DEPLOY.md). Until it is set, the job says so and passes.
 
 on:
   schedule:
@@ -46,11 +46,11 @@ jobs:
 
       - name: Check the docs
         env:
-          BUILDBASE_API_TOKEN: ${{ secrets.DOCS_CHECK_BUILDBASE_TOKEN }}
+          BUILDBASE_API_TOKEN: ${{ secrets.BUILDBASE_API_TOKEN }}
           SITE: ${{ inputs.site || 'https://levuche.com' }}
         run: |
           if [ -z "$BUILDBASE_API_TOKEN" ]; then
-            echo "::warning::DOCS_CHECK_BUILDBASE_TOKEN isn't set, so the docs weren't checked (docs/DEPLOY.md)."
+            echo "::warning::BUILDBASE_API_TOKEN isn't set, so the docs weren't checked (docs/DEPLOY.md)."
             exit 0
           fi
           node scripts/docs-check.mjs --site "$SITE"

@@ -147,7 +147,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
 ## Copy comes from Buildbase, not code
 
 `src/lib/content.ts` reads Buildbase content with `BUILDBASE_API_TOKEN`
-(content-reader role). Slugs are the contract:
+(the environment's one org key, shared with the app; no separate content
+key). Slugs are the contract:
 
 | Where                      | Type                | Slug                                                                                                                                          |
 | -------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -280,7 +281,7 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   that shape (`- **Problem**: what to do`) and the index picks them up.
   A card or Start here link under `/docs/` shows only when that doc or folder
   is in Buildbase (`liveLinks`); the guides arrive only when the app's help
-  copy writes them (app `HELP_DOCS_SYNC=write` and `BUILDBASE_DOCS_TOKEN`),
+  copy writes them (app `HELP_DOCS_SYNC=write` and its `BUILDBASE_API_TOKEN`),
   and until then a guide link would be Page not found, since empty folders
   are hidden. The section pages' link to the editing guide is static and
   still shows.
@@ -583,7 +584,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   runs it without Buildbase. Rules are exported and unit-tested
   (`docs-check.test.mjs`).
 - `.github/workflows/docs-check.yml` runs it daily and by hand against
-  levuche.com with the repository secret `DOCS_CHECK_BUILDBASE_TOKEN`; with
+  levuche.com with the repository secret `BUILDBASE_API_TOKEN` (production's key); with
   no secret it passes with a warning. A new editor button that docs bold
   goes in `EDITOR_WORDS`. Buildbase's docs folder tree route
   (`docs.tree()`, `/api/docs/folders/tree`) answered 500 in December 2026,
