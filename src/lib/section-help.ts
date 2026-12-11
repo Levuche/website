@@ -9,6 +9,13 @@
 /** The docs folder that holds the section help. */
 export const SECTION_HELP_FOLDER = 'components';
 
+/**
+ * Where a section's help link goes while its doc isn't published yet
+ * (website#505): the general guide to adding and setting up sections, in
+ * place of a 404.
+ */
+export const SECTION_HELP_FALLBACK = '/docs/guides/editing';
+
 /** Where a section's help is read: /docs/components/<id>. */
 export function sectionHelpPath(id: string): string {
   return `/docs/${SECTION_HELP_FOLDER}/${id}`;

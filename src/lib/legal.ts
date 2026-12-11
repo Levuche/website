@@ -28,7 +28,8 @@ export const legalPages: LegalPage[] = [
     slug: 'terms',
     title: 'Terms of service',
     group: 'Legal',
-    description: 'The terms for using Levuche, operated by Jagodana LLC.',
+    description:
+      'The terms for using Levuche, operated by Jagodana LLC: your account, your page and what you publish, paying for Levuche, selling and ending your account.',
   },
   {
     slug: 'privacy',
@@ -41,7 +42,8 @@ export const legalPages: LegalPage[] = [
     slug: 'cookies',
     title: 'Cookie policy',
     group: 'Legal',
-    description: 'The cookies levuche.com and Levuche sites use.',
+    description:
+      'The cookies levuche.com and Levuche pages use: the ones the site needs to work, analytics cookies and those other services set.',
   },
   {
     slug: 'seller-terms',
@@ -54,13 +56,15 @@ export const legalPages: LegalPage[] = [
     slug: 'fees',
     title: 'Fees',
     group: 'Legal',
-    description: 'What Levuche charges creators, and what Stripe charges.',
+    description:
+      'What Levuche charges creators and what Stripe charges, set out with worked examples so you can see the whole cost before you pay or sell.',
   },
   {
     slug: 'creator-rules',
     title: 'Creator rules',
     group: 'Legal',
-    description: 'What creators may and may not sell or publish on Levuche.',
+    description:
+      'What creators may and may not sell or publish on Levuche, what happens when a page breaks the rules, and how to report copyright.',
   },
   {
     slug: 'buying-from-a-creator',
@@ -87,7 +91,8 @@ export const legalPages: LegalPage[] = [
     slug: 'copyright',
     title: 'Copyright and takedowns',
     group: 'Legal',
-    description: 'How to report content that infringes your copyright.',
+    description:
+      'How to report content on a Levuche page that infringes your copyright, what happens next, and what to do if your own content was removed.',
   },
   {
     slug: 'security',
@@ -100,7 +105,8 @@ export const legalPages: LegalPage[] = [
     slug: 'subprocessors',
     title: 'Subprocessors',
     group: 'Trust',
-    description: 'The third-party services that process data for Levuche.',
+    description:
+      'The third-party services that process data for Levuche, listed in one place, and how to contact us with a question about any of them.',
   },
   {
     slug: 'accessibility',

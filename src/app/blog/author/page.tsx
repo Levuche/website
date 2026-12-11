@@ -11,7 +11,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = pageMetadata({
   path: '/blog/author',
   title: 'Authors · Blog',
-  description: 'The people who write the Levuche blog.',
+  description:
+    'The people who write the Levuche blog, with guides, comparisons and ideas for creators who share and sell from one page.',
   image: '/og/blog.png',
 });
 

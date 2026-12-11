@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { DocsNav } from '@/components/content/docs-nav';
 import {
@@ -27,7 +27,11 @@ import {
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
-import { helpSectionId, SECTION_HELP_FOLDER } from '@/lib/section-help';
+import {
+  helpSectionId,
+  SECTION_HELP_FALLBACK,
+  SECTION_HELP_FOLDER,
+} from '@/lib/section-help';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +40,9 @@ type Props = {
   searchParams: Promise<SearchParams>;
 };
 
-const DESCRIPTION = 'How to set up and run your Levuche page.';
+// Long enough for search to show what the docs hold (website#520).
+const DESCRIPTION =
+  'Short guides to setting up and running your Levuche page: editing, your brand, publishing, short links, your own domain, stats and AI agents.';
 
 /**
  * A path under /docs names a page (`folder/slug`) or a folder (`folder`), as
@@ -114,7 +120,13 @@ export async function generateMetadata({
 export default async function DocsEntry({ params, searchParams }: Props) {
   const path = await pathOf(params);
   const { tree, item, folder, parents } = await load(path);
-  if (!item && !folder) notFound();
+  if (!item && !folder) {
+    // A known section whose help isn't published yet goes to the general
+    // guide, so its section page's help link never ends in a 404 (#505).
+    const id = helpSectionId(path);
+    if (id && galleryEntry(id)) redirect(SECTION_HELP_FALLBACK);
+    notFound();
+  }
   // A folder's pages come 20 at a time (#203).
   const paged = folder
     ? pageOrNotFound(

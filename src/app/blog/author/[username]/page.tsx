@@ -32,11 +32,14 @@ async function usernameOf(params: Props['params']) {
 }
 
 function describe(name: string, role: string, bio: string) {
-  const text =
-    bio || `Posts by ${name}${role ? `, ${role}` : ''}, on the Levuche blog.`;
-  return text.length > 160
-    ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}…`
-    : text;
+  if (!bio)
+    return `Posts by ${name}${role ? `, ${role}` : ''}, on the Levuche blog: guides, comparisons and ideas for creators who share and sell from one page.`;
+  // A short bio says too little in search (website#520): add where to read.
+  if (bio.length < 70)
+    return `${bio.replace(/[.!?]?$/, '.')} Read ${name}’s posts on the Levuche blog.`;
+  return bio.length > 160
+    ? `${bio.slice(0, 157).replace(/\s+\S*$/, '')}…`
+    : bio;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -728,7 +728,13 @@ stable`).
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
 - `pageMetadata({ path, title, description, keywords?, types? })` for
   every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
-  `%s | Levuche`. `types` adds alternates, as
+  `%s | Levuche`, but a title too long for the suffix (over 60 with it)
+  goes without it, and a description over 160 keeps its first whole
+  sentences up to 155 (`src/lib/seo-fit.ts`, website#519 and #520). So a
+  Buildbase blog post or docs guide whose title or opening paragraph runs
+  long still fits search; a short description (under about 70) is yours
+  to lengthen where it's written (legal pages in `src/lib/legal.ts`, the
+  docs' `DESCRIPTION`, author pages' `describe`). `types` adds alternates, as
   `{ 'application/json': '/components.json' }` on the gallery and agents
   pages so AI crawlers find the catalog.
 - The gallery's SEO is built in `src/lib/gallery-seo.ts` from the gallery
@@ -741,6 +747,19 @@ stable`).
   (name, group, guide keywords, goals) and share image, and the JSON-LD:
   `CollectionPage` + `ItemList` on `/components`, `WebPage` +
   `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
+- Example pages (`src/lib/examples/seo.ts`): the whole title, with
+  " | Levuche", stays within 60 characters (`TITLE_MAX`, `fitTitle`: the
+  category drops out first, then "link in bio example"), and every
+  description is whole sentences up to 155 characters (`fitSentences`),
+  the gallery's and each category's too (website#508).
+- A 404 thrown by `notFound()` in a dynamic (`ƒ`) route (docs, blog,
+  legal `[slug]`, so any unknown top-level address) reaches the browser as
+  Next's empty `<html id="__next_error__">` shell with status 404 and
+  noindex; the not-found page, its `lang` and its `<h1>` appear only once
+  scripts run. That's Next 16.4 and 16.5 itself (a bare page reproduces
+  it; `dynamicParams = false` and `global-not-found` don't change it). A
+  static route's 404 (`/components/<x>`, `/examples/...`) is full HTML
+  (website#509).
 - Share images 1200×630 in `public/og/`, made by
   `python3 scripts/share-images/make.py`; re-run when a title or legal page
   changes. Each section page has its own, `public/og/components/<id>.png`,
