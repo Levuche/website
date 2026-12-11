@@ -10,12 +10,14 @@ import type { CategoryId } from '@/lib/examples/types';
 import { GOALS, type Goal } from '@/lib/gallery-guide';
 import { cn } from '@/lib/utils';
 import { ExampleCard } from './example-card';
+import { ExamplePreviews } from './example-preview';
 
 /*
  * The gallery's grid at /examples: every example page, filtered by
  * category, goal, light or dark, and words. The filters live in the address
  * (?category=food&goal=sell&style=dark&q=bread), so a view can be shared
- * and Back brings the last one back. 24 cards at a time.
+ * and Back brings the last one back. 24 cards at a time. A card opens its
+ * example in the preview window (example-preview.tsx).
  */
 
 const PAGE = 24;
@@ -80,7 +82,14 @@ export function ExamplesBrowser() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const filters = readFilters(new URLSearchParams(params.toString()));
+  // While an example's preview window is open the address is the example's
+  // own page; keep the gallery's filters as they were until it closes.
+  const [home] = useState(pathname);
+  const live = readFilters(new URLSearchParams(params.toString()));
+  const [kept, setKept] = useState(live);
+  const atHome = pathname === home;
+  if (atHome && JSON.stringify(live) !== JSON.stringify(kept)) setKept(live);
+  const filters = atHome ? live : kept;
   const [shown, setShown] = useState(PAGE);
   const [query, setQuery] = useState(filters.q);
   // The address change waiting for typing to pause. Any other change of
@@ -149,126 +158,140 @@ export function ExamplesBrowser() {
   };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="examples-browser">
-      <div className="flex flex-col gap-4">
-        <label className="max-w-form relative block">
-          <span className="sr-only">Search examples</span>
-          <SearchIcon
-            aria-hidden
-            className="text-lv-text-2 pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => type(event.target.value)}
-            placeholder="Search: bakery, yoga, booking, dark…"
-            className="bg-lv-card border-lv-border text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
-          />
-        </label>
-        <div
-          role="group"
-          aria-label="Category"
-          className="flex flex-wrap gap-2"
-        >
-          <Pill
-            pressed={!filters.category}
-            onClick={() => set({ category: null })}
+    <ExamplePreviews from="gallery">
+      <div className="flex flex-col gap-6" data-testid="examples-browser">
+        <div className="flex flex-col gap-4">
+          <label className="max-w-form relative block">
+            <span className="sr-only">Search examples</span>
+            <SearchIcon
+              aria-hidden
+              className="text-lv-text-2 pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => type(event.target.value)}
+              placeholder="Search: bakery, yoga, booking, dark…"
+              className="bg-lv-card border-lv-border text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
+            />
+          </label>
+          <div
+            role="group"
+            aria-label="Category"
+            className="flex flex-wrap gap-2"
           >
-            All categories
-            <span className="opacity-75">{counts(null)}</span>
-          </Pill>
-          {CATEGORIES.map((category) => (
             <Pill
-              key={category.id}
-              pressed={filters.category === category.id}
-              onClick={() =>
-                set({
-                  category:
-                    filters.category === category.id ? null : category.id,
-                })
-              }
+              pressed={!filters.category}
+              onClick={() => set({ category: null })}
             >
-              {category.title}
-              <span className="opacity-75">{counts(category.id)}</span>
+              All categories
+              <span className="opacity-75">{counts(null)}</span>
             </Pill>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <div role="group" aria-label="Goal" className="flex flex-wrap gap-2">
-            {GOALS.map((goal) => (
+            {CATEGORIES.map((category) => (
               <Pill
-                key={goal.id}
-                pressed={filters.goal === goal.id}
+                key={category.id}
+                pressed={filters.category === category.id}
                 onClick={() =>
-                  set({ goal: filters.goal === goal.id ? null : goal.id })
+                  set({
+                    category:
+                      filters.category === category.id ? null : category.id,
+                  })
                 }
               >
-                {goal.title}
+                {category.title}
+                <span className="opacity-75">{counts(category.id)}</span>
               </Pill>
             ))}
           </div>
-          <div role="group" aria-label="Style" className="flex flex-wrap gap-2">
-            {(['light', 'dark'] as const).map((style) => (
-              <Pill
-                key={style}
-                pressed={filters.style === style}
-                onClick={() =>
-                  set({ style: filters.style === style ? null : style })
-                }
-              >
-                {style === 'light' ? 'Light' : 'Dark'}
-              </Pill>
-            ))}
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            <div
+              role="group"
+              aria-label="Goal"
+              className="flex flex-wrap gap-2"
+            >
+              {GOALS.map((goal) => (
+                <Pill
+                  key={goal.id}
+                  pressed={filters.goal === goal.id}
+                  onClick={() =>
+                    set({ goal: filters.goal === goal.id ? null : goal.id })
+                  }
+                >
+                  {goal.title}
+                </Pill>
+              ))}
+            </div>
+            <div
+              role="group"
+              aria-label="Style"
+              className="flex flex-wrap gap-2"
+            >
+              {(['light', 'dark'] as const).map((style) => (
+                <Pill
+                  key={style}
+                  pressed={filters.style === style}
+                  onClick={() =>
+                    set({ style: filters.style === style ? null : style })
+                  }
+                >
+                  {style === 'light' ? 'Light' : 'Dark'}
+                </Pill>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p
-          role="status"
-          className="text-lv-text-2 text-body m-0"
-          data-testid="examples-count"
-        >
-          {found.length === cards.length
-            ? `${found.length} example pages`
-            : `${found.length} of ${cards.length} example pages`}
-        </p>
-        {filtered ? (
-          <button
-            type="button"
-            onClick={clear}
-            className="text-lv-link text-small inline-flex min-h-10 items-center gap-1 font-semibold"
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p
+            role="status"
+            className="text-lv-text-2 text-body m-0"
+            data-testid="examples-count"
           >
-            <XIcon aria-hidden className="size-4" />
-            Clear filters
-          </button>
+            {found.length === cards.length
+              ? `${found.length} example pages`
+              : `${found.length} of ${cards.length} example pages`}
+          </p>
+          {filtered ? (
+            <button
+              type="button"
+              onClick={clear}
+              className="text-lv-link text-small inline-flex min-h-10 items-center gap-1 font-semibold"
+            >
+              <XIcon aria-hidden className="size-4" />
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+
+        {found.length ? (
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
+            {found.slice(0, shown).map((card) => (
+              <li key={`${card.category}/${card.slug}`} className="min-w-0">
+                <ExampleCard
+                  example={card}
+                  headingLevel={2}
+                  className="h-full"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="bg-lv-surface rounded-card flex flex-col items-start gap-3 p-6">
+            <p className="text-body m-0">No example matches all of these.</p>
+            <Button variant="outline" onClick={clear}>
+              Clear filters
+            </Button>
+          </div>
+        )}
+
+        {found.length > shown ? (
+          <div className="flex justify-center">
+            <Button variant="outline" onClick={() => setShown(shown + PAGE)}>
+              Show more ({found.length - shown} left)
+            </Button>
+          </div>
         ) : null}
       </div>
-
-      {found.length ? (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
-          {found.slice(0, shown).map((card) => (
-            <li key={`${card.category}/${card.slug}`} className="min-w-0">
-              <ExampleCard example={card} headingLevel={2} className="h-full" />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="bg-lv-surface rounded-card flex flex-col items-start gap-3 p-6">
-          <p className="text-body m-0">No example matches all of these.</p>
-          <Button variant="outline" onClick={clear}>
-            Clear filters
-          </Button>
-        </div>
-      )}
-
-      {found.length > shown ? (
-        <div className="flex justify-center">
-          <Button variant="outline" onClick={() => setShown(shown + PAGE)}>
-            Show more ({found.length - shown} left)
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    </ExamplePreviews>
   );
 }

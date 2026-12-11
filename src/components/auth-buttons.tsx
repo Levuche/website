@@ -154,20 +154,29 @@ export function GetStarted({
       ? `${DASHBOARD_PATH}?${new URLSearchParams({ example })}`
       : DASHBOARD_PATH
   );
+  const props = () => ({
+    page: window.location.pathname,
+    ...(example ? { example } : {}),
+  });
   if (!isAuthConfigured) {
     return (
       <Link
         href={href}
         prefetch={false}
         className={classes}
-        onClick={() => goal('get_started', { page: window.location.pathname })}
+        onClick={() => goal('get_started', props())}
       >
         {label}
       </Link>
     );
   }
   return (
-    <GetStartedWithBuildbase classes={classes} label={label} href={href} />
+    <GetStartedWithBuildbase
+      classes={classes}
+      label={label}
+      href={href}
+      props={props}
+    />
   );
 }
 
@@ -175,11 +184,14 @@ function GetStartedWithBuildbase({
   classes,
   label,
   href,
+  props,
 }: {
   classes: string;
   label: ReactNode;
   /** /dashboard, with the affiliate's ?ref= when there is one. */
   href: string;
+  /** The get_started goal's details: the page, and the example if any. */
+  props: () => Record<string, string>;
 }) {
   const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
   return (
@@ -187,7 +199,7 @@ function GetStartedWithBuildbase({
       href={href}
       className={classes}
       onClick={(event) => {
-        goal('get_started', { page: window.location.pathname });
+        goal('get_started', props());
         // Signed in, or not known yet: the link itself goes to the dashboard.
         if (isAuthenticated || isLoading) return;
         event.preventDefault();
