@@ -741,6 +741,19 @@ stable`).
   (name, group, guide keywords, goals) and share image, and the JSON-LD:
   `CollectionPage` + `ItemList` on `/components`, `WebPage` +
   `BreadcrumbList` on each section page, `TechArticle` on `/agents`.
+- Example pages (`src/lib/examples/seo.ts`): the whole title, with
+  " | Levuche", stays within 60 characters (`TITLE_MAX`, `fitTitle`: the
+  category drops out first, then "link in bio example"), and every
+  description is whole sentences up to 155 characters (`fitSentences`),
+  the gallery's and each category's too (website#508).
+- A 404 thrown by `notFound()` in a dynamic (`ƒ`) route (docs, blog,
+  legal `[slug]`, so any unknown top-level address) reaches the browser as
+  Next's empty `<html id="__next_error__">` shell with status 404 and
+  noindex; the not-found page, its `lang` and its `<h1>` appear only once
+  scripts run. That's Next 16.4 and 16.5 itself (a bare page reproduces
+  it; `dynamicParams = false` and `global-not-found` don't change it). A
+  static route's 404 (`/components/<x>`, `/examples/...`) is full HTML
+  (website#509).
 - Share images 1200×630 in `public/og/`, made by
   `python3 scripts/share-images/make.py`; re-run when a title or legal page
   changes. Each section page has its own, `public/og/components/<id>.png`,
