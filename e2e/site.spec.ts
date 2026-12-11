@@ -36,8 +36,8 @@ test.describe('home page', () => {
     );
     await page.goto('/');
     const line = page.locator('main p.lv-hero-platforms');
-    expect(await line.textContent()).toMatch(
-      new RegExp(`^${HERO_PLATFORM_LINE.replace(/[.$]/g, '\\$&')}`)
+    expect((await line.textContent())?.startsWith(HERO_PLATFORM_LINE)).toBe(
+      true
     );
     await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
       'aria-hidden',
