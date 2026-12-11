@@ -172,6 +172,8 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   page with a `limit`: past 100 entries the nav, search and sitemap silently
   lost the rest (website#202).
 - Legal text is never written in code; it's a reviewed Buildbase doc.
+  Drafts under review sit in `content/legal-drafts/` (never read by the
+  site) and are deleted once their doc is published.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
   "Tracked short links", seed in `home-features.json`, and any pricing
@@ -242,6 +244,10 @@ fine.) `e2e/site.spec.ts` fails if the home page links to a beta.
   `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
   people buy from Levuche (the page add-on, section packs). Never "pack" for a
   creator's product.
+- Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
+  built, Levuche would be the VAT seller there. The selling legal pages and
+  any copy must say so and must not promise EU or UK sales until the owner
+  opens them.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
@@ -629,8 +635,8 @@ inside the form finds nothing once the form is gone.
 Never one address for everything. `src/lib/contact.ts` has one per
 purpose: `general` support@ (contact card, any other legal page),
 `privacy` privacy@ (privacy, cookies, subprocessors), `security` security@
-(Security page, legal sidebar, security.txt), `legal` legal@ (terms, pack
-terms, creator rules), `billing` billing@ (fees, refunds), `copyright`
+(Security page, legal sidebar, security.txt), `legal` legal@ (terms, seller
+terms, buying from a creator, creator rules), `billing` billing@ (fees, refunds), `copyright`
 copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
 address; a new legal page gets a line in its map. Each can be overridden
 by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an

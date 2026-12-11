@@ -42,7 +42,8 @@ export type ContactPurpose = keyof typeof contact;
 /** Which address each legal or trust page gives (see src/lib/legal.ts). */
 const legalPageContact: Record<string, ContactPurpose> = {
   terms: 'legal',
-  'pack-terms': 'legal',
+  'seller-terms': 'legal',
+  'buying-from-a-creator': 'legal',
   'creator-rules': 'legal',
   privacy: 'privacy',
   cookies: 'privacy',
