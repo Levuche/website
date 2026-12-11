@@ -152,8 +152,10 @@ Word Rotate, added from its shadcn registry as `src/components/ui/word-rotate.ts
 (needs the `motion` package; changed to render spans, take `paused`, skip the
 first word's entrance and hold its width with a hidden copy of the longest
 word). The word keeps looping through `HERO_ROTATE_WORDS` (Instagram,
-TikTok, YouTube, your newsletter, anywhere you post), `HERO_ROTATE_MS` each,
-as the owner asked (11 Dec 2026). Because it moves for more than five
+TikTok, YouTube, Facebook, X, Threads, Telegram, WhatsApp, Pinterest,
+Snapchat, LinkedIn, Twitch, Discord, your newsletter, anywhere you post, the
+owner's list), `HERO_ROTATE_MS` (1.8 s) each, as the owner asked (11 Dec
+2026). The owner chose to keep the pause button after being told why. Because it moves for more than five
 seconds, the round pause button after it is required (WCAG 2.2.2): don't
 remove it. The whole sentence is in the server HTML for search and screen
 readers and the rotating word is `aria-hidden`. With no script it reads

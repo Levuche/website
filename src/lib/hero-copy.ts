@@ -3,8 +3,8 @@
  * (/index.md), the home metadata and the site description agree (owner,
  * 11 Dec 2026: one headline for every platform, not only Instagram).
  *
- * The headline is fixed. The line under it types the places a creator
- * posts, one at a time (`HeroPlatforms`), and stops on the last one.
+ * The headline is fixed. The line under it rotates, over and over, through
+ * the apps where creators post and sell (`HeroPlatforms`).
  * The whole line, every place included, is in the HTML as
  * `HERO_PLATFORM_LINE`, so search engines, screen readers and visitors who
  * turn off motion read it at once.
@@ -17,6 +17,16 @@ export const HERO_PLATFORMS = [
   'Instagram',
   'TikTok',
   'YouTube',
+  'Facebook',
+  'X',
+  'Threads',
+  'Telegram',
+  'WhatsApp',
+  'Pinterest',
+  'Snapchat',
+  'LinkedIn',
+  'Twitch',
+  'Discord',
   'your newsletter',
 ] as const;
 
@@ -42,13 +52,12 @@ export const SITE_DESCRIPTION =
 export const HOME_DESCRIPTION =
   'One page for your links and what you sell: your link in bio for Instagram, TikTok, YouTube and anywhere you post. Pay $9 once. No monthly fee.';
 
-/** Typing speeds, in milliseconds: one letter typed, one letter taken back,
- * and the pause on each whole place before it's taken back. */
 /** The words that rotate in the line, in order, over and over. */
 export const HERO_ROTATE_WORDS: readonly string[] = [
   ...HERO_PLATFORMS,
   HERO_PLATFORMS_END,
 ];
 
-/** How long each word shows, as in Magic UI's Word Rotate. */
-export const HERO_ROTATE_MS = 2500;
+/** How long each word shows: quicker than Word Rotate's 2500, since the
+ * list is long (owner's list, 11 Dec 2026). */
+export const HERO_ROTATE_MS = 1800;
