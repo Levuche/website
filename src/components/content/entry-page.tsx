@@ -219,8 +219,11 @@ export function EntryPage({
       }
     : null;
 
+  // w-full: with auto margins in the docs grid the article would size to
+  // its content, so a wide table stretched it past a phone's screen instead
+  // of scrolling inside it (#507).
   return (
-    <article className="max-w-article px-gutter mx-auto flex flex-col gap-5 pt-6 pb-14">
+    <article className="max-w-article px-gutter mx-auto flex w-full min-w-0 flex-col gap-5 pt-6 pb-14">
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbs} />
       {faq ? <JsonLd data={faq} /> : null}

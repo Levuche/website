@@ -22,7 +22,6 @@ import {
 import { BILLING, getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
-import { appUrl } from '@/lib/site';
 
 const { percent, windowDays, holdDays } = AFFILIATE;
 const minPayout = money(AFFILIATE.minPayoutMinor, AFFILIATE.currency);
@@ -38,15 +37,20 @@ export const metadata: Metadata = pageMetadata({
 // (src/lib/billing.ts), so a new add-on shows up with what it earns.
 export const dynamic = 'force-dynamic';
 
-/** Where joining happens: the app signs the visitor in or up first. */
-const JOIN_HREF = `${appUrl}/affiliates`;
+/**
+ * Where joining happens. The app has no join screen yet (app#571), and the
+ * affiliate terms aren't published (website#306), so people ask on the
+ * contact page and the team sets up their link and code (website#506).
+ * Point this at the app's join screen once both are done.
+ */
+const JOIN_HREF = '/contact';
 
 const questions: Faq[] = (
   [
     {
       question: 'Do I need a Levuche page to join?',
       answer:
-        'No. Anyone with a Levuche account can join, free. Sign up, join, and your link and code are ready. You never have to make or publish a page.',
+        'No. Anyone can join, free, and you never have to make or publish a page. For now, ask to join on the contact page and we set up your link and code.',
     },
     {
       question: 'What counts as a sale?',
@@ -92,13 +96,13 @@ export default async function AffiliatesPage() {
   );
 
   const join = (size: 'default' | 'lg' = 'lg', variant?: 'accent') => (
-    <a
+    <Link
       href={JOIN_HREF}
       className={buttonVariants({ size, variant })}
       data-affiliate-join
     >
-      Join free
-    </a>
+      Ask to join
+    </Link>
   );
 
   return (
@@ -329,8 +333,8 @@ export default async function AffiliatesPage() {
         <Container className="flex flex-col items-start gap-5">
           <SectionHeading>Ready to earn {percent}% for life?</SectionHeading>
           <p className="text-lead m-0 max-w-[50ch] opacity-90">
-            Join free, get your link, and every customer you bring keeps paying
-            you.
+            Ask to join, free, get your link, and every customer you bring keeps
+            paying you.
           </p>
           <div className="flex flex-wrap gap-3">{join('lg', 'accent')}</div>
         </Container>

@@ -18,8 +18,10 @@ needs on top of it. Plan and issues: parent #217.
   offered section, slug = the section id. Only the four written parts
   (`DOCS.md`, Page shapes). Shown live at `/docs/components/<id>`
   (`src/lib/section-help.ts`); the section page links to it and it links
-  back. Until a doc is published in production, its section page's help
-  link is a 404, so publish all of them before a website release.
+  back. Until a doc is published, `/docs/components/<id>` for a known
+  section sends to `/docs/guides/editing` (`SECTION_HELP_FALLBACK`,
+  website#505) rather than a 404; still publish them all before a
+  website release, since the fallback only says how to add a section.
 - Live pages run no scripts: before writing what a setting does, check
   the block in `@levuche/ui` for what a page with no script shows (a
   player or map is a cover and a link; an editable message box never

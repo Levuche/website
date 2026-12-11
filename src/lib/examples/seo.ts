@@ -1,4 +1,4 @@
-import { PUBLISHER } from '@/lib/gallery-seo';
+import { fitSentences, PUBLISHER } from '@/lib/gallery-seo';
 import { absoluteUrl, site } from '@/lib/site';
 import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from './index';
 import { RECIPES } from './recipes';
@@ -10,7 +10,24 @@ import type { CategoryContent, Example } from './types';
  * gallery's description and its structured data (schema.org).
  */
 
-export const EXAMPLES_DESCRIPTION = `${EXAMPLES.length} example link in bio pages for creators, in ${CATEGORIES.length} categories: food, fitness, music, art, beauty, coaching and more. See each one's layout, theme and sections, then build yours with Levuche.`;
+export const EXAMPLES_DESCRIPTION = fitSentences([
+  `${EXAMPLES.length} example link in bio pages for creators, in ${CATEGORIES.length} categories from food and fitness to music and coaching.`,
+  'See how each is built, then make yours.',
+]);
+
+/**
+ * How long a title may be before " | Levuche" is added, so the whole title
+ * fits in a search result (about 60 characters, website#508).
+ */
+export const TITLE_MAX = 60 - ` | ${site.name}`.length;
+
+/** The first title that fits in TITLE_MAX, else the shortest. */
+function fitTitle(...titles: string[]): string {
+  return (
+    titles.find((title) => title.length <= TITLE_MAX) ??
+    titles.reduce((a, b) => (b.length < a.length ? b : a))
+  );
+}
 
 /** The gallery at /examples: a collection of its categories' pages. */
 export function examplesJsonLd() {
@@ -68,9 +85,17 @@ export function examplesJsonLd() {
 export function categoryMeta(category: CategoryContent) {
   const count = examplesIn(category.id).length;
   return {
-    title: `${category.title} link in bio examples`,
+    title: fitTitle(
+      `${category.title} link in bio examples`,
+      `${category.title} examples`
+    ),
     heading: `Link in bio pages for ${category.people}`,
-    description: `${count} example pages for ${category.people}. ${category.summary} See the layout, theme and sections of each, then build yours with Levuche.`,
+    // Whole sentences up to about 155 characters (website#508).
+    description: fitSentences([
+      `${count} example pages for ${category.people}.`,
+      category.summary,
+      'See the layout, theme and sections of each, then build yours with Levuche.',
+    ]),
   };
 }
 
@@ -129,9 +154,18 @@ export function exampleMeta(example: Example, category: CategoryContent) {
   const theme = themeById(example.theme);
   const layout = RECIPES[example.recipe].name;
   return {
-    // The category keeps its own capitals (DJs, AI) (website#451).
-    title: `${example.name}: ${category.title} link in bio example`,
-    description: `${example.tagline} An example ${layout.toLowerCase()} page for ${category.people}, in the ${theme.name} theme, built from Levuche sections.`,
+    // The category keeps its own capitals (DJs, AI) (website#451). The
+    // example's name comes first; the category goes when the whole title
+    // wouldn't fit a search result (website#508).
+    title: fitTitle(
+      `${example.name}: ${category.title} link in bio example`,
+      `${example.name}: link in bio example`,
+      example.name
+    ),
+    description: fitSentences([
+      example.tagline,
+      `An example ${layout.toLowerCase()} page for ${category.people}, in the ${theme.name} theme.`,
+    ]),
   };
 }
 
