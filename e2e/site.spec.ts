@@ -49,6 +49,11 @@ test.describe('home page', () => {
     await expect
       .poll(() => current.textContent(), { intervals: [50], timeout: 4_000 })
       .toBe('TikTok');
+    // The word sits in the same cell as the hidden sizer, so the line
+    // doesn't shift while it rotates.
+    const sizer = await page.locator('.lv-hero-platform-sizer').boundingBox();
+    const word = await current.boundingBox();
+    expect(Math.abs((word?.x ?? -99) - (sizer?.x ?? 0))).toBeLessThan(1);
     await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
       'data-rotating',
       'false',
