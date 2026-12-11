@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
+import { HERO_HEADLINE, HERO_PLATFORM_LINE } from '../src/lib/hero-copy';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -19,13 +20,62 @@ test.describe('home page', () => {
     ).toHaveAttribute('href', '/components');
   });
 
+  test('the place line is whole in the HTML and stops on the last place', async ({
+    page,
+    request,
+  }) => {
+    // Search engines and screen readers get the whole sentence, "link in
+    // bio" included; the moving words are hidden from screen readers.
+    const html = await (await request.get('/')).text();
+    expect(html).toContain(
+      HERO_PLATFORM_LINE.replace('Your link in bio for ', '')
+    );
+    await page.goto('/');
+    const line = page.locator('main p.lv-hero-platforms');
+    expect((await line.textContent())?.startsWith(HERO_PLATFORM_LINE)).toBe(
+      true
+    );
+    await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    // The word keeps rotating through every place and round again, held
+    // in a cell as wide as the longest word, and the pause button stops it.
+    const word = page.getByTestId('word-rotate-word');
+    await expect(word).toHaveText('Instagram');
+    await expect(word).toHaveText('TikTok', { timeout: 4_000 });
+    const sizer = await page.locator('.lv-word-rotate-sizer').boundingBox();
+    const box = await word.boundingBox();
+    expect(Math.abs((box?.x ?? -99) - (sizer?.x ?? 0))).toBeLessThan(1);
+    await expect(word).toHaveText('YouTube', { timeout: 4_000 });
+    const pause = page.getByTestId('hero-platforms-pause');
+    await pause.click();
+    await expect(pause).toHaveAccessibleName('Play the moving words');
+    const held = await word.textContent();
+    await page.waitForTimeout(3_000);
+    await expect(word).toHaveText(held ?? '');
+    await pause.click();
+    await expect(pause).toHaveAccessibleName('Pause the moving words');
+  });
+
+  test('with reduced motion, the place line shows whole and nothing moves', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const line = page.locator('main p.lv-hero-platforms');
+    await expect(page.getByTestId('hero-platforms-moving')).toBeHidden();
+    await expect(page.getByTestId('hero-platforms-pause')).toHaveCount(0);
+    expect((await line.innerText()).trim()).toBe(HERO_PLATFORM_LINE);
+  });
+
   test('shows the hero and the header, with Get started once in view', async ({
     page,
   }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
     await expect(
-      page.getByRole('heading', { level: 1, name: /link in bio/i })
+      page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(
