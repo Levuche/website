@@ -22,13 +22,13 @@ This is draft text, not legal advice. Every file needs a lawyer's review
 
 ## Files
 
-| File                       | Becomes                                                    | Change                              |
-| -------------------------- | ---------------------------------------------------------- | ----------------------------------- |
-| `seller-terms.md`          | `legal/seller-terms`                                       | New                                 |
-| `buying-from-a-creator.md` | `legal/buying-from-a-creator`                              | New; replaces the retired pack terms |
-| `creator-rules.md`         | `legal/creator-rules`                                      | Rewritten                           |
-| `refunds.md`               | `legal/refunds`                                            | Rewritten: only what Levuche sells  |
-| `selling-tax-guide.md`     | Levuche/app `docs/help/selling-tax.md` (a help guide)      | New; shows at `/docs/guides/selling-tax` once the app copies it |
+| File                       | Becomes                                               | Change                                                          |
+| -------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| `seller-terms.md`          | `legal/seller-terms`                                  | New                                                             |
+| `buying-from-a-creator.md` | `legal/buying-from-a-creator`                         | New; replaces the retired pack terms                            |
+| `creator-rules.md`         | `legal/creator-rules`                                 | Rewritten                                                       |
+| `refunds.md`               | `legal/refunds`                                       | Rewritten: only what Levuche sells                              |
+| `selling-tax-guide.md`     | Levuche/app `docs/help/selling-tax.md` (a help guide) | New; shows at `/docs/guides/selling-tax` once the app copies it |
 
 Three more pages change only a few words. Make these edits in their Buildbase
 docs, in the same release, and give each version 1.0:
