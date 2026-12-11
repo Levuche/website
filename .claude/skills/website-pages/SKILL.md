@@ -136,6 +136,27 @@ names, summaries and links drawn on the server, so they are in the HTML
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
 
+## The home hero (owner, 11 Dec 2026)
+
+The headline is "One page for everything you share and sell." and the line
+under it is "Your link in bio for Instagram, TikTok, YouTube, your
+newsletter and anywhere you post." Levuche is for every platform, not only
+Instagram: no page title, description, Markdown twin or llms text frames it
+as an Instagram link. The words live only in `src/lib/hero-copy.ts`
+(headline, places, the line, `SITE_DESCRIPTION`, `HOME_DESCRIPTION`), read
+by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
+"link in bio" in the line and the title, since people search for it.
+
+`HeroPlatforms` moves the place word with CSS only (globals.css,
+`.lv-hero-platforms`): the whole sentence is in the server HTML for search
+and screen readers, the moving copy is `aria-hidden`, and the run stops on
+"anywhere you post." within five seconds, so it needs no pause button
+(WCAG 2.2.2). Don't make it loop, and don't add places that push the run
+past five seconds. With reduced motion, or no support for the media query,
+the whole sentence shows and nothing moves. `e2e/site.spec.ts` checks all
+three. The headline stays one fixed `h1`: one that changes per visit hurts
+search and can't be measured.
+
 ## Levuche is live, not a beta
 
 The owner said on 30 Nov 2026: Levuche is a live product. Nothing on the

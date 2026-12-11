@@ -6,6 +6,7 @@ import { GetStarted } from '@/components/auth-buttons';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
 import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
+import { HeroPlatforms } from '@/components/hero-platforms';
 import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
 import { HomeExamplesList } from '@/components/examples/home-examples-list';
 import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
@@ -31,6 +32,11 @@ import {
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { exampleCard } from '@/lib/examples/cards';
 import { heroExamples } from '@/lib/examples/hero';
+import {
+  HERO_HEADLINE,
+  HERO_PRICE_LINE,
+  HOME_DESCRIPTION,
+} from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
@@ -38,10 +44,9 @@ import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'Levuche: Your link in bio, now a website',
+  title: 'Levuche: Link in bio for everything you share and sell',
   absoluteTitle: true,
-  description:
-    'Levuche turns your Instagram link into a small website of your own, in your brand. Pay $9 once. No monthly fee. Sell your prompts, guides and other products from it too.',
+  description: HOME_DESCRIPTION,
 });
 
 const organization = {
@@ -95,16 +100,9 @@ export default async function HomePage() {
       <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
           <div className="flex flex-col gap-5">
-            <h1 className="text-display m-0">
-              Your link in bio, now a website.
-            </h1>
-            <p className="text-lv-text-2 max-w-form text-lead m-0">
-              Levuche turns your Instagram link into a small website of your
-              own, in your brand. Pay $9 once. No monthly fee.
-            </p>
-            <p className="text-lv-text-2 text-body m-0">
-              Sell your prompts, guides and other products from your page too.
-            </p>
+            <h1 className="text-display m-0">{HERO_HEADLINE}</h1>
+            <HeroPlatforms className="text-lv-text-2 max-w-form text-lead m-0" />
+            <p className="text-lv-text-2 text-body m-0">{HERO_PRICE_LINE}</p>
             <div>
               <GetStarted size="lg" />
             </div>

@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
+import {
+  HERO_HEADLINE,
+  HERO_PLATFORM_LINE,
+  HERO_PLATFORMS_END,
+} from '../src/lib/hero-copy';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -19,13 +24,64 @@ test.describe('home page', () => {
     ).toHaveAttribute('href', '/components');
   });
 
+  test('the place line is whole in the HTML and stops on the last place', async ({
+    page,
+    request,
+  }) => {
+    // Search engines and screen readers get the whole sentence, "link in
+    // bio" included; the moving words are hidden from screen readers.
+    const html = await (await request.get('/')).text();
+    expect(html).toContain(
+      HERO_PLATFORM_LINE.replace('Your link in bio for ', '')
+    );
+    await page.goto('/');
+    const line = page.locator('main p.lv-hero-platforms');
+    expect(await line.textContent()).toMatch(
+      new RegExp(`^${HERO_PLATFORM_LINE.replace(/[.$]/g, '\\$&')}`)
+    );
+    await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    // The run ends within five seconds, on "anywhere you post."
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            document
+              .getAnimations()
+              .filter((a) =>
+                (
+                  (a as CSSAnimation).effect as KeyframeEffect | null
+                )?.target?.closest?.('.lv-hero-platforms')
+              )
+              .every((a) => a.playState === 'finished')
+          ),
+        { timeout: 7_000 }
+      )
+      .toBe(true);
+    await expect(
+      page.locator('.lv-hero-platform-end', { hasText: HERO_PLATFORMS_END })
+    ).toHaveCSS('opacity', '1');
+  });
+
+  test('with reduced motion, the place line shows whole and nothing moves', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const line = page.locator('main p.lv-hero-platforms');
+    await expect(page.getByTestId('hero-platforms-moving')).toBeHidden();
+    expect((await line.innerText()).trim()).toBe(HERO_PLATFORM_LINE);
+  });
+
   test('shows the hero and the header, with Get started once in view', async ({
     page,
   }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
     await expect(
-      page.getByRole('heading', { level: 1, name: /link in bio/i })
+      page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(
