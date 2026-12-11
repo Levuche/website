@@ -206,6 +206,15 @@ key). Slugs are the contract:
 - Legal text is never written in code; it's a reviewed Buildbase doc.
   Drafts under review sit in `content/legal-drafts/` (never read by the
   site) and are deleted once their doc is published.
+- **Publishing a new legal doc in production** through the Buildbase org
+  API: `POST /api/docs` takes only a title and makes an unpublished doc with
+  a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
+  folder, description, seo and content, then `published: true` last. Read
+  one doc with `GET /api/docs/path?path=legal/<slug>` (the full list is too
+  big to read). Copy the text exactly from the dev doc so the hash matches
+  dev, then add the `legal-versions.json` rows from the production pages.
+  A link from a legal page to an app help guide (`/docs/guides/...`) shows a
+  404 on levuche.com until the app release syncs that guide.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
   "Tracked short links", seed in `home-features.json`, and any pricing
