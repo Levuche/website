@@ -74,6 +74,9 @@ const PANEL_LOOK = [
   'buttonHover',
   'rowHover',
   'tap',
+  // Catch the eye (ui#319, Levuche/app#974): a shine or a short wiggle on
+  // one section of a page, played 1 to 3 times and then still.
+  'attention',
 ];
 const PICTURE_NOTE =
   'Only a picture this site already has: an address from upload_picture, or one from get_page that starts with the app’s /files/ address.';
