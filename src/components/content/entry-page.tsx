@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { renderMarkdown } from '@/lib/markdown';
 import { coverImage } from '@/lib/metadata';
 import { questionsOf } from '@/lib/post';
+import { withoutRepeatedLead } from '@/lib/repeated-lead';
 import { absoluteUrl, site } from '@/lib/site';
 
 /** What a blog post adds to the page: its authors and posts to read next. */
@@ -143,9 +144,13 @@ export function EntryPage({
   section?: { id: string; name: string };
 }) {
   // Front matter (a doc's `order:` and the like) is never drawn.
-  const markdown = withoutFrontMatter(item.content);
-  const body = renderMarkdown(markdown);
   const isPost = base === '/blog';
+  // A doc shows its description as the lead, so a body that opens with the
+  // same paragraph drops it (website#526).
+  const markdown = isPost
+    ? withoutFrontMatter(item.content)
+    : withoutRepeatedLead(withoutFrontMatter(item.content), item.description);
+  const body = renderMarkdown(markdown);
   const date = isPost && !post ? formatDate(item.publishedAt) : null;
   const image = coverImage(item.image);
   const url = absoluteUrl(`${base}/${path}`);
