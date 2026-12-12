@@ -57,7 +57,10 @@ On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
 cookie, no placeholder, since that visitor can only be signed out; with one,
 the placeholder holds Dashboard's place. Before this, the header grew and
-the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
+the links jumped left when Dashboard appeared (owner, 2 Dec 2026). Pages
+that read the cookie (home, /pricing, /affiliates) give a visitor with no
+cookie the Get started link at once instead of the placeholder
+(website#366); static pages can't know, so they keep the placeholder.
 The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
