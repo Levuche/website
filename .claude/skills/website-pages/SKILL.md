@@ -557,7 +557,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   button (needed: it moves for more than 5 seconds). With reduced motion
   nothing moves by itself and there is no pause button; the dots still
   work. Phones are `aria-hidden` with an `inert` screen, the name under
-  them is the one link. The hero `<section>` has `overflow-x-clip` because
+  them is the one link. The dots are 44px buttons (`size-11`) for fingers
+  (website#388). The home sections showcase passes `decorative` to
+  `BlockPreview`, so each drawn section is a labelled figure whose links
+  and headings are hidden; its zoom pop-up is not (website#352). Text in a
+  flex row (byline, folder and filter counts, card date, title and
+  summary) keeps a `{' '}` between its parts: it draws nothing but stops
+  "December 6, 20264 min read" when read as text (website#356). The
+  hero `<section>` has `overflow-x-clip` because
   the side phones reach past the column on a phone screen. Its loading
   stand-in has the same size, so the hero doesn't move. The old
   `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.

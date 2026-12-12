@@ -263,7 +263,7 @@ export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
                 aria-label={`Show ${example.name}`}
                 aria-current={index === active ? 'true' : undefined}
                 onClick={() => setActive(index)}
-                className="focus-visible:outline-lv-focus grid size-7 place-items-center rounded-full focus-visible:outline-2"
+                className="focus-visible:outline-lv-focus grid size-11 place-items-center rounded-full focus-visible:outline-2"
               >
                 <span
                   className={cn(
