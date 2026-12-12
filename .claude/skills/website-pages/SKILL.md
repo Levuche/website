@@ -196,6 +196,10 @@ key). Slugs are the contract:
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
+- The `cookies` doc also covers creator pages on levuche.page: their one
+  cookie, `page_state`, is listed under Legal pages in `docs/BUILDBASE.md`.
+  A new cookie on either site means a new row there and a new version of
+  the doc.
 - Collections need a published version; records sort by `order`.
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
