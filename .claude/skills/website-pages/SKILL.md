@@ -514,8 +514,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   says "A made-up creator, built to show what you can make.", the home
   heading is "Example pages you can copy" and the hero is labelled "Example
   pages with made-up creators". The hero leaves out the examples'
-  reviews (`withoutReviews` in `hero.ts`): beside Get started they read as
-  real customers'.
+  reviews and membership cards (`forTheHero` in `hero.ts`): beside Get
+  started a review reads as a real customer's, and beside "Pay once" a
+  "$12 / month" card reads as Levuche's own price (website#368).
 - Only sections in `GALLERY`, with settings the block takes. A layout and
   theme pair is never repeated within a category (`themeFor` moves the
   theme on each time the layouts come round). To add a brand, append it to
