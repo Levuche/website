@@ -213,6 +213,16 @@ key). Slugs are the contract:
 - Legal text is never written in code; it's a reviewed Buildbase doc.
   Drafts under review sit in `content/legal-drafts/` (never read by the
   site) and are deleted once their doc is published.
+- **Every outside service that loads in production** (analytics, error
+  reports, chat, session recording) must be named on `/privacy`, `/cookies`
+  and `/subprocessors` before it's switched on there, and the Subprocessors
+  page promises account holders 30 days' email notice first. New Relic and
+  Crisp went on in production (8 Dec 2026) before the pages named them; with
+  no account holders yet no notice was owed (owner, 12 Dec 2026), and
+  website#533 drafts the three pages. Once there are account holders, the
+  30-day email comes first. Check the
+  production variables and Tracking & tags against these pages whenever a
+  tool is added.
 - **Publishing a new legal doc in production** through the Buildbase org
   API: `POST /api/docs` takes only a title and makes an unpublished doc with
   a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
