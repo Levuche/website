@@ -31,14 +31,11 @@ policy and Google's "[GA4] Cookie usage on websites", read on 2 December 2026.
 
 ## Decisions for the owner
 
-- **The 30-day notice.** The live Subprocessors page promises to "email
-  account holders at least 30 days ahead, before we add a service that
-  handles personal data". New Relic and Crisp are already on in production,
-  so that notice wasn't sent. Either email account holders now with the new
-  list (and wait 30 days before turning Clarity on in production), or turn
-  New Relic and Crisp off in production until 30 days after the email
-  (remove the `PRODUCTION_NEW_RELIC_*` and `PRODUCTION_CRISP_WEBSITE_ID`
-  variables and release).
+- **The 30-day notice.** The Subprocessors page promises account holders an
+  email 30 days before a new service is added. There are no account holders
+  yet (owner, 12 December 2026), so none is owed for these four, and
+  Clarity can go on in production once the pages are published. The
+  promise stays for services added later.
 - **Clarity masking.** The text says all text is masked. That holds only with
   masking set to Strict in each Clarity project.
 - **Better Stack.** It hosts status.levuche.com. If its email subscriptions

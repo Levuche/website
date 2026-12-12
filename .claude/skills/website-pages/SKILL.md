@@ -213,8 +213,10 @@ key). Slugs are the contract:
   reports, chat, session recording) must be named on `/privacy`, `/cookies`
   and `/subprocessors` before it's switched on there, and the Subprocessors
   page promises account holders 30 days' email notice first. New Relic and
-  Crisp went on in production (8 Dec 2026) before that, so website#126
-  drafts the three pages and the owner decides on the notice. Check the
+  Crisp went on in production (8 Dec 2026) before the pages named them; with
+  no account holders yet no notice was owed (owner, 12 Dec 2026), and
+  website#533 drafts the three pages. Once there are account holders, the
+  30-day email comes first. Check the
   production variables and Tracking & tags against these pages whenever a
   tool is added.
 - **Publishing a new legal doc in production** through the Buildbase org
