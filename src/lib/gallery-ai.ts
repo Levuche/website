@@ -65,6 +65,8 @@ const PANEL_LOOK = [
   'showWhen',
   'customCss',
   'space',
+  'motion',
+  'itemEntrance',
 ];
 const PICTURE_NOTE =
   'Only a picture this site already has: an address from upload_picture, or one from get_page that starts with the app’s /files/ address.';
