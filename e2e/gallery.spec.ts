@@ -372,6 +372,8 @@ test('the settings tables list each group’s fields with their limits, and the 
     ['presence', 'state (one of:'],
     ['space', 'top (0 to 96 px)'],
     ['itemEntrance', 'One of:'],
+    ['rowHover', 'One of:'],
+    ['tap', 'One of:'],
   ])
     await expect(
       look.getByRole('row', { name: new RegExp(`^${name}\\b`) })
@@ -391,6 +393,11 @@ test('the settings tables list each group’s fields with their limits, and the 
     'customCss',
     'motion',
     'itemEntrance',
+    'hover',
+    'cardHover',
+    'buttonHover',
+    'rowHover',
+    'tap',
   ])
     expect(names).toContain(name);
   // Each look setting is in every section's schema, so an agent may send it.
