@@ -374,6 +374,7 @@ test('the settings tables list each group’s fields with their limits, and the 
     ['itemEntrance', 'One of:'],
     ['rowHover', 'One of:'],
     ['tap', 'One of:'],
+    ['attention', 'plays (1 to 3'],
   ])
     await expect(
       look.getByRole('row', { name: new RegExp(`^${name}\\b`) })
@@ -398,6 +399,7 @@ test('the settings tables list each group’s fields with their limits, and the 
     'buttonHover',
     'rowHover',
     'tap',
+    'attention',
   ])
     expect(names).toContain(name);
   // Each look setting is in every section's schema, so an agent may send it.
