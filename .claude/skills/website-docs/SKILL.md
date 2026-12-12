@@ -13,7 +13,10 @@ needs on top of it. Plan and issues: parent #217.
 - App guides: `Levuche/app` `docs/help/<slug>.md`, read by
   `src/lib/help.ts` there and shown on the app's Help screen. Copied into
   Buildbase Docs, folder `guides`, tag `synced` (app#469). Never edit a
-  synced doc in the console.
+  synced doc in the console. A guide's description is its first
+  paragraph, so the docs page drops a body that opens with the same words
+  (`src/lib/repeated-lead.ts`, website#526); keep that when changing the
+  docs page.
 - Component docs: Buildbase Docs, folder `components`, one doc per
   offered section, slug = the section id. Only the four written parts
   (`DOCS.md`, Page shapes). Shown live at `/docs/components/<id>`
