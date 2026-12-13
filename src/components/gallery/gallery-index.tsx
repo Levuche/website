@@ -76,169 +76,183 @@ export function GalleryIndex() {
   const ask = `I’m building a Levuche page. Which of the sections listed at ${absoluteUrl('/llms.txt')} fits this best, and why: ${query.trim() || 'my page'}?`;
 
   return (
-    <div className="flex flex-col gap-10">
+    // Only the search field stays in view while the page scrolls (from lg,
+    // under the site header); the hint, the goals and the count scroll away
+    // with the rest, so the bar covers little (website#383). It is a child
+    // of the outer div, which holds every section, so it sticks all the way
+    // down. The sections' lg:scroll-mt is this bar's height and a little.
+    <div className="flex flex-col">
       <div
         role="search"
         aria-label="Sections"
-        className="bg-lv-canvas border-lv-line z-20 -mx-2 flex flex-col gap-4 border-b px-2 py-4 lg:sticky lg:top-(--lv-header-h)"
+        className="bg-lv-canvas border-lv-line z-20 -mx-2 flex flex-col gap-1.5 px-2 py-3 lg:sticky lg:top-(--lv-header-h) lg:border-b"
       >
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={searchId} className="text-small font-semibold">
-            Search sections
-          </label>
-          <div className="relative">
-            <SearchIcon
-              aria-hidden
-              className="text-lv-text-2 pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
-            />
-            <input
-              ref={search}
-              id={searchId}
-              type="search"
-              value={query}
-              aria-describedby={hintId}
-              autoComplete="off"
-              placeholder="Video, booking, Instagram, reviews…"
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape' && query) {
-                  event.preventDefault();
-                  setQuery('');
-                }
-              }}
-              className="border-lv-line-strong bg-lv-surface text-lv-text rounded-tile min-h-control w-full border-2 py-2 pr-12 pl-10 text-base [&::-webkit-search-cancel-button]:hidden"
-            />
-            <kbd
-              aria-hidden
-              className="border-lv-line text-lv-text-2 text-small absolute top-1/2 right-3 -translate-y-1/2 rounded border px-1.5 font-mono max-sm:hidden"
-            >
-              /
-            </kbd>
-          </div>
+        <label htmlFor={searchId} className="text-small font-semibold">
+          Search sections
+        </label>
+        <div className="relative">
+          <SearchIcon
+            aria-hidden
+            className="text-lv-text-2 pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+          />
+          <input
+            ref={search}
+            id={searchId}
+            type="search"
+            value={query}
+            aria-describedby={hintId}
+            autoComplete="off"
+            placeholder="Video, booking, Instagram, reviews…"
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && query) {
+                event.preventDefault();
+                setQuery('');
+              }
+            }}
+            className="border-lv-line-strong bg-lv-surface text-lv-text rounded-tile min-h-control w-full border-2 py-2 pr-12 pl-10 text-base [&::-webkit-search-cancel-button]:hidden"
+          />
+          <kbd
+            aria-hidden
+            className="border-lv-line text-lv-text-2 text-small absolute top-1/2 right-3 -translate-y-1/2 rounded border px-1.5 font-mono max-sm:hidden"
+          >
+            /
+          </kbd>
+        </div>
+      </div>
+      <div className="flex flex-col gap-10 pt-2">
+        <div className="flex flex-col gap-4">
           <p id={hintId} className="text-lv-text-2 text-small m-0">
             By name, what it does or a service, like YouTube or Calendly. Press
             / to search from anywhere on the page.
           </p>
-        </div>
-        <div
-          role="group"
-          aria-label="What should your page do?"
-          className="flex flex-col gap-2"
-        >
-          <p aria-hidden className="text-small m-0 font-semibold">
-            What should your page do?
+          <div
+            role="group"
+            aria-label="What should your page do?"
+            className="flex flex-col gap-2"
+          >
+            <p aria-hidden className="text-small m-0 font-semibold">
+              What should your page do?
+            </p>
+            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              <li>
+                <button
+                  type="button"
+                  aria-pressed={goal === null}
+                  onClick={() => setGoal(null)}
+                  className={cn(chip, goal === null ? chipOn : chipOff)}
+                >
+                  Everything
+                  <span className="opacity-80">{found.length}</span>
+                </button>
+              </li>
+              {GOALS.map((item) => {
+                const count = found.filter((entry) =>
+                  guideFor(entry.id).goals.includes(item.id)
+                ).length;
+                const on = goal === item.id;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setGoal(on ? null : item.id)}
+                      className={cn(chip, on ? chipOn : chipOff)}
+                    >
+                      {item.title}
+                      <span className="opacity-80">
+                        {count}
+                        <span className="sr-only"> sections</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <p
+            role="status"
+            className="text-lv-text-2 text-small m-0"
+            data-testid="section-count"
+          >
+            {filtering
+              ? shown.length === 1
+                ? '1 section fits.'
+                : `${shown.length} sections fit.`
+              : `${GALLERY.length} sections.`}
           </p>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            <li>
+        </div>
+
+        <ThemeBar look={look} onChange={change} onReset={reset} />
+
+        {shown.length === 0 ? (
+          <div className="border-lv-line rounded-card flex flex-col items-start gap-3 border-2 border-dashed p-6">
+            <h2 className="text-lead m-0 font-bold">
+              No section fits {query.trim() ? `“${query.trim()}”` : 'that'} yet
+            </h2>
+            <p className="text-lv-text-2 text-body m-0">
+              Try fewer or other words, or a goal on its own. You can also ask
+              an AI app which section would fit.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                aria-pressed={goal === null}
-                onClick={() => setGoal(null)}
-                className={cn(chip, goal === null ? chipOn : chipOff)}
+                onClick={clear}
+                className={cn(chip, chipOff)}
               >
-                Everything
-                <span className="opacity-80">{found.length}</span>
+                <XIcon aria-hidden className="size-4" />
+                Clear the search
               </button>
-            </li>
-            {GOALS.map((item) => {
-              const count = found.filter((entry) =>
-                guideFor(entry.id).goals.includes(item.id)
-              ).length;
-              const on = goal === item.id;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setGoal(on ? null : item.id)}
-                    className={cn(chip, on ? chipOn : chipOff)}
-                  >
-                    {item.title}
-                    <span className="opacity-80">
-                      {count}
-                      <span className="sr-only"> sections</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <p
-          role="status"
-          className="text-lv-text-2 text-small m-0"
-          data-testid="section-count"
-        >
-          {filtering
-            ? shown.length === 1
-              ? '1 section fits.'
-              : `${shown.length} sections fit.`
-            : `${GALLERY.length} sections.`}
-        </p>
-      </div>
-
-      <ThemeBar look={look} onChange={change} onReset={reset} />
-
-      {shown.length === 0 ? (
-        <div className="border-lv-line rounded-card flex flex-col items-start gap-3 border-2 border-dashed p-6">
-          <h2 className="text-lead m-0 font-bold">
-            No section fits {query.trim() ? `“${query.trim()}”` : 'that'} yet
-          </h2>
-          <p className="text-lv-text-2 text-body m-0">
-            Try fewer or other words, or a goal on its own. You can also ask an
-            AI app which section would fit.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={clear} className={cn(chip, chipOff)}>
-              <XIcon aria-hidden className="size-4" />
-              Clear the search
-            </button>
-            <a
-              href={`https://claude.ai/new?q=${encodeURIComponent(ask)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-lv-link text-small font-semibold"
-            >
-              Ask Claude which section fits
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+              <a
+                href={`https://claude.ai/new?q=${encodeURIComponent(ask)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-lv-link text-small font-semibold"
+              >
+                Ask Claude which section fits
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {!filtering ? (
-        <nav aria-label="Kinds of section">
-          <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
-            {GALLERY_GROUPS.map((group) => (
-              <li key={group.id}>
-                <a href={`#${group.id}`} className="text-lv-link font-semibold">
-                  {group.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
-
-      {groups.map((group) => (
-        <section
-          key={group.id}
-          id={group.id}
-          aria-labelledby={`${group.id}-title`}
-          className="flex scroll-mt-4 flex-col gap-5 lg:scroll-mt-72"
-        >
-          <h2 id={`${group.id}-title`} className="text-title m-0">
-            {group.title}
-          </h2>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-6 p-0">
-            {shown
-              .filter((entry) => entry.group === group.id)
-              .map((entry) => (
-                <SectionCard key={entry.id} entry={entry} theme={theme} />
+        {!filtering ? (
+          <nav aria-label="Kinds of section">
+            <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+              {GALLERY_GROUPS.map((group) => (
+                <li key={group.id}>
+                  <a
+                    href={`#${group.id}`}
+                    className="text-lv-link font-semibold"
+                  >
+                    {group.title}
+                  </a>
+                </li>
               ))}
-          </ul>
-        </section>
-      ))}
+            </ul>
+          </nav>
+        ) : null}
+
+        {groups.map((group) => (
+          <section
+            key={group.id}
+            id={group.id}
+            aria-labelledby={`${group.id}-title`}
+            className="flex scroll-mt-4 flex-col gap-5 lg:scroll-mt-32"
+          >
+            <h2 id={`${group.id}-title`} className="text-title m-0">
+              {group.title}
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-6 p-0">
+              {shown
+                .filter((entry) => entry.group === group.id)
+                .map((entry) => (
+                  <SectionCard key={entry.id} entry={entry} theme={theme} />
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

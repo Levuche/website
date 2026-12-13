@@ -75,12 +75,46 @@ test('the theme picked is the one every section shows, here and on its page', as
     '[data-gallery-preview="creator-header"] [data-site]'
   );
   await expect(preview).toHaveAttribute('data-site', 'light');
+  // The style panel is folded away until it's opened (#383).
+  const style = page.getByRole('button', { name: 'Try it in your style' });
+  await expect(style).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Light or dark')).toBeHidden();
+  await style.click();
+  await expect(style).toHaveAttribute('aria-expanded', 'true');
   await page.getByLabel('Light or dark').selectOption('dark');
   await expect(preview).toHaveAttribute('data-site', 'dark');
   await page.getByLabel('Look', { exact: true }).selectOption('paper');
   await page.goto('/components/creator-header');
+  await page.getByRole('button', { name: 'Try it in your style' }).click();
   await expect(page.getByLabel('Light or dark')).toHaveValue('dark');
   await expect(page.getByLabel('Look', { exact: true })).toHaveValue('paper');
+});
+
+test('the colour picker shows only for your own colour (#383)', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  await page.getByRole('button', { name: 'Try it in your style' }).click();
+  const colour = page.getByLabel('Colour', { exact: true });
+  await expect(colour).toHaveValue('');
+  await expect(page.getByLabel('Your colour')).toHaveCount(0);
+  await colour.selectOption('own');
+  await expect(page.getByLabel('Your colour')).toBeVisible();
+  await colour.selectOption('');
+  await expect(page.getByLabel('Your colour')).toHaveCount(0);
+});
+
+test('only the search stays in view while the gallery scrolls (#383)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The search is sticky from lg only.');
+  await page.goto('/components');
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await expect(page.getByLabel('Search sections')).toBeInViewport();
+  await expect(
+    page.getByRole('group', { name: 'What should your page do?' })
+  ).not.toBeInViewport();
 });
 
 test('every section has its own page with its variations', async ({
