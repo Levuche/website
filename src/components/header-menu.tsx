@@ -2,20 +2,31 @@
 
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export type HeaderLink = {
   href: string;
   label: string;
   /** The page this link is for, to mark it as the one open. */
-  id?: 'pricing' | 'components' | 'examples' | 'showcases' | 'agents' | 'docs';
+  id?:
+    | 'pricing'
+    | 'components'
+    | 'examples'
+    | 'showcases'
+    | 'agents'
+    | 'blog'
+    | 'docs';
+  /** Only in Menu and the footer, never on the header's row. */
+  menuOnly?: boolean;
 };
 
 /**
  * The header's Menu on narrower screens: the links that don't fit on the
  * row (all but Pricing, which stays there from `sm`), in a panel under the
- * header. Escape, a click outside or choosing a link closes it.
+ * header, then `logIn` (an item of its own that phones only show, as Log
+ * in is on the row from `sm`). Escape, a click outside or choosing a link
+ * closes it.
  *
  * It also keeps `--lv-header-h` on <html> equal to the sticky header's
  * real height (it can wrap on the narrowest phones), so anchors and sticky
@@ -25,10 +36,13 @@ export function HeaderMenu({
   links,
   current,
   className,
+  logIn,
 }: {
   links: HeaderLink[];
   current: HeaderLink['id'] | null;
   className?: string;
+  /** The Log in item, an `<li>` or nothing (`LogInMenuItem`). */
+  logIn?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -111,6 +125,7 @@ export function HeaderMenu({
               </li>
             );
           })}
+          {logIn}
         </ul>
       ) : null}
     </div>

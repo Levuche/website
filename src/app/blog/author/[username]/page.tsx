@@ -86,7 +86,7 @@ export default async function AuthorPage({ params }: Props) {
     },
   };
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-6 pb-16">
         <JsonLd data={jsonLd} />
         <Breadcrumbs
