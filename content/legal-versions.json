@@ -70,6 +70,11 @@
       "slug": "affiliate-terms",
       "version": "1.0",
       "sha256": "dd1ae4461e84c2803bf8b1121b0fb10f49b4793dabc584a2ab6e68db7a97277f"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.0",
+      "sha256": "9739854a67bb3f28b49ae3dbc9ee2f7b4ac57be87e0a5feca3252e1ab8090ea6"
     }
   ]
 }
