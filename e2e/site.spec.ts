@@ -400,7 +400,7 @@ test('pages send the security headers', async ({ request }) => {
 // while sign-in is checked (website#366).
 test.describe('header Get started before the script loads', () => {
   test.use({ javaScriptEnabled: false });
-  for (const path of ['/components', '/pricing', '/no-such-page']) {
+  for (const path of ['/components', '/docs', '/pricing']) {
     test(`${path} has the link`, async ({ page }) => {
       await page.goto(path);
       const action = page
