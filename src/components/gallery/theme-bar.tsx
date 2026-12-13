@@ -1,6 +1,7 @@
 'use client';
 
-import { useId } from 'react';
+import { ChevronDownIcon } from 'lucide-react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import {
@@ -17,6 +18,7 @@ import {
   LOOK_OPTIONS,
   type GalleryLook,
 } from './theme';
+import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string };
 
@@ -60,6 +62,10 @@ function Choice({
  * The page theme the gallery's blocks are shown in: a look, light or dark,
  * an accent colour (a ready one or any colour) and the card, corner, button,
  * hover and font styles a creator can pick in the editor.
+ *
+ * Folded away until the visitor opens it (a disclosure button in the
+ * heading), so the sections come first (website#383). The colour picker
+ * shows only once they choose "Your own colour".
  */
 export function ThemeBar({
   look,
@@ -70,20 +76,61 @@ export function ThemeBar({
   onChange: (change: Partial<GalleryLook>) => void;
   onReset: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  // "Your own colour" chosen, before a colour is picked.
+  const [picking, setPicking] = useState(false);
+  const panelId = useId();
   const colourId = useId();
   const own = 'As the look has it';
+  const readyAccent = ACCENTS.some((accent) => accent.value === look.accent);
+  const ownColour = picking || (look.accent !== '' && !readyAccent);
   return (
     <section
       aria-label="Page theme"
       className="bg-lv-card border-lv-border rounded-card flex flex-col gap-4 border p-5"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-lead m-0 font-bold">Try it in your style</h2>
-        <Button variant="ghost" type="button" onClick={onReset}>
-          Start over
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lead m-0 font-bold">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => setOpen((was) => !was)}
+              className="text-lv-text rounded-tile min-h-control-md -mx-1 inline-flex cursor-pointer items-center gap-2 px-1 text-left font-bold"
+            >
+              <ChevronDownIcon
+                aria-hidden
+                className={cn(
+                  'size-5 shrink-0 transition-transform motion-reduce:transition-none',
+                  open && 'rotate-180'
+                )}
+              />
+              Try it in your style
+            </button>
+          </h2>
+          <p className="text-lv-text-2 text-small m-0">
+            Show the sections in the look, colour and font you’d use.
+          </p>
+        </div>
+        {open ? (
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={() => {
+              setPicking(false);
+              onReset();
+            }}
+          >
+            Start over
+          </Button>
+        ) : null}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))] gap-4">
+      <div
+        id={panelId}
+        hidden={!open}
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))] gap-4"
+      >
         <Choice
           label="Look"
           value={look.look}
@@ -103,35 +150,26 @@ export function ThemeBar({
         />
         <Choice
           label="Colour"
-          value={
-            ACCENTS.some((accent) => accent.value === look.accent)
-              ? look.accent
-              : look.accent
-                ? 'own'
-                : ''
-          }
-          options={[
-            ...ACCENTS,
-            ...(look.accent &&
-            !ACCENTS.some((accent) => accent.value === look.accent)
-              ? [{ value: 'own', label: 'Your own colour' }]
-              : []),
-          ]}
+          value={ownColour ? 'own' : look.accent}
+          options={[...ACCENTS, { value: 'own', label: 'Your own colour' }]}
           ownLabel="The look’s own"
           onChange={(value) => {
+            setPicking(value === 'own');
             if (value !== 'own') onChange({ accent: value });
           }}
         />
-        <Field>
-          <FieldLabel htmlFor={colourId}>Or any colour</FieldLabel>
-          <input
-            id={colourId}
-            type="color"
-            value={look.accent || '#2563eb'}
-            onChange={(event) => onChange({ accent: event.target.value })}
-            className="border-lv-field-border rounded-tile min-h-control-md w-full cursor-pointer border bg-transparent p-1"
-          />
-        </Field>
+        {ownColour ? (
+          <Field>
+            <FieldLabel htmlFor={colourId}>Your colour</FieldLabel>
+            <input
+              id={colourId}
+              type="color"
+              value={look.accent || '#2563eb'}
+              onChange={(event) => onChange({ accent: event.target.value })}
+              className="border-lv-field-border rounded-tile min-h-control-md w-full cursor-pointer border bg-transparent p-1"
+            />
+          </Field>
+        ) : null}
         <Choice
           label="Cards"
           value={look.cards}

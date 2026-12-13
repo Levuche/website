@@ -365,14 +365,24 @@ key). Slugs are the contract:
 - The theme bar (look, light or dark, colour, cards, corners, buttons,
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes
-  through ui's `fixContrast`.
+  through ui's `fixContrast`. Its panel is folded away until opened (the
+  "Try it in your style" heading is a button with `aria-expanded`), on the
+  gallery and on a section's page, so the sections come first; the colour
+  picker shows only once "Your own colour" is chosen (website#383: an
+  always-open panel pushed every section below the fold, and the picker
+  showed blue with the look's own colour picked). e2e opens it first.
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
   creator. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
-  fits. The search bar is sticky from `lg` only (it's tall on a phone), under
-  the site header (`lg:top-(--lv-header-h)`).
+  fits. Only the search field is sticky, from `lg` only, under the site
+  header (`lg:top-(--lv-header-h)`); the hint, goals and count scroll away
+  (website#383: the whole bar, about 240 px, hid section headings). The
+  sticky field must be a child of the div that holds every section, or it
+  stops sticking when its own box scrolls away. The groups'
+  `lg:scroll-mt-32` is the field's height and a little: change both
+  together.
 - `/components/<id>` (built at build time from `GALLERY`) has "What it's
   for" (`SectionGuide`, with the block's privacy and accessibility notes from
   ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
