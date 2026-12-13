@@ -59,24 +59,23 @@ Log in is the last item in Menu (`LogInMenuItem`, gone when signed in),
 so the header stays one row on phones.
 
 That button never moves the header. While the browser asks whether someone
-is signed in, a greyed, `aria-hidden` placeholder with a spinner
-(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
-(placeholder, Get started, Dashboard) is as wide as the longest label: the
-labels share one grid cell, the others invisible. Log in's place is held
-the same way (`LogInPlace`, an invisible `aria-hidden` "Log in") while
-sign-in is checked and once someone is signed in, so Dashboard appearing
-moves nothing. The nav has
+is signed in, the header shows **Get started**, a real link to `/dashboard`
+in the server HTML on every page, static ones (/components, examples, docs,
+blog, the 404) included, and swaps it for Dashboard if the answer is signed
+in. Both labels are as wide as the longest (`ActionLabel`: they share one
+grid cell, the other invisible), so the swap moves nothing. Log in is a real
+link the same way; signed in, an invisible, `aria-hidden` "Log in"
+(`LogInPlace`) keeps its place, so Dashboard appearing moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
+Pressed before the check answers, Get started simply follows its link.
 On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
-cookie, no placeholder, since that visitor can only be signed out; with one,
-the placeholder holds Dashboard's place. Before this, the header grew and
-the links jumped left when Dashboard appeared (owner, 2 Dec 2026). Pages
-that read the cookie (home, /pricing, /affiliates) give a visitor with no
-cookie the Get started link at once instead of the placeholder
-(website#366); static pages can't know, so they keep the placeholder.
-The placeholder is in the server HTML too, so the header button needs the
-page's script before it works; the hero's and pricing's Get started don't.
+cookie, nothing; with one, an invisible, `aria-hidden` space of the
+button's size (`ActionSpace`) keeps Dashboard's place, so the links don't
+jump left when it appears. There is no spinner placeholder any more: the
+owner set one on 2 Dec 2026 and asked on 13 Dec 2026 for the real link
+instead (website#366; #529 did it first for pages with no cookie).
+`e2e/site.spec.ts` checks the link with scripts off.
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
 such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
@@ -104,6 +103,13 @@ from the add-on's `feature` items, read against the workspace list's
 disabled, and is never the default (`src/lib/page-choice.ts`, tested in
 `page-choice.test.ts`). With every page paid, "All your pages are paid
 for." takes the picker's place and the button is "Open your dashboard".
+The buy button ("Get <offer>") can be pressed while sign-in is still
+checked (website#366): pressed then, it reads "Opening…" (disabled,
+`aria-busy`) until sign-in answers and, signed in, the pages load, then
+does what the press would have: sign-in, or checkout when the add-on is
+for the person or exactly one page is left to buy for; with several the
+creator picks first. A waiting press can't start twice, and a `?buy=` on
+the way back from sign-in is left to its own effect.
 A `?buy=` coming back from sign-in goes on to checkout by itself only when
 exactly one page is left to buy for (`pageToResume`); with several the
 creator picks, and with none it is dropped. Before this, a paid page was
@@ -287,8 +293,9 @@ key). Slugs are the contract:
   examples can't be shown when it can't read it. Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, its Markdown twin and the
-  /pricing description use `SELLER_FEE_LINE` from the same file, and
+  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  line under "Pay once. No monthly fee." shown whatever the plans, website#501)
+  and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other
   fee number in code, and the cents come only from the schedule.
   Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
@@ -382,7 +389,12 @@ key). Slugs are the contract:
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. The index searches it (`/` focuses the search) and filters by
+  creator. For `LINK_SECTIONS` (players, calendars, tickets, booking pages)
+  never promise playing or booking inside the page: live pages show a cover
+  and a link out, and a visitor taps to open the other site (website#434).
+  The first "good for" line also goes into the section page's meta
+  description (`sectionMeta`). The summary before it is ui's
+  (`BLOCKS[].summary`), changed in the ui repo, not here. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
   fits. The search bar is sticky from `lg` only (it's tall on a phone), under
   the site header (`lg:top-(--lv-header-h)`).

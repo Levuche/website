@@ -221,6 +221,7 @@ export async function pricingMarkdown(): Promise<string> {
   return doc([
     '# One price for your page',
     onlyOnce && 'Pay once. No monthly fee.',
+    SELLER_FEE_LINE,
     offers.length === 0 &&
       'Plans are being finalised. Get started now and pick one when you’re ready to publish.',
     ...offers.flatMap(({ offer, description }) => [

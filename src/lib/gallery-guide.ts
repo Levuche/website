@@ -6,7 +6,9 @@
  *
  * Keep one entry for each block in GALLERY (src/lib/gallery.ts);
  * e2e/gallery.spec.ts checks that they match, through /components.json.
- * Write for a creator, in plain words.
+ * Write for a creator, in plain words. A section only a pasted link adds
+ * (LINK_SECTIONS in section-use.ts) shows a cover and a link out on a live
+ * page, so never promise it plays or books inside the page (#434).
  */
 
 export const GOALS = [
@@ -163,10 +165,10 @@ export const GUIDES: Record<string, SectionGuide> = {
   'booking-embed': {
     goals: ['sell', 'reach'],
     goodFor: [
-      'Letting people book a time without leaving your page',
+      'Sending people to book a time in one tap',
       'Calendly, Cal.com and similar booking pages',
     ],
-    tip: 'Pick the pop-up when your page is long, so it stays tidy.',
+    tip: 'Say what the call is for in the title, so people know before they tap.',
     related: ['booking-card', 'calendar-embed'],
     keywords: ['calendly', 'cal.com', 'schedule', 'booking', 'embed'],
   },
@@ -176,7 +178,7 @@ export const GUIDES: Record<string, SectionGuide> = {
       'Classes, live streams or events people can plan around',
       'A public Google or Outlook calendar',
     ],
-    tip: 'Use the agenda view on phones, where a month grid gets small.',
+    tip: 'Say what’s on in the title, like Weekly classes, so people know before they tap.',
     related: ['ticket-embed', 'booking-embed'],
     keywords: ['google calendar', 'outlook', 'events', 'schedule', 'classes'],
   },
@@ -210,10 +212,10 @@ export const GUIDES: Record<string, SectionGuide> = {
   'youtube-video': {
     goals: ['show', 'grow'],
     goodFor: [
-      'Your newest or best video, played on the page',
+      'Your newest or best video, with its cover on your page',
       'A trailer for a course or product',
     ],
-    tip: 'It loads only when someone presses play, so the page stays fast.',
+    tip: 'Your page shows its cover, and a tap opens it on YouTube, so your page stays fast.',
     related: ['tiktok-video', 'link-embed'],
     keywords: ['youtube', 'video', 'trailer', 'clip'],
   },
@@ -227,7 +229,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'soundcloud-embed': {
     goals: ['show', 'grow'],
     goodFor: ['Mixes, demos and tracks on SoundCloud'],
-    tip: 'It takes your page’s colour, so it fits your look.',
+    tip: 'Add a cover picture, so it looks good before anyone taps it.',
     related: ['spotify-embed'],
     keywords: ['soundcloud', 'music', 'mix', 'dj', 'track'],
   },
@@ -248,7 +250,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'tiktok-video': {
     goals: ['show', 'grow'],
     goodFor: ['One TikTok that sums up what you do'],
-    tip: 'Pick a video that makes sense with the sound off.',
+    tip: 'Pick a video whose cover makes people want to tap it.',
     related: ['instagram-post', 'youtube-video'],
     keywords: ['tiktok', 'short video', 'reel'],
   },
@@ -262,7 +264,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'link-embed': {
     goals: ['show'],
     goodFor: [
-      'A video or track from a listed service, played on your page',
+      'A video or track from a listed service, with its cover on your page',
       'When you’re not sure which player to pick',
     ],
     tip: 'Use the service’s own section when you want its own settings.',
