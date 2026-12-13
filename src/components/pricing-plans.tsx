@@ -109,8 +109,8 @@ export function PricingPlans({
                   // min-w-0: a long word wraps inside the card, never past it.
                   'rounded-card min-w-0',
                   main
-                    ? 'border-primary bg-muted border-2 p-5.75'
-                    : 'bg-background p-6'
+                    ? 'border-primary bg-lv-surface-2 border-2 p-5.75'
+                    : 'bg-card p-6'
                 )}
               >
                 <CardHeader>
