@@ -6,13 +6,13 @@ const TYPES = {
   note: {
     label: 'Note',
     icon: InfoIcon,
-    box: 'border-lv-link/40 bg-lv-surface',
+    box: 'border-lv-link/40 bg-lv-surface-2',
     mark: 'text-lv-link',
   },
   tip: {
     label: 'Tip',
     icon: LightbulbIcon,
-    box: 'border-lv-success/40 bg-lv-success-bg',
+    box: 'border-lv-success/40 bg-lv-success-soft',
     mark: 'text-lv-success',
   },
   limit: {

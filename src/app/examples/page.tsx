@@ -51,7 +51,7 @@ export default function ExamplesPage() {
 
         <section
           aria-labelledby="every-example"
-          className="border-lv-border mt-8 flex flex-col gap-6 border-t pt-10"
+          className="border-lv-line mt-8 flex flex-col gap-6 border-t pt-10"
         >
           <h2 id="every-example" className="text-title m-0">
             Every example, by category

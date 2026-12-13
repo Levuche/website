@@ -34,9 +34,7 @@ function FolderSection({
     <div
       className={cn(
         'flex flex-col gap-0.5',
-        depth === 0
-          ? 'mt-3.5 first:mt-0'
-          : 'border-lv-border ml-3 border-l pl-2'
+        depth === 0 ? 'mt-3.5 first:mt-0' : 'border-lv-line ml-3 border-l pl-2'
       )}
     >
       <Link

@@ -147,7 +147,7 @@ function ResultCard({ item }: { item: SearchItem }) {
     <li className="m-0">
       <Link
         href={item.href}
-        className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex flex-col gap-1.5 border p-5 no-underline"
+        className="bg-lv-surface border-lv-line text-lv-text hover:border-lv-brand rounded-card flex flex-col gap-1.5 border p-5 no-underline"
       >
         <span className="text-lead font-bold">{item.title}</span>
         {date || item.label ? (

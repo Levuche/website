@@ -10,7 +10,7 @@ export function PromptBlock({ text = '' }: { text?: string }) {
   return (
     <figure
       data-testid="showcase-prompt"
-      className="lv-prompt border-lv-border bg-lv-surface rounded-card m-0 my-6 flex flex-col gap-3 border p-4 sm:p-5"
+      className="lv-prompt border-lv-line bg-lv-surface-2 rounded-card m-0 my-6 flex flex-col gap-3 border p-4 sm:p-5"
     >
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
         <span className="bg-lv-accent-soft text-lv-on-accent-soft text-caption rounded-full px-3 py-1 font-bold">

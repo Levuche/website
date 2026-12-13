@@ -128,7 +128,7 @@ function FieldControl({
           type="color"
           value={colour || (field.default as string | undefined) || '#2563eb'}
           onChange={(event) => onChange(event.target.value)}
-          className="border-lv-field-border rounded-tile min-h-control-md w-24 cursor-pointer border bg-transparent p-1"
+          className="border-lv-line-strong rounded-tile min-h-control-md w-24 cursor-pointer border bg-transparent p-1"
         />
         {colour ? (
           <button

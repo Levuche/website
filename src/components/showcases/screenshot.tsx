@@ -96,10 +96,10 @@ function Lightbox({
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="bg-lv-bg text-lv-text border-lv-border rounded-card m-auto max-h-[calc(100dvh-2rem)] w-[min(1400px,calc(100vw-2rem))] max-w-none overflow-hidden border p-0 shadow-2xl backdrop:bg-black/70"
+      className="bg-lv-surface text-lv-text border-lv-line rounded-card m-auto max-h-[calc(100dvh-2rem)] w-[min(1400px,calc(100vw-2rem))] max-w-none overflow-hidden border p-0 shadow-2xl backdrop:bg-black/70"
     >
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-        <div className="border-lv-border flex items-center justify-between gap-3 border-b px-4 py-2">
+        <div className="border-lv-line flex items-center justify-between gap-3 border-b px-4 py-2">
           <p className="text-small m-0 min-w-0 truncate font-semibold">
             {label}
           </p>
@@ -108,12 +108,12 @@ function Lightbox({
             autoFocus
             aria-label="Close"
             onClick={() => dialog.current?.close()}
-            className="text-lv-text-2 hover:text-lv-text hover:bg-lv-surface inline-flex size-9 shrink-0 items-center justify-center rounded-full"
+            className="text-lv-text-2 hover:text-lv-text hover:bg-lv-surface-2 inline-flex size-9 shrink-0 items-center justify-center rounded-full"
           >
             <XIcon aria-hidden className="size-5" />
           </button>
         </div>
-        <div className="bg-lv-surface flex min-h-0 flex-1 items-start justify-center overflow-auto p-2 sm:p-4">
+        <div className="bg-lv-surface-2 flex min-h-0 flex-1 items-start justify-center overflow-auto p-2 sm:p-4">
           {children}
         </div>
       </div>

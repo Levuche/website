@@ -76,7 +76,7 @@ export default async function ExampleFullScreenPage({
       <div
         role="complementary"
         aria-label="About this example"
-        className="bg-lv-card text-lv-text border-lv-border fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-4 shadow-xl"
+        className="bg-lv-surface text-lv-text border-lv-line fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-4 shadow-xl"
       >
         <span className="text-small font-semibold whitespace-nowrap">
           Example
@@ -89,7 +89,7 @@ export default async function ExampleFullScreenPage({
         <Link
           href={examplePath(example)}
           aria-label="Leave full screen"
-          className="text-lv-text hover:bg-lv-surface focus-visible:outline-lv-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2"
+          className="text-lv-text hover:bg-lv-surface-2 focus-visible:outline-lv-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2"
         >
           <XIcon aria-hidden className="size-5" />
         </Link>
