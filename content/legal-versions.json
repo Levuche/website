@@ -50,6 +50,21 @@
       "slug": "cookies",
       "version": "1.0",
       "sha256": "c20eb96869cff2ba5583874060fcf7113d440f12a5f3e98c96c8dae92647cbb9"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.1",
+      "sha256": "7ed2ba520430786c840fbe124d8df47bc21dc5085aba76cfe29422c5a9a508e1"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.2",
+      "sha256": "75639911c5942551fb2b914ff537abcf2ef187843286e0e259518b9ef9739059"
+    },
+    {
+      "slug": "affiliate-terms",
+      "version": "1.0",
+      "sha256": "dd1ae4461e84c2803bf8b1121b0fb10f49b4793dabc584a2ab6e68db7a97277f"
     }
   ]
 }
