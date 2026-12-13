@@ -81,6 +81,19 @@ test('the fee page and the home page say 5%', async ({ page }) => {
   );
 });
 
+// Pricing states the selling fee beside the price, not only in its meta
+// description (#501).
+test('the pricing page and its twin say 5%', async ({ page, request }) => {
+  await page.goto('/pricing');
+  await expect(page.locator('main [data-seller-fee]')).toHaveText(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+  );
+  const twin = await (await request.get('/pricing.md')).text();
+  expect(twin).toContain(
+    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+  );
+});
+
 test('llms.txt gives the 5% fee', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text();
   expect(text).toContain('Levuche takes 5% of each sale');

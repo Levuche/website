@@ -18,7 +18,7 @@ import {
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getFaqs } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
-import { SELLER_FEE } from '@/lib/seller-fee';
+import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/pricing',
@@ -89,6 +89,13 @@ export default async function PricingPage() {
                   Pay once. No monthly fee.
                 </p>
               )}
+              {/* Selling's fee, said where people decide (#501). */}
+              <p
+                className="text-lv-text-2 text-body m-0 leading-relaxed"
+                data-seller-fee
+              >
+                {SELLER_FEE_LINE}
+              </p>
               {offers.length === 0 && (
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   Plans are being finalised. Get started now and pick one when
