@@ -1,7 +1,6 @@
 'use client';
 
 import { useSaaSAuth } from '@buildbase/sdk/react';
-import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useReferralHref } from '@/components/referral-capture';
@@ -15,9 +14,9 @@ import { cn } from '@/lib/utils';
 const DASHBOARD_PATH = '/dashboard';
 
 /**
- * The words the header's one action can show. Every state of it (checking,
- * Get started, Dashboard) is as wide as the longest of them and as tall as
- * a button, so nothing in the header moves when sign-in answers.
+ * The words the header's one action can show. Both are as wide as the
+ * longest of them and as tall as a button, so nothing in the header moves
+ * when Get started turns into Dashboard.
  */
 const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
 
@@ -29,17 +28,18 @@ const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
  * so that signs out of this site too. Until sign-in is set up in the
  * environment, "Get started" is a plain link to the dashboard.
  *
- * While the browser is still asking whether someone is signed in, a greyed
- * placeholder of the same size holds the button's place (`ActionLoading`),
- * unless the request had no session cookie (`maybeSignedIn={false}`): that
- * visitor gets Get started straight away.
+ * While the browser is still asking whether someone is signed in, the
+ * header shows Get started, a real link in the server HTML, and swaps it
+ * for Dashboard if the answer is signed in (website#366, owner, 13 Dec
+ * 2026; it replaces the spinner placeholder set on 2 Dec).
  *
  * `signedOut={false}` leaves the signed-out button out, for a page whose
  * own Get started is in view right below the header (the home page's
  * hero), so the screen offers it once. There, `maybeSignedIn` (the request
- * carried a session cookie) decides whether to hold the place at all: a
- * visitor with no cookie can't turn out signed in, so their header has no
- * placeholder to take away.
+ * carried a session cookie) decides whether to keep Dashboard's place
+ * while sign-in is checked: an empty, invisible space of the button's size
+ * (`ActionSpace`), so the links don't jump when Dashboard appears. A
+ * visitor with no cookie can't turn out signed in, so theirs keeps none.
  */
 export function AuthButtons({
   signedOut = true,
@@ -76,17 +76,13 @@ function AuthButtonsInner({
       </a>
     );
   }
-  // Not known yet (the session check, or the sign-in code coming back), or
-  // on the way to the hosted sign-in page. A request with no session cookie
-  // can only be signed out, so it gets Get started, a real link, at once
-  // instead of the placeholder (website#366); pressed before the check
-  // answers, the link goes to the dashboard.
-  if (isLoading && maybeSignedIn) {
-    return <ActionLoading />;
+  // Signed out, or not known yet (the session check, or the sign-in code
+  // coming back): Get started, a real link. Pressed before the check
+  // answers, it goes to the dashboard (website#366).
+  if (signedOut) {
+    return <GetStarted label={<ActionLabel text="Get started" />} />;
   }
-  return signedOut ? (
-    <GetStarted label={<ActionLabel text="Get started" />} />
-  ) : null;
+  return isLoading && maybeSignedIn ? <ActionSpace /> : null;
 }
 
 /**
@@ -111,22 +107,18 @@ function ActionLabel({ text }: { text?: string }) {
 }
 
 /**
- * Holds the action's place while sign-in is checked: a greyed, disabled
- * button with a spinner, exactly as big as Get started or Dashboard. Hidden
- * from screen readers; it's gone in a moment and offers nothing to press.
+ * Dashboard's place on a page with no header Get started (home), while
+ * sign-in is checked for a visitor who may be signed in: empty space
+ * exactly as big as the button, with nothing to see, read or press.
  */
-function ActionLoading() {
+function ActionSpace() {
   return (
     <span
       aria-hidden
-      data-testid="header-action-loading"
-      className={cn(
-        buttonVariants(),
-        'bg-secondary text-muted-foreground pointer-events-none relative'
-      )}
+      data-testid="header-action-space"
+      className={cn(buttonVariants(), 'invisible')}
     >
       <ActionLabel />
-      <Loader2 className="absolute size-4 animate-spin motion-reduce:animate-none" />
     </span>
   );
 }
