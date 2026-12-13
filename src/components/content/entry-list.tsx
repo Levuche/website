@@ -109,10 +109,12 @@ export function EntryList({
                 />
               ) : null}
               <span className="flex flex-1 flex-col gap-2 p-6">
+                {/* {' '} keeps the date, title and summary apart in the
+                    link's name (website#356). */}
                 {date ? (
                   <span className="text-lv-text-3 text-small">{date}</span>
-                ) : null}
-                <span className="text-lead font-bold">{item.title}</span>
+                ) : null}{' '}
+                <span className="text-lead font-bold">{item.title}</span>{' '}
                 {item.description ? (
                   <span className="text-lv-text-2 text-body leading-relaxed">
                     {item.description}
@@ -177,7 +179,7 @@ export function FolderList({
               href={`${base}/${folder.path}`}
               className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand text-ui inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold no-underline"
             >
-              {folder.name}
+              {folder.name}{' '}
               <span className="text-lv-text-3 font-normal">
                 {count} {count === 1 ? noun.one : noun.many}
               </span>

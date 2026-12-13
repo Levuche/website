@@ -45,6 +45,11 @@
       "slug": "refunds",
       "version": "1.0",
       "sha256": "2ed5d5e0f08a090b1f925cf705931f53518094d9bcc914d1f0b6af29fc46c891"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.0",
+      "sha256": "c20eb96869cff2ba5583874060fcf7113d440f12a5f3e98c96c8dae92647cbb9"
     }
   ]
 }

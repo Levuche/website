@@ -111,6 +111,56 @@ test.describe('layout', () => {
     expect(failures, failures.join('\n\n')).toEqual([]);
   });
 
+  test("an example's preview window and full-screen view hold together", async ({
+    page,
+  }, testInfo) => {
+    // Neither is in the sitemap: the window opens over the gallery, and
+    // the full-screen view isn't for search.
+    test.setTimeout(240_000);
+    const failures: string[] = [];
+    for (const [scheme, widths] of [
+      ['light', WIDTHS],
+      ['dark', DARK_WIDTHS],
+    ] as const) {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/examples', { waitUntil: 'load' });
+        await page
+          .getByTestId('examples-browser')
+          .locator('[data-example-card]')
+          .first()
+          // The name: the small drawn page's own links are inert.
+          .getByRole('link')
+          .click();
+        const preview = page.getByTestId('example-preview');
+        await expect(preview).toBeVisible();
+        await preview
+          .getByRole('button', { name: 'QR code to open it on your phone' })
+          .click();
+        for (const [name, path] of [
+          ['preview', null],
+          ['view', '/examples/food/crumb-theory/view'],
+        ] as const) {
+          if (path) await page.goto(path, { waitUntil: 'load' });
+          await test.step(`${name} ${width}px ${scheme}`, async () => {
+            try {
+              await expectCleanLayout(
+                page,
+                testInfo,
+                `example-${name}-${width}-${scheme}`,
+                { ignore: KNOWN }
+              );
+            } catch (error) {
+              failures.push((error as Error).message.split('\n\n')[0]);
+            }
+          });
+        }
+      }
+    }
+    expect(failures, failures.join('\n\n')).toEqual([]);
+  });
+
   test('pricing holds together when its Buildbase wording is longer', async ({
     page,
   }, testInfo) => {

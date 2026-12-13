@@ -30,7 +30,9 @@ const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
  * environment, "Get started" is a plain link to the dashboard.
  *
  * While the browser is still asking whether someone is signed in, a greyed
- * placeholder of the same size holds the button's place (`ActionLoading`).
+ * placeholder of the same size holds the button's place (`ActionLoading`),
+ * unless the request had no session cookie (`maybeSignedIn={false}`): that
+ * visitor gets Get started straight away.
  *
  * `signedOut={false}` leaves the signed-out button out, for a page whose
  * own Get started is in view right below the header (the home page's
@@ -75,9 +77,12 @@ function AuthButtonsInner({
     );
   }
   // Not known yet (the session check, or the sign-in code coming back), or
-  // on the way to the hosted sign-in page.
-  if (isLoading) {
-    return signedOut || maybeSignedIn ? <ActionLoading /> : null;
+  // on the way to the hosted sign-in page. A request with no session cookie
+  // can only be signed out, so it gets Get started, a real link, at once
+  // instead of the placeholder (website#366); pressed before the check
+  // answers, the link goes to the dashboard.
+  if (isLoading && maybeSignedIn) {
+    return <ActionLoading />;
   }
   return signedOut ? (
     <GetStarted label={<ActionLabel text="Get started" />} />
@@ -154,20 +159,29 @@ export function GetStarted({
       ? `${DASHBOARD_PATH}?${new URLSearchParams({ example })}`
       : DASHBOARD_PATH
   );
+  const props = () => ({
+    page: window.location.pathname,
+    ...(example ? { example } : {}),
+  });
   if (!isAuthConfigured) {
     return (
       <Link
         href={href}
         prefetch={false}
         className={classes}
-        onClick={() => goal('get_started', { page: window.location.pathname })}
+        onClick={() => goal('get_started', props())}
       >
         {label}
       </Link>
     );
   }
   return (
-    <GetStartedWithBuildbase classes={classes} label={label} href={href} />
+    <GetStartedWithBuildbase
+      classes={classes}
+      label={label}
+      href={href}
+      props={props}
+    />
   );
 }
 
@@ -175,11 +189,14 @@ function GetStartedWithBuildbase({
   classes,
   label,
   href,
+  props,
 }: {
   classes: string;
   label: ReactNode;
   /** /dashboard, with the affiliate's ?ref= when there is one. */
   href: string;
+  /** The get_started goal's details: the page, and the example if any. */
+  props: () => Record<string, string>;
 }) {
   const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
   return (
@@ -187,7 +204,7 @@ function GetStartedWithBuildbase({
       href={href}
       className={classes}
       onClick={(event) => {
-        goal('get_started', { page: window.location.pathname });
+        goal('get_started', props());
         // Signed in, or not known yet: the link itself goes to the dashboard.
         if (isAuthenticated || isLoading) return;
         event.preventDefault();

@@ -57,7 +57,10 @@ On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
 cookie, no placeholder, since that visitor can only be signed out; with one,
 the placeholder holds Dashboard's place. Before this, the header grew and
-the links jumped left when Dashboard appeared (owner, 2 Dec 2026).
+the links jumped left when Dashboard appeared (owner, 2 Dec 2026). Pages
+that read the cookie (home, /pricing, /affiliates) give a visitor with no
+cookie the Get started link at once instead of the placeholder
+(website#366); static pages can't know, so they keep the placeholder.
 The placeholder is in the server HTML too, so the header button needs the
 page's script before it works; the hero's and pricing's Get started don't.
 
@@ -193,6 +196,10 @@ key). Slugs are the contract:
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
+- The `cookies` doc also covers creator pages on levuche.page: their one
+  cookie, `page_state`, is listed under Legal pages in `docs/BUILDBASE.md`.
+  A new cookie on either site means a new row there and a new version of
+  the doc.
 - Collections need a published version; records sort by `order`.
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
@@ -240,7 +247,7 @@ key). Slugs are the contract:
 
 - `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
 - The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$50 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
-- "Join free" goes to the app's `/affiliates` (sign in or up first). Until the app's join screen ships, keep the production release of this page back.
+- "Join free" goes to the app's `/affiliates` (`appUrl`, sign in or up first), which shipped in app#825. Payouts have no fixed day: the program pays a balance once it reaches the minimum, after each commission's hold, so the page says "once your balance reaches $50", never "monthly", unless the owner sets a payout schedule.
 
 ## Legal pages, versions and fees (website#139)
 
@@ -488,8 +495,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
   section's `blockGridSize` and a wrapper that grows (`flex grow flex-col
 *:grow`, not `contents`, or nothing fills its cell). The grid picks its
-  screen from its own width: the "Desktop" frame is under 896 px in the
-  example page's column, so it shows the tablet places. Check new places
+  screen from its own width, so `ExampleScreen` draws the page at the
+  screen's real width (390, 820 or 1280 px) and shrinks it with a CSS
+  scale to fit: the "Desktop" frame then shows the desktop places even in
+  the example page's narrower column. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
 - **An example is added in ui first, never here alone.** "Get started"
@@ -512,8 +521,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   says "A made-up creator, built to show what you can make.", the home
   heading is "Example pages you can copy" and the hero is labelled "Example
   pages with made-up creators". The hero leaves out the examples'
-  reviews (`withoutReviews` in `hero.ts`): beside Get started they read as
-  real customers'.
+  reviews and membership cards (`forTheHero` in `hero.ts`): beside Get
+  started a review reads as a real customer's, and beside "Pay once" a
+  "$12 / month" card reads as Levuche's own price (website#368).
 - Only sections in `GALLERY`, with settings the block takes. A layout and
   theme pair is never repeated within a category (`themeFor` moves the
   theme on each time the layouts come round). To add a brand, append it to
@@ -526,8 +536,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Pages hand the browser `exampleCard(example)` (`cards.ts`): plain data
   with the theme already a `SiteTheme` and the names worked out, so no
   page ships the catalog. `src/components/examples/`: `ExampleDrawn` (the
-  sections in the theme, browser only), `ExamplePage` (a phone or desktop
-  frame with a switch, scrolling on its own) and `ExampleCard` (a 390px
+  sections in the theme, browser only, in `example-drawn.tsx`),
+  `ExampleScreen` and `ScreenSwitch` (`example-screen.tsx`: Phone, Tablet
+  and Desktop at 390, 820 and 1280 px, drawn at that width and scaled to
+  fit, scrolling on its own; `data-width` and `data-scale` on the figure),
+  `ExamplePage` (the switch and the frame on an example's page) and
+  `ExampleCard` (a 390px
   page scaled into a phone shape, drawn only once near the screen, `inert`
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
@@ -551,7 +565,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   button (needed: it moves for more than 5 seconds). With reduced motion
   nothing moves by itself and there is no pause button; the dots still
   work. Phones are `aria-hidden` with an `inert` screen, the name under
-  them is the one link. The hero `<section>` has `overflow-x-clip` because
+  them is the one link. The dots are 44px buttons (`size-11`) for fingers
+  (website#388). The home sections showcase passes `decorative` to
+  `BlockPreview`, so each drawn section is a labelled figure whose links
+  and headings are hidden; its zoom pop-up is not (website#352). Text in a
+  flex row (byline, folder and filter counts, card date, title and
+  summary) keeps a `{' '}` between its parts: it draws nothing but stops
+  "December 6, 20264 min read" when read as text (website#356). The
+  hero `<section>` has `overflow-x-clip` because
   the side phones reach past the column on a phone screen. Its loading
   stand-in has the same size, so the hero doesn't move. The old
   `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.
@@ -563,6 +584,30 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   as a link, by category, for search engines and AI tools. Search covers
   name, tagline, category, layout, theme and section names
   (`exampleCard().sections`).
+- **The preview window** (`example-preview.tsx`, website#522): inside
+  `<ExamplePreviews from="gallery|category">` (the `/examples` grid and a
+  category page), a plain click on a card's link opens the example in a
+  modal `<dialog>` with Phone, Tablet and Desktop at the top right
+  (desktop first on a window 1024 px and wider), a QR code of the
+  example's page (ui's `qrEncode` and `qrSvg`), Full screen, Close, Make a
+  page like this and How it's made. With a modifier key or the middle
+  button the link opens the page as before; outside `ExamplePreviews`
+  (home row, More like this) a card is a plain link. Opening pushes the
+  example's own address (`history.pushState`, which Next's router keeps in
+  step), Back or Close goes back, and the links inside replace that entry.
+  While the address is the example's, `ExamplesBrowser` keeps the filters
+  it had (its `pathname` is no longer its own), or the grid behind would
+  reset and focus couldn't return to the card.
+- **The full-screen view** `/examples/[category]/[slug]/view`: only the
+  example, a small "Example" label with Make one like this and Leave full
+  screen. `robots: noindex, follow` and the example page as canonical; not
+  in the sitemap. No header or footer (no `SiteShell`).
+- **Goals** (`src/lib/goals.ts`): `example_open` (from gallery or
+  category), `example_screen` (screen, from page or preview),
+  `example_full_screen` and `example_qr`, each with `example:
+<category>/<slug>`; `get_started` also carries `example` when the button
+  starts from one. The plan to keep the example with the account and
+  sale is Levuche/app#826, the whole plan website#521.
 - `/examples/[category]` is built for the 10 categories only
   (`dynamicParams = false`, so anything else is 404). Its words and
   structured data (CollectionPage with an ItemList of its 20, and a

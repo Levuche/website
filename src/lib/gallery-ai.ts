@@ -65,6 +65,18 @@ const PANEL_LOOK = [
   'showWhen',
   'customCss',
   'space',
+  'motion',
+  'itemEntrance',
+  // Under the pointer and on tap (ui#318, Levuche/app#968): the section's
+  // own hover, one each for its card, buttons and rows, and what a tap does.
+  'hover',
+  'cardHover',
+  'buttonHover',
+  'rowHover',
+  'tap',
+  // Catch the eye (ui#319, Levuche/app#974): a shine or a short wiggle on
+  // one section of a page, played 1 to 3 times and then still.
+  'attention',
 ];
 const PICTURE_NOTE =
   'Only a picture this site already has: an address from upload_picture, or one from get_page that starts with the app’s /files/ address.';

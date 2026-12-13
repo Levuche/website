@@ -53,6 +53,7 @@ export function LevucheLogo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
+      aria-label="Levuche home"
       className={cn(
         'text-lv-text flex items-center gap-2 no-underline',
         className
@@ -60,7 +61,6 @@ export function LevucheLogo({ className }: { className?: string }) {
     >
       <LevucheIcon size={32} title="" />
       <span className="text-logo">levuche</span>
-      <span className="sr-only">home</span>
     </Link>
   );
 }

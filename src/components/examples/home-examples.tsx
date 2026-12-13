@@ -77,7 +77,7 @@ export function HomeExamples() {
                 : 'border-lv-border text-lv-text hover:border-lv-link'
             )}
           >
-            {choice.label}
+            {choice.label}{' '}
             <span
               className={picked === choice.id ? 'opacity-80' : 'text-lv-text-2'}
             >

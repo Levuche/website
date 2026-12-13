@@ -177,6 +177,12 @@ type PreviewProps = {
   theme: SiteTheme;
   label: string;
   className?: string;
+  /**
+   * Only a picture of the section, as on the home page: its links and
+   * headings are hidden from screen readers and keyboards, and the figure's
+   * label names it (website#352).
+   */
+  decorative?: boolean;
 };
 
 /**
@@ -211,8 +217,20 @@ export function BlockPreview({
 }
 
 /** The drawn block, in its figure. */
-function Drawn({ id, settings, theme, label, className }: PreviewProps) {
+function Drawn({
+  id,
+  settings,
+  theme,
+  label,
+  className,
+  decorative,
+}: PreviewProps) {
   const inBrowser = useInBrowser();
+  const page = (
+    <PreviewMode>
+      <SitePage>{inBrowser ? drawBlock(id, settings) : null}</SitePage>
+    </PreviewMode>
+  );
   return (
     <figure
       aria-label={label}
@@ -223,9 +241,13 @@ function Drawn({ id, settings, theme, label, className }: PreviewProps) {
         theme={theme}
         className="rounded-card border-lv-border h-full overflow-hidden border p-4 sm:p-5"
       >
-        <PreviewMode>
-          <SitePage>{inBrowser ? drawBlock(id, settings) : null}</SitePage>
-        </PreviewMode>
+        {decorative ? (
+          <div aria-hidden inert className="h-full">
+            {page}
+          </div>
+        ) : (
+          page
+        )}
       </CreatorTheme>
     </figure>
   );
@@ -312,6 +334,7 @@ function ZoomDialog({
         <div className="bg-lv-surface overflow-auto p-4 sm:p-8">
           <Drawn
             {...props}
+            decorative={false}
             label={`${title}, larger`}
             className={cn(
               'mx-auto w-full',

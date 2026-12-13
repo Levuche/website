@@ -18,18 +18,24 @@ export const HERO_EXAMPLES: readonly (readonly [CategoryId, string])[] = [
 export function heroExamples(): Example[] {
   return HERO_EXAMPLES.map(([category, slug]) => exampleBySlug(category, slug))
     .filter((example): example is Example => example !== undefined)
-    .map(withoutReviews);
+    .map(forTheHero);
 }
 
 /**
  * The hero leaves out the examples' made-up reviews: beside Get started they
- * read as real customers' (website#390). A page of tiles keeps its sections,
- * since its grid places them by their order.
+ * read as real customers' (website#390). It leaves out membership cards too:
+ * a "$12 / month" price beside "Pay once" reads as Levuche's own price
+ * (website#368). A page of tiles keeps its sections, since its grid places
+ * them by their order.
  */
-function withoutReviews(example: Example): Example {
+const LEFT_OUT_OF_THE_HERO = new Set(['testimonials', 'membership-card']);
+
+function forTheHero(example: Example): Example {
   if (example.grid) return example;
   return {
     ...example,
-    blocks: example.blocks.filter((block) => block.type !== 'testimonials'),
+    blocks: example.blocks.filter(
+      (block) => !LEFT_OUT_OF_THE_HERO.has(block.type)
+    ),
   };
 }

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ExampleCardData } from '@/lib/examples/cards';
 import { cn } from '@/lib/utils';
 import { PHONE, useScale } from './example-card';
-import { ExampleDrawn } from './example-page';
+import { ExampleDrawn } from './example-drawn';
 
 /*
  * The home page hero's example pages: a fan of phones, each showing a whole
@@ -263,7 +263,7 @@ export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
                 aria-label={`Show ${example.name}`}
                 aria-current={index === active ? 'true' : undefined}
                 onClick={() => setActive(index)}
-                className="focus-visible:outline-lv-focus grid size-7 place-items-center rounded-full focus-visible:outline-2"
+                className="focus-visible:outline-lv-focus grid size-11 place-items-center rounded-full focus-visible:outline-2"
               >
                 <span
                   className={cn(

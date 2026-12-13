@@ -62,6 +62,7 @@ export function HomeShowcase() {
                 theme={theme}
                 label={`${entry.name}, an example`}
                 className="flex-1"
+                decorative
               />
             </li>
           );
