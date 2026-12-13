@@ -23,7 +23,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@buildbase/sdk": "^1.9.0",
+    "@buildbase/sdk": "^1.14.0",
     "@levuche/kit": "github:Levuche/kit#v0.4.2",
     "@levuche/ui": "github:Levuche/ui#v0.22.0",
     "@tanstack/react-query": "^5.108.4",

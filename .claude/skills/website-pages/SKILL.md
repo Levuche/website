@@ -196,6 +196,10 @@ key). Slugs are the contract:
 
 - Without a token, seed content in `content/buildbase/` shows (placeholders
   in `[brackets]`); legal pages have no seed on purpose.
+- The `cookies` doc also covers creator pages on levuche.page: their one
+  cookie, `page_state`, is listed under Legal pages in `docs/BUILDBASE.md`.
+  A new cookie on either site means a new row there and a new version of
+  the doc.
 - Collections need a published version; records sort by `order`.
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
@@ -253,7 +257,7 @@ key). Slugs are the contract:
 
 - `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
 - The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$50 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
-- "Join free" goes to the app's `/affiliates` (sign in or up first). Until the app's join screen ships, keep the production release of this page back.
+- "Join free" goes to the app's `/affiliates` (`appUrl`, sign in or up first), which shipped in app#825. Payouts have no fixed day: the program pays a balance once it reaches the minimum, after each commission's hold, so the page says "once your balance reaches $50", never "monthly", unless the owner sets a payout schedule.
 
 ## Legal pages, versions and fees (website#139)
 

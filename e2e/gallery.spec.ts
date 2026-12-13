@@ -371,6 +371,10 @@ test('the settings tables list each group’s fields with their limits, and the 
     ['tag', 'lineWidth (0 to 4 px)'],
     ['presence', 'state (one of:'],
     ['space', 'top (0 to 96 px)'],
+    ['itemEntrance', 'One of:'],
+    ['rowHover', 'One of:'],
+    ['tap', 'One of:'],
+    ['attention', 'plays (1 to 3'],
   ])
     await expect(
       look.getByRole('row', { name: new RegExp(`^${name}\\b`) })
@@ -382,7 +386,21 @@ test('the settings tables list each group’s fields with their limits, and the 
   expect(twin).toContain('height (44 to 72 px)');
   const catalog = await (await request.get('/components.json')).json();
   const names = catalog.look.settings.map((row: { name: string }) => row.name);
-  for (const name of ['surface', 'tag', 'presence', 'space', 'customCss'])
+  for (const name of [
+    'surface',
+    'tag',
+    'presence',
+    'space',
+    'customCss',
+    'motion',
+    'itemEntrance',
+    'hover',
+    'cardHover',
+    'buttonHover',
+    'rowHover',
+    'tap',
+    'attention',
+  ])
     expect(names).toContain(name);
   // Each look setting is in every section's schema, so an agent may send it.
   for (const section of catalog.sections)
