@@ -8,7 +8,7 @@ import {
 } from '@levuche/ui';
 import { BracesIcon, ExternalLinkIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toaster';
 import { galleryEntry, galleryInfo, variations } from '@/lib/gallery';
@@ -74,10 +74,25 @@ function linkSettings(
 }
 
 /**
- * One section's page in the gallery: a version to change and copy, then the
- * section in every value of each of its settings, every look and colours.
+ * One section's page in the gallery: the page's own top (`intro`: title,
+ * summary, what to do) beside the live preview of your version, so it's in
+ * view at once on wide screens (website#436); under the intro, the style
+ * and the settings to change it, with the preview staying beside them.
+ * Then `about` (what it's for, how to add it), the settings for agents, and
+ * the section in every value of each of its settings, every look and
+ * colours. Phones get the intro, the preview, then the settings.
  */
-export function ComponentStudio({ id }: { id: string }) {
+export function ComponentStudio({
+  id,
+  intro,
+  about,
+}: {
+  id: string;
+  /** The page's title block, drawn on the server. */
+  intro: ReactNode;
+  /** What it's for and how to add it, drawn on the server. */
+  about: ReactNode;
+}) {
   const entry = galleryEntry(id);
   const info = galleryInfo(id);
   const [look, change, reset] = useGalleryLook();
@@ -110,13 +125,14 @@ export function ComponentStudio({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-12">
-      <ThemeBar look={look} onChange={change} onReset={reset} />
-
-      <section
-        aria-labelledby="yours"
-        className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
-      >
-        <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--lv-header-h)+1rem)]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">{intro}</div>
+        {/* One live preview: beside the title and the settings from lg,
+          and staying in view while they're changed. */}
+        <section
+          aria-labelledby="yours"
+          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--lv-header-h)+1rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
           <h2 id="yours" className="text-title m-0">
             Your version
           </h2>
@@ -171,25 +187,36 @@ export function ComponentStudio({ id }: { id: string }) {
               className="border-lv-line-strong bg-lv-surface text-small rounded-tile min-h-control-md w-full border px-3 font-mono"
             />
           </div>
+        </section>
+        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-2">
+          <ThemeBar look={look} onChange={change} onReset={reset} />
+          <section aria-labelledby="change" className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="change" className="text-title m-0">
+                Change it
+              </h2>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setSettings(entry.sample)}
+              >
+                Back to the example
+              </Button>
+            </div>
+            <p className="text-lv-text-2 text-body m-0">
+              The link carries your words and styles. Lists and pictures stay
+              out of it: you add those in the editor.
+            </p>
+            <SettingsForm
+              fields={fields}
+              settings={settings}
+              onChange={setOne}
+            />
+          </section>
         </div>
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-title m-0">Change it</h2>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setSettings(entry.sample)}
-            >
-              Back to the example
-            </Button>
-          </div>
-          <p className="text-lv-text-2 text-body m-0">
-            The link carries your words and styles. Lists and pictures stay out
-            of it: you add those in the editor.
-          </p>
-          <SettingsForm fields={fields} settings={settings} onChange={setOne} />
-        </div>
-      </section>
+      </div>
+
+      <div className="flex flex-col gap-8">{about}</div>
 
       <section aria-labelledby="for-ai" className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
