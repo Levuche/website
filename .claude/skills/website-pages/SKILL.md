@@ -369,7 +369,12 @@ key). Slugs are the contract:
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. The index searches it (`/` focuses the search) and filters by
+  creator. For `LINK_SECTIONS` (players, calendars, tickets, booking pages)
+  never promise playing or booking inside the page: live pages show a cover
+  and a link out, and a visitor taps to open the other site (website#434).
+  The first "good for" line also goes into the section page's meta
+  description (`sectionMeta`). The summary before it is ui's
+  (`BLOCKS[].summary`), changed in the ui repo, not here. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
   fits. The search bar is sticky from `lg` only (it's tall on a phone), under
   the site header (`lg:top-(--lv-header-h)`).
