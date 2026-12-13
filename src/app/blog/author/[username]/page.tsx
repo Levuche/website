@@ -94,6 +94,7 @@ export default async function AuthorPage({ params }: Props) {
             { label: 'Blog', href: '/blog' },
             { label: 'Authors', href: '/blog/author' },
           ]}
+          current={author.name}
         />
         <h1 className="text-h1 m-0">{author.name}</h1>
         <div className="max-w-article">

@@ -33,7 +33,7 @@ export function FolderPage({
   return (
     <div className="max-w-layout px-gutter mx-auto flex w-full min-w-0 flex-col gap-8 pt-7 pb-16">
       <div className="flex flex-col gap-2.5">
-        <Breadcrumbs crumbs={crumbs} />
+        <Breadcrumbs crumbs={crumbs} current={folder.name} />
         <h1 className="text-h1 m-0">{folder.name}</h1>
       </div>
       <SearchBox

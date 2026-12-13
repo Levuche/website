@@ -32,7 +32,10 @@ export default async function Authors() {
   return (
     <SiteShell>
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-6 pb-16">
-        <Breadcrumbs crumbs={[{ label: 'Blog', href: '/blog' }]} />
+        <Breadcrumbs
+          crumbs={[{ label: 'Blog', href: '/blog' }]}
+          current="Authors"
+        />
         <h1 className="text-h1 m-0">Authors</h1>
         {withPosts.length > 0 ? (
           <ul className="max-w-article m-0 grid list-none grid-cols-1 gap-4 p-0">

@@ -142,32 +142,52 @@ export function Summary({ text }: { text: string }) {
   );
 }
 
-/** Links to the post's sections, for posts with three or more. */
+/**
+ * Links to the post's sections, for posts with three or more. Open on wide
+ * screens (`lg`) and folded on narrower ones, where it would push the post
+ * down (website#357). Both are in the HTML and CSS shows one, so nothing
+ * moves when the page loads and the server and browser agree; the hidden
+ * one is `display: none`, so it's out of the tab order and not read.
+ */
 export function Contents({ headings }: { headings: Heading[] }) {
   const sections = headings.filter((heading) => heading.depth === 2);
   if (sections.length < 3) return null;
+  const list = (
+    <ol className="text-small m-0 flex flex-col gap-1.5 pl-5">
+      {sections.map((heading) => (
+        <li key={heading.id}>
+          <a href={`#${heading.id}`} className="text-lv-link">
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
   return (
-    <details className="border-lv-line rounded-card group border px-5 py-3">
-      <summary className="text-ui cursor-pointer py-1 font-semibold">
-        On this page
-      </summary>
-      <nav aria-label="On this page" className="pt-2">
-        <ol className="text-small m-0 flex flex-col gap-1.5 pl-5">
-          {sections.map((heading) => (
-            <li key={heading.id}>
-              <a href={`#${heading.id}`} className="text-lv-link">
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ol>
+    <>
+      <details className="border-lv-line rounded-card group border px-5 py-3 lg:hidden">
+        <summary className="text-ui cursor-pointer py-1 font-semibold">
+          On this page
+        </summary>
+        <nav aria-label="On this page" className="pt-2">
+          {list}
+        </nav>
+      </details>
+      <nav
+        aria-label="On this page"
+        className="border-lv-line rounded-card border px-5 py-3 max-lg:hidden"
+      >
+        <p aria-hidden="true" className="text-ui m-0 py-1 font-semibold">
+          On this page
+        </p>
+        <div className="pt-2">{list}</div>
       </nav>
-    </details>
+    </>
   );
 }
 
-/** The author's card under a post, or at the top of their page. */
-export function AuthorCard({
+/** One author's picture, name, role, bio and links. */
+function AuthorDetails({
   author,
   heading,
 }: {
@@ -175,10 +195,7 @@ export function AuthorCard({
   heading?: string;
 }) {
   return (
-    <section
-      aria-label={heading ?? `About ${author.name}`}
-      className="bg-lv-surface border-lv-line rounded-card flex gap-4 border p-5"
-    >
+    <>
       <AuthorAvatar author={author} size="lg" />
       <div className="flex min-w-0 flex-col gap-1.5">
         {heading ? (
@@ -212,6 +229,53 @@ export function AuthorCard({
           </ul>
         ) : null}
       </div>
+    </>
+  );
+}
+
+const authorBox =
+  'bg-lv-surface border-lv-line rounded-card flex gap-4 border p-5';
+
+/** The author's card at the top of their page. */
+export function AuthorCard({
+  author,
+  heading,
+}: {
+  author: AuthorLink;
+  heading?: string;
+}) {
+  return (
+    <section
+      aria-label={heading ?? `About ${author.name}`}
+      className={authorBox}
+    >
+      <AuthorDetails author={author} heading={heading} />
+    </section>
+  );
+}
+
+/**
+ * Who wrote a post, under it: one "Written by" region however many authors
+ * there are, each with their card in a list (website#357: two authors made
+ * two regions with the same name).
+ */
+export function WrittenBy({ authors }: { authors: AuthorLink[] }) {
+  if (authors.length === 0) return null;
+  if (authors.length === 1) {
+    return <AuthorCard author={authors[0]!} heading="Written by" />;
+  }
+  return (
+    <section aria-labelledby="written-by" className="flex flex-col gap-3">
+      <p id="written-by" className="text-small text-lv-text-3 m-0">
+        Written by
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {authors.map((author) => (
+          <li key={author.id} className={authorBox}>
+            <AuthorDetails author={author} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
