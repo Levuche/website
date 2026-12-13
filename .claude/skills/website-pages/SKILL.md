@@ -1097,8 +1097,17 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   starts and ends with `.*`; without them, `text/markdown, text/html` gets
   HTML.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
-  and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
-  set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+  and field edges (`--input`, `border-lv-line-strong`, 3:1 or better);
+  don't set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+- Colours are kit's tokens v2.0 (kit 0.5.0), as in the app: the page is
+  `bg-lv-canvas`, cards, menus, dialogs and the header are `bg-lv-surface`,
+  tinted panels (code, callouts, a quiet aside) are `bg-lv-surface-2`, lines
+  are `border-lv-line`, field edges `border-lv-line-strong`, a success fill
+  `bg-lv-success-soft` and a danger outline `border-lv-danger/30`. A
+  `Section tone="surface"` band is white on the canvas page. Don't use the
+  v1 names (`lv-bg`, `lv-card`, `lv-border`, `lv-field-border`,
+  `lv-success-bg`, `lv-danger-border`, `lv-shadow`): kit drops them (kit #39).
+  Kit's `app.css` scale is for the app only, so the site keeps its own type.
 - `tsconfig.json` targets ES2022, as the app does: ui ships TypeScript
   source with the regex `s` flag (ui v0.7), which fails `tsc` below ES2018.
   After changing the target, delete `tsconfig.tsbuildinfo` and `.next`, or

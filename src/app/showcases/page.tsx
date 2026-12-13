@@ -222,7 +222,7 @@ export default async function ShowcasesPage({
             ))}
           </ul>
         ) : (
-          <p className="text-body text-lv-text-2 bg-lv-surface rounded-card m-0 p-6">
+          <p className="text-body text-lv-text-2 bg-lv-surface-2 rounded-card m-0 p-6">
             {filtering ? (
               <>
                 No showcases match that yet.{' '}
@@ -266,7 +266,7 @@ function TagLink({
         'text-small inline-flex min-h-9 items-center rounded-full border-2 px-3 font-semibold',
         current
           ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-          : 'border-lv-border text-lv-text hover:border-lv-link'
+          : 'border-lv-line text-lv-text hover:border-lv-link'
       )}
     >
       {children}

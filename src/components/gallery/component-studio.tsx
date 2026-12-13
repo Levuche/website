@@ -168,7 +168,7 @@ export function ComponentStudio({ id }: { id: string }) {
               readOnly
               value={link}
               onFocus={(event) => event.currentTarget.select()}
-              className="border-lv-field-border bg-lv-card text-small rounded-tile min-h-control-md w-full border px-3 font-mono"
+              className="border-lv-line-strong bg-lv-surface text-small rounded-tile min-h-control-md w-full border px-3 font-mono"
             />
           </div>
         </div>
@@ -226,7 +226,7 @@ export function ComponentStudio({ id }: { id: string }) {
             tabIndex={0}
             role="region"
             aria-label={`The add_section call for your ${entry.name}`}
-            className="bg-lv-card border-lv-border text-small m-0 max-h-80 overflow-auto rounded-lg border p-3"
+            className="bg-lv-surface border-lv-line text-small m-0 max-h-80 overflow-auto rounded-lg border p-3"
           >
             {call}
           </pre>
@@ -382,7 +382,7 @@ export function ComponentStudio({ id }: { id: string }) {
                 <p className="text-small m-0 flex items-center gap-2 font-semibold">
                   <span
                     aria-hidden
-                    className="border-lv-border inline-block size-4 rounded-full border"
+                    className="border-lv-line inline-block size-4 rounded-full border"
                     style={{ background: accent.value }}
                   />
                   {accent.label}
@@ -433,7 +433,7 @@ function RowsTable({
           {caption}
         </caption>
         <thead>
-          <tr className="border-lv-border border-b">
+          <tr className="border-lv-line border-b">
             <th scope="col" className="py-2 pr-4">
               Setting
             </th>
@@ -450,7 +450,7 @@ function RowsTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.name} className="border-lv-border border-b">
+            <tr key={row.name} className="border-lv-line border-b">
               <th scope="row" className="py-2 pr-4 align-top font-normal">
                 <code>{row.name}</code>
                 <span className="text-lv-text-2 block">{row.label}</span>

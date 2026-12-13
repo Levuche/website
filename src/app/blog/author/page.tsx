@@ -40,7 +40,7 @@ export default async function Authors() {
               <li key={author.id} className="m-0">
                 <Link
                   href={authorPath(author)}
-                  className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex items-center gap-4 border p-5 no-underline"
+                  className="bg-lv-surface border-lv-line text-lv-text hover:border-lv-brand rounded-card flex items-center gap-4 border p-5 no-underline"
                 >
                   <AuthorAvatar author={author} size="lg" />
                   <span className="flex flex-col gap-1">

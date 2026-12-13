@@ -102,7 +102,7 @@ export function HeaderMenu({
       {open ? (
         <ul
           id={panelId}
-          className="bg-lv-card border-lv-border rounded-card absolute top-full right-[var(--spacing-gutter,16px)] z-40 m-0 flex min-w-56 list-none flex-col gap-1 border p-2 shadow-lg"
+          className="bg-lv-surface border-lv-line rounded-card absolute top-full right-[var(--spacing-gutter,16px)] z-40 m-0 flex min-w-56 list-none flex-col gap-1 border p-2 shadow-lg"
         >
           {links.map((item) => {
             const isHere = item.id !== undefined && item.id === current;
@@ -116,7 +116,7 @@ export function HeaderMenu({
                   aria-current={isHere ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    'text-lv-text hover:bg-lv-bg rounded-tile block px-3 py-2.5 no-underline',
+                    'text-lv-text hover:bg-lv-surface-2 rounded-tile block px-3 py-2.5 no-underline',
                     isHere && 'font-semibold'
                   )}
                 >

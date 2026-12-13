@@ -75,7 +75,7 @@ export function ThemeBar({
   return (
     <section
       aria-label="Page theme"
-      className="bg-lv-card border-lv-border rounded-card flex flex-col gap-4 border p-5"
+      className="bg-lv-surface border-lv-line rounded-card flex flex-col gap-4 border p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-lead m-0 font-bold">Try it in your style</h2>
@@ -129,7 +129,7 @@ export function ThemeBar({
             type="color"
             value={look.accent || '#2563eb'}
             onChange={(event) => onChange({ accent: event.target.value })}
-            className="border-lv-field-border rounded-tile min-h-control-md w-full cursor-pointer border bg-transparent p-1"
+            className="border-lv-line-strong rounded-tile min-h-control-md w-full cursor-pointer border bg-transparent p-1"
           />
         </Field>
         <Choice
