@@ -35,6 +35,11 @@ bump, `GALLERY`, its `GUIDES` entry, its component doc in Buildbase Docs
 check and search. Say in the pull request what's left, with an issue for
 each. Nobody should have to ask.
 
+Every component is tested in the scenarios in `levuche-new-section`
+"Test every scenario", and each piece of work has one issue, linked or
+opened first and kept current. `AGENTS.md` says the same for agents that
+don't read this file.
+
 ## This repo's own skills
 
 | Skill           | Use it for                                                                    |
