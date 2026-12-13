@@ -207,7 +207,7 @@ export function BlockPreview({
         aria-haspopup="dialog"
         data-zoom={props.id}
         onClick={() => setOpen(true)}
-        className="bg-lv-card/90 text-lv-text border-lv-border hover:bg-lv-card focus-visible:outline-lv-focus absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full border opacity-80 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2"
+        className="bg-lv-surface/90 text-lv-text border-lv-line hover:bg-lv-surface focus-visible:outline-lv-focus absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full border opacity-80 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2"
       >
         <Maximize2Icon aria-hidden className="size-4" />
       </button>
@@ -239,7 +239,7 @@ function Drawn({
     >
       <CreatorTheme
         theme={theme}
-        className="rounded-card border-lv-border h-full overflow-hidden border p-4 sm:p-5"
+        className="rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5"
       >
         {decorative ? (
           <div aria-hidden inert className="h-full">
@@ -295,10 +295,10 @@ function ZoomDialog({
         // A click on the backdrop lands on the dialog itself.
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="bg-lv-bg text-lv-text border-lv-border rounded-card m-auto max-h-[calc(100dvh-2rem)] w-[min(1100px,calc(100vw-2rem))] max-w-none border p-0 shadow-2xl backdrop:bg-black/60"
+      className="bg-lv-surface text-lv-text border-lv-line rounded-card m-auto max-h-[calc(100dvh-2rem)] w-[min(1100px,calc(100vw-2rem))] max-w-none border p-0 shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-        <div className="border-lv-border flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="border-lv-line flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
           <p className="text-body m-0 min-w-0 font-bold">{title}</p>
           <div className="flex items-center gap-2">
             <div role="group" aria-label="Width" className="flex gap-1">
@@ -312,7 +312,7 @@ function ZoomDialog({
                     'text-small inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 px-3 font-semibold',
                     width === item.id
                       ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-                      : 'border-lv-border text-lv-text hover:border-lv-link'
+                      : 'border-lv-line text-lv-text hover:border-lv-link'
                   )}
                 >
                   <item.icon aria-hidden className="size-4" />
@@ -325,13 +325,13 @@ function ZoomDialog({
               autoFocus
               aria-label="Close"
               onClick={() => dialog.current?.close()}
-              className="text-lv-text-2 hover:text-lv-text hover:bg-lv-surface inline-flex size-9 items-center justify-center rounded-full"
+              className="text-lv-text-2 hover:text-lv-text hover:bg-lv-surface-2 inline-flex size-9 items-center justify-center rounded-full"
             >
               <XIcon aria-hidden className="size-5" />
             </button>
           </div>
         </div>
-        <div className="bg-lv-surface overflow-auto p-4 sm:p-8">
+        <div className="bg-lv-surface-2 overflow-auto p-4 sm:p-8">
           <Drawn
             {...props}
             decorative={false}

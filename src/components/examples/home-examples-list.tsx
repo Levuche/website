@@ -25,7 +25,7 @@ export function HomeExamplesList() {
         {mixedExamples(2).map((example) => (
           <li
             key={`${example.category}/${example.slug}`}
-            className="border-lv-border rounded-card flex w-[min(78vw,240px)] shrink-0 flex-col gap-1 border p-4"
+            className="border-lv-line rounded-card flex w-[min(78vw,240px)] shrink-0 flex-col gap-1 border p-4"
           >
             <span className="text-lv-text-2 text-small">
               {categoryById(example.category)?.title}

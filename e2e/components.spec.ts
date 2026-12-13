@@ -25,8 +25,9 @@ for (const mode of ['light', 'dark'] as const) {
       const bg = await panel.evaluate(
         (el) => getComputedStyle(el).backgroundColor
       );
+      // The page colour, lv-canvas (tokens v2.0).
       expect(bg).toBe(
-        mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(13, 14, 38)'
+        mode === 'light' ? 'rgb(246, 247, 253)' : 'rgb(13, 14, 38)'
       );
       const primary = panel.getByRole('button', {
         name: 'Primary',
@@ -35,7 +36,7 @@ for (const mode of ['light', 'dark'] as const) {
       const primaryBg = await primary.evaluate(
         (el) => getComputedStyle(el).backgroundColor
       );
-      // Navy on light, amber on dark (tokens v1.1).
+      // Navy on light, amber on dark (tokens v2.0).
       expect(primaryBg).toBe(
         mode === 'light' ? 'rgb(36, 37, 122)' : 'rgb(255, 182, 39)'
       );

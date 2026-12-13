@@ -19,7 +19,7 @@ export function ShowcaseCard({
   return (
     <article
       data-testid="showcase-card"
-      className="bg-lv-card border-lv-border rounded-card focus-within:outline-lv-focus relative flex min-w-0 flex-col overflow-hidden border shadow-sm transition-shadow focus-within:outline-2 focus-within:outline-offset-2 hover:shadow-md"
+      className="bg-lv-surface border-lv-line rounded-card focus-within:outline-lv-focus relative flex min-w-0 flex-col overflow-hidden border shadow-sm transition-shadow focus-within:outline-2 focus-within:outline-offset-2 hover:shadow-md"
     >
       <div className="bg-lv-surface-2 aspect-[16/10] overflow-hidden">
         {item.coverImage ? (

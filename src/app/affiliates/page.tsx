@@ -144,7 +144,7 @@ export default async function AffiliatesPage() {
                 of every purchase, for the customer’s lifetime
               </span>
             </p>
-            <dl className="border-lv-border m-0 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5">
+            <dl className="border-lv-line m-0 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5">
               {[
                 ['Link counts for', `${windowDays} days`],
                 ['Held for refunds', `${holdDays} days`],
@@ -171,7 +171,7 @@ export default async function AffiliatesPage() {
                 ones we add later. This list is read from what’s on sale today.
               </p>
             </div>
-            <div className="bg-lv-card border-lv-border rounded-card overflow-x-auto border">
+            <div className="bg-lv-surface border-lv-line rounded-card overflow-x-auto border">
               <table className="text-body w-full min-w-120 border-collapse">
                 <caption className="sr-only">
                   What a customer pays for each add-on, and what you earn
@@ -202,7 +202,7 @@ export default async function AffiliatesPage() {
                   {rows.map((row) => (
                     <tr
                       key={row.key}
-                      className="border-lv-border border-t"
+                      className="border-lv-line border-t"
                       data-commission-row={row.key}
                     >
                       <th
@@ -225,7 +225,7 @@ export default async function AffiliatesPage() {
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-lv-border border-t">
+                  <tr className="border-lv-line border-t">
                     <th
                       scope="row"
                       className="py-4 text-left font-semibold max-sm:px-3 sm:px-5"

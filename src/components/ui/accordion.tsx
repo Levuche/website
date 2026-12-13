@@ -30,7 +30,10 @@ function AccordionItem({
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn('bg-muted rounded-card px-4', className)}
+      className={cn(
+        'bg-card border-border rounded-card border px-4',
+        className
+      )}
       {...props}
     />
   );

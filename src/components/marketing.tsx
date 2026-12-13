@@ -71,7 +71,7 @@ export function StepList({
       {steps.map((step, i) => (
         <li
           key={i}
-          className="bg-lv-card border-lv-border rounded-card flex flex-col gap-2.5 border p-6"
+          className="bg-lv-surface border-lv-line rounded-card flex flex-col gap-2.5 border p-6"
         >
           <span
             aria-hidden
@@ -104,12 +104,12 @@ export function FeatureList({
   return (
     <dl
       className={cn(
-        'border-lv-border m-0 grid grid-cols-1 gap-x-12 border-t md:grid-cols-2',
+        'border-lv-line m-0 grid grid-cols-1 gap-x-12 border-t md:grid-cols-2',
         className
       )}
     >
       {features.map((feature, i) => (
-        <div key={i} className="border-lv-border border-b py-4">
+        <div key={i} className="border-lv-line border-b py-4">
           <dt className="text-lead font-bold">{feature.title}</dt>
           {feature.body ? (
             <dd className="text-lv-text-2 text-ui mx-0 mt-1 leading-relaxed">
@@ -133,7 +133,7 @@ export type Quote = {
 /** A testimonial: the quote, then who said it. */
 export function QuoteCard({ quote, name, role, avatar }: Quote) {
   return (
-    <figure className="bg-lv-card border-lv-border rounded-card m-0 flex h-full flex-col gap-4 border p-7">
+    <figure className="bg-lv-surface border-lv-line rounded-card m-0 flex h-full flex-col gap-4 border p-7">
       <blockquote className="text-lv-text-2 text-body m-0 leading-relaxed">
         “{quote}”
       </blockquote>

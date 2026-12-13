@@ -151,7 +151,7 @@ export default async function ShowcasePage({
             ) : null}
             <div
               data-testid="showcase-meta"
-              className="border-lv-border text-small flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-3"
+              className="border-lv-line text-small flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-3"
             >
               {item.brandName ? (
                 <span className="text-lv-text min-w-0 font-semibold break-words">
@@ -291,13 +291,13 @@ export default async function ShowcasePage({
           {previous || next ? (
             <nav
               aria-label="More showcases"
-              className="border-lv-border mt-6 grid grid-cols-1 gap-3 border-t pt-6 sm:grid-cols-2"
+              className="border-lv-line mt-6 grid grid-cols-1 gap-3 border-t pt-6 sm:grid-cols-2"
             >
               {previous ? (
                 <Link
                   href={`/showcases/${previous.slug}${keep}`}
                   rel="prev"
-                  className="border-lv-border hover:border-lv-link rounded-card flex min-w-0 flex-col gap-1 border p-4"
+                  className="border-lv-line hover:border-lv-link rounded-card flex min-w-0 flex-col gap-1 border p-4"
                 >
                   <span className="text-caption text-lv-text-2 inline-flex items-center gap-1 font-semibold">
                     <ChevronLeftIcon aria-hidden className="size-4" /> Previous
@@ -313,7 +313,7 @@ export default async function ShowcasePage({
                 <Link
                   href={`/showcases/${next.slug}${keep}`}
                   rel="next"
-                  className="border-lv-border hover:border-lv-link rounded-card flex min-w-0 flex-col items-end gap-1 border p-4 text-right"
+                  className="border-lv-line hover:border-lv-link rounded-card flex min-w-0 flex-col items-end gap-1 border p-4 text-right"
                 >
                   <span className="text-caption text-lv-text-2 inline-flex items-center gap-1 font-semibold">
                     Next <ChevronRightIcon aria-hidden className="size-4" />
