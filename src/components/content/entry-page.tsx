@@ -6,13 +6,13 @@ import { DocFeedback } from '@/components/content/doc-feedback';
 import { formatDate } from '@/components/content/entry-list';
 import { SearchBox } from '@/components/content/search-box';
 import {
-  AuthorCard,
   Byline,
   Contents,
   PostCta,
   ReadingProgress,
   RelatedPosts,
   Summary,
+  WrittenBy,
   authorPath,
 } from '@/components/content/post-parts';
 import { TagList } from '@/components/content/tag-list';
@@ -89,23 +89,44 @@ function PageTurnLinks({ turn }: { turn: PageTurn }) {
   );
 }
 
-/** Links back up the folder tree: the index, then each folder above a page. */
-export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+/**
+ * Links back up the folder tree: the index, then each folder above a page,
+ * then the page itself (`current`), not a link and marked
+ * `aria-current="page"`, as in the WAI-ARIA breadcrumb pattern. The
+ * separators are drawn, not read (website#357).
+ */
+export function Breadcrumbs({
+  crumbs,
+  current,
+}: {
+  crumbs: Crumb[];
+  /** The page's own title, the last crumb. */
+  current?: string;
+}) {
+  const separator = (
+    <span aria-hidden="true" className="text-lv-text-3">
+      /
+    </span>
+  );
   return (
     <nav aria-label="Breadcrumb">
       <ol className="text-small m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
         {crumbs.map((crumb, i) => (
           <li key={crumb.href} className="m-0 flex items-center gap-1.5">
-            {i > 0 ? (
-              <span aria-hidden="true" className="text-lv-text-3">
-                /
-              </span>
-            ) : null}
+            {i > 0 ? separator : null}
             <Link href={crumb.href} className="text-lv-link font-semibold">
               {crumb.label}
             </Link>
           </li>
         ))}
+        {current ? (
+          <li className="m-0 flex min-w-0 items-center gap-1.5">
+            {crumbs.length > 0 ? separator : null}
+            <span aria-current="page" className="text-lv-text-2 min-w-0">
+              {current}
+            </span>
+          </li>
+        ) : null}
       </ol>
     </nav>
   );
@@ -233,7 +254,7 @@ export function EntryPage({
       <JsonLd data={breadcrumbs} />
       {faq ? <JsonLd data={faq} /> : null}
       {post ? <ReadingProgress /> : null}
-      <Breadcrumbs crumbs={crumbs} />
+      <Breadcrumbs crumbs={crumbs} current={item.title} />
       <h1 className="text-h1 m-0">{item.title}</h1>
       {date ? <p className="text-lv-text-3 text-small m-0">{date}</p> : null}
       {post ? (
@@ -274,9 +295,7 @@ export function EntryPage({
       <Contents headings={body.headings} />
       <ArticleHtml html={body.html} />
       <TagList tags={tags} base={base} />
-      {authors.map((author) => (
-        <AuthorCard key={author.id} author={author} heading="Written by" />
-      ))}
+      <WrittenBy authors={authors} />
       {post ? <PostCta /> : null}
       {post ? <RelatedPosts items={post.related} /> : null}
       {turn ? <PageTurnLinks turn={turn} /> : null}
