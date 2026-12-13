@@ -112,7 +112,7 @@ export default async function ExampleCategoryPage({
             {layouts.map((layout) => (
               <li
                 key={layout.id}
-                className="bg-lv-surface rounded-card flex flex-col gap-2 p-5"
+                className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-5"
               >
                 <h3 className="text-lead m-0 font-semibold">{layout.name}</h3>
                 <p className="text-body text-lv-text-2 m-0">{layout.summary}</p>
@@ -128,7 +128,7 @@ export default async function ExampleCategoryPage({
 
         <nav
           aria-labelledby="other-categories"
-          className="border-lv-border flex flex-col gap-4 border-t pt-8"
+          className="border-lv-line flex flex-col gap-4 border-t pt-8"
         >
           <h2 id="other-categories" className="text-title m-0">
             More example pages
@@ -139,7 +139,7 @@ export default async function ExampleCategoryPage({
                 <li key={other.id}>
                   <Link
                     href={`/examples/${other.id}`}
-                    className="border-lv-border text-lv-text hover:border-lv-link text-small inline-flex min-h-10 items-center rounded-full border-2 px-4 font-semibold"
+                    className="border-lv-line text-lv-text hover:border-lv-link text-small inline-flex min-h-10 items-center rounded-full border-2 px-4 font-semibold"
                   >
                     {other.title}
                   </Link>

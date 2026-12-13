@@ -40,6 +40,11 @@ const BUY_PARAM = 'buy';
  * A page that already has what the add-on gives (`grants`) can't be bought
  * again: it shows in the picker as "already paid" and can't be picked.
  * With no page yet, or every page paid, the button opens the dashboard.
+ *
+ * The button can be pressed while sign-in is still checked (website#366).
+ * Pressed then, it shows "Opening…" and waits for the answer (and, signed
+ * in, for the pages), then does what a press would have done: sign-in, or
+ * checkout. A press waits only once at a time, so nothing starts twice.
  */
 type Props = {
   slug: string;
@@ -133,11 +138,26 @@ function BuyWithBuildbase({
   });
   const checkout = () => checkoutMutation.mutateAsync().catch(() => {});
   const opening = loading || checkoutMutation.isPending;
+  // A press made before sign-in answered, waiting for it (and, signed in,
+  // for the pages, so the purchase knows which page it's for).
+  const [waiting, setWaiting] = useState(false);
+  const ready =
+    !isLoading &&
+    !(isAuthenticated && payerType === 'workspace' && pagesLoading);
 
   const buy = async () => {
+    if (opening || waiting) return;
     goal('buy_add_on', { slug });
     checkoutMutation.reset();
     setSignInError(null);
+    if (!ready) {
+      setWaiting(true);
+      return;
+    }
+    await start();
+  };
+
+  const start = async () => {
     if (!isAuthenticated) {
       try {
         await signIn(`/pricing?${BUY_PARAM}=${encodeURIComponent(slug)}`);
@@ -171,6 +191,24 @@ function BuyWithBuildbase({
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, isAuthenticated, slug, choices.length, resumeId]);
+
+  // The answer is in for a press that waited: carry on as the press would
+  // have. Signed in with several pages to buy for, the creator didn't see
+  // the picker when they pressed, so they pick first, as after sign-in.
+  useEffect(() => {
+    if (!waiting || !ready) return;
+    const timer = window.setTimeout(() => {
+      setWaiting(false);
+      // Back from sign-in with ?buy=, the effect above carries it on.
+      const resuming =
+        resumed.current ||
+        new URL(window.location.href).searchParams.get(BUY_PARAM) === slug;
+      if (resuming) return;
+      if (!isAuthenticated || payerType === 'user' || resumeId) void start();
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, ready]);
 
   return (
     <>
@@ -215,11 +253,11 @@ function BuyWithBuildbase({
         <button
           type="button"
           onClick={() => void buy()}
-          disabled={opening || isLoading || holdPicker}
-          aria-busy={opening || undefined}
+          disabled={opening || waiting}
+          aria-busy={opening || waiting || undefined}
           className={`${className} disabled:cursor-wait`}
         >
-          {opening ? 'Opening checkout…' : label}
+          {opening ? 'Opening checkout…' : waiting ? 'Opening…' : label}
         </button>
       )}
       {signInError && (

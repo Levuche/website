@@ -12,8 +12,8 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: 'bg-lv-accent-soft text-lv-on-accent-soft',
-        success: 'bg-lv-success-bg text-lv-success',
-        destructive: 'border-lv-danger-border text-destructive border-2',
+        success: 'bg-lv-success-soft text-lv-success',
+        destructive: 'border-lv-danger/30 text-destructive border-2',
       },
     },
     defaultVariants: { variant: 'default' },

@@ -28,7 +28,7 @@ export function Step({
       />
       <span
         aria-hidden
-        className="bg-lv-border absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 [li:last-child>&]:hidden"
+        className="bg-lv-line absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 [li:last-child>&]:hidden"
       />
       <div className="min-w-0 flex-1 pt-1 [&_p]:my-1 [&>:first-child]:mt-0 [&>:last-child]:mb-0">
         {typeof title === 'string' && title ? (

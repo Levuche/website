@@ -53,7 +53,7 @@ export default function NotFound() {
             {PLACES.map((place) => (
               <li
                 key={place.href}
-                className="border-lv-border rounded-card flex flex-col gap-1 border p-4"
+                className="border-lv-line rounded-card flex flex-col gap-1 border p-4"
               >
                 <Link
                   href={place.href}
