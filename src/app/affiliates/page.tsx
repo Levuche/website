@@ -22,6 +22,7 @@ import {
 import { BILLING, getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
+import { appUrl } from '@/lib/site';
 
 const { percent, windowDays, holdDays } = AFFILIATE;
 const minPayout = money(AFFILIATE.minPayoutMinor, AFFILIATE.currency);
@@ -38,19 +39,18 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = 'force-dynamic';
 
 /**
- * Where joining happens. The app has no join screen yet (app#571), and the
- * affiliate terms aren't published (website#306), so people ask on the
- * contact page and the team sets up their link and code (website#506).
- * Point this at the app's join screen once both are done.
+ * Where joining happens: the app's join screen (app#571), where anyone
+ * signed in joins and gets their link and code. Someone signed out is
+ * asked to sign in first and lands back on it.
  */
-const JOIN_HREF = '/contact';
+const JOIN_HREF = `${appUrl}/affiliates`;
 
 const questions: Faq[] = (
   [
     {
       question: 'Do I need a Levuche page to join?',
       answer:
-        'No. Anyone can join, free, and you never have to make or publish a page. For now, ask to join on the contact page and we set up your link and code.',
+        'No. Anyone can join, free, and you never have to make or publish a page. Sign in, join on the Affiliates screen in the app, and your link and code are ready straight away.',
     },
     {
       question: 'What counts as a sale?',
@@ -62,7 +62,7 @@ const questions: Faq[] = (
     },
     {
       question: 'When and how am I paid?',
-      answer: `Each commission is held ${holdDays} days in case of a refund. After that it joins your balance, and balances of ${minPayout} or more are paid once a month by PayPal or Wise, in US dollars. A smaller balance waits for the next month.`,
+      answer: `Each commission is held ${holdDays} days in case of a refund. After that it joins your balance, and once your balance reaches ${minPayout} it is paid by PayPal or Wise, in US dollars. A smaller balance keeps growing until it gets there.`,
     },
     {
       question: 'What if a customer gets a refund?',
@@ -96,13 +96,13 @@ export default async function AffiliatesPage() {
   );
 
   const join = (size: 'default' | 'lg' = 'lg', variant?: 'accent') => (
-    <Link
+    <a
       href={JOIN_HREF}
       className={buttonVariants({ size, variant })}
       data-affiliate-join
     >
-      Ask to join
-    </Link>
+      Join free
+    </a>
   );
 
   return (
@@ -148,7 +148,7 @@ export default async function AffiliatesPage() {
               {[
                 ['Link counts for', `${windowDays} days`],
                 ['Held for refunds', `${holdDays} days`],
-                ['Paid', 'Monthly'],
+                ['Paid from', `${minPayout} balance`],
                 ['By', 'PayPal or Wise'],
               ].map(([term, value]) => (
                 <div key={term} className="flex flex-col gap-0.5">
@@ -289,7 +289,7 @@ export default async function AffiliatesPage() {
               },
               {
                 title: 'Earn on every purchase',
-                body: `Each customer you bring is yours for good. Watch commissions arrive in your dashboard, and get paid monthly.`,
+                body: `Each customer you bring is yours for good. Watch commissions arrive in your dashboard, and get paid once your balance reaches ${minPayout}.`,
               },
             ]}
           />
