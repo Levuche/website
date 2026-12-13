@@ -66,7 +66,7 @@ export function Gallery() {
   return (
     <main
       id="main-content"
-      className="bg-lv-canvas text-lv-text p-gutter flex min-h-screen flex-col gap-6 font-sans"
+      className="bg-lv-surface-2 text-lv-text p-gutter flex min-h-screen flex-col gap-6 font-sans"
     >
       <header id="top" className="flex flex-col gap-2">
         <h1 className="text-h2 m-0">Levuche app components</h1>
@@ -117,7 +117,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
       data-lv={mode}
       data-testid={`gallery-${mode}`}
       aria-labelledby={g('title')}
-      className="bg-lv-bg text-lv-text border-lv-border p-gutter rounded-card flex min-w-0 flex-col gap-10 border"
+      className="bg-lv-canvas text-lv-text border-lv-line p-gutter rounded-card flex min-w-0 flex-col gap-10 border"
     >
       <h2 id={g('title')} className="text-h2 m-0">
         {label}

@@ -60,7 +60,7 @@ const FILES = [
 ];
 
 const card =
-  'bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col gap-1.5 border p-6 no-underline';
+  'bg-lv-surface border-lv-line text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col gap-1.5 border p-6 no-underline';
 
 /**
  * The docs home (#205): search, the main cards and Start here from the

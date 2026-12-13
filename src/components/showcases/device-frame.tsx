@@ -27,27 +27,27 @@ export function DeviceFrame({
     return (
       <div
         className={cn(
-          'border-lv-border bg-lv-surface-2 overflow-hidden rounded-xl border shadow-sm',
+          'border-lv-line bg-lv-surface-2 overflow-hidden rounded-xl border shadow-sm',
           className
         )}
       >
         <div
           aria-hidden
-          className="border-lv-border flex h-7 items-center gap-1.5 border-b px-3"
+          className="border-lv-line flex h-7 items-center gap-1.5 border-b px-3"
         >
           <span className="bg-lv-text-3/40 size-2.5 rounded-full" />
           <span className="bg-lv-text-3/40 size-2.5 rounded-full" />
           <span className="bg-lv-text-3/40 size-2.5 rounded-full" />
-          <span className="bg-lv-bg ml-3 h-3.5 max-w-[50%] flex-1 rounded-full" />
+          <span className="bg-lv-surface ml-3 h-3.5 max-w-[50%] flex-1 rounded-full" />
         </div>
-        <div className="bg-lv-bg">{children}</div>
+        <div className="bg-lv-surface">{children}</div>
       </div>
     );
   const phone = device === 'phone';
   return (
     <div
       className={cn(
-        'border-lv-border mx-auto border bg-[#16173d] shadow-sm',
+        'border-lv-line mx-auto border bg-[#16173d] shadow-sm',
         phone ? 'rounded-[2rem] p-2' : 'rounded-[1.5rem] p-3',
         className
       )}
@@ -59,7 +59,7 @@ export function DeviceFrame({
       ) : null}
       <div
         className={cn(
-          'bg-lv-bg overflow-hidden',
+          'bg-lv-surface overflow-hidden',
           phone ? 'rounded-[1.4rem]' : 'rounded-lg'
         )}
       >

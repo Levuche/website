@@ -268,7 +268,7 @@ export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
                 <span
                   className={cn(
                     'h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none',
-                    index === active ? 'bg-lv-brand w-6' : 'bg-lv-border w-2'
+                    index === active ? 'bg-lv-brand w-6' : 'bg-lv-line w-2'
                   )}
                 />
               </button>

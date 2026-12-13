@@ -77,16 +77,16 @@ export function ExampleCard({
       data-testid={`example-${example.category}-${example.slug}`}
       data-example-card={example.slug}
       className={cn(
-        'group bg-lv-card border-lv-border rounded-card relative flex min-w-0 flex-col overflow-hidden border shadow-sm transition-shadow hover:shadow-lg',
+        'group bg-lv-surface border-lv-line rounded-card relative flex min-w-0 flex-col overflow-hidden border shadow-sm transition-shadow hover:shadow-lg',
         className
       )}
     >
-      <div ref={nearRef} className="bg-lv-surface p-3 pb-0">
+      <div ref={nearRef} className="bg-lv-surface-2 p-3 pb-0">
         <div
           ref={boxRef}
           aria-hidden
           inert
-          className="border-lv-border relative aspect-[9/14] overflow-hidden rounded-t-[1.5rem] border border-b-0"
+          className="border-lv-line relative aspect-[9/14] overflow-hidden rounded-t-[1.5rem] border border-b-0"
         >
           <div
             className="absolute top-0 left-0 origin-top-left"
