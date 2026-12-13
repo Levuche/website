@@ -11,9 +11,9 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-lv-accent text-lv-on-accent font-bold',
         secondary: 'bg-secondary text-lv-text-2',
-        success: 'bg-lv-success-bg text-lv-success',
+        success: 'bg-lv-success-soft text-lv-success',
         warning: 'bg-lv-accent-soft text-lv-on-accent-soft',
-        destructive: 'border-lv-danger-border text-destructive border py-1',
+        destructive: 'border-lv-danger/30 text-destructive border py-1',
         outline: 'border-border text-foreground border py-1',
       },
     },

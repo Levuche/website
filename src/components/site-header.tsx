@@ -49,7 +49,7 @@ export function SiteHeader({
   const here =
     'text-lv-text font-semibold underline decoration-2 underline-offset-[6px]';
   return (
-    <header className="bg-lv-bg border-lv-border sticky top-0 z-30 border-b">
+    <header className="bg-lv-surface border-lv-line sticky top-0 z-30 border-b">
       <div className="max-w-layout px-gutter relative mx-auto flex w-full flex-wrap items-center justify-between gap-4 py-3.5">
         <LevucheLogo />
         <nav

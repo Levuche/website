@@ -72,7 +72,7 @@ export function ScreenSwitch({
             !compact && 'sm:px-4',
             screen === item.id
               ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-              : 'border-lv-border text-lv-text hover:border-lv-link'
+              : 'border-lv-line text-lv-text hover:border-lv-link'
           )}
         >
           <item.icon aria-hidden className="size-4" />
@@ -110,7 +110,7 @@ export function ExampleScreen({
       data-width={screen}
       data-scale={scale.toFixed(2)}
       className={cn(
-        'border-lv-border bg-lv-surface m-0 flex w-full flex-col overflow-hidden shadow-xl transition-[max-width] duration-300 motion-reduce:transition-none',
+        'border-lv-line bg-lv-surface-2 m-0 flex w-full flex-col overflow-hidden shadow-xl transition-[max-width] duration-300 motion-reduce:transition-none',
         screen === 'phone' && 'max-w-[402px] rounded-[2.25rem] border-[6px]',
         screen === 'tablet' && 'max-w-[832px] rounded-[1.75rem] border-[6px]',
         desktop && 'rounded-card max-w-[1282px] border',
@@ -120,11 +120,11 @@ export function ExampleScreen({
       {desktop ? (
         <div
           aria-hidden
-          className="bg-lv-surface border-lv-border flex shrink-0 items-center gap-1.5 border-b px-4 py-2.5"
+          className="bg-lv-surface-2 border-lv-line flex shrink-0 items-center gap-1.5 border-b px-4 py-2.5"
         >
-          <span className="bg-lv-border size-2.5 rounded-full" />
-          <span className="bg-lv-border size-2.5 rounded-full" />
-          <span className="bg-lv-border size-2.5 rounded-full" />
+          <span className="bg-lv-line size-2.5 rounded-full" />
+          <span className="bg-lv-line size-2.5 rounded-full" />
+          <span className="bg-lv-line size-2.5 rounded-full" />
         </div>
       ) : null}
       <div ref={ref} className="relative min-h-0 flex-1 overflow-hidden">

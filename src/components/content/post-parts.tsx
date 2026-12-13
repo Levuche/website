@@ -132,7 +132,7 @@ export function Summary({ text }: { text: string }) {
   return (
     <aside
       aria-label="In short"
-      className="bg-lv-surface border-lv-border rounded-card flex flex-col gap-1.5 border p-5"
+      className="bg-lv-surface-2 border-lv-line rounded-card flex flex-col gap-1.5 border p-5"
     >
       <p className="text-small text-lv-text-2 m-0 font-bold tracking-wide uppercase">
         In short
@@ -165,7 +165,7 @@ export function Contents({ headings }: { headings: Heading[] }) {
   );
   return (
     <>
-      <details className="border-lv-border rounded-card group border px-5 py-3 lg:hidden">
+      <details className="border-lv-line rounded-card group border px-5 py-3 lg:hidden">
         <summary className="text-ui cursor-pointer py-1 font-semibold">
           On this page
         </summary>
@@ -175,7 +175,7 @@ export function Contents({ headings }: { headings: Heading[] }) {
       </details>
       <nav
         aria-label="On this page"
-        className="border-lv-border rounded-card border px-5 py-3 max-lg:hidden"
+        className="border-lv-line rounded-card border px-5 py-3 max-lg:hidden"
       >
         <p aria-hidden="true" className="text-ui m-0 py-1 font-semibold">
           On this page
@@ -234,7 +234,7 @@ function AuthorDetails({
 }
 
 const authorBox =
-  'bg-lv-card border-lv-border rounded-card flex gap-4 border p-5';
+  'bg-lv-surface border-lv-line rounded-card flex gap-4 border p-5';
 
 /** The author's card at the top of their page. */
 export function AuthorCard({
@@ -298,7 +298,7 @@ export function PostCta() {
   return (
     <section
       aria-labelledby="post-cta"
-      className="bg-lv-surface rounded-card flex flex-col items-start gap-3 p-6"
+      className="bg-lv-surface-2 rounded-card flex flex-col items-start gap-3 p-6"
     >
       <h2 id="post-cta" className="text-h3 m-0">
         Make your own page

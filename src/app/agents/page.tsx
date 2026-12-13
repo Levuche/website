@@ -42,7 +42,7 @@ function Code({ children }: { children: string }) {
   return (
     <pre
       tabIndex={0}
-      className="bg-lv-card border-lv-border text-small m-0 overflow-x-auto rounded-lg border p-4"
+      className="bg-lv-surface border-lv-line text-small m-0 overflow-x-auto rounded-lg border p-4"
     >
       <code>{children}</code>
     </pre>
@@ -219,7 +219,7 @@ export default function AgentsPage() {
           >
             <table className="text-small w-full min-w-120 border-collapse text-left">
               <thead>
-                <tr className="border-lv-border border-b">
+                <tr className="border-lv-line border-b">
                   <th scope="col" className="py-2 pr-4">
                     Tool
                   </th>
@@ -233,7 +233,7 @@ export default function AgentsPage() {
               </thead>
               <tbody>
                 {GUIDE_TOOLS.map((tool) => (
-                  <tr key={tool.name} className="border-lv-border border-b">
+                  <tr key={tool.name} className="border-lv-line border-b">
                     <th scope="row" className="py-2 pr-4 align-top font-normal">
                       <code>{tool.name}</code>
                     </th>

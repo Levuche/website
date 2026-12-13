@@ -19,7 +19,7 @@ const signInSetUp = Boolean(
   ) && process.env.NEXT_PUBLIC_BUILDBASE_CLIENT_ID?.trim()
 );
 
-// Token values (design tokens v1.1), as computed colours.
+// Token values (design tokens v2.0), as computed colours.
 const tokens = {
   light: {
     card: 'rgb(255, 255, 255)',
@@ -27,7 +27,7 @@ const tokens = {
     switchOff: 'rgb(91, 93, 126)',
   },
   dark: {
-    card: 'rgb(24, 26, 66)',
+    card: 'rgb(20, 21, 58)',
     primary: 'rgb(255, 182, 39)',
     switchOff: 'rgb(163, 166, 214)',
   },

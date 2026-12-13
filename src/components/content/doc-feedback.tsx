@@ -56,7 +56,7 @@ export function DocFeedback({ page }: { page: string }) {
   // reader announces each change to it, the thanks included.
   return (
     <div
-      className="border-lv-border flex flex-col gap-3 border-t pt-6"
+      className="border-lv-line flex flex-col gap-3 border-t pt-6"
       data-doc-feedback
     >
       {state !== 'sent' && (

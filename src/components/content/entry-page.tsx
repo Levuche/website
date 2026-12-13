@@ -58,7 +58,7 @@ export function pageTurn(entries: EntryLink[], id: string): PageTurn {
 function PageTurnLinks({ turn }: { turn: PageTurn }) {
   if (!turn.previous && !turn.next) return null;
   const card =
-    'border-lv-border rounded-card hover:border-lv-text-3 flex flex-col gap-1 border px-5 py-4 no-underline';
+    'border-lv-line rounded-card hover:border-lv-text-3 flex flex-col gap-1 border px-5 py-4 no-underline';
   return (
     <nav
       aria-label="Previous and next"
@@ -303,7 +303,7 @@ export function EntryPage({
       {base === '/docs' ? <DocFeedback page={`/docs/${path}`} /> : null}
       {/* The docs have a search box beside every page; the blog has it here. */}
       {base === '/blog' ? (
-        <SearchBox base="/blog" className="border-lv-border border-t pt-6" />
+        <SearchBox base="/blog" className="border-lv-line border-t pt-6" />
       ) : null}
     </article>
   );

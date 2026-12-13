@@ -35,7 +35,7 @@ export function Pager({
               href={href(page - 1)}
               rel="prev"
               aria-label={`Previous page, ${page - 1}`}
-              className={cn(box, 'text-lv-link border-lv-border border')}
+              className={cn(box, 'text-lv-link border-lv-line border')}
             >
               Previous
             </Link>
@@ -74,7 +74,7 @@ export function Pager({
               href={href(page + 1)}
               rel="next"
               aria-label={`Next page, ${page + 1}`}
-              className={cn(box, 'text-lv-link border-lv-border border')}
+              className={cn(box, 'text-lv-link border-lv-line border')}
             >
               Next
             </Link>

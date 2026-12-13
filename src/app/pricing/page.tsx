@@ -130,7 +130,7 @@ export default async function PricingPage() {
                     {rows.map((row, r) => (
                       <tr
                         key={`${r}-${row.name}`}
-                        className="border-lv-border border-t last:border-b"
+                        className="border-lv-line border-t last:border-b"
                       >
                         <th
                           scope="row"

@@ -140,8 +140,8 @@ function ToastItem({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cn(
-        'bg-lv-card text-lv-text animate-in fade-in slide-in-from-bottom-2 pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border p-4 shadow-lg motion-reduce:animate-none',
-        toast.tone === 'error' ? 'border-lv-danger-border' : 'border-lv-border'
+        'bg-lv-surface text-lv-text animate-in fade-in slide-in-from-bottom-2 pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border p-4 shadow-lg motion-reduce:animate-none',
+        toast.tone === 'error' ? 'border-lv-danger/30' : 'border-lv-line'
       )}
     >
       <Icon aria-hidden className={cn('mt-0.5 size-5 shrink-0', className)} />
