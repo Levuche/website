@@ -157,7 +157,7 @@ function LogInMenuItemWithBuildbase() {
 function MenuItem() {
   return (
     <li className="sm:hidden">
-      <LogInLink className="text-lv-text hover:bg-lv-bg rounded-tile block px-3 py-2.5 font-semibold no-underline" />
+      <LogInLink className="text-lv-text hover:bg-lv-surface-2 rounded-tile block px-3 py-2.5 font-semibold no-underline" />
     </li>
   );
 }
