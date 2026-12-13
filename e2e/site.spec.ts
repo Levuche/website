@@ -395,6 +395,24 @@ test('pages send the security headers', async ({ request }) => {
   }
 });
 
+// The header's Get started is a real link in the server HTML on every page,
+// static ones too, so it works before the script loads; there's no spinner
+// while sign-in is checked (website#366).
+test.describe('header Get started before the script loads', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const path of ['/components', '/pricing', '/no-such-page']) {
+    test(`${path} has the link`, async ({ page }) => {
+      await page.goto(path);
+      const action = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Get started' });
+      await expect(action).toBeVisible();
+      await expect(action).toHaveAttribute('href', '/dashboard');
+      await expect(page.getByTestId('header-action-loading')).toHaveCount(0);
+    });
+  }
+});
+
 test('robots.txt and the sitemap answer', async ({ request }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);

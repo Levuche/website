@@ -48,21 +48,21 @@ single button, and Sign out lives in the app's account menu (the sign-in
 is shared, so it signs out of this site too).
 
 That button never moves the header. While the browser asks whether someone
-is signed in, a greyed, `aria-hidden` placeholder with a spinner
-(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
-(placeholder, Get started, Dashboard) is as wide as the longest label: the
-labels share one grid cell, the others invisible. The nav has
+is signed in, the header shows **Get started**, a real link to `/dashboard`
+in the server HTML on every page, static ones (/components, examples, docs,
+blog, the 404) included, and swaps it for Dashboard if the answer is signed
+in. Both labels are as wide as the longest (`ActionLabel`: they share one
+grid cell, the other invisible), so the swap moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
+Pressed before the check answers, Get started simply follows its link.
 On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
-cookie, no placeholder, since that visitor can only be signed out; with one,
-the placeholder holds Dashboard's place. Before this, the header grew and
-the links jumped left when Dashboard appeared (owner, 2 Dec 2026). Pages
-that read the cookie (home, /pricing, /affiliates) give a visitor with no
-cookie the Get started link at once instead of the placeholder
-(website#366); static pages can't know, so they keep the placeholder.
-The placeholder is in the server HTML too, so the header button needs the
-page's script before it works; the hero's and pricing's Get started don't.
+cookie, nothing; with one, an invisible, `aria-hidden` space of the
+button's size (`ActionSpace`) keeps Dashboard's place, so the links don't
+jump left when it appears. There is no spinner placeholder any more: the
+owner set one on 2 Dec 2026 and asked on 13 Dec 2026 for the real link
+instead (website#366; #529 did it first for pages with no cookie).
+`e2e/site.spec.ts` checks the link with scripts off.
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
 such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
@@ -90,6 +90,13 @@ from the add-on's `feature` items, read against the workspace list's
 disabled, and is never the default (`src/lib/page-choice.ts`, tested in
 `page-choice.test.ts`). With every page paid, "All your pages are paid
 for." takes the picker's place and the button is "Open your dashboard".
+The buy button ("Get <offer>") can be pressed while sign-in is still
+checked (website#366): pressed then, it reads "Opening…" (disabled,
+`aria-busy`) until sign-in answers and, signed in, the pages load, then
+does what the press would have: sign-in, or checkout when the add-on is
+for the person or exactly one page is left to buy for; with several the
+creator picks first. A waiting press can't start twice, and a `?buy=` on
+the way back from sign-in is left to its own effect.
 A `?buy=` coming back from sign-in goes on to checkout by itself only when
 exactly one page is left to buy for (`pageToResume`); with several the
 creator picks, and with none it is dropped. Before this, a paid page was
