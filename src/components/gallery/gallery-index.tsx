@@ -29,7 +29,8 @@ const typing = (target: EventTarget | null) =>
 
 const chip =
   'rounded-full border-2 px-3 py-1.5 text-small font-semibold inline-flex items-center gap-2 min-h-control-md';
-const chipOff = 'border-lv-border bg-lv-card text-lv-text hover:border-lv-link';
+const chipOff =
+  'border-lv-line bg-lv-surface text-lv-text hover:border-lv-link';
 const chipOn = 'border-lv-brand bg-lv-brand text-lv-on-brand';
 
 /**
@@ -79,7 +80,7 @@ export function GalleryIndex() {
       <div
         role="search"
         aria-label="Sections"
-        className="bg-lv-bg border-lv-border z-20 -mx-2 flex flex-col gap-4 border-b px-2 py-4 lg:sticky lg:top-(--lv-header-h)"
+        className="bg-lv-canvas border-lv-line z-20 -mx-2 flex flex-col gap-4 border-b px-2 py-4 lg:sticky lg:top-(--lv-header-h)"
       >
         <div className="flex flex-col gap-1.5">
           <label htmlFor={searchId} className="text-small font-semibold">
@@ -105,11 +106,11 @@ export function GalleryIndex() {
                   setQuery('');
                 }
               }}
-              className="border-lv-field-border bg-lv-card text-lv-text rounded-tile min-h-control w-full border-2 py-2 pr-12 pl-10 text-base [&::-webkit-search-cancel-button]:hidden"
+              className="border-lv-line-strong bg-lv-surface text-lv-text rounded-tile min-h-control w-full border-2 py-2 pr-12 pl-10 text-base [&::-webkit-search-cancel-button]:hidden"
             />
             <kbd
               aria-hidden
-              className="border-lv-border text-lv-text-2 text-small absolute top-1/2 right-3 -translate-y-1/2 rounded border px-1.5 font-mono max-sm:hidden"
+              className="border-lv-line text-lv-text-2 text-small absolute top-1/2 right-3 -translate-y-1/2 rounded border px-1.5 font-mono max-sm:hidden"
             >
               /
             </kbd>
@@ -179,7 +180,7 @@ export function GalleryIndex() {
       <ThemeBar look={look} onChange={change} onReset={reset} />
 
       {shown.length === 0 ? (
-        <div className="border-lv-border rounded-card flex flex-col items-start gap-3 border-2 border-dashed p-6">
+        <div className="border-lv-line rounded-card flex flex-col items-start gap-3 border-2 border-dashed p-6">
           <h2 className="text-lead m-0 font-bold">
             No section fits {query.trim() ? `“${query.trim()}”` : 'that'} yet
           </h2>

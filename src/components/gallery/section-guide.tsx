@@ -34,7 +34,7 @@ export function SectionGuide({ id }: { id: string }) {
   return (
     <section
       aria-labelledby="purpose"
-      className="bg-lv-card border-lv-border rounded-card flex flex-col gap-5 border p-5 sm:p-6"
+      className="bg-lv-surface border-lv-line rounded-card flex flex-col gap-5 border p-5 sm:p-6"
     >
       <h2 id="purpose" className="text-lead m-0 font-bold">
         What it’s for
@@ -87,7 +87,7 @@ export function SectionGuide({ id }: { id: string }) {
         ) : null}
       </div>
       {info ? (
-        <div className="border-lv-border grid gap-6 border-t pt-5 md:grid-cols-2">
+        <div className="border-lv-line grid gap-6 border-t pt-5 md:grid-cols-2">
           <Part title="Privacy">
             <p className={text}>{info.privacy.reason}</p>
           </Part>

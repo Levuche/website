@@ -31,7 +31,7 @@ export function FeeExamples({ schedule }: { schedule: FeeSchedule | null }) {
           role="region"
           aria-labelledby="examples"
           tabIndex={0}
-          className="border-lv-border rounded-card overflow-x-auto border"
+          className="border-lv-line rounded-card overflow-x-auto border"
         >
           <table className="text-body w-full min-w-120 border-collapse tabular-nums">
             <caption className="sr-only">
@@ -69,7 +69,7 @@ export function FeeExamples({ schedule }: { schedule: FeeSchedule | null }) {
                     data-fee={row.levucheFee}
                     data-stripe={row.stripeFee}
                     data-net={row.youGet}
-                    className="border-lv-border border-t"
+                    className="border-lv-line border-t"
                   >
                     {cells.map((value, i) =>
                       i === 0 ? (

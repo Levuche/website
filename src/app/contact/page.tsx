@@ -30,7 +30,7 @@ function Address({ value }: { value: string }) {
  */
 export default function ContactPage() {
   const card =
-    'bg-lv-card border-lv-border flex flex-col gap-2 rounded-card border p-6';
+    'bg-lv-surface border-lv-line flex flex-col gap-2 rounded-card border p-6';
   const text = 'text-lv-text-2 m-0 text-body leading-relaxed';
   return (
     <SiteShell>
@@ -43,7 +43,7 @@ export default function ContactPage() {
           <ContactChatLine />
         </div>
 
-        <section className="bg-lv-card border-lv-border rounded-card flex flex-col gap-4 border p-6">
+        <section className="bg-lv-surface border-lv-line rounded-card flex flex-col gap-4 border p-6">
           <h2 className="text-lead m-0 font-bold">Send us a message</h2>
           <ContactForm />
         </section>
@@ -83,7 +83,7 @@ export default function ContactPage() {
           </section>
         </div>
 
-        <section className="bg-lv-surface rounded-card flex flex-col gap-2 p-6">
+        <section className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-6">
           <h2 className="text-lead m-0 font-bold">Who runs Levuche</h2>
           <p className={text}>
             Levuche was founded by {site.owner.founder} and is managed by{' '}

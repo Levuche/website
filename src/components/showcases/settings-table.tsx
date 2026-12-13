@@ -23,7 +23,7 @@ export function SettingsTable({
       role="region"
       aria-label={typeof caption === 'string' && caption ? caption : 'Settings'}
       tabIndex={0}
-      className="lv-settings border-lv-border focus-visible:outline-lv-focus rounded-card my-6 max-w-full overflow-x-auto border focus-visible:outline-2"
+      className="lv-settings border-lv-line focus-visible:outline-lv-focus rounded-card my-6 max-w-full overflow-x-auto border focus-visible:outline-2"
     >
       <table className="m-0 w-full min-w-[420px] border-collapse text-left">
         {typeof caption === 'string' && caption ? (
@@ -32,7 +32,7 @@ export function SettingsTable({
           </caption>
         ) : null}
         <thead>
-          <tr className="border-lv-border bg-lv-surface border-b">
+          <tr className="border-lv-line bg-lv-surface-2 border-b">
             <th
               scope="col"
               className="text-small text-lv-text px-4 py-2.5 font-bold"
@@ -49,7 +49,7 @@ export function SettingsTable({
         </thead>
         <tbody>
           {list.map(([label, value], i) => (
-            <tr key={i} className="border-lv-border border-b last:border-b-0">
+            <tr key={i} className="border-lv-line border-b last:border-b-0">
               <th
                 scope="row"
                 className="text-small text-lv-text px-4 py-2.5 align-top font-semibold"

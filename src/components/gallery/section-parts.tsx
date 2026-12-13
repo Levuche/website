@@ -25,7 +25,7 @@ export function SectionParts({ id }: { id: string }) {
         <strong>Custom style (advanced)</strong> in the editor and reach a part
         by its name, such as:
       </p>
-      <pre className="bg-lv-card border-lv-border rounded-card text-small m-0 overflow-x-auto border p-3">
+      <pre className="bg-lv-surface border-lv-line rounded-card text-small m-0 overflow-x-auto border p-3">
         <code>{partExample(parts)}</code>
       </pre>
       <p className={text}>

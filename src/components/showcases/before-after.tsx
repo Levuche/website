@@ -44,7 +44,7 @@ export function BeforeAfterView({
       </div>
       {script ? (
         <div className="hidden flex-col gap-3 md:flex">
-          <div className="border-lv-border relative overflow-hidden rounded-xl border">
+          <div className="border-lv-line relative overflow-hidden rounded-xl border">
             {after}
             <div
               className="absolute inset-0 overflow-hidden"
@@ -54,7 +54,7 @@ export function BeforeAfterView({
             </div>
             <div
               aria-hidden
-              className="bg-lv-bg pointer-events-none absolute inset-y-0 w-0.5 shadow"
+              className="bg-lv-surface pointer-events-none absolute inset-y-0 w-0.5 shadow"
               style={{ left: `${at}%` }}
             />
             <Tag className="left-3">Before</Tag>
@@ -88,7 +88,7 @@ function Tag({
 }) {
   return (
     <span
-      className={`bg-lv-bg text-lv-text text-caption absolute top-3 rounded-full px-3 py-1 font-semibold shadow ${className}`}
+      className={`bg-lv-surface text-lv-text text-caption absolute top-3 rounded-full px-3 py-1 font-semibold shadow ${className}`}
     >
       {children}
     </span>
@@ -99,7 +99,7 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-small text-lv-text font-bold">{label}</span>
-      <div className="border-lv-border overflow-hidden rounded-xl border">
+      <div className="border-lv-line overflow-hidden rounded-xl border">
         {children}
       </div>
     </div>

@@ -209,7 +209,7 @@ export function StoryCover({
   return (
     <div
       data-testid="showcase-cover"
-      className="border-lv-border rounded-card bg-lv-surface overflow-hidden border"
+      className="border-lv-line rounded-card bg-lv-surface-2 overflow-hidden border"
     >
       <ShowcasePicture
         src={src}

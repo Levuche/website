@@ -70,7 +70,7 @@ function Pill({
         'text-small inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 font-semibold',
         pressed
           ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-          : 'border-lv-border text-lv-text hover:border-lv-link'
+          : 'border-lv-line text-lv-text hover:border-lv-link'
       )}
     >
       {children}
@@ -172,7 +172,7 @@ export function ExamplesBrowser() {
               value={query}
               onChange={(event) => type(event.target.value)}
               placeholder="Search: bakery, yoga, booking, dark…"
-              className="bg-lv-card border-lv-border text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
+              className="bg-lv-surface border-lv-line text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
             />
           </label>
           <div
@@ -276,7 +276,7 @@ export function ExamplesBrowser() {
             ))}
           </ul>
         ) : (
-          <div className="bg-lv-surface rounded-card flex flex-col items-start gap-3 p-6">
+          <div className="bg-lv-surface-2 rounded-card flex flex-col items-start gap-3 p-6">
             <p className="text-body m-0">No example matches all of these.</p>
             <Button variant="outline" onClick={clear}>
               Clear filters

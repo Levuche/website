@@ -111,7 +111,7 @@ export function ExamplePreviews({
 }
 
 const iconButton =
-  'text-lv-text hover:bg-lv-surface focus-visible:outline-lv-focus border-lv-border inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-lv-brand aria-pressed:bg-lv-brand aria-pressed:text-lv-on-brand';
+  'text-lv-text hover:bg-lv-surface-2 focus-visible:outline-lv-focus border-lv-line inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-lv-brand aria-pressed:bg-lv-brand aria-pressed:text-lv-on-brand';
 
 /**
  * The QR code of an example's page, as an SVG picture. The window opens
@@ -169,10 +169,10 @@ function PreviewWindow({
         // A click on the backdrop lands on the dialog itself.
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="bg-lv-bg text-lv-text border-lv-border m-0 h-dvh max-h-none w-screen max-w-none p-0 shadow-2xl backdrop:bg-black/60 sm:m-auto sm:h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] sm:rounded-[1.25rem] sm:border"
+      className="bg-lv-surface text-lv-text border-lv-line m-0 h-dvh max-h-none w-screen max-w-none p-0 shadow-2xl backdrop:bg-black/60 sm:m-auto sm:h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] sm:rounded-[1.25rem] sm:border"
     >
       <div className="flex h-full flex-col">
-        <div className="border-lv-border flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-5 sm:py-3">
+        <div className="border-lv-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-5 sm:py-3">
           <div className="flex min-w-0 basis-full flex-col sm:flex-1 sm:basis-auto">
             <h2
               id="example-preview-title"
@@ -243,7 +243,7 @@ function PreviewWindow({
           {showQr ? (
             <div
               id="example-preview-qr"
-              className="bg-lv-card border-lv-border rounded-card absolute top-3 right-3 flex w-56 flex-col items-center gap-2 border p-4 shadow-xl sm:top-5 sm:right-5"
+              className="bg-lv-surface border-lv-line rounded-card absolute top-3 right-3 flex w-56 flex-col items-center gap-2 border p-4 shadow-xl sm:top-5 sm:right-5"
             >
               {qr ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a drawn SVG, nothing to optimise
@@ -262,7 +262,7 @@ function PreviewWindow({
           ) : null}
         </div>
 
-        <div className="border-lv-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-2 sm:px-5 sm:py-3">
+        <div className="border-lv-line flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-2 sm:px-5 sm:py-3">
           <p className="text-small text-lv-text-2 m-0 hidden min-w-0 flex-1 truncate italic md:block">
             “{example.tagline}”
           </p>
