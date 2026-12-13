@@ -274,8 +274,9 @@ key). Slugs are the contract:
   examples can't be shown when it can't read it. Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, its Markdown twin and the
-  /pricing description use `SELLER_FEE_LINE` from the same file, and
+  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  line under "Pay once. No monthly fee." shown whatever the plans, website#501)
+  and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other
   fee number in code, and the cents come only from the schedule.
   Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
