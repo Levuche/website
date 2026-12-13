@@ -127,6 +127,20 @@ test('a variation can be kept, and its link carries it', async ({ page }) => {
   expect(named.settings.name).toBe('Meera Iyer');
 });
 
+test('a section page shows its live preview beside the title (#436)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones show the title, then the preview.');
+  await page.goto('/components/creator-header');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Profile' })
+  ).toBeInViewport();
+  await expect(
+    page.getByRole('figure', { name: 'Profile, your version' })
+  ).toBeInViewport();
+});
+
 test('a copied link opens showing its settings', async ({ page }) => {
   const settings = Buffer.from(
     JSON.stringify({ name: 'Meera Iyer', layout: 'row' })

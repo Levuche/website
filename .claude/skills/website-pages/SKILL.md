@@ -373,13 +373,22 @@ key). Slugs are the contract:
   goal, with counts, and offers "Ask Claude which section fits" when nothing
   fits. The search bar is sticky from `lg` only (it's tall on a phone), under
   the site header (`lg:top-(--lv-header-h)`).
-- `/components/<id>` (built at build time from `GALLERY`) has "What it's
-  for" (`SectionGuide`, with the block's privacy and accessibility notes from
-  ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
-  ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
-  `add_section` call to copy, then every value of each choice and on/off
-  setting plus the shared look (`variations()`), every look light and dark,
-  and every accent, then "Style its parts" (`SectionParts`).
+- `/components/<id>` (built at build time from `GALLERY`) opens with its
+  title beside the live preview of "Your version" (with Copy link,
+  **Copy prompt** and Open in Claude or ChatGPT, claude.ai/new?q= and
+  chatgpt.com/?q=); under the title, the theme bar and "Change it", the
+  settings, with the preview staying beside them from `lg` (sticky). Phones
+  get the title, the preview, then the settings. Then "What it's for"
+  (`SectionGuide`, with the block's privacy and accessibility notes from
+  ui's `BLOCKS`) and "Add it to your page" (`SectionUse`), the settings
+  table and the `add_section` call to copy, then every value of each choice
+  and on/off setting plus the shared look (`variations()`), every look
+  light and dark, and every accent, then "Style its parts"
+  (`SectionParts`). The page passes its title block and the guide to
+  `ComponentStudio` as `intro` and `about` (drawn on the server), since the
+  studio holds the settings the one preview shows (website#436: the preview
+  sat below the fold, after the guide, with the title's right side empty).
+  Keep one live preview: two would each load the section.
 - Part names (website#471) come from ui's `blockParts(id)` and `PARTS`
   through `src/lib/section-parts.ts`, for the page, its Markdown twin and
   `parts` in `/components.json`. Never type a part name by hand: ui keeps
