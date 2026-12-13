@@ -30,7 +30,7 @@ export default async function Authors() {
     }))
     .filter(({ count }) => count > 0);
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-6 pb-16">
         <Breadcrumbs crumbs={[{ label: 'Blog', href: '/blog' }]} />
         <h1 className="text-h1 m-0">Authors</h1>

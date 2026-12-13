@@ -59,7 +59,7 @@ export default async function BlogSearch({ searchParams }: Props) {
   // 20 results a page (#203).
   const paged = pageOrNotFound(search.items, page);
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <SearchPage search={search} paged={paged} query={query} base="/blog" />
     </SiteShell>
   );

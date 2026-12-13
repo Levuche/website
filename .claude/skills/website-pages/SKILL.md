@@ -35,23 +35,37 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, AI agents, Docs and Pricing; a page marks
+Components, Examples, Showcases, Blog, Docs and Pricing; a page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209). Seven fit one row at 1024 px and eight don't (the nav wrapped
-to a second row), so Showcases joins the row from `xl` (1280 px) only
-(`max-xl:hidden`); below `lg` it is in Menu, and it is always in the footer.
-A new link must keep the header one row at every width.
-The header has one action (`AuthButtons`): **Get started** signed out (it
-opens Buildbase's hosted page, which also signs people in) and
-**Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
-single button, and Sign out lives in the app's account menu (the sign-in
-is shared, so it signs out of this site too).
+website#209; every /blog page passes `blog`). AI agents is `menuOnly`:
+it is in Menu below `lg` and always in the footer, never on the row
+(website#376 moved it to make room for Blog and Log in). Seven links and
+Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
+the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
+the button); eight don't (the nav wrapped to a second row), so Showcases
+joins the row from `xl` (1280 px) only (`max-xl:hidden`); below `lg` it is
+in Menu, and it is always in the footer. A new link must keep the header
+one row at every width.
+The header's actions (`AuthButtons`): signed out, **Log in** (a link, for
+someone who has an account) and **Get started** (the button); signed in,
+**Dashboard** only. Both signed-out actions open Buildbase's hosted page,
+which signs people in and new people up: Buildbase's SDK 1.14 `signIn()`
+has no option to open it on sign-in or sign-up, so Log in can't land
+anywhere else. The owner first wanted a single button (Nov 2026); the
+outside audit (website#376) asked for Log in for returning visitors, as
+most link-in-bio sites have. No Sign out: it lives in the app's account
+menu (the sign-in is shared, so it signs out of this site too). Below `sm`
+Log in is the last item in Menu (`LogInMenuItem`, gone when signed in),
+so the header stays one row on phones.
 
 That button never moves the header. While the browser asks whether someone
 is signed in, a greyed, `aria-hidden` placeholder with a spinner
 (`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
 (placeholder, Get started, Dashboard) is as wide as the longest label: the
-labels share one grid cell, the others invisible. The nav has
+labels share one grid cell, the others invisible. Log in's place is held
+the same way (`LogInPlace`, an invisible `aria-hidden` "Log in") while
+sign-in is checked and once someone is signed in, so Dashboard appearing
+moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
 On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
@@ -111,12 +125,11 @@ shows Dashboard. Home's only other Get started is in the pricing card. The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
-Header links (`LINKS` in `site-header.tsx`): How it works, Features,
-Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
-the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
-outside or a link closes it). Below `sm` Pricing moves into the Menu too and
-the Menu button shows only its icon (its name stays "Menu"), so the header
-is one row on phones from 360px.
+Below `lg` only Pricing and Log in stay on the row and the rest go in
+`HeaderMenu` (a Menu button with a panel; Escape, a click outside or a link
+closes it). Below `sm` Pricing and Log in move into the Menu too and the
+Menu button shows only its icon (its name stays "Menu"), so the header is
+one row on phones from 360px.
 
 The header is sticky (`sticky top-0 z-30`, page background, hairline under
 it; owner asked, Dec 2026). `--lv-header-h` (globals.css, 77px with no
@@ -126,7 +139,7 @@ below it on top of its own `scroll-mt-4`. Anything else sticky on a page
 must sit under it: `top-(--lv-header-h)` or
 `top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
-(`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'blog'`, `'docs'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
