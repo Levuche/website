@@ -74,7 +74,7 @@ export function HomeExamples() {
               'text-small inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 font-semibold',
               picked === choice.id
                 ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-                : 'border-lv-border text-lv-text hover:border-lv-link'
+                : 'border-lv-line text-lv-text hover:border-lv-link'
             )}
           >
             {choice.label}{' '}
@@ -112,7 +112,7 @@ export function HomeExamples() {
               type="button"
               aria-label={way < 0 ? 'Previous examples' : 'Next examples'}
               onClick={() => move(way)}
-              className="bg-lv-card text-lv-text border-lv-border hover:bg-lv-surface focus-visible:outline-lv-focus pointer-events-auto inline-flex size-11 items-center justify-center rounded-full border shadow-md focus-visible:outline-2"
+              className="bg-lv-surface text-lv-text border-lv-line hover:bg-lv-surface-2 focus-visible:outline-lv-focus pointer-events-auto inline-flex size-11 items-center justify-center rounded-full border shadow-md focus-visible:outline-2"
             >
               {way < 0 ? (
                 <ChevronLeftIcon aria-hidden className="size-5" />

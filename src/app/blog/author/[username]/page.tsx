@@ -86,7 +86,7 @@ export default async function AuthorPage({ params }: Props) {
     },
   };
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-6 pb-16">
         <JsonLd data={jsonLd} />
         <Breadcrumbs
@@ -94,6 +94,7 @@ export default async function AuthorPage({ params }: Props) {
             { label: 'Blog', href: '/blog' },
             { label: 'Authors', href: '/blog/author' },
           ]}
+          current={author.name}
         />
         <h1 className="text-h1 m-0">{author.name}</h1>
         <div className="max-w-article">

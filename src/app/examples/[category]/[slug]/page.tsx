@@ -128,7 +128,7 @@ export default async function ExampleDetailPage({
             <p className="text-body m-0 italic">“{example.tagline}”</p>
             <section
               aria-labelledby="use-it"
-              className="bg-lv-surface rounded-card flex flex-col gap-3 p-5"
+              className="bg-lv-surface-2 rounded-card flex flex-col gap-3 p-5"
             >
               <h2 id="use-it" className="text-lead m-0 font-semibold">
                 Make a page like this
@@ -184,7 +184,7 @@ export default async function ExampleDetailPage({
                   <li key={key} className="flex items-center gap-2">
                     <span
                       aria-hidden
-                      className="border-lv-border size-7 rounded-full border"
+                      className="border-lv-line size-7 rounded-full border"
                       style={{ background: colors[key] }}
                     />
                     <span className="text-small">
@@ -237,7 +237,7 @@ export default async function ExampleDetailPage({
             {example.goals.map((goal) => (
               <li
                 key={goal}
-                className="bg-lv-surface text-small rounded-full px-4 py-2 font-semibold"
+                className="bg-lv-surface-2 text-small rounded-full px-4 py-2 font-semibold"
               >
                 {goalTitle(goal)}
               </li>

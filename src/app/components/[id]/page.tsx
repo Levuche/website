@@ -46,11 +46,11 @@ export async function generateMetadata({
 }
 
 /**
- * A section's page: what it's for, a version to change and copy or hand
- * to an AI agent, its settings, the part names its custom style can reach,
- * and the section with
- * each value of each setting, in every look and colour. Opened from a copied
- * link, it shows that link's settings.
+ * A section's page: its title beside a live version to change and copy or
+ * hand to an AI agent (website#436), what it's for, how to add it, its
+ * settings, the section with each value of each setting, in every look and
+ * colour, and the part names its custom style can reach. Opened from a
+ * copied link, it shows that link's settings.
  */
 export default async function ComponentPage({
   params,
@@ -64,37 +64,46 @@ export default async function ComponentPage({
     <SiteShell current="components">
       <JsonLd data={sectionJsonLd(id)} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
-        <div className="max-w-form flex flex-col gap-3">
-          <Link
-            href="/components"
-            className="text-lv-link text-small font-semibold"
-          >
-            Every section
-          </Link>
-          <h1 className="text-title m-0">{entry.name}</h1>
-          <p className="text-lv-text-2 text-lead m-0">
-            {galleryInfo(id)?.summary}.
-          </p>
-          <p className="text-lv-text-2 text-body m-0">
-            Change it below, then choose <strong>Copy link</strong> and paste it
-            into <strong>Paste a link</strong> in the Levuche editor, or copy a
-            prompt for your AI agent.
-          </p>
-          {/* Its written help, read live from Buildbase (#211). */}
-          <p className="text-lv-text-2 text-body m-0">
-            <Link
-              href={sectionHelpPath(id)}
-              prefetch={false}
-              className="text-lv-link font-semibold"
-            >
-              How to set up {entry.name}
-            </Link>
-            , with fixes for common problems and answers to common questions.
-          </p>
-        </div>
-        <SectionGuide id={id} />
-        <SectionUse id={id} />
-        <ComponentStudio id={id} />
+        <ComponentStudio
+          id={id}
+          intro={
+            <div className="max-w-form flex flex-col gap-3">
+              <Link
+                href="/components"
+                className="text-lv-link text-small font-semibold"
+              >
+                Every section
+              </Link>
+              <h1 className="text-title m-0">{entry.name}</h1>
+              <p className="text-lv-text-2 text-lead m-0">
+                {galleryInfo(id)?.summary}.
+              </p>
+              <p className="text-lv-text-2 text-body m-0">
+                Change the settings, then choose <strong>Copy link</strong> and
+                paste it into <strong>Paste a link</strong> in the Levuche
+                editor, or copy a prompt for your AI agent.
+              </p>
+              {/* Its written help, read live from Buildbase (#211). */}
+              <p className="text-lv-text-2 text-body m-0">
+                <Link
+                  href={sectionHelpPath(id)}
+                  prefetch={false}
+                  className="text-lv-link font-semibold"
+                >
+                  How to set up {entry.name}
+                </Link>
+                , with fixes for common problems and answers to common
+                questions.
+              </p>
+            </div>
+          }
+          about={
+            <>
+              <SectionGuide id={id} />
+              <SectionUse id={id} />
+            </>
+          }
+        />
         <SectionParts id={id} />
         <div className="max-w-article w-full">
           <DocFeedback page={`/components/${id}`} />

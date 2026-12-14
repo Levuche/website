@@ -35,34 +35,47 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, AI agents, Docs and Pricing; a page marks
+Components, Examples, Showcases, Blog, Docs and Pricing; a page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209). Seven fit one row at 1024 px and eight don't (the nav wrapped
-to a second row), so Showcases joins the row from `xl` (1280 px) only
-(`max-xl:hidden`); below `lg` it is in Menu, and it is always in the footer.
-A new link must keep the header one row at every width.
-The header has one action (`AuthButtons`): **Get started** signed out (it
-opens Buildbase's hosted page, which also signs people in) and
-**Dashboard** signed in. No separate Sign in or Sign out: the owner wants a
-single button, and Sign out lives in the app's account menu (the sign-in
-is shared, so it signs out of this site too).
+website#209; every /blog page passes `blog`). AI agents is `menuOnly`:
+it is in Menu below `lg` and always in the footer, never on the row
+(website#376 moved it to make room for Blog and Log in). Seven links and
+Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
+the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
+the button); eight don't (the nav wrapped to a second row), so Showcases
+joins the row from `xl` (1280 px) only (`max-xl:hidden`); below `lg` it is
+in Menu, and it is always in the footer. A new link must keep the header
+one row at every width.
+The header's actions (`AuthButtons`): signed out, **Log in** (a link, for
+someone who has an account) and **Get started** (the button); signed in,
+**Dashboard** only. Both signed-out actions open Buildbase's hosted page,
+which signs people in and new people up: Buildbase's SDK 1.14 `signIn()`
+has no option to open it on sign-in or sign-up, so Log in can't land
+anywhere else. The owner first wanted a single button (Nov 2026); the
+outside audit (website#376) asked for Log in for returning visitors, as
+most link-in-bio sites have. No Sign out: it lives in the app's account
+menu (the sign-in is shared, so it signs out of this site too). Below `sm`
+Log in is the last item in Menu (`LogInMenuItem`, gone when signed in),
+so the header stays one row on phones.
 
 That button never moves the header. While the browser asks whether someone
-is signed in, a greyed, `aria-hidden` placeholder with a spinner
-(`ActionLoading` in `auth-buttons.tsx`) holds its place, and every state
-(placeholder, Get started, Dashboard) is as wide as the longest label: the
-labels share one grid cell, the others invisible. The nav has
+is signed in, the header shows **Get started**, a real link to `/dashboard`
+in the server HTML on every page, static ones (/components, examples, docs,
+blog, the 404) included, and swaps it for Dashboard if the answer is signed
+in. Both labels are as wide as the longest (`ActionLabel`: they share one
+grid cell, the other invisible), so the swap moves nothing. Log in is a real
+link the same way; signed in, an invisible, `aria-hidden` "Log in"
+(`LogInPlace`) keeps its place, so Dashboard appearing moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
+Pressed before the check answers, Get started simply follows its link.
 On home (no header Get started), the page reads whether the request carried
 the session cookie (`maybeSignedIn`, a layout hint only, never access): no
-cookie, no placeholder, since that visitor can only be signed out; with one,
-the placeholder holds Dashboard's place. Before this, the header grew and
-the links jumped left when Dashboard appeared (owner, 2 Dec 2026). Pages
-that read the cookie (home, /pricing, /affiliates) give a visitor with no
-cookie the Get started link at once instead of the placeholder
-(website#366); static pages can't know, so they keep the placeholder.
-The placeholder is in the server HTML too, so the header button needs the
-page's script before it works; the hero's and pricing's Get started don't.
+cookie, nothing; with one, an invisible, `aria-hidden` space of the
+button's size (`ActionSpace`) keeps Dashboard's place, so the links don't
+jump left when it appears. There is no spinner placeholder any more: the
+owner set one on 2 Dec 2026 and asked on 13 Dec 2026 for the real link
+instead (website#366; #529 did it first for pages with no cookie).
+`e2e/site.spec.ts` checks the link with scripts off.
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
 such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
@@ -90,6 +103,13 @@ from the add-on's `feature` items, read against the workspace list's
 disabled, and is never the default (`src/lib/page-choice.ts`, tested in
 `page-choice.test.ts`). With every page paid, "All your pages are paid
 for." takes the picker's place and the button is "Open your dashboard".
+The buy button ("Get <offer>") can be pressed while sign-in is still
+checked (website#366): pressed then, it reads "Opening…" (disabled,
+`aria-busy`) until sign-in answers and, signed in, the pages load, then
+does what the press would have: sign-in, or checkout when the add-on is
+for the person or exactly one page is left to buy for; with several the
+creator picks first. A waiting press can't start twice, and a `?buy=` on
+the way back from sign-in is left to its own effect.
 A `?buy=` coming back from sign-in goes on to checkout by itself only when
 exactly one page is left to buy for (`pageToResume`); with several the
 creator picks, and with none it is dropped. Before this, a paid page was
@@ -111,12 +131,11 @@ shows Dashboard. Home's only other Get started is in the pricing card. The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
-Header links (`LINKS` in `site-header.tsx`): How it works, Features,
-Components, Examples, AI agents, Pricing. Below `lg` only Pricing stays on the row and
-the rest go in `HeaderMenu` (a Menu button with a panel; Escape, a click
-outside or a link closes it). Below `sm` Pricing moves into the Menu too and
-the Menu button shows only its icon (its name stays "Menu"), so the header
-is one row on phones from 360px.
+Below `lg` only Pricing and Log in stay on the row and the rest go in
+`HeaderMenu` (a Menu button with a panel; Escape, a click outside or a link
+closes it). Below `sm` Pricing and Log in move into the Menu too and the
+Menu button shows only its icon (its name stays "Menu"), so the header is
+one row on phones from 360px.
 
 The header is sticky (`sticky top-0 z-30`, page background, hairline under
 it; owner asked, Dec 2026). `--lv-header-h` (globals.css, 77px with no
@@ -126,7 +145,7 @@ below it on top of its own `scroll-mt-4`. Anything else sticky on a page
 must sit under it: `top-(--lv-header-h)` or
 `top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started: the e2e counts
 exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
-(`'components'`, `'examples'`, `'agents'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'blog'`, `'docs'`, `'pricing'`) to mark the open page.
 
 Home shows six real sections (`HomeShowcase`, `#sections`, between Features
 and What creators say), with links to each section's page and to
@@ -285,8 +304,9 @@ key). Slugs are the contract:
   examples can't be shown when it can't read it. Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, its Markdown twin and the
-  /pricing description use `SELLER_FEE_LINE` from the same file, and
+  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  line under "Pay once. No monthly fee." shown whatever the plans, website#501)
+  and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other
   fee number in code, and the cents come only from the schedule.
   Each row is kit's `feeSplit` with kit's `FEE_SPLIT_LABELS` as headings;
@@ -376,21 +396,40 @@ key). Slugs are the contract:
 - The theme bar (look, light or dark, colour, cards, corners, buttons,
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes
-  through ui's `fixContrast`.
+  through ui's `fixContrast`. Its panel is folded away until opened (the
+  "Try it in your style" heading is a button with `aria-expanded`), on the
+  gallery and on a section's page, so the sections come first; the colour
+  picker shows only once "Your own colour" is chosen (website#383: an
+  always-open panel pushed every section below the fold, and the picker
+  showed blue with the look's own colour picked). e2e opens it first.
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. The index searches it (`/` focuses the search) and filters by
+  creator. For `LINK_SECTIONS` (players, calendars, tickets, booking pages)
+  never promise playing or booking inside the page: live pages show a cover
+  and a link out, and a visitor taps to open the other site (website#434).
+  The first "good for" line also goes into the section page's meta
+  description (`sectionMeta`). The summary before it is ui's
+  (`BLOCKS[].summary`), changed in the ui repo, not here. The index searches it (`/` focuses the search) and filters by
   goal, with counts, and offers "Ask Claude which section fits" when nothing
   fits. The search bar is sticky from `lg` only (it's tall on a phone), under
   the site header (`lg:top-(--lv-header-h)`).
-- `/components/<id>` (built at build time from `GALLERY`) has "What it's
-  for" (`SectionGuide`, with the block's privacy and accessibility notes from
-  ui's `BLOCKS`), a version to change, **Copy prompt** and Open in Claude or
-  ChatGPT (claude.ai/new?q= and chatgpt.com/?q=), the settings table and the
-  `add_section` call to copy, then every value of each choice and on/off
-  setting plus the shared look (`variations()`), every look light and dark,
-  and every accent, then "Style its parts" (`SectionParts`).
+- `/components/<id>` (built at build time from `GALLERY`) opens with its
+  title beside the live preview of "Your version" (with Copy link,
+  **Copy prompt** and Open in Claude or ChatGPT, claude.ai/new?q= and
+  chatgpt.com/?q=); under the title, the theme bar and "Change it", the
+  settings, with the preview staying beside them from `lg` (sticky). Phones
+  get the title, the preview, then the settings. Then "What it's for"
+  (`SectionGuide`, with the block's privacy and accessibility notes from
+  ui's `BLOCKS`) and "Add it to your page" (`SectionUse`), the settings
+  table and the `add_section` call to copy, then every value of each choice
+  and on/off setting plus the shared look (`variations()`), every look
+  light and dark, and every accent, then "Style its parts"
+  (`SectionParts`). The page passes its title block and the guide to
+  `ComponentStudio` as `intro` and `about` (drawn on the server), since the
+  studio holds the settings the one preview shows (website#436: the preview
+  sat below the fold, after the guide, with the title's right side empty).
+  Keep one live preview: two would each load the section.
 - Part names (website#471) come from ui's `blockParts(id)` and `PARTS`
   through `src/lib/section-parts.ts`, for the page, its Markdown twin and
   `parts` in `/components.json`. Never type a part name by hand: ui keeps
@@ -1095,8 +1134,17 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   starts and ends with `.*`; without them, `text/markdown, text/html` gets
   HTML.
 - Kit sets the focus ring (`--lv-focus`, navy on light, amber on dark, 3 px)
-  and field edges (`--input` = `--lv-field-border`, 3:1 or better); don't
-  set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+  and field edges (`--input`, `border-lv-line-strong`, 3:1 or better);
+  don't set your own. Amber on white is 1.75:1, under the 3:1 a ring needs.
+- Colours are kit's tokens v2.0 (kit 0.5.0), as in the app: the page is
+  `bg-lv-canvas`, cards, menus, dialogs and the header are `bg-lv-surface`,
+  tinted panels (code, callouts, a quiet aside) are `bg-lv-surface-2`, lines
+  are `border-lv-line`, field edges `border-lv-line-strong`, a success fill
+  `bg-lv-success-soft` and a danger outline `border-lv-danger/30`. A
+  `Section tone="surface"` band is white on the canvas page. Don't use the
+  v1 names (`lv-bg`, `lv-card`, `lv-border`, `lv-field-border`,
+  `lv-success-bg`, `lv-danger-border`, `lv-shadow`): kit drops them (kit #39).
+  Kit's `app.css` scale is for the app only, so the site keeps its own type.
 - `tsconfig.json` targets ES2022, as the app does: ui ships TypeScript
   source with the regex `s` flag (ui v0.7), which fails `tsc` below ES2018.
   After changing the target, delete `tsconfig.tsbuildinfo` and `.next`, or

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LevucheLogo } from '@/components/logo';
-import { AuthButtons } from '@/components/auth-buttons';
+import { AuthButtons, LogInMenuItem } from '@/components/auth-buttons';
 import { HeaderMenu, type HeaderLink } from '@/components/header-menu';
 import { cn } from '@/lib/utils';
 
@@ -10,19 +10,26 @@ export type Current =
   | 'examples'
   | 'showcases'
   | 'agents'
+  | 'blog'
   | 'docs'
   | null;
 
-/** The header's links, in order. `id` marks the page a link is for. */
+/**
+ * The header's links, in order. `id` marks the page a link is for.
+ * `menuOnly` links never sit on the row: they are in Menu (below `lg`) and
+ * in the footer (website#376 moved AI agents there to make room for Blog
+ * and Log in).
+ */
 const LINKS: HeaderLink[] = [
   { href: '/#how', label: 'How it works' },
   { href: '/#features', label: 'Features' },
   { href: '/components', label: 'Components', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
   { href: '/showcases', label: 'Showcases', id: 'showcases' },
-  { href: '/agents', label: 'AI agents', id: 'agents' },
+  { href: '/blog', label: 'Blog', id: 'blog' },
   { href: '/docs', label: 'Docs', id: 'docs' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
+  { href: '/agents', label: 'AI agents', id: 'agents', menuOnly: true },
 ];
 
 /**
@@ -49,18 +56,18 @@ export function SiteHeader({
   const here =
     'text-lv-text font-semibold underline decoration-2 underline-offset-[6px]';
   return (
-    <header className="bg-lv-bg border-lv-border sticky top-0 z-30 border-b">
+    <header className="bg-lv-surface border-lv-line sticky top-0 z-30 border-b">
       <div className="max-w-layout px-gutter relative mx-auto flex w-full flex-wrap items-center justify-between gap-4 py-3.5">
         <LevucheLogo />
         <nav
           aria-label="Main"
-          className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,2vw,24px)] gap-y-2"
+          className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,1.6vw,24px)] gap-y-2"
         >
-          {/* Wide screens show every link. Narrower ones keep Pricing and
-            the one action on the row, and the rest in Menu. Phones keep
-            only the action and Menu (Pricing too goes in Menu), so the
-            sticky header stays one row. */}
-          {LINKS.map((item) => {
+          {/* Wide screens show every link but AI agents. Narrower ones
+            keep Pricing, Log in and the one action on the row, and the
+            rest in Menu. Phones keep only the action and Menu (Pricing and
+            Log in go in Menu too), so the sticky header stays one row. */}
+          {LINKS.filter((item) => !item.menuOnly).map((item) => {
             const isHere = item.id !== undefined && item.id === current;
             return (
               <Link
@@ -84,7 +91,12 @@ export function SiteHeader({
               </Link>
             );
           })}
-          <HeaderMenu links={LINKS} current={current} className="lg:hidden" />
+          <HeaderMenu
+            links={LINKS}
+            current={current}
+            className="lg:hidden"
+            logIn={<LogInMenuItem />}
+          />
           <AuthButtons signedOut={getStarted} maybeSignedIn={maybeSignedIn} />
         </nav>
       </div>

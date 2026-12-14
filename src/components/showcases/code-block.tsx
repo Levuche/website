@@ -27,9 +27,9 @@ export function CodeBlock({
   return (
     <figure
       data-testid="showcase-code"
-      className="border-lv-border bg-lv-surface rounded-card m-0 my-6 overflow-hidden border"
+      className="border-lv-line bg-lv-surface-2 rounded-card m-0 my-6 overflow-hidden border"
     >
-      <figcaption className="border-lv-border flex items-center justify-between gap-2 border-b py-1.5 pr-2 pl-4">
+      <figcaption className="border-lv-line flex items-center justify-between gap-2 border-b py-1.5 pr-2 pl-4">
         <span className="text-caption text-lv-text-2 font-semibold uppercase">
           {typeof lang === 'string' && lang ? lang : 'Code'}
         </span>

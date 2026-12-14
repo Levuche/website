@@ -46,7 +46,7 @@ export default async function BlogIndex({ searchParams }: Props) {
   );
   const items = paged.items;
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-7 pb-16">
         <div className="flex flex-col gap-2.5">
           <h1 className="text-h1 m-0">Blog</h1>

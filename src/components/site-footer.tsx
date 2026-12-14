@@ -11,7 +11,7 @@ import { site, statusUrl } from '@/lib/site';
  */
 export function SiteFooter() {
   return (
-    <footer className="border-lv-border border-t">
+    <footer className="border-lv-line border-t">
       <div className="text-lv-text-3 max-w-layout px-gutter text-small mx-auto flex flex-wrap justify-between gap-5 py-8">
         <div className="flex flex-col items-start gap-3">
           <p className="m-0">
