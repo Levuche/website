@@ -111,6 +111,41 @@ export const GALLERY: GalleryEntry[] = [
   },
 
   {
+    id: 'github-profile',
+    name: 'GitHub profile',
+    group: 'profile',
+    sample: {
+      profile: 'https://github.com/example',
+      // What the app reads from GitHub and keeps; on a creator's page it
+      // comes from their own profile.
+      data: {
+        login: 'example',
+        name: 'Riya Sen',
+        avatarUrl: pic('avatar'),
+        bio: 'I build small tools for home cooks.',
+        followers: 1840,
+        publicRepos: 27,
+        stars: 3120,
+        url: 'https://github.com/example',
+      },
+    },
+  },
+  {
+    id: 'tech-stack',
+    name: 'Tech stack',
+    group: 'profile',
+    sample: {
+      title: 'What I build with',
+      items: [
+        { name: 'TypeScript' },
+        { name: 'Python' },
+        { name: 'SQL' },
+        { name: 'Figma' },
+        { name: 'Markdown' },
+      ],
+    },
+  },
+  {
     id: 'link-list',
     name: 'Links',
     group: 'links',
@@ -222,6 +257,26 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'countdown',
+    name: 'Countdown',
+    group: 'offers',
+    sample: {
+      to: '2030-01-01T09:00:00Z',
+      title: 'The baking course opens in',
+      doneLabel: 'It’s open',
+      doneContent: 'The baking course is open. Join from the link above.',
+    },
+  },
+  {
+    id: 'discount-code',
+    name: 'Discount code',
+    group: 'offers',
+    sample: {
+      code: 'SLOWCOOK10',
+      detail: '10% off the baking course until Sunday',
+    },
+  },
+  {
     id: 'collection',
     name: 'Collection',
     group: 'offers',
@@ -309,6 +364,123 @@ export const GALLERY: GalleryEntry[] = [
       perPhone: 3,
       perTablet: 3,
       perComputer: 3,
+    },
+  },
+  {
+    id: 'reel-grid',
+    name: 'Reel grid',
+    group: 'media',
+    sample: {
+      reels: [
+        {
+          image: pic('sunrise'),
+          label: 'Sunday dal in one pan',
+          href: 'https://example.com/reels/dal',
+        },
+        {
+          image: pic('forest'),
+          label: 'Herbs from the balcony',
+          href: 'https://example.com/reels/herbs',
+        },
+        {
+          image: pic('desk'),
+          label: 'Bread without a mixer',
+          href: 'https://example.com/reels/bread',
+        },
+      ],
+    },
+  },
+  {
+    id: 'image-carousel',
+    name: 'Pictures to swipe',
+    group: 'media',
+    sample: {
+      title: 'From this week’s kitchen',
+      slides: [
+        {
+          src: pic('sunrise'),
+          alt: 'Warm orange morning light',
+          caption: 'Slow breakfast, ready in ten minutes',
+          button: {
+            label: 'Get the recipe',
+            href: 'https://example.com/recipes/breakfast',
+          },
+        },
+        {
+          src: pic('ocean'),
+          alt: 'Blue waves under a dark sky',
+          caption: 'A seaside fish curry',
+        },
+        {
+          src: pic('night'),
+          alt: 'Stars over a purple night',
+          caption: 'Late-night cardamom tea',
+        },
+      ],
+      counter: true,
+    },
+  },
+  {
+    id: 'before-after',
+    name: 'Before and after',
+    group: 'media',
+    sample: {
+      before: { src: pic('desk'), alt: 'The kitchen table before tidying' },
+      after: { src: pic('studio'), alt: 'The same table, cleared and bright' },
+      caption: 'My kitchen corner, before and after one weekend.',
+    },
+  },
+  {
+    id: 'now-playing',
+    name: 'Now playing',
+    group: 'media',
+    sample: {
+      kind: 'reading',
+      title: 'The Slow Kitchen Notebook',
+      by: 'A. Writer',
+      image: pic('forest'),
+      href: 'https://example.com/books/slow-kitchen',
+    },
+  },
+  {
+    id: 'tile-gallery',
+    name: 'Tile gallery',
+    group: 'media',
+    sample: {
+      title: 'From my kitchen',
+      items: [
+        {
+          src: pic('sunrise'),
+          alt: 'Warm orange morning light',
+          span: '2x2',
+          caption: 'Slow breakfasts',
+        },
+        { src: pic('forest'), alt: 'Green hills', caption: 'Balcony herbs' },
+        { src: pic('desk'), alt: 'A wooden desk', caption: 'Bread days' },
+        { src: pic('ocean'), alt: 'Blue waves', span: '2x1' },
+      ],
+    },
+  },
+  {
+    id: 'video-tile',
+    name: 'Video tile',
+    group: 'media',
+    sample: {
+      src: 'https://example.com/videos/sunday-dal.mp4',
+      title: 'Sunday dal in one pan',
+      poster: pic('sunrise'),
+      caption: 'Ready in 25 minutes',
+    },
+  },
+  {
+    id: 'audio-player',
+    name: 'Audio player',
+    group: 'media',
+    sample: {
+      src: 'https://example.com/audio/slow-kitchen-episode-12.mp3',
+      title: 'Episode 12: Cooking for one',
+      detail: 'The Slow Kitchen podcast',
+      image: pic('studio'),
     },
   },
   {
@@ -482,6 +654,123 @@ export const GALLERY: GalleryEntry[] = [
         },
       ],
       defaultOpen: 1,
+    },
+  },
+  {
+    id: 'logo-strip',
+    name: 'Logo strip',
+    group: 'words',
+    sample: {
+      title: 'Brands I’ve cooked with',
+      logos: [
+        { src: pic('sunrise'), alt: 'Morning Mill' },
+        { src: pic('ocean'), alt: 'Blue Spoon' },
+        { src: pic('forest'), alt: 'Green Pantry' },
+        { src: pic('studio'), alt: 'Copper Pot' },
+      ],
+      logoHeight: 40,
+    },
+  },
+  {
+    id: 'text-strip',
+    name: 'Scrolling words',
+    group: 'words',
+    sample: {
+      items: ['New recipes every Friday', 'Cooking classes', 'Free guides'],
+      label: 'What’s on my page',
+    },
+  },
+  {
+    id: 'media-kit',
+    name: 'Media kit',
+    group: 'words',
+    sample: {
+      title: 'Work with me',
+      intro: 'Home cooking for busy families, in English and Hindi.',
+      numbers: [
+        { value: '120K', label: 'Followers' },
+        { value: '8%', label: 'Engagement' },
+        { value: '45K', label: 'Newsletter readers' },
+      ],
+      asOf: 'March 2026',
+      rates: [
+        {
+          name: 'Recipe reel',
+          price: '$900',
+          detail: 'One reel, cooked and shot by me',
+        },
+        { name: 'Newsletter feature', price: '$400' },
+      ],
+      partners: [
+        { src: pic('sunrise'), alt: 'Morning Mill' },
+        { src: pic('forest'), alt: 'Green Pantry' },
+      ],
+      href: 'mailto:hello@example.com',
+      buttonLabel: 'Ask about a collaboration',
+    },
+  },
+  {
+    id: 'stats-row',
+    name: 'Big numbers',
+    group: 'words',
+    sample: {
+      title: 'Five years of cooking online',
+      stats: [
+        { value: 320, label: 'Recipes shared' },
+        { value: 120, suffix: 'K', label: 'Followers' },
+        { value: 48, label: 'Classes taught' },
+      ],
+      columns: 3,
+    },
+  },
+  {
+    id: 'timeline',
+    name: 'Timeline',
+    group: 'words',
+    sample: {
+      title: 'How I got here',
+      items: [
+        {
+          date: '2021',
+          title: 'First recipe online',
+          detail: 'A Sunday dal, shot on my phone.',
+        },
+        {
+          date: '2023',
+          title: 'Started the newsletter',
+        },
+        {
+          date: '2025',
+          title: 'My first cooking class',
+          detail: 'Twelve people in a borrowed kitchen.',
+          href: 'https://example.com/classes',
+        },
+      ],
+    },
+  },
+  {
+    id: 'goal-tracker',
+    name: 'Goal',
+    group: 'words',
+    sample: {
+      title: 'A new oven for the studio',
+      detail: 'Every class booked this month goes toward it.',
+      target: 1200,
+      current: 780,
+      currency: 'USD',
+    },
+  },
+  {
+    id: 'progress-list',
+    name: 'Progress bars',
+    group: 'words',
+    sample: {
+      title: 'Languages I cook in',
+      items: [
+        { label: 'English', value: 95 },
+        { label: 'Hindi', value: 90 },
+        { label: 'Kannada', value: 60 },
+      ],
     },
   },
   {

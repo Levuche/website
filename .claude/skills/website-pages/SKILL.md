@@ -870,7 +870,17 @@ stable`).
   one argument (a preview link works; the remote browser at 1200x630 does
   too, cropped to the `[data-share-frame]`). Re-run it after adding a
   section or changing its sample or summary. `/share/` is noindex and
-  disallowed in robots.txt. Tests check every page has one. Shrink a new
+  disallowed in robots.txt. Tests check every page has one, so a new
+  section's pull request can't go green without its pictures. In a cloud
+  session `/usr/bin/chromium-browser` is a stub that wants a snap and
+  `npx playwright install` can't download, but Chrome for Testing can
+  (Dec 2026): `npx -y @puppeteer/browsers install
+chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
+  it up on a host the proxy refuses), then run the script against
+  `npm run dev` with `CHROME=<the path it prints>`, naming just the new
+  sections after the address. The script hides the Next and React Query dev
+  buttons that `npm run dev` draws in a corner. PR preview links sit behind Cloudflare
+  Access, which the remote browser can't pass. Shrink a new
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
