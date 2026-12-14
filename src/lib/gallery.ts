@@ -248,6 +248,15 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'discount-code',
+    name: 'Discount code',
+    group: 'offers',
+    sample: {
+      code: 'SLOWCOOK10',
+      detail: '10% off the baking course until Sunday',
+    },
+  },
+  {
     id: 'collection',
     name: 'Collection',
     group: 'offers',
@@ -411,6 +420,47 @@ export const GALLERY: GalleryEntry[] = [
       by: 'A. Writer',
       image: pic('forest'),
       href: 'https://example.com/books/slow-kitchen',
+    },
+  },
+  {
+    id: 'tile-gallery',
+    name: 'Tile gallery',
+    group: 'media',
+    sample: {
+      title: 'From my kitchen',
+      items: [
+        {
+          src: pic('sunrise'),
+          alt: 'Warm orange morning light',
+          span: '2x2',
+          caption: 'Slow breakfasts',
+        },
+        { src: pic('forest'), alt: 'Green hills', caption: 'Balcony herbs' },
+        { src: pic('desk'), alt: 'A wooden desk', caption: 'Bread days' },
+        { src: pic('ocean'), alt: 'Blue waves', span: '2x1' },
+      ],
+    },
+  },
+  {
+    id: 'video-tile',
+    name: 'Video tile',
+    group: 'media',
+    sample: {
+      src: 'https://example.com/videos/sunday-dal.mp4',
+      title: 'Sunday dal in one pan',
+      poster: pic('sunrise'),
+      caption: 'Ready in 25 minutes',
+    },
+  },
+  {
+    id: 'audio-player',
+    name: 'Audio player',
+    group: 'media',
+    sample: {
+      src: 'https://example.com/audio/slow-kitchen-episode-12.mp3',
+      title: 'Episode 12: Cooking for one',
+      detail: 'The Slow Kitchen podcast',
+      image: pic('studio'),
     },
   },
   {

@@ -3,6 +3,7 @@
 import {
   AppBadges,
   AppleMusicEmbed,
+  AudioPlayer,
   BeforeAfter,
   BookingCard,
   BookingEmbed,
@@ -14,6 +15,7 @@ import {
   CreatorHeader,
   CreatorTheme,
   DeezerEmbed,
+  DiscountCode,
   EmailIcon,
   FaqList,
   FeaturedLink,
@@ -57,8 +59,10 @@ import {
   TextStrip,
   TicketEmbed,
   TikTokVideo,
+  TileGallery,
   Timeline,
   VideoIcon,
+  VideoTile,
   YouTubeVideo,
   type SiteTheme,
 } from '@levuche/ui';
@@ -158,6 +162,10 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   timeline: Timeline,
   'goal-tracker': GoalTracker,
   'progress-list': ProgressList,
+  'discount-code': DiscountCode,
+  'tile-gallery': TileGallery,
+  'video-tile': VideoTile,
+  'audio-player': AudioPlayer,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /** One block, or nothing for a block the gallery doesn't draw. */

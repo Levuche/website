@@ -552,6 +552,46 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['tech-stack', 'goal-tracker'],
     keywords: ['progress', 'bars', 'skills', 'languages', 'ratings'],
   },
+  'discount-code': {
+    goals: ['sell', 'grow'],
+    goodFor: [
+      'A code for your own shop, course or a brand you work with',
+      'A sale that ends on a date, with the date in the line under it',
+    ],
+    tip: 'Say what the code takes off and until when, under the code.',
+    related: ['countdown', 'featured-link'],
+    keywords: ['discount', 'coupon', 'promo code', 'voucher', 'sale', 'offer'],
+  },
+  'tile-gallery': {
+    goals: ['show'],
+    goodFor: [
+      'Pictures and short videos in tiles of different sizes',
+      'A portfolio where one piece should stand out',
+    ],
+    tip: 'Make your best piece the big tile, top left.',
+    related: ['image-grid', 'video-tile'],
+    keywords: ['gallery', 'portfolio', 'bento', 'tiles', 'mosaic', 'masonry'],
+  },
+  'video-tile': {
+    goals: ['show', 'grow'],
+    goodFor: [
+      'A video you host yourself, wide or tall',
+      'A short loop without sound at the top of a page',
+    ],
+    tip: 'Add a cover picture, so the tile looks right before it plays.',
+    related: ['youtube-video', 'tile-gallery'],
+    keywords: ['video', 'clip', 'mp4', 'loop', 'reel', 'upload'],
+  },
+  'audio-player': {
+    goals: ['show', 'grow'],
+    goodFor: [
+      'A podcast episode, a song or a voice note you host yourself',
+      'A sample people can hear before they buy',
+    ],
+    tip: 'Add a cover and say how long it is in the line under the title.',
+    related: ['spotify-embed', 'soundcloud-embed'],
+    keywords: ['audio', 'podcast', 'mp3', 'song', 'track', 'listen'],
+  },
 };
 
 /** The guide for a block, or an empty one. */
