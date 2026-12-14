@@ -7,6 +7,12 @@
  *
  *     node scripts/share-images/sections.mjs http://localhost:3000
  *
+ * Names after the address make only those sections' images:
+ *
+ *     node scripts/share-images/sections.mjs http://localhost:3000 countdown timeline
+ *
+ * CHROME=/path/to/chrome-headless-shell uses that browser instead of
+ * Playwright's own (see the website-pages skill for a cloud session).
  * The images are committed, so the build doesn't need a browser.
  */
 import { mkdir } from 'node:fs/promises';
@@ -21,10 +27,15 @@ const out = join(
 );
 
 const catalog = await (await fetch(`${base}/components.json`)).json();
-const ids = catalog.sections.map((section) => section.type);
+const asked = process.argv.slice(3);
+const ids = catalog.sections
+  .map((section) => section.type)
+  .filter((id) => asked.length === 0 || asked.includes(id));
 await mkdir(out, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || undefined,
+});
 const page = await browser.newPage({
   viewport: { width: 1200, height: 630 },
   colorScheme: 'light',
@@ -34,6 +45,12 @@ for (const id of ids) {
     waitUntil: 'networkidle',
   });
   await page.locator('[data-share-frame] [data-ready]').waitFor();
+  // npm run dev draws its own buttons in a corner (Next's and React
+  // Query's); they aren't the page's.
+  await page.addStyleTag({
+    content:
+      'nextjs-portal, .tsqd-parent-container { display: none !important; }',
+  });
   // Pictures in the section load before it's photographed.
   await page.waitForFunction(() =>
     [...document.images].every((image) => image.complete)
