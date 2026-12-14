@@ -422,6 +422,16 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['contact-form', 'booking-card'],
     keywords: ['form', 'questions', 'survey', 'waitlist', 'application'],
   },
+  'github-profile': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Developers who want visitors to see their work on GitHub',
+      'Open-source makers showing followers and stars at a glance',
+    ],
+    tip: 'Paste your GitHub profile link and it fills in; read it again after your profile changes.',
+    related: ['tech-stack', 'creator-header'],
+    keywords: ['github', 'developer', 'code', 'open source', 'repos', 'stars'],
+  },
   'tech-stack': {
     goals: ['trust', 'show'],
     goodFor: [

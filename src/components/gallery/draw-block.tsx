@@ -54,6 +54,7 @@ import {
   SpotifyEmbed,
   StatsRow,
   TechStack,
+  GitHubProfile,
   Testimonials,
   TextBlock,
   TextStrip,
@@ -183,6 +184,13 @@ export function drawBlock(id: string, props: Props): ReactNode {
     case 'link-list': {
       const List = LinkList as unknown as ComponentType<Props>;
       return <List {...props} links={withIcons(props.links)} />;
+    }
+    case 'github-profile': {
+      // The link is the app's to read, not a setting the section draws.
+      const Profile = GitHubProfile as unknown as ComponentType<Props>;
+      const drawn = { ...props };
+      delete drawn.profile;
+      return <Profile {...drawn} />;
     }
     default: {
       const Drawn = PLAIN[id];

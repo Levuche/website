@@ -111,6 +111,26 @@ export const GALLERY: GalleryEntry[] = [
   },
 
   {
+    id: 'github-profile',
+    name: 'GitHub profile',
+    group: 'profile',
+    sample: {
+      profile: 'https://github.com/example',
+      // What the app reads from GitHub and keeps; on a creator's page it
+      // comes from their own profile.
+      data: {
+        login: 'example',
+        name: 'Riya Sen',
+        avatarUrl: pic('avatar'),
+        bio: 'I build small tools for home cooks.',
+        followers: 1840,
+        publicRepos: 27,
+        stars: 3120,
+        url: 'https://github.com/example',
+      },
+    },
+  },
+  {
     id: 'tech-stack',
     name: 'Tech stack',
     group: 'profile',
