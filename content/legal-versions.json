@@ -75,6 +75,26 @@
       "slug": "subprocessors",
       "version": "1.0",
       "sha256": "9739854a67bb3f28b49ae3dbc9ee2f7b4ac57be87e0a5feca3252e1ab8090ea6"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.2",
+      "sha256": "6576e7da4cd44c80cd106cff2298985ae8b3c4a2a2dfdea0878877b324d5604c"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.3",
+      "sha256": "be590f8326b9b481896042f6e403dbc14b048f4bef6791812b7698ab57809564"
+    },
+    {
+      "slug": "terms",
+      "version": "1.1",
+      "sha256": "81ed418e0e4ebb62bdcda5de45dc8366e5e468942c8deae25392c827ec3013c0"
+    },
+    {
+      "slug": "creator-rules",
+      "version": "1.1",
+      "sha256": "df6593f96c8eca0093fd93a81f0dec24d326da74f9d742110f40f586193c1a4a"
     }
   ]
 }

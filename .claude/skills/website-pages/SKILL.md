@@ -243,6 +243,13 @@ key). Slugs are the contract:
   comes first. Check the
   production variables and Tracking & tags against these pages whenever a
   tool is added.
+- **Counting on levuche.page** (visits, link pings, the GPC and DNT
+  opt-out, three months raw and 25 months of daily totals) is described in
+  Privacy 1.2, Cookies 1.3 and Creator rules 1.1, published 14 Dec 2026 with
+  the wording the owner approved in website#199. Terms 1.1, with the same
+  rule for creators, is on dev only until the owner publishes it in
+  production. When what the sites Worker counts or keeps changes, change
+  these pages first.
 - **Publishing a new legal doc in production** through the Buildbase org
   API: `POST /api/docs` takes only a title and makes an unpublished doc with
   a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
