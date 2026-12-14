@@ -18,6 +18,10 @@ const WIDTHS = [320, 390, 768, 1024, 1280, 1440];
 const KNOWN = [
   // Link card squeezes its words beside a picture: Levuche/ui#268
   '[data-block="link-card"]',
+  // The scrolling row and a bar's slid-back fill are clipped on purpose,
+  // but read as cut and off-screen until ui marks them: Levuche/ui#428
+  '[data-block="text-strip"] .mask-fade-x',
+  '[role="progressbar"]',
 ];
 // Dark changes colours, rarely sizes: one phone and one desktop width.
 const DARK_WIDTHS = [390, 1280];

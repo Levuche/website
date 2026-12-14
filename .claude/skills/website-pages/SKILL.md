@@ -870,7 +870,14 @@ stable`).
   one argument (a preview link works; the remote browser at 1200x630 does
   too, cropped to the `[data-share-frame]`). Re-run it after adding a
   section or changing its sample or summary. `/share/` is noindex and
-  disallowed in robots.txt. Tests check every page has one. Shrink a new
+  disallowed in robots.txt. Tests check every page has one, so a new
+  section's pull request can't go green without its pictures. A cloud
+  session can't make them (Dec 2026): `/usr/bin/chromium-browser` there is
+  a stub that wants a snap, `npx playwright install` can't download, and
+  PR preview links sit behind Cloudflare Access, which the remote browser
+  can't pass. Someone with a browser runs the script against
+  `npm run dev` (or a signed-in preview) and pushes the pictures to the
+  branch. Shrink a new
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
