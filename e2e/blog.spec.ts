@@ -22,6 +22,7 @@ test.describe('a blog post', () => {
 
   test('shows its byline, short answer, contents and questions', async ({
     page,
+    isMobile,
   }) => {
     await page.goto(POST);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -35,15 +36,28 @@ test.describe('a blog post', () => {
     await expect(
       page.getByRole('complementary', { name: 'In short' })
     ).toContainText('stands in for the short answer');
+    // On this page is open on wide screens and folded on phones (#357).
     const contents = page.getByRole('navigation', { name: 'On this page' });
-    await page.getByText('On this page').click();
+    if (isMobile) {
+      await expect(contents).toBeHidden();
+      await page.locator('summary', { hasText: 'On this page' }).click();
+    }
     await expect(contents.getByRole('link')).toHaveCount(4);
+    // The trail ends with the post itself, not a link (#357).
+    const current = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('listitem')
+      .last();
+    await expect(current).toHaveText(/Placeholder guide for the tests/);
+    await expect(current.getByRole('link')).toHaveCount(0);
+    await expect(current.locator('[aria-current="page"]')).toHaveCount(1);
     await expect(
       page.getByRole('heading', { name: 'Is this a placeholder question?' })
     ).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Written by' })
-    ).toBeVisible();
+    // One Written by region, however many authors (#357).
+    await expect(page.getByRole('region', { name: 'Written by' })).toHaveCount(
+      1
+    );
     await expect(
       page.getByRole('heading', { name: 'Make your own page' })
     ).toBeVisible();

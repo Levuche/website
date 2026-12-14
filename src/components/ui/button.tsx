@@ -21,7 +21,7 @@ const buttonVariants = cva(
         outline:
           'border-border text-lv-link hover:border-lv-link border-2 bg-transparent font-semibold disabled:text-muted-foreground',
         destructive:
-          'border-lv-danger-border text-destructive hover:border-destructive border-2 bg-transparent font-semibold disabled:opacity-60',
+          'border-lv-danger/30 text-destructive hover:border-destructive border-2 bg-transparent font-semibold disabled:opacity-60',
         ghost:
           'text-lv-link hover:bg-accent bg-transparent font-semibold disabled:text-muted-foreground',
         link: 'text-lv-link bg-transparent font-semibold underline-offset-4 hover:underline',

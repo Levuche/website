@@ -12,6 +12,11 @@
       "sha256": "acc78d2867943fb677211ee88fb8c51cca389d9807777c3f038b1b9e00b6fd06"
     },
     {
+      "slug": "privacy",
+      "version": "1.1",
+      "sha256": "8d5f010e66f3ed666c255b4a53255183df12ed1424547387118bc06cb58a16e6"
+    },
+    {
       "slug": "seller-terms",
       "version": "1.0",
       "sha256": "282caf0ab9a063db43be9a45180eaa3a7d7bc20af36b6c58fd47e945113592bc"
@@ -50,6 +55,26 @@
       "slug": "cookies",
       "version": "1.0",
       "sha256": "c20eb96869cff2ba5583874060fcf7113d440f12a5f3e98c96c8dae92647cbb9"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.1",
+      "sha256": "7ed2ba520430786c840fbe124d8df47bc21dc5085aba76cfe29422c5a9a508e1"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.2",
+      "sha256": "75639911c5942551fb2b914ff537abcf2ef187843286e0e259518b9ef9739059"
+    },
+    {
+      "slug": "affiliate-terms",
+      "version": "1.0",
+      "sha256": "dd1ae4461e84c2803bf8b1121b0fb10f49b4793dabc584a2ab6e68db7a97277f"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.0",
+      "sha256": "9739854a67bb3f28b49ae3dbc9ee2f7b4ac57be87e0a5feca3252e1ab8090ea6"
     }
   ]
 }

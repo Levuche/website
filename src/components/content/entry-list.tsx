@@ -32,13 +32,13 @@ function CardAvatar({ author }: { author: AuthorLink }) {
       alt=""
       width={24}
       height={24}
-      className="border-lv-card size-6 shrink-0 rounded-full border-2 object-cover"
+      className="border-lv-surface size-6 shrink-0 rounded-full border-2 object-cover"
       loading="lazy"
     />
   ) : (
     <span
       aria-hidden="true"
-      className="bg-lv-accent-soft text-lv-on-accent-soft border-lv-card flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-[0.625rem] font-bold"
+      className="bg-lv-accent-soft text-lv-on-accent-soft border-lv-surface flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-[0.625rem] font-bold"
     >
       {author.name
         .split(/\s+/)
@@ -94,7 +94,7 @@ export function EntryList({
           <li key={item.id} className="m-0">
             <Link
               href={`${base}/${item.path}`}
-              className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col overflow-hidden border no-underline"
+              className="bg-lv-surface border-lv-line text-lv-text hover:border-lv-brand rounded-card flex h-full flex-col overflow-hidden border no-underline"
             >
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -103,7 +103,7 @@ export function EntryList({
                   alt=""
                   width={1200}
                   height={630}
-                  className="border-lv-border aspect-[1200/630] w-full border-b object-cover"
+                  className="border-lv-line aspect-[1200/630] w-full border-b object-cover"
                   loading="lazy"
                   data-testid="entry-cover"
                 />
@@ -177,7 +177,7 @@ export function FolderList({
           <li key={folder.id} className="m-0">
             <Link
               href={`${base}/${folder.path}`}
-              className="bg-lv-card border-lv-border text-lv-text hover:border-lv-brand text-ui inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold no-underline"
+              className="bg-lv-surface border-lv-line text-lv-text hover:border-lv-brand text-ui inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold no-underline"
             >
               {folder.name}{' '}
               <span className="text-lv-text-3 font-normal">

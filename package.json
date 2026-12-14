@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@buildbase/sdk": "^1.14.0",
-    "@levuche/kit": "github:Levuche/kit#v0.4.2",
+    "@levuche/kit": "github:Levuche/kit#v0.6.0",
     "@levuche/ui": "github:Levuche/ui#v0.22.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",

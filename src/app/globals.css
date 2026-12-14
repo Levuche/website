@@ -10,7 +10,7 @@
 @source '../../node_modules/@levuche/ui/src';
 
 /*
- * The product theme: design tokens v1.2 (--lv-*, light and dark), their
+ * The product theme: design tokens v2.0 (--lv-*, light and dark), their
  * shadcn/ui and Tailwind names, the dark: variant, the one scale (look A)
  * and the focus ring. It comes from @levuche/kit (github.com/Levuche/kit),
  * so the website and the app share one copy. It comes after @levuche/ui's
@@ -35,7 +35,7 @@ body {
   overflow-x: clip;
 }
 body {
-  background: var(--lv-bg);
+  background: var(--lv-canvas);
   color: var(--lv-text);
 }
 :is(h1, h2, h3) {
@@ -61,8 +61,8 @@ body {
   --muted-foreground: 238 23% 29%;
   --accent: 231 62% 96%;
   --accent-foreground: 239 57% 18%;
-  --destructive: 0 69% 36%;
-  --destructive-text: 0 69% 36%;
+  --destructive: 4 76% 40%;
+  --destructive-text: 4 76% 40%;
   --success: 143 59% 26%;
   --success-text: 143 59% 26%;
   --border: 232 48% 91%;
@@ -75,9 +75,9 @@ body {
 [data-lv='dark'] .saas-os-ui {
   --background: 238 49% 10%;
   --foreground: 235 65% 97%;
-  --card: 237 47% 18%;
+  --card: 238 49% 15%;
   --card-foreground: 235 65% 97%;
-  --popover: 237 47% 18%;
+  --popover: 238 49% 15%;
   --popover-foreground: 235 65% 97%;
   --primary: 40 100% 58%;
   --primary-foreground: 239 57% 18%;
@@ -116,13 +116,16 @@ body {
   align-items: stretch;
   gap: 1rem;
   padding: 1.25rem;
-  border: 2px solid var(--lv-border);
+  border: 2px solid var(--lv-line);
   border-radius: var(--radius-card, 16px);
-  background: var(--lv-card);
+  background: var(--lv-surface);
   color: var(--lv-text);
-  box-shadow: var(--lv-shadow);
+  box-shadow: 0 20px 50px rgb(20 21 74 / 0.16);
   font-size: 0.875rem;
   line-height: 1.6;
+}
+[data-lv='dark'] .saas-os-ui > [role='region'].lv-cookie-banner {
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
 }
 /* At the bottom of the window, on the start side, a gutter from the edges.
    The page keeps --lv-cookie-banner-space free below its content. */
@@ -219,7 +222,7 @@ body {
   }
 }
 .saas-os-ui .lv-cookie-banner button.border-input {
-  border: 2px solid var(--lv-border);
+  border: 2px solid var(--lv-line);
   background: transparent;
   color: var(--lv-link);
   font-weight: 600;
@@ -237,7 +240,7 @@ body {
    press. Off is text-3 (over 3:1 against the card), on is the primary. */
 .saas-os-ui .lv-cookie-banner [id$='-choices'] > div {
   align-items: center;
-  border: 2px solid var(--lv-border);
+  border: 2px solid var(--lv-line);
   border-radius: 12px;
 }
 .saas-os-ui .lv-cookie-banner [id$='-choices'] label {
@@ -333,7 +336,7 @@ body {
   color: var(--lv-text);
 }
 .lv-prose blockquote {
-  border-inline-start: 4px solid var(--lv-border);
+  border-inline-start: 4px solid var(--lv-line);
   padding-inline-start: 1rem;
   color: var(--lv-text-3);
 }
@@ -344,8 +347,8 @@ body {
   font-size: 0.9em;
 }
 .lv-prose pre {
-  background: var(--lv-surface);
-  border: 1px solid var(--lv-border);
+  background: var(--lv-surface-2);
+  border: 1px solid var(--lv-line);
   border-radius: 14px;
   padding: 1rem;
   overflow-x: auto;
@@ -361,7 +364,7 @@ body {
   font-size: 15px;
 }
 .lv-prose :is(th, td) {
-  border-top: 1px solid var(--lv-border);
+  border-top: 1px solid var(--lv-line);
   padding: 0.6rem 0.5rem;
   text-align: start;
   vertical-align: top;
@@ -382,7 +385,7 @@ body {
 }
 .lv-prose hr {
   border: 0;
-  border-top: 1px solid var(--lv-border);
+  border-top: 1px solid var(--lv-line);
   margin: 2rem 0;
 }
 
@@ -563,7 +566,7 @@ body {
     height: 1.5rem;
     margin-inline-start: 0.5rem;
     vertical-align: middle;
-    border: 1px solid var(--lv-border);
+    border: 1px solid var(--lv-line);
     border-radius: 999px;
     background: transparent;
     color: var(--lv-text-2);

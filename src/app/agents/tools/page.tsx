@@ -41,7 +41,7 @@ function Arguments({ schema }: { schema: JsonSchema }) {
     >
       <table className="text-small w-full min-w-120 border-collapse text-left">
         <thead>
-          <tr className="border-lv-border border-b">
+          <tr className="border-lv-line border-b">
             <th scope="col" className="py-2 pr-4">
               Argument
             </th>
@@ -55,7 +55,7 @@ function Arguments({ schema }: { schema: JsonSchema }) {
         </thead>
         <tbody>
           {entries.map(([name, property]) => (
-            <tr key={name} className="border-lv-border border-b">
+            <tr key={name} className="border-lv-line border-b">
               <th scope="row" className="py-2 pr-4 align-top font-normal">
                 <code>{name}</code>
                 {required.has(name) ? (
@@ -81,7 +81,7 @@ function Tool({ tool }: { tool: AgentTool }) {
     <article
       id={tool.name}
       aria-labelledby={`${tool.name}-title`}
-      className="border-lv-border flex scroll-mt-4 flex-col gap-3 rounded-lg border p-4"
+      className="border-lv-line flex scroll-mt-4 flex-col gap-3 rounded-lg border p-4"
     >
       <h3 id={`${tool.name}-title`} className="text-lead m-0 font-bold">
         <code>{tool.name}</code>
@@ -110,7 +110,7 @@ function Tool({ tool }: { tool: AgentTool }) {
         </summary>
         <pre
           tabIndex={0}
-          className="bg-lv-card border-lv-border text-small m-0 mt-2 overflow-x-auto rounded-lg border p-4"
+          className="bg-lv-surface border-lv-line text-small m-0 mt-2 overflow-x-auto rounded-lg border p-4"
         >
           <code>{JSON.stringify(exampleCall(tool), null, 2)}</code>
         </pre>

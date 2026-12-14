@@ -136,7 +136,7 @@ export default async function BlogEntry({ params, searchParams }: Props) {
       : [];
     const related = link ? relatedPosts(link, tree.all, suggestedOf(item)) : [];
     return (
-      <SiteShell>
+      <SiteShell current="blog">
         <EntryPage
           item={item}
           path={path}
@@ -162,7 +162,7 @@ export default async function BlogEntry({ params, searchParams }: Props) {
     getAuthors(),
   ]);
   return (
-    <SiteShell>
+    <SiteShell current="blog">
       <FolderPage
         folder={folder.folder}
         paged={paged}

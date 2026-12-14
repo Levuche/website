@@ -1,7 +1,6 @@
 'use client';
 
 import { useSaaSAuth } from '@buildbase/sdk/react';
-import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useReferralHref } from '@/components/referral-capture';
@@ -15,31 +14,38 @@ import { cn } from '@/lib/utils';
 const DASHBOARD_PATH = '/dashboard';
 
 /**
- * The words the header's one action can show. Every state of it (checking,
- * Get started, Dashboard) is as wide as the longest of them and as tall as
- * a button, so nothing in the header moves when sign-in answers.
+ * The words the header's one action can show. Both are as wide as the
+ * longest of them and as tall as a button, so nothing in the header moves
+ * when Get started turns into Dashboard.
  */
 const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
 
 /**
- * The header's one action. Signed out: "Get started", which opens
- * Buildbase's hosted page (sign up, or sign in for someone who has an
- * account) and comes back to the dashboard. Signed in: the "Dashboard"
- * button. Signing out is in the app's account menu; the sign-in is shared,
- * so that signs out of this site too. Until sign-in is set up in the
- * environment, "Get started" is a plain link to the dashboard.
+ * The header's actions. Signed out: "Log in", for someone who already has
+ * an account, and "Get started", for someone new. Both open Buildbase's
+ * hosted page (it signs people in, and new people up) and come back to the
+ * dashboard; Buildbase's SDK has no way to open it on one or the other.
+ * Signed in: the "Dashboard" button only. Signing out is in the app's
+ * account menu; the sign-in is shared, so that signs out of this site too.
+ * Until sign-in is set up in the environment, both are plain links to the
+ * dashboard.
  *
- * While the browser is still asking whether someone is signed in, a greyed
- * placeholder of the same size holds the button's place (`ActionLoading`),
- * unless the request had no session cookie (`maybeSignedIn={false}`): that
- * visitor gets Get started straight away.
+ * While the browser is still asking whether someone is signed in, the
+ * header shows Log in and Get started, real links in the server HTML, and
+ * swaps Get started for Dashboard if the answer is signed in (website#366,
+ * owner, 13 Dec 2026; it replaces the spinner placeholder set on 2 Dec).
+ * Signed in, an invisible "Log in" (`LogInPlace`) keeps the link's place,
+ * so nothing in the header moves. Below `sm` Log in is in Menu instead
+ * (`LogInMenuItem`), so the header stays one row on phones.
  *
  * `signedOut={false}` leaves the signed-out button out, for a page whose
  * own Get started is in view right below the header (the home page's
- * hero), so the screen offers it once. There, `maybeSignedIn` (the request
- * carried a session cookie) decides whether to hold the place at all: a
- * visitor with no cookie can't turn out signed in, so their header has no
- * placeholder to take away.
+ * hero), so the screen offers it once; Log in stays. There,
+ * `maybeSignedIn` (the request carried a session cookie) decides whether
+ * to keep Dashboard's place while sign-in is checked: an empty, invisible
+ * space of the button's size (`ActionSpace`), so the links don't jump when
+ * Dashboard appears. A visitor with no cookie can't turn out signed in, so
+ * theirs keeps none.
  */
 export function AuthButtons({
   signedOut = true,
@@ -49,9 +55,16 @@ export function AuthButtons({
   maybeSignedIn?: boolean;
 }) {
   if (!isAuthConfigured) {
-    return signedOut ? (
-      <GetStarted label={<ActionLabel text="Get started" />} />
-    ) : null;
+    return (
+      <Actions
+        logIn={<LogInLink className={LOG_IN_ROW} />}
+        action={
+          signedOut ? (
+            <GetStarted label={<ActionLabel text="Get started" />} />
+          ) : null
+        }
+      />
+    );
   }
   return (
     <AuthButtonsInner signedOut={signedOut} maybeSignedIn={maybeSignedIn} />
@@ -71,22 +84,121 @@ function AuthButtonsInner({
 
   if (isAuthenticated) {
     return (
-      <a href={dashboardHref} className={buttonVariants()}>
-        <ActionLabel text="Dashboard" />
-      </a>
+      <Actions
+        logIn={<LogInPlace />}
+        action={
+          <a href={dashboardHref} className={buttonVariants()}>
+            <ActionLabel text="Dashboard" />
+          </a>
+        }
+      />
     );
   }
-  // Not known yet (the session check, or the sign-in code coming back), or
-  // on the way to the hosted sign-in page. A request with no session cookie
-  // can only be signed out, so it gets Get started, a real link, at once
-  // instead of the placeholder (website#366); pressed before the check
-  // answers, the link goes to the dashboard.
-  if (isLoading && maybeSignedIn) {
-    return <ActionLoading />;
+  // Signed out, or not known yet (the session check, or the sign-in code
+  // coming back): Log in and Get started, real links. Pressed before the
+  // check answers, they go to the dashboard (website#366).
+  const logIn = <LogInLink className={LOG_IN_ROW} />;
+  if (signedOut) {
+    return (
+      <Actions
+        logIn={logIn}
+        action={<GetStarted label={<ActionLabel text="Get started" />} />}
+      />
+    );
   }
-  return signedOut ? (
-    <GetStarted label={<ActionLabel text="Get started" />} />
-  ) : null;
+  return (
+    <Actions
+      logIn={logIn}
+      action={isLoading && maybeSignedIn ? <ActionSpace /> : null}
+    />
+  );
+}
+
+/** Log in and the one button, side by side and a little closer together. */
+function Actions({ logIn, action }: { logIn: ReactNode; action: ReactNode }) {
+  return (
+    <span className="flex items-center gap-x-3 sm:gap-x-4">
+      {logIn}
+      {action}
+    </span>
+  );
+}
+
+/** Log in on the header's row: like the links, a little bolder. */
+const LOG_IN_ROW =
+  'text-lv-text-2 hover:text-lv-text font-semibold no-underline max-sm:hidden';
+
+/**
+ * Holds Log in's place on the row, exactly as wide, once someone is signed
+ * in, so Dashboard appearing moves nothing. Hidden and not focusable.
+ */
+function LogInPlace() {
+  return (
+    <span aria-hidden className={cn(LOG_IN_ROW, 'invisible')}>
+      Log in
+    </span>
+  );
+}
+
+/**
+ * Log in as an item in the header's Menu, which phones only show (from
+ * `sm` it is on the row, in `AuthButtons`). Signed in, the Menu has no
+ * Log in; pressed while sign-in is still checked, it goes to the dashboard.
+ */
+export function LogInMenuItem() {
+  if (!isAuthConfigured) return <MenuItem />;
+  return <LogInMenuItemWithBuildbase />;
+}
+
+function LogInMenuItemWithBuildbase() {
+  const { isAuthenticated } = useSaaSAuth();
+  return isAuthenticated ? null : <MenuItem />;
+}
+
+function MenuItem() {
+  return (
+    <li className="sm:hidden">
+      <LogInLink className="text-lv-text hover:bg-lv-surface-2 rounded-tile block px-3 py-2.5 font-semibold no-underline" />
+    </li>
+  );
+}
+
+/**
+ * The Log in link: opens Buildbase's hosted page and comes back to the
+ * dashboard. It is a link to /dashboard underneath (the app sends someone
+ * signed out to the same page), so it works before the page's script has
+ * loaded, while sign-in is checked, and with sign-in not set up. Buildbase
+ * counts the sign-in itself, so no goal is sent here.
+ */
+function LogInLink({ className }: { className?: string }) {
+  if (!isAuthConfigured) {
+    return (
+      <Link href={DASHBOARD_PATH} prefetch={false} className={className}>
+        Log in
+      </Link>
+    );
+  }
+  return <LogInLinkWithBuildbase className={className} />;
+}
+
+function LogInLinkWithBuildbase({ className }: { className?: string }) {
+  const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
+  return (
+    <a
+      href={DASHBOARD_PATH}
+      className={className}
+      onClick={(event) => {
+        // Signed in, or not known yet: the link itself goes to the dashboard.
+        if (isAuthenticated || isLoading) return;
+        event.preventDefault();
+        signIn(DASHBOARD_PATH).catch((error: unknown) => {
+          console.error('Sign-in refused:', error);
+        });
+      }}
+    >
+      Log in
+    </a>
+  );
 }
 
 /**
@@ -111,22 +223,18 @@ function ActionLabel({ text }: { text?: string }) {
 }
 
 /**
- * Holds the action's place while sign-in is checked: a greyed, disabled
- * button with a spinner, exactly as big as Get started or Dashboard. Hidden
- * from screen readers; it's gone in a moment and offers nothing to press.
+ * Dashboard's place on a page with no header Get started (home), while
+ * sign-in is checked for a visitor who may be signed in: empty space
+ * exactly as big as the button, with nothing to see, read or press.
  */
-function ActionLoading() {
+function ActionSpace() {
   return (
     <span
       aria-hidden
-      data-testid="header-action-loading"
-      className={cn(
-        buttonVariants(),
-        'bg-secondary text-muted-foreground pointer-events-none relative'
-      )}
+      data-testid="header-action-space"
+      className={cn(buttonVariants(), 'invisible')}
     >
       <ActionLabel />
-      <Loader2 className="absolute size-4 animate-spin motion-reduce:animate-none" />
     </span>
   );
 }

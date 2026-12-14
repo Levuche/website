@@ -91,7 +91,15 @@ screen names, pictures).
   `## FAQ`, `## FAQs` or `## Questions and answers`) with `### ` questions
   under it, or there is no `FAQPage` data.
 - On this page shows only with 3 or more `## ` headings; `###` headings
-  nest under them.
+  nest under them. It is open from `lg` and folded below (website#357):
+  `Contents` draws both, a plain nav and a `<details>`, and CSS shows one.
+  Don't set `open` from a script or a media query in React: the server
+  can't know the width, so it would mismatch or jump.
+- The breadcrumb trail (`Breadcrumbs`) ends with the page itself
+  (`current`), not a link, with `aria-current="page"`; the `/` separators
+  are `aria-hidden`. Posts, docs, folders and author pages pass it.
+- Under a post, `WrittenBy` is one "Written by" region for all its
+  authors (two authors used to make two regions with the same name).
 - Tables: `.lv-prose` sets `overflow-wrap: anywhere`, which let a wide
   table squeeze a column until "Tool" broke letter by letter (Dec 2026).
   Cells now use `overflow-wrap: break-word` and a `min-width`, so a wide

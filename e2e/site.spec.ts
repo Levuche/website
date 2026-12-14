@@ -395,6 +395,24 @@ test('pages send the security headers', async ({ request }) => {
   }
 });
 
+// The header's Get started is a real link in the server HTML on every page,
+// static ones too, so it works before the script loads; there's no spinner
+// while sign-in is checked (website#366).
+test.describe('header Get started before the script loads', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const path of ['/components', '/docs', '/pricing']) {
+    test(`${path} has the link`, async ({ page }) => {
+      await page.goto(path);
+      const action = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Get started' });
+      await expect(action).toBeVisible();
+      await expect(action).toHaveAttribute('href', '/dashboard');
+      await expect(page.getByTestId('header-action-loading')).toHaveCount(0);
+    });
+  }
+});
+
 test('robots.txt and the sitemap answer', async ({ request }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
@@ -791,6 +809,30 @@ test('the header links Docs, and marks it on a docs page', async ({
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Docs', exact: true })
   ).toHaveAttribute('aria-current', 'page');
+});
+
+test('the header links Blog and Log in, and keeps AI agents in the footer', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/pricing');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  if (isMobile) {
+    // Phones keep Blog and Log in in Menu, so the header stays one row.
+    await page.getByRole('button', { name: 'Menu' }).click();
+  } else {
+    // Wide screens: AI agents is off the row (it's in the footer).
+    await expect(nav.getByRole('link', { name: 'AI agents' })).toHaveCount(0);
+  }
+  await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible();
+  const logIn = nav.getByRole('link', { name: 'Log in' });
+  await expect(logIn).toBeVisible();
+  await expect(logIn).toHaveAttribute('href', '/dashboard');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Footer' })
+      .getByRole('link', { name: 'AI agents' })
+  ).toBeVisible();
 });
 
 test('the header stays at the top while the page scrolls', async ({

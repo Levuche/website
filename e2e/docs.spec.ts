@@ -47,6 +47,7 @@ test.describe('docs in order', () => {
 
   test('a doc hides its front matter and shows On this page', async ({
     page,
+    isMobile,
   }) => {
     await page.goto(FIRST);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -55,7 +56,9 @@ test.describe('docs in order', () => {
     const article = page.locator('article');
     await expect(article).not.toContainText('order:');
     await expect(article).not.toContainText('appVersion');
-    await page.getByText('On this page').click();
+    if (isMobile) {
+      await page.locator('summary', { hasText: 'On this page' }).click();
+    }
     await expect(
       page.getByRole('navigation', { name: 'On this page' }).getByRole('link')
     ).toHaveCount(4);
