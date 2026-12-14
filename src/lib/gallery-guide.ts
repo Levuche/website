@@ -422,6 +422,136 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['contact-form', 'booking-card'],
     keywords: ['form', 'questions', 'survey', 'waitlist', 'application'],
   },
+  'tech-stack': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Developers and designers showing the tools they work with',
+      'Freelancers who want clients to see their skills at a glance',
+    ],
+    tip: 'List the five or six tools you use most, not every one you’ve tried.',
+    related: ['creator-header', 'progress-list'],
+    keywords: ['tools', 'skills', 'languages', 'stack', 'developer', 'chips'],
+  },
+  countdown: {
+    goals: ['sell', 'grow'],
+    goodFor: [
+      'A launch, a course opening or the end of a sale',
+      'An event or live stream people should not miss',
+    ],
+    tip: 'Add what to show once the time is up, so the section stays useful.',
+    related: ['booking-card', 'newsletter-band'],
+    keywords: ['countdown', 'timer', 'launch', 'deadline', 'sale', 'clock'],
+  },
+  'reel-grid': {
+    goals: ['show', 'grow'],
+    goodFor: [
+      'Your best short videos as pictures in a grid',
+      'Sending fans to the reels that matter most',
+    ],
+    tip: 'Pick covers with a clear face or dish, so each reel reads small.',
+    related: ['instagram-post', 'tiktok-video', 'social-icons'],
+    keywords: ['reels', 'shorts', 'videos', 'grid', 'instagram', 'tiktok'],
+  },
+  'image-carousel': {
+    goals: ['show', 'sell'],
+    goodFor: [
+      'A few pictures people swipe through, each with a caption',
+      'Products or projects, each with its own button',
+    ],
+    tip: 'Keep to five or six pictures, all the same shape.',
+    related: ['image-grid', 'collection'],
+    keywords: ['carousel', 'slider', 'swipe', 'slideshow', 'pictures'],
+  },
+  'before-after': {
+    goals: ['show', 'trust'],
+    goodFor: [
+      'A makeover, a renovation or an edit, side by side',
+      'Showing clients the difference your work makes',
+    ],
+    tip: 'Take both pictures from the same spot, so the change is clear.',
+    related: ['image-grid', 'testimonials'],
+    keywords: ['before', 'after', 'compare', 'slider', 'makeover', 'result'],
+  },
+  'now-playing': {
+    goals: ['show', 'grow'],
+    goodFor: [
+      'The book, album or show you’re into right now',
+      'A small personal touch fans like to see',
+    ],
+    tip: 'Change it now and then, so return visitors see something new.',
+    related: ['creator-header', 'spotify-embed'],
+    keywords: ['now playing', 'listening', 'reading', 'watching', 'book'],
+  },
+  'logo-strip': {
+    goals: ['trust'],
+    goodFor: [
+      'Brands you’ve worked with, in a row',
+      'Press, clients or partners, still or scrolling',
+    ],
+    tip: 'Use logos of the same height on a plain background.',
+    related: ['media-kit', 'testimonials'],
+    keywords: ['logos', 'brands', 'clients', 'partners', 'press', 'featured'],
+  },
+  'text-strip': {
+    goals: ['show', 'sell'],
+    goodFor: [
+      'A band of short phrases that scrolls across the page',
+      'What you offer, in a few words each',
+    ],
+    tip: 'Keep each phrase to three or four words.',
+    related: ['section-heading', 'stats-row'],
+    keywords: ['marquee', 'ticker', 'scrolling', 'banner', 'words', 'strip'],
+  },
+  'media-kit': {
+    goals: ['sell', 'trust'],
+    goodFor: [
+      'Brand deals: your audience numbers and rates in one place',
+      'Past partners and a button to get in touch',
+    ],
+    tip: 'Say when your numbers are from, and update them every few months.',
+    related: ['logo-strip', 'contact-form', 'stats-row'],
+    keywords: ['media kit', 'rate card', 'brand deals', 'sponsors', 'rates'],
+  },
+  'stats-row': {
+    goals: ['trust'],
+    goodFor: [
+      'Big numbers like followers, students or projects',
+      'A quick sense of how far you’ve come',
+    ],
+    tip: 'Three numbers are enough. Pick the ones a new visitor cares about.',
+    related: ['media-kit', 'timeline'],
+    keywords: ['numbers', 'stats', 'counter', 'followers', 'figures'],
+  },
+  timeline: {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Your story in a few dated steps',
+      'Milestones of a project, a career or a business',
+    ],
+    tip: 'Four or five milestones read better than a full history.',
+    related: ['stats-row', 'text-block'],
+    keywords: ['timeline', 'history', 'milestones', 'story', 'journey', 'cv'],
+  },
+  'goal-tracker': {
+    goals: ['grow', 'trust'],
+    goodFor: [
+      'A fundraiser, a savings goal or a sign-up target',
+      'Steps toward something your fans help with',
+    ],
+    tip: 'Update how far you are often, so people see it move.',
+    related: ['membership-card', 'progress-list'],
+    keywords: ['goal', 'progress', 'fundraiser', 'target', 'tracker'],
+  },
+  'progress-list': {
+    goals: ['show', 'trust'],
+    goodFor: [
+      'Skills, languages or ratings, each with a bar',
+      'How far along each part of a project is',
+    ],
+    tip: 'Use the same scale for every bar, so they compare fairly.',
+    related: ['tech-stack', 'goal-tracker'],
+    keywords: ['progress', 'bars', 'skills', 'languages', 'ratings'],
+  },
 };
 
 /** The guide for a block, or an empty one. */
