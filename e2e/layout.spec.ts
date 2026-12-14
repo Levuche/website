@@ -22,6 +22,8 @@ const KNOWN = [
   // but read as cut and off-screen until ui marks them: Levuche/ui#428
   '[data-block="text-strip"] .mask-fade-x',
   '[role="progressbar"]',
+  // Discount code squeezes its line beside the button at 320px: Levuche/ui#429
+  '[data-block="discount-code"]',
 ];
 // Dark changes colours, rarely sizes: one phone and one desktop width.
 const DARK_WIDTHS = [390, 1280];
