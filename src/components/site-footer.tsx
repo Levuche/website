@@ -57,6 +57,9 @@ export function SiteFooter() {
           <Link href="/seller-terms" className="text-lv-link">
             Seller terms
           </Link>
+          <Link href="/fees" className="text-lv-link">
+            Fees
+          </Link>
           <Link href="/buying-from-a-creator" className="text-lv-link">
             Buying from a creator
           </Link>

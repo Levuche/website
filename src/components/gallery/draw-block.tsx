@@ -3,20 +3,26 @@
 import {
   AppBadges,
   AppleMusicEmbed,
+  AudioPlayer,
+  BeforeAfter,
   BookingCard,
   BookingEmbed,
   CalendarEmbed,
   CameraIcon,
   Collection,
   ContactForm,
+  Countdown,
   CreatorHeader,
   CreatorTheme,
   DeezerEmbed,
+  DiscountCode,
   EmailIcon,
   FaqList,
-  FormSection,
   FeaturedLink,
+  FormSection,
   GlobeIcon,
+  GoalTracker,
+  ImageCarousel,
   ImageGrid,
   InstagramPost,
   LinkCard,
@@ -24,14 +30,19 @@ import {
   LinkEmbed,
   LinkList,
   LocalTime,
+  LogoStrip,
   LogoTile,
   MapCard,
+  MediaKit,
   MembershipCard,
   MessageCard,
   NewsletterBand,
+  NowPlaying,
   PreviewMode,
+  ProgressList,
   QrCode,
   QuoteBlock,
+  ReelGrid,
   SaveContact,
   SectionHeading,
   SiteImage,
@@ -41,11 +52,18 @@ import {
   SoundCloudEmbed,
   Spacer,
   SpotifyEmbed,
+  StatsRow,
+  TechStack,
+  GitHubProfile,
   Testimonials,
   TextBlock,
+  TextStrip,
   TicketEmbed,
   TikTokVideo,
+  TileGallery,
+  Timeline,
   VideoIcon,
+  VideoTile,
   YouTubeVideo,
   type SiteTheme,
 } from '@levuche/ui';
@@ -132,6 +150,23 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'calendar-embed': CalendarEmbed,
   'ticket-embed': TicketEmbed,
   'booking-embed': BookingEmbed,
+  'tech-stack': TechStack,
+  countdown: Countdown,
+  'reel-grid': ReelGrid,
+  'image-carousel': ImageCarousel,
+  'before-after': BeforeAfter,
+  'now-playing': NowPlaying,
+  'logo-strip': LogoStrip,
+  'text-strip': TextStrip,
+  'media-kit': MediaKit,
+  'stats-row': StatsRow,
+  timeline: Timeline,
+  'goal-tracker': GoalTracker,
+  'progress-list': ProgressList,
+  'discount-code': DiscountCode,
+  'tile-gallery': TileGallery,
+  'video-tile': VideoTile,
+  'audio-player': AudioPlayer,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /** One block, or nothing for a block the gallery doesn't draw. */
@@ -149,6 +184,13 @@ export function drawBlock(id: string, props: Props): ReactNode {
     case 'link-list': {
       const List = LinkList as unknown as ComponentType<Props>;
       return <List {...props} links={withIcons(props.links)} />;
+    }
+    case 'github-profile': {
+      // The link is the app's to read, not a setting the section draws.
+      const Profile = GitHubProfile as unknown as ComponentType<Props>;
+      const drawn = { ...props };
+      delete drawn.profile;
+      return <Profile {...drawn} />;
     }
     default: {
       const Drawn = PLAIN[id];

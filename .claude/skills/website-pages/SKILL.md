@@ -35,11 +35,13 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, Blog, Docs and Pricing; a page marks
+Components, Examples, Showcases, AI agents and Pricing; a page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). AI agents is `menuOnly`:
-it is in Menu below `lg` and always in the footer, never on the row
-(website#376 moved it to make room for Blog and Log in). Seven links and
+website#209; every /blog page passes `blog`). Blog and Docs are
+`menuOnly`: they are in Menu below `lg` and always in the footer, never on
+the row (the owner's call, 15 Dec 2026; website#376 had put them on the row
+and AI agents in Menu). The footer also links every legal page people
+look for before paying, Fees included. Seven links and
 Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
 the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
 the button); eight don't (the nav wrapped to a second row), so Showcases
@@ -243,6 +245,13 @@ key). Slugs are the contract:
   comes first. Check the
   production variables and Tracking & tags against these pages whenever a
   tool is added.
+- **Counting on levuche.page** (visits, link pings, the GPC and DNT
+  opt-out, three months raw and 25 months of daily totals) is described in
+  Privacy 1.2, Cookies 1.3, Terms 1.1 and Creator rules 1.1, published in
+  dev and production on 14 Dec 2026 with the wording the owner approved in
+  website#199. Terms 1.1 and Creator rules 1.1 also bar creators from using
+  tags or links to find out whether a particular person visited. When what
+  the sites Worker counts or keeps changes, change these pages first.
 - **Publishing a new legal doc in production** through the Buildbase org
   API: `POST /api/docs` takes only a title and makes an unpublished doc with
   a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
@@ -863,7 +872,17 @@ stable`).
   one argument (a preview link works; the remote browser at 1200x630 does
   too, cropped to the `[data-share-frame]`). Re-run it after adding a
   section or changing its sample or summary. `/share/` is noindex and
-  disallowed in robots.txt. Tests check every page has one. Shrink a new
+  disallowed in robots.txt. Tests check every page has one, so a new
+  section's pull request can't go green without its pictures. In a cloud
+  session `/usr/bin/chromium-browser` is a stub that wants a snap and
+  `npx playwright install` can't download, but Chrome for Testing can
+  (Dec 2026): `npx -y @puppeteer/browsers install
+chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
+  it up on a host the proxy refuses), then run the script against
+  `npm run dev` with `CHROME=<the path it prints>`, naming just the new
+  sections after the address. The script hides the Next and React Query dev
+  buttons that `npm run dev` draws in a corner. PR preview links sit behind Cloudflare
+  Access, which the remote browser can't pass. Shrink a new
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section

@@ -793,17 +793,13 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await expect(page).toHaveURL(/\/components$/);
 });
 
-test('the header links Docs, and marks it on a docs page', async ({
+test('the header keeps Docs in Menu, and marks it on a docs page', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'Phones keep Docs in Menu.');
-  await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main' });
-  const docs = nav.getByRole('link', { name: 'Docs', exact: true });
-  await expect(docs).toBeVisible();
-  await docs.click();
-  await expect(page).toHaveURL(/\/docs$/);
+  test.skip(!isMobile, 'Wide screens keep Docs in the footer only.');
+  await page.goto('/docs');
+  await page.getByRole('button', { name: 'Menu' }).click();
   await expect(
     page
       .getByRole('navigation', { name: 'Main' })
@@ -811,28 +807,29 @@ test('the header links Docs, and marks it on a docs page', async ({
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('the header links Blog and Log in, and keeps AI agents in the footer', async ({
+test('the header links AI agents and Log in, and keeps Blog and Docs in the footer', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/pricing');
   const nav = page.getByRole('navigation', { name: 'Main' });
   if (isMobile) {
-    // Phones keep Blog and Log in in Menu, so the header stays one row.
+    // Phones keep every page and Log in in Menu, so the header stays one row.
     await page.getByRole('button', { name: 'Menu' }).click();
   } else {
-    // Wide screens: AI agents is off the row (it's in the footer).
-    await expect(nav.getByRole('link', { name: 'AI agents' })).toHaveCount(0);
+    // Wide screens: Blog and Docs are off the row (they're in the footer).
+    await expect(nav.getByRole('link', { name: 'Blog' })).toHaveCount(0);
+    await expect(
+      nav.getByRole('link', { name: 'Docs', exact: true })
+    ).toHaveCount(0);
   }
-  await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'AI agents' })).toBeVisible();
   const logIn = nav.getByRole('link', { name: 'Log in' });
   await expect(logIn).toBeVisible();
   await expect(logIn).toHaveAttribute('href', '/dashboard');
-  await expect(
-    page
-      .getByRole('navigation', { name: 'Footer' })
-      .getByRole('link', { name: 'AI agents' })
-  ).toBeVisible();
+  const footer = page.getByRole('navigation', { name: 'Footer' });
+  for (const name of ['Blog', 'Docs', 'Fees'])
+    await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
 });
 
 test('the header stays at the top while the page scrolls', async ({
