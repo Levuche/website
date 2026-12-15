@@ -144,9 +144,7 @@ test('/dashboard sends people on to the Levuche app', async ({ request }) => {
   );
 });
 
-test('/dashboard tells search engines not to list it', async ({
-  request,
-}) => {
+test('/dashboard tells search engines not to list it', async ({ request }) => {
   // A redirect with no noindex stays in Google as a URL-only result, with
   // or without ?ref= and ?example=. robots.txt must not block it, or
   // Google never sees the header.
