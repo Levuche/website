@@ -95,6 +95,21 @@
       "slug": "creator-rules",
       "version": "1.1",
       "sha256": "df6593f96c8eca0093fd93a81f0dec24d326da74f9d742110f40f586193c1a4a"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.3",
+      "sha256": "a638142783c83ffae6cf89422d6ac2788fa03b7198f15f9b4af492d445d47622"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.4",
+      "sha256": "001090a2b7ded65602570fe5f2983860af92bdd7e724546c129fad85d9d95ec9"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.1",
+      "sha256": "c1c10d5c28307a1385e5c2dd0fe15d94644a3ae99a1503a06a2584571a6d0e8b"
     }
   ]
 }
