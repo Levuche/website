@@ -82,6 +82,11 @@
       "sha256": "6576e7da4cd44c80cd106cff2298985ae8b3c4a2a2dfdea0878877b324d5604c"
     },
     {
+      "slug": "privacy",
+      "version": "1.4",
+      "sha256": "610d0a4f613a295df1531f03ebbd5d62e45cfb2dac27a040f93fe2f4ec35422a"
+    },
+    {
       "slug": "cookies",
       "version": "1.3",
       "sha256": "be590f8326b9b481896042f6e403dbc14b048f4bef6791812b7698ab57809564"
