@@ -252,6 +252,10 @@ key). Slugs are the contract:
   website#199. Terms 1.1 and Creator rules 1.1 also bar creators from using
   tags or links to find out whether a particular person visited. When what
   the sites Worker counts or keeps changes, change these pages first.
+- **What the app reads from other sites** goes in Privacy too, though such
+  a site isn't a subprocessor: Privacy 1.4 (in dev and production 15 Dec
+  2026, approved by the owner) names the public GitHub profile a GitHub
+  profile section reads (Levuche/app#1014), under What we collect.
 - **Publishing a new legal doc in production** through the Buildbase org
   API: `POST /api/docs` takes only a title and makes an unpublished doc with
   a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
@@ -298,7 +302,10 @@ key). Slugs are the contract:
   `data-legal-hash` (SHA-256 of the doc's Markdown without the block, line
   ends `\n`, trimmed); `e2e/legal-versions.spec.ts` checks each shown
   (slug, version) against `content/legal-versions.json`. Add a row per new
-  version; never change a listed row's hash. Against real content (the
+  version; never change a listed row's hash. Before you pick the next
+  number, read the doc in production and the list on `dev`: dev Buildbase
+  can lag production (privacy 1.3 went to production first, so the GitHub
+  line became 1.4, built on production's 1.3 text). Against real content (the
   preview run) a page is checked only once its slug is listed, so the
   existing docs opt in one by one and an empty list never turns previews
   red; the placeholders check every page. The app's consent records use the
@@ -808,6 +815,10 @@ stable`).
   `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
   are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
   test fetches it: it must answer 200.
+- Footer **YouTube** links to the channel (`youtubeUrl` in
+  `src/lib/site.ts`, https://www.youtube.com/@levuche), which is also the
+  home page Organization JSON-LD `sameAs`. Add other official profiles
+  there and to `sameAs` together.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
   test fetches every nav link). Its link carries every tag in
