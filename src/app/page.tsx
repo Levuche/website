@@ -39,7 +39,7 @@ import {
 } from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { getShowcases } from '@/lib/showcases';
-import { absoluteUrl, site } from '@/lib/site';
+import { absoluteUrl, site, youtubeUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
@@ -55,6 +55,7 @@ const organization = {
   name: site.name,
   url: absoluteUrl('/'),
   logo: absoluteUrl('/levuche-icon-512.png'),
+  sameAs: [youtubeUrl],
   parentOrganization: {
     '@type': 'Organization',
     name: site.owner.name,

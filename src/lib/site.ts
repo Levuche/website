@@ -33,6 +33,12 @@ export const appUrl = (
  */
 export const statusUrl = 'https://status.levuche.com';
 
+/**
+ * Levuche's YouTube channel (@levuche), with the Product Hunt launch video.
+ * Linked from the footer and listed in the Organization JSON-LD `sameAs`.
+ */
+export const youtubeUrl = 'https://www.youtube.com/@levuche';
+
 export const site = {
   name: 'Levuche',
   wordmark: 'levuche',

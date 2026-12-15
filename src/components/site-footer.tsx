@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ChatButton } from '@/components/chat-button';
 import { BuildbaseBadge } from '@/components/buildbase-badge';
 import { CookieSettings } from '@/components/cookie-settings';
-import { site, statusUrl } from '@/lib/site';
+import { site, statusUrl, youtubeUrl } from '@/lib/site';
 
 /**
  * Footer with the ownership line from the brand rollout checklist and,
@@ -74,6 +74,9 @@ export function SiteFooter() {
           </Link>
           <a href={statusUrl} className="text-lv-link">
             Status
+          </a>
+          <a href={youtubeUrl} className="text-lv-link">
+            YouTube
           </a>
           <ChatButton />
           <CookieSettings />
