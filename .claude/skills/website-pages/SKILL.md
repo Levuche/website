@@ -815,6 +815,10 @@ stable`).
   `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
   are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
   test fetches it: it must answer 200.
+- Footer **YouTube** links to the channel (`youtubeUrl` in
+  `src/lib/site.ts`, https://www.youtube.com/@levuche), which is also the
+  home page Organization JSON-LD `sameAs`. Add other official profiles
+  there and to `sameAs` together.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
   test fetches every nav link). Its link carries every tag in
