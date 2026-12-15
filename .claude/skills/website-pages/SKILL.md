@@ -35,11 +35,13 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, Blog, Docs and Pricing; a page marks
+Components, Examples, Showcases, AI agents and Pricing; a page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). AI agents is `menuOnly`:
-it is in Menu below `lg` and always in the footer, never on the row
-(website#376 moved it to make room for Blog and Log in). Seven links and
+website#209; every /blog page passes `blog`). Blog and Docs are
+`menuOnly`: they are in Menu below `lg` and always in the footer, never on
+the row (the owner's call, 15 Dec 2026; website#376 had put them on the row
+and AI agents in Menu). The footer also links every legal page people
+look for before paying, Fees included. Seven links and
 Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
 the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
 the button); eight don't (the nav wrapped to a second row), so Showcases

@@ -17,8 +17,8 @@ export type Current =
 /**
  * The header's links, in order. `id` marks the page a link is for.
  * `menuOnly` links never sit on the row: they are in Menu (below `lg`) and
- * in the footer (website#376 moved AI agents there to make room for Blog
- * and Log in).
+ * in the footer. The owner moved Blog and Docs there and put AI agents on
+ * the row (15 Dec 2026).
  */
 const LINKS: HeaderLink[] = [
   { href: '/#how', label: 'How it works' },
@@ -26,10 +26,10 @@ const LINKS: HeaderLink[] = [
   { href: '/components', label: 'Components', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
   { href: '/showcases', label: 'Showcases', id: 'showcases' },
-  { href: '/blog', label: 'Blog', id: 'blog' },
-  { href: '/docs', label: 'Docs', id: 'docs' },
+  { href: '/agents', label: 'AI agents', id: 'agents' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
-  { href: '/agents', label: 'AI agents', id: 'agents', menuOnly: true },
+  { href: '/blog', label: 'Blog', id: 'blog', menuOnly: true },
+  { href: '/docs', label: 'Docs', id: 'docs', menuOnly: true },
 ];
 
 /**
@@ -63,7 +63,7 @@ export function SiteHeader({
           aria-label="Main"
           className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,1.6vw,24px)] gap-y-2"
         >
-          {/* Wide screens show every link but AI agents. Narrower ones
+          {/* Wide screens show every link but Blog and Docs. Narrower ones
             keep Pricing, Log in and the one action on the row, and the
             rest in Menu. Phones keep only the action and Menu (Pricing and
             Log in go in Menu too), so the sticky header stays one row. */}
