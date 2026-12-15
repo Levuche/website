@@ -1119,6 +1119,14 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
   shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
+- Plain http is sent to https by the Worker itself (`src/lib/https-redirect.ts`,
+  called first in `worker.ts`): 301 for GET and HEAD, 308 for other methods,
+  local addresses left on http for `wrangler dev`. Don't rely on Cloudflare's
+  Always Use HTTPS or on checking in a browser: the HSTS header makes a
+  browser that has been here upgrade on its own, while Googlebot got 200 on
+  http and Search Console filled with http copies (#585). Check it with
+  Search Console's live test of an http address, or `curl -sI http://…`.
+
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.
 - Cloudflare Web Analytics is added by Cloudflare on the levuche.com zone,

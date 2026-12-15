@@ -1,7 +1,9 @@
 // The Worker's entry (wrangler.jsonc "main"): OpenNext's Worker, with an
 // edge copy in front of the pages that render per request (home, pricing,
 // blog and docs). The rules are in src/lib/page-cache.ts; docs/DEPLOY.md
-// says how to measure it.
+// says how to measure it. Plain http is sent to https first
+// (src/lib/https-redirect.ts).
+import { httpsRedirect } from './src/lib/https-redirect.ts';
 import {
   cacheKey,
   canUseCache,
@@ -54,6 +56,8 @@ async function refresh(request: Request, env: unknown, ctx: Context) {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: Context) {
+    const toHttps = httpsRedirect(request);
+    if (toHttps) return toHttps;
     if (!canUseCache(request)) {
       const response = await handler.fetch(request, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
