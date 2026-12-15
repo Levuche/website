@@ -252,6 +252,10 @@ key). Slugs are the contract:
   website#199. Terms 1.1 and Creator rules 1.1 also bar creators from using
   tags or links to find out whether a particular person visited. When what
   the sites Worker counts or keeps changes, change these pages first.
+- **What the app reads from other sites** goes in Privacy too, though such
+  a site isn't a subprocessor: Privacy 1.3 (in dev 15 Dec 2026, waiting on
+  the owner for production) names the public GitHub profile a GitHub
+  profile section reads (Levuche/app#1014), under What we collect.
 - **Publishing a new legal doc in production** through the Buildbase org
   API: `POST /api/docs` takes only a title and makes an unpublished doc with
   a random slug, so `PATCH /api/docs/<id>` its slug, the production `legal`
