@@ -46,6 +46,8 @@ const tagConnectHosts = [
   'https://*.analytics.google.com',
   'https://www.google.com',
   'https://*.clarity.ms',
+  // Ahrefs Web Analytics, whose script posts page views back to its own host.
+  'https://analytics.ahrefs.com',
 ];
 
 /**
