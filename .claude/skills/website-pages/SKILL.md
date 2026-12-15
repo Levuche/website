@@ -830,6 +830,12 @@ stable`).
   and meta, a disallow-all robots.txt, no sitemap, and a noindex rule in
   the generated `public/_headers` (never commit it). Never build non-production with
   `NEXT_PUBLIC_SITE_URL=https://levuche.com`.
+- `/dashboard` (a 307 to the app) sends `X-Robots-Tag: noindex, nofollow`
+  from `dashboard/route.ts` on every host and with any query, so Google
+  drops levuche.com/dashboard, `?ref=` and `?example=` from results. Never
+  disallow it in robots.txt: a blocked URL can still be listed, and Google
+  can't see the header. Checked by `scripts/check-indexing.mjs` and
+  `e2e/site.spec.ts`.
 - `pageMetadata({ path, title, description, keywords?, types? })` for
   every page (Next doesn't deep-merge openGraph/twitter/alternates). Title
   `%s | Levuche`, but a title too long for the suffix (over 60 with it)

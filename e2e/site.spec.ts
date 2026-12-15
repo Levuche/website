@@ -144,6 +144,25 @@ test('/dashboard sends people on to the Levuche app', async ({ request }) => {
   );
 });
 
+test('/dashboard tells search engines not to list it', async ({
+  request,
+}) => {
+  // A redirect with no noindex stays in Google as a URL-only result, with
+  // or without ?ref= and ?example=. robots.txt must not block it, or
+  // Google never sees the header.
+  for (const path of [
+    '/dashboard',
+    '/dashboard?ref=MAYA_1',
+    '/dashboard?example=music%2Fsitar-and-sub',
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers()['x-robots-tag'], path).toContain('noindex');
+  }
+  const robots = await request.get('/robots.txt');
+  expect(await robots.text()).not.toMatch(/^\s*disallow:\s*\/dashboard/im);
+});
+
 test('/dashboard passes an affiliate code on to the app', async ({
   request,
 }) => {

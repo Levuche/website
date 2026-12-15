@@ -11,6 +11,8 @@
 // noindex (header and meta tag). A redirect to Cloudflare Access sign-in
 // also passes, since then nobody outside the team sees anything at all.
 //
+// Both: /dashboard, a redirect to the app, sends noindex with any query.
+//
 // Behind Cloudflare Access, set CF_ACCESS_CLIENT_ID and
 // CF_ACCESS_CLIENT_SECRET (an Access service token) to check the pages
 // themselves. With CHECK_ASSET_HEADERS=1 it also checks the generated
@@ -155,6 +157,25 @@ if (isAccessGate(home.response)) {
         `${page} canonical is on levuche.com`
       );
     }
+    // Crawlers must be able to fetch /dashboard to see its noindex below.
+    expect(
+      !/^\s*disallow:\s*\/dashboard/im.test(robots.body),
+      'robots.txt does not block /dashboard'
+    );
+  }
+
+  // /dashboard only redirects to the app, so it says noindex on every host
+  // and with any query, or levuche.com/dashboard shows up in results.
+  for (const page of [
+    '/dashboard',
+    '/dashboard?ref=MAYA_1',
+    '/dashboard?example=music%2Fsitar-and-sub',
+  ]) {
+    const { response } = await get(page);
+    expect(
+      response.status === 307 && robotsHeader(response).includes('noindex'),
+      `${page} redirects with X-Robots-Tag noindex (got ${response.status}, "${robotsHeader(response)}")`
+    );
   }
 }
 
