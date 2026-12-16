@@ -1,5 +1,6 @@
 'use client';
 
+import { useTracking } from '@buildbase/sdk/tracking';
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, postJson } from '@/lib/api';
 import { goal } from '@/lib/goals';
@@ -37,15 +38,26 @@ async function spamCheck(): Promise<string | undefined> {
 
 /**
  * Sends the contact form to /api/contact, which passes it to Buildbase,
- * with the answer to the spam check when the form has one.
+ * with the answer to the spam check when the form has one. A sent message
+ * also counts as a `lead`, which Tracking & tags passes to the ad tags that
+ * are attached (Meta's pixel sends it as Lead), only with the visitor's yes
+ * to marketing cookies. Without the Buildbase provider, `track` does nothing.
  */
 export function useSendContactMessage() {
+  const { track } = useTracking();
   return useMutation({
     mutationKey: ['contact', 'send'],
     mutationFn: async (message: ContactMessage) => {
       const captcha = await spamCheck();
       return postJson<{ ok: true }>('/api/contact', { ...message, captcha });
     },
-    onSuccess: () => goal('contact_sent'),
+    onSuccess: () => {
+      goal('contact_sent');
+      try {
+        track('lead', { source: 'contact_form' });
+      } catch {
+        // A tag's error never turns a sent message into a failed one.
+      }
+    },
   });
 }

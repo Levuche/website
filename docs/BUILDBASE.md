@@ -166,6 +166,11 @@ Goals (`src/lib/goals.ts`), sent only while analytics is on:
 
 Sign-up, login, checkout and payment are counted by Buildbase itself.
 
+A sent contact message also fires the tracking event `lead`
+(`src/hooks/use-send-contact-message.ts`), which Tracking & tags passes to
+the attached ad tags, for example as Lead to the Meta pixel, only after a yes
+to marketing cookies.
+
 ## Ad pixels and other tags
 
 The site loads whatever tags are attached to its sign-in client in the
@@ -179,8 +184,10 @@ Meta pixel:
    website's client, **Tracking & tags**: attach it. While you are there, set
    the **Consent** default (denied in the EEA, the UK and Switzerland,
    granted elsewhere is Buildbase's suggestion; the choice is ours).
-3. Attach the same Google tags to the app's client too, so a visitor who
-   clicks an ad on levuche.com and signs up in the app is one conversion.
+3. Attach the same ad tags (Google's and the Meta pixel) to the app's client
+   too, so a visitor who clicks an ad on levuche.com and signs up in the app
+   is one conversion. The app also sends that sign-up to Meta from its server
+   (Levuche/app, docs/DEPLOY.md "Meta ads").
 4. Update the **Cookies** and **Privacy** docs: name each vendor, and list
    `bb_attr` (ad click IDs and campaign tags, 90 days, kept only after a yes
    to marketing). **Settings > Tracking & tags** writes the vendor paragraph
@@ -199,7 +206,8 @@ banner and no **Cookie settings** link.
 
 The Content-Security-Policy (`next.config.ts`) takes the tags' script hosts
 from the SDK (`TAG_SCRIPT_ORIGINS`), plus the reporting hosts Buildbase lists
-for Google, Meta and X.
+for Google and Meta (`www.facebook.com` in `connect-src`; images go anywhere
+over https).
 
 ## Content model
 
