@@ -9,3 +9,6 @@ playwright-report
 # Placeholder legal docs for the e2e tests: their text hashes are listed in
 # e2e/stand-in/legal-versions.json, so a reformat would break them.
 e2e/stand-in/legal
+
+# The PolyForm licence text must stay word for word, so Prettier leaves it alone.
+LICENSE.md
