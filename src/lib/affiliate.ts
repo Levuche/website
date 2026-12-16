@@ -21,7 +21,7 @@ export const AFFILIATE = {
   /** Days each commission is held for refunds before it can be paid. */
   holdDays: 30,
   /** The least a payout sends, in minor units of `currency`. */
-  minPayoutMinor: 5000,
+  minPayoutMinor: 2500,
   currency: 'usd',
   payoutMethods: ['PayPal', 'Wise (bank transfer)'],
 } as const;
