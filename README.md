@@ -124,14 +124,12 @@ Checks on each pull request into `dev`: **Branch rules** (branch name and target
 
 How issues are handled and how the team works: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License and ownership
+## License
 
-Everything in this repository belongs to Jagodana LLC. It's public so you can see it, not so you can reuse it. You may not copy, modify, redistribute, use commercially or use as AI training data any part of it without written permission. See [LICENSE](LICENSE).
+Source-available, not open source. Copyright (c) 2026 Jagodana LLC. This repository is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
 
-Levuche™ and the Levuche logo are trademarks of Jagodana LLC. See [TRADEMARKS.md](TRADEMARKS.md).
+- **Free:** reading and learning from the code, and running or changing it for personal use, hobby projects, study, research or testing. Charities, schools, public research bodies and government institutions can use it free too.
+- **Needs a commercial licence:** any use by or for a business, including use inside a company, client work, and anything that earns money, such as selling it or running it as a paid service.
+- **Not licensed:** the Levuche name and logo, which are trademarks of Jagodana LLC. See [TRADEMARKS.md](TRADEMARKS.md).
 
-Third-party material keeps its own licence: the Sora font files in `src/fonts/` (SIL Open Font License 1.1), the MIT-licensed starter code this project's setup is adapted from, and the npm packages it installs. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-For permission, contact Jagodana LLC through [jagodana.com](https://jagodana.com).
-
-© 2026 Jagodana LLC. All rights reserved.
+Copies and forks must keep [LICENSE.md](LICENSE.md) and the `Required Notice:` lines in [NOTICE](NOTICE). Third-party material keeps its own licence, including the Sora font files in `src/fonts/` (SIL Open Font License 1.1): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). For a commercial licence, contact Jagodana LLC through [jagodana.com](https://jagodana.com).

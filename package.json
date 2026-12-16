@@ -2,7 +2,7 @@
   "name": "levuche-website",
   "version": "0.1.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "dev": "next dev --turbopack",
     "prebuild": "node scripts/write-asset-headers.mjs",
