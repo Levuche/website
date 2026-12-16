@@ -186,8 +186,9 @@ Meta pixel:
    granted elsewhere is Buildbase's suggestion; the choice is ours).
 3. Attach the same ad tags (Google's and the Meta pixel) to the app's client
    too, so a visitor who clicks an ad on levuche.com and signs up in the app
-   is one conversion. The app also sends that sign-up to Meta from its server
-   (Levuche/app, docs/DEPLOY.md "Meta ads").
+   is one conversion. On the Meta Pixel row, turn on **Server-side
+   conversions** with the Conversions API token, so Buildbase also sends
+   purchases from its servers (Levuche/app, docs/DEPLOY.md "Meta ads").
 4. Update the **Cookies** and **Privacy** docs: name each vendor, and list
    `bb_attr` (ad click IDs and campaign tags, 90 days, kept only after a yes
    to marketing). **Settings > Tracking & tags** writes the vendor paragraph
