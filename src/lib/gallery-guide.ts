@@ -265,11 +265,22 @@ export const GUIDES: Record<string, SectionGuide> = {
     goals: ['show'],
     goodFor: [
       'A video or track from a listed service, with its cover on your page',
+      'An Apple Podcasts episode, a Twitch video, or a post from X or Threads',
       'When you’re not sure which player to pick',
     ],
     tip: 'Use the service’s own section when you want its own settings.',
     related: ['youtube-video', 'spotify-embed'],
-    keywords: ['embed', 'player', 'vimeo', 'media', 'oembed'],
+    keywords: [
+      'embed',
+      'player',
+      'vimeo',
+      'media',
+      'oembed',
+      'apple podcasts',
+      'twitch',
+      'tweet',
+      'threads',
+    ],
   },
   'section-heading': {
     goals: ['trust'],
