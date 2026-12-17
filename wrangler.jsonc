@@ -17,6 +17,11 @@
     "binding": "ASSETS",
   },
   "observability": { "enabled": true },
+  // Smart Placement: Cloudflare may run the Worker near the Buildbase API it
+  // reads on each render instead of near the visitor, and the page copy in
+  // worker.ts then lives there too. Static files are still served at the
+  // visitor's edge. docs/DEPLOY.md, "Page cache".
+  "placement": { "mode": "smart" },
   // Per-address limits for the routes that call Buildbase
   // (src/lib/rate-limit.ts). namespace_id is any number unique in the
   // Cloudflare account; the dev Worker uses its own, so the two sites don't

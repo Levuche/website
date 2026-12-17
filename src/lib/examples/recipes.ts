@@ -75,7 +75,7 @@ function take<T>(ctx: Ctx, list: readonly T[], count: number, offset = 0) {
 }
 
 const pic = (ctx: Ctx, offset = 0) =>
-  `/examples/${pick(ctx, ctx.content.pictures, offset)}.jpg`;
+  `/examples/${pick(ctx, ctx.content.pictures, offset)}.webp`;
 
 const PICTURE_WORDS: Record<string, string> = {
   food: 'A warm illustration of a dish',
@@ -101,7 +101,7 @@ function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
       tagline: ctx.tagline,
       highlight: ctx.highlight,
       ...(i % 3 !== 1
-        ? { avatar: `/examples/${ctx.content.id}-avatar.jpg` }
+        ? { avatar: `/examples/${ctx.content.id}-avatar.webp` }
         : { initialsFont: 'display' }),
       avatarShape: (['circle', 'rounded', 'square'] as const)[i % 3],
       avatarRing: i % 2 === 0,
@@ -276,7 +276,7 @@ function video(ctx: Ctx): ExampleBlock {
 
 function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
   const pictures = Array.from({ length: count }, (_, step) => ({
-    src: `/examples/${ctx.content.pictures[(ctx.index + step) % ctx.content.pictures.length]}.jpg`,
+    src: `/examples/${ctx.content.pictures[(ctx.index + step) % ctx.content.pictures.length]}.webp`,
     alt: alt(ctx),
   }));
   return {

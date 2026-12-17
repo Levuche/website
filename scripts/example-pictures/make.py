@@ -1,6 +1,7 @@
 """
 Makes the pictures the example pages (/examples) show: public/examples/
-<category>-1..4.jpg (1200x800) and <category>-avatar.jpg (400x400). Flat
+<category>-1..4.jpg (1200x800) and <category>-avatar.jpg (400x400), each
+with a WebP copy (the avatar's at 280x280) that the pages draw. Flat
 illustrations of each category's subject (a bowl of food, a dumbbell, a
 record), drawn from shapes, so the examples have pictures without anyone's
 photos or another site's images.
@@ -419,9 +420,15 @@ def main():
     count = 0
     for category in PALETTES:
         for number in range(1, 5):
-            picture(category, number).save(OUT / f"{category}-{number}.jpg", quality=80, optimize=True, progressive=True)
+            img = picture(category, number)
+            img.save(OUT / f"{category}-{number}.jpg", quality=80, optimize=True, progressive=True)
+            # The pages draw the WebP copy: about a third of the JPEG's size.
+            img.save(OUT / f"{category}-{number}.webp", quality=78, method=6)
             count += 1
-        avatar(category).save(OUT / f"{category}-avatar.jpg", quality=82, optimize=True, progressive=True)
+        face = avatar(category)
+        face.save(OUT / f"{category}-avatar.jpg", quality=82, optimize=True, progressive=True)
+        # Drawn at about 133 px, so 280 px is enough for a sharp 2x screen.
+        face.resize((280, 280), Image.LANCZOS).save(OUT / f"{category}-avatar.webp", quality=80, method=6)
         count += 1
     print(f"Wrote {count} pictures to {OUT.relative_to(ROOT)}")
 
