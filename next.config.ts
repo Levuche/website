@@ -153,6 +153,16 @@ const DOC_PAGES =
   '/docs/:path((?!search(?:/|$)|feedback(?:/|$))(?!.*\\.md$).+)';
 const SECTION_PAGES = '/components/:id([a-z0-9-]+)';
 
+/** Guessed legal addresses and the page each one means (see redirects). */
+const GUESSED_LEGAL_ADDRESSES: readonly (readonly [string, string])[] = [
+  ['/refund-policy', '/refunds'],
+  ['/refund', '/refunds'],
+  ['/privacy-policy', '/privacy'],
+  ['/cookie-policy', '/cookies'],
+  ['/terms-of-service', '/terms'],
+  ['/terms-and-conditions', '/terms'],
+];
+
 const nextConfig: NextConfig = {
   // No `x-powered-by: Next.js` header.
   poweredByHeader: false,
@@ -174,6 +184,14 @@ const nextConfig: NextConfig = {
         destination: '/buying-from-a-creator',
         permanent: true,
       },
+      // Addresses people guess for the legal pages (17 Dec 2026: someone
+      // typed /refund-policy and got a 404; the Refund policy is /refunds).
+      // The menus link the real addresses; these only catch the guesses.
+      ...GUESSED_LEGAL_ADDRESSES.map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
     ];
   },
   async headers() {

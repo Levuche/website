@@ -339,6 +339,13 @@ key). Slugs are the contract:
   `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
   people buy from Levuche (the page add-on, section packs). Never "pack" for a
   creator's product.
+- Guessed legal addresses redirect (308) to the real page
+  (`GUESSED_LEGAL_ADDRESSES` in `next.config.ts`): `/refund-policy` and
+  `/refund` to `/refunds`, `/privacy-policy`, `/cookie-policy`,
+  `/terms-of-service` and `/terms-and-conditions` (17 Dec 2026, after a typed
+  /refund-policy gave a 404). Add a guess there and in `e2e/legal.spec.ts`
+  together. `e2e/legal.spec.ts` also loads every link in the legal menu, as
+  `e2e/site.spec.ts` does for the footer.
 - Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
   built, Levuche would be the VAT seller there. The selling legal pages and
   any copy must say so and must not promise EU or UK sales until the owner
