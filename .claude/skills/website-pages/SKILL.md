@@ -1138,7 +1138,7 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on ui `v0.11.0` (tag; app the same). To move
+- Website is on ui `v0.27.0` (tag; app the same). To move
   it, run `npm install @levuche/ui@github:Levuche/ui#<tag or sha>` (with
   `--package-lock-only --ignore-scripts` to change only the lockfile):
   editing the tag in
