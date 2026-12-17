@@ -15,6 +15,11 @@
  * - If that render fails (an error page or a thrown error, such as Buildbase
  *   being down), a copy up to a week old is served instead of the error.
  *
+ * Each copy belongs to one deploy: its key carries the Worker's version id,
+ * so a new deploy never serves a copy whose script and style files the
+ * deploy removed (that showed visitors an unstyled "Something went wrong"
+ * page after the 17 Dec 2026 release).
+ *
  * A visitor with a session cookie always gets the page rendered for them,
  * since the header shows signed-in places for them. So do Markdown asks,
  * Next's own navigation requests, search pages and anything but GET.
@@ -68,10 +73,17 @@ export function canUseCache(request: Request): boolean {
   return accept.includes('text/html') && !/text\/(?:x-)?markdown/.test(accept);
 }
 
-/** The key for the copy: the address without its fragment, as a GET. */
-export function cacheKey(request: Request): Request {
+/** Added to the key's address to keep each deploy's copies apart. */
+export const DEPLOY_PARAM = '__deploy';
+
+/**
+ * The key for the copy: the address without its fragment, as a GET, with
+ * the deploy's version id when there is one.
+ */
+export function cacheKey(request: Request, version?: string): Request {
   const url = new URL(request.url);
   url.hash = '';
+  if (version) url.searchParams.set(DEPLOY_PARAM, version);
   return new Request(url.toString(), { method: 'GET' });
 }
 

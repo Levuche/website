@@ -88,6 +88,13 @@ test('cacheKey keeps the query and drops the fragment', () => {
   assert.equal(key.method, 'GET');
 });
 
+test('cacheKey keeps each deploy apart', () => {
+  const one = cacheKey(get('/pricing?x=1'), 'v-one');
+  const two = cacheKey(get('/pricing?x=1'), 'v-two');
+  assert.equal(one.url, 'https://levuche.com/pricing?x=1&__deploy=v-one');
+  assert.notEqual(one.url, two.url);
+});
+
 test('isStorable keeps only whole HTML pages that set no cookie', () => {
   const html = { 'content-type': 'text/html; charset=utf-8' };
   assert.equal(isStorable(new Response('x', { headers: html })), true);
