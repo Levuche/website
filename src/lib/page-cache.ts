@@ -6,12 +6,14 @@
  * be tested without a Worker.
  *
  * - Fresh for 5 minutes: served from the copy.
- * - Then, up to an hour old: the copy is served and a new one rendered in the
+ * - Then, up to a day old: the copy is served and a new one rendered in the
  *   background (stale while revalidate), so content edits and price changes
- *   show within about 5 minutes of the next visit.
- * - Older than an hour: rendered again before answering.
+ *   show from the visit after the next one. A day, not an hour: ad visitors
+ *   come a few an hour, so an hour-long window left most of them waiting
+ *   about 1.5 s for a full render (17 Dec 2026).
+ * - Older than a day: rendered again before answering.
  * - If that render fails (an error page or a thrown error, such as Buildbase
- *   being down), a copy up to a day old is served instead of the error.
+ *   being down), a copy up to a week old is served instead of the error.
  *
  * A visitor with a session cookie always gets the page rendered for them,
  * since the header shows signed-in places for them. So do Markdown asks,
@@ -21,9 +23,9 @@
 /** Served from the copy without a new render. */
 export const FRESH_SECONDS = 5 * 60;
 /** Served from the copy while a new one renders. */
-export const STALE_SECONDS = 60 * 60;
+export const STALE_SECONDS = 24 * 60 * 60;
 /** Kept this long, to stand in for a page whose render fails. */
-export const KEEP_SECONDS = 24 * 60 * 60;
+export const KEEP_SECONDS = 7 * 24 * 60 * 60;
 
 /** Headers on the stored copy that carry what the edge cache needs. */
 export const STORED_AT = 'x-page-cache-stored-at';
@@ -101,7 +103,7 @@ export function isFailure(response: Response): boolean {
 }
 
 /**
- * The copy to put in the cache: kept for a day, with the page's own
+ * The copy to put in the cache: kept for a week, with the page's own
  * Cache-Control and Vary set aside so the visitor gets them back.
  */
 export function toStored(response: Response, now: number): Response {

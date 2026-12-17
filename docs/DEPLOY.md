@@ -446,12 +446,13 @@ HTML a signed-out visitor gets in Cloudflare's cache in each data centre
 setup, binding or bucket, and costs nothing.
 
 - **Fresh for 5 minutes:** served from the copy.
-- **Up to an hour old:** served from the copy while a new one renders in the
-  background, so a content edit or price change shows within about 5
-  minutes of the next visit.
+- **Up to a day old:** served from the copy while a new one renders in the
+  background, so a content edit or price change shows from the visit after
+  the next one. It was an hour until 17 Dec 2026; with ads bringing a few
+  visitors an hour, most of them waited about 1.5 s for a full render.
 - **Older:** rendered again before answering.
 - **Render fails:** when that render errors (a 5xx, such as Buildbase being
-  down), a copy up to a day old answers instead, marked `FALLBACK`.
+  down), a copy up to a week old answers instead, marked `FALLBACK`.
 - **Never cached:** a visitor with a session cookie, Markdown asks
   (`Accept: text/markdown`, `/docs/x.md`), Next's client navigations (RSC),
   search pages, anything but GET, and any page that sets a cookie or isn't
@@ -470,7 +471,13 @@ data centre is a `MISS`; the next ones are `HIT`.
 
 To see an edit at once, purge the zone's cache for that page in the
 dashboard (**Caching** > **Configuration** > **Custom Purge**, by URL), or
-wait 5 minutes.
+load the page twice: the first visit after 5 minutes starts the new render,
+the next one shows it.
+
+The Worker runs with Smart Placement (`"placement": { "mode": "smart" }` in
+`wrangler.jsonc`): Cloudflare may run it near the Buildbase API instead of
+near the visitor, which shortens each render's reads and keeps fewer, fuller
+page copies. Static files are still served from the visitor's data centre.
 
 ## Sources
 
