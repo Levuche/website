@@ -79,3 +79,40 @@ test('the old pack terms address goes to Buying from a creator', async ({
   expect(response.status()).toBe(308);
   expect(response.headers().location).toMatch(/\/buying-from-a-creator$/);
 });
+
+// Addresses people guess go to the real page (next.config.ts), so a typed
+// /refund-policy doesn't end on a 404 (17 Dec 2026).
+const GUESSES: [string, string][] = [
+  ['/refund-policy', '/refunds'],
+  ['/refund', '/refunds'],
+  ['/privacy-policy', '/privacy'],
+  ['/cookie-policy', '/cookies'],
+  ['/terms-of-service', '/terms'],
+  ['/terms-and-conditions', '/terms'],
+];
+
+for (const [guess, real] of GUESSES) {
+  test(`${guess} goes to ${real}`, async ({ request }) => {
+    const response = await request.get(guess, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toMatch(new RegExp(`${real}$`));
+  });
+}
+
+test('every link in the legal menu leads to a real page', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/terms');
+  const menu = page.getByRole('navigation', { name: 'Legal and security' });
+  const hrefs = await menu
+    .getByRole('link')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThan(5);
+  for (const href of new Set(hrefs)) {
+    const response = href.startsWith('/')
+      ? await request.get(href)
+      : await page.request.get(href);
+    expect(response.status(), href).toBe(200);
+  }
+});
