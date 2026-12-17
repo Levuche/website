@@ -316,8 +316,14 @@ key). Slugs are the contract:
   works. Downloads first; add a type there with its section.
 - `/fees` adds a worked-example table (`FeeExamples`) under the doc, from
   the fee schedule (`src/lib/fees.ts`): read from the app at
-  `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
-  examples can't be shown when it can't read it. Above the table, /fees
+  `/api/selling/fee-schedule`. When that read fails, /fees shows one $20
+  example from `src/lib/fee-fallback.ts` (Levuche $1.00, Stripe $0.88,
+  creator $18.12, with a line that Stripe's part is for a US card) in place
+  of an error (owner, 17 Dec 2026, after the app answered 503 on every
+  load). The fallback is the stand-in rule; `fee-fallback.test.ts` ties it
+  to `SELLER_FEE` and the golden rows, so change them together. The app's
+  route answers 503 when its Buildbase token can't read the fee rule
+  (`marketplace_settings:read`, app docs/DEPLOY.md). Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
   10 Dec 2026). The home pricing section, /pricing (its description, and a
