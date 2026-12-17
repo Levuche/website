@@ -225,7 +225,7 @@ key). Slugs are the contract:
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
   visitors get home, pricing, blog and docs from the edge copy, which shows
-  an edit within about 5 minutes of the next visit (`src/lib/page-cache.ts`).
+  an edit from the second visit after 5 minutes (`src/lib/page-cache.ts`).
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
   (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
@@ -1111,11 +1111,12 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 - The pages that render per request (home, pricing, blog, docs) have an edge
   copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
   keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
-  minutes, then served stale while a new one renders, up to an hour. A
+  minutes, then served stale while a new one renders, up to a day (an hour
+  left most ad visitors waiting for a full render, 17 Dec 2026). A
   session cookie, Markdown asks, RSC requests, search and non-GET skip it,
   and a page that sets a cookie isn't kept. A new dynamic page that should
   share the copy goes in `isCachedPath`; one that differs per visitor (beyond
-  the session cookie) must stay out of it. A copy is kept a day so that a
+  the session cookie) must stay out of it. A copy is kept a week so that a
   failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
   shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
@@ -1137,7 +1138,7 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 - No `media-src` in the CSP: outside video in markdown is blocked on
   levuche.com. Buildbase assets are images only, so find the video's real
   host before adding it (`nextjs`).
-- Website is on ui `v0.11.0` (tag; app the same). To move
+- Website is on ui `v0.27.0` (tag; app the same). To move
   it, run `npm install @levuche/ui@github:Levuche/ui#<tag or sha>` (with
   `--package-lock-only --ignore-scripts` to change only the lockfile):
   editing the tag in
@@ -1210,7 +1211,15 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   drawn by `scripts/example-pictures/make.py` (Pillow, same output every
   run). Never swap in photos of real people or another site's images. To
   add a category, add its palette and a draw function there and run it;
-  keep each picture under 80 KB (all 50 come to about 1.1 MB).
+  keep each picture under 80 KB (all 50 come to about 1.1 MB). The script
+  also writes a WebP copy of each (the avatar's at 280x280), and
+  `src/lib/examples/recipes.ts` draws those: about 440 KB for all 50, which
+  took most of Lighthouse's image savings off the home page (17 Dec 2026).
+  The JPEGs stay for anything that links them (the e2e stand-in showcases).
+- The root layout preconnects to the Buildbase API (`anonymous`, since the
+  SDK's tracking fetch sends no cookies), connect.facebook.net and
+  www.googletagmanager.com, so the Meta pixel's PageView goes out sooner.
+  Keep them if tags move; a new tag host that loads on every page earns one.
 
 - **A row to swipe and the layout check** (ui 0.19.0, #279): a list
   section laid out to swipe (`itemLayout: 'carousel'`) shows part of the

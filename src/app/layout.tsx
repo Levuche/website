@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { preconnect } from 'react-dom';
 import { NewRelicBrowser } from '@/components/new-relic-browser';
 import { QueryProvider } from '@/components/query-provider';
 import { ReferralCapture } from '@/components/referral-capture';
@@ -6,6 +7,7 @@ import { SaaSProvider } from '@/components/saas-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LevucheWebMcpTools } from '@/components/web-mcp-tools';
 import { ToastProvider } from '@/components/ui/toaster';
+import { buildbase } from '@/lib/buildbase-config';
 import { isIndexable, site, siteUrl } from '@/lib/site';
 import { sora } from './fonts';
 // Buildbase's component styles first, so globals.css can theme them.
@@ -35,9 +37,24 @@ export const viewport: Viewport = {
   themeColor: site.themeColor,
 };
 
+/**
+ * Opens the connections the tracking tags need while the page is still
+ * loading, so the Meta pixel's PageView goes out sooner. The Buildbase SDK
+ * first reads the site's tags from the Buildbase API (a CORS fetch without
+ * cookies, so `anonymous`), then loads Meta's and Google's scripts. Most ad
+ * visitors who leave do so in the first seconds, before Meta counts a
+ * landing page view (17 Dec 2026).
+ */
+function preconnectTracking() {
+  preconnect(new URL(buildbase.serverUrl).origin, { crossOrigin: 'anonymous' });
+  preconnect('https://connect.facebook.net');
+  preconnect('https://www.googletagmanager.com');
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  preconnectTracking();
   return (
     <html lang="en" className={sora.variable} suppressHydrationWarning>
       <body className="font-sans antialiased">
