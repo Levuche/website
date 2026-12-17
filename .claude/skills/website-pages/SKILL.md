@@ -538,24 +538,34 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
-  "Used in N of our 220 example pages" from the examples' `blocks`. The
+  "Used in N of our 223 example pages" from the examples' `blocks`. The
   settings table says "Up to N characters" from `maxLength` and "Default:
   …" from a field's `default` ("1 row", not "1 rows"). Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
 
 ## Example pages (milestone "Example pages gallery", plan #137)
 
-- The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
+- The catalog is `src/lib/examples/`: `themes.ts` (re-exports @levuche/ui's
+  `EXAMPLE_THEMES` and helpers, so there's one copy: 20 brand themes plus the
+  Christmas Eve and Snowfall themes; change them in ui. Each theme is a
   whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
   hover, page background; through `fixContrast`), `content-a.ts` and
   `content-b.ts` (10 categories: 20 made-up brands each plus their links,
   offers, quotes, FAQs and picture names), `recipes.ts` (9 layouts: sections
-  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 220 pages built
-  the same way every time, so addresses stay put).
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 223 pages:
+  220 built the same way every time, so addresses stay put, plus 3
+  Christmas pages).
+- Christmas pages (Dec 2026): Hollyberry Café (local, with a Christmas menu
+  made from Collection), Clove and Crumb Kitchen (food) and For Sam, with
+  love (travel) are made by hand and live only in @levuche/ui
+  (`SEASONAL_EXAMPLES`). `index.ts` adds them last in their category, after
+  the pages of tiles. Don't copy them here: change them in ui, release it
+  and bump `@levuche/ui`. Their pictures are ui's `.jpg` names, which
+  `public/examples` also serves.
 - Pages of tiles (ui 0.18.0): the ninth layout, `tiles`, is not in any
   category's `recipes` rotation. `tiles.ts` (`TILE_BRANDS`) has two more
   brands per category, built by `buildTiles` after the category's own 20,
-  so the first 200 keep their addresses, layouts and themes (220 in all,
+  so the first 200 keep their addresses, layouts and themes (220 built,
   22 a category). A tiles example carries `grid`: a place for each of its
   sections, in order, on a phone, a tablet and a computer. `ExampleDrawn`
   then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
@@ -680,7 +690,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
   category uses with its `why`.
-- `/examples/[category]/[slug]` (220 pages, static) shows the example in
+- `/examples/[category]/[slug]` (223 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
@@ -698,7 +708,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
   `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 220
+  page uses its category's), the sitemap (`/examples`, 10 categories, 223
   examples), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the
