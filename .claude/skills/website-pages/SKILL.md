@@ -265,6 +265,15 @@ key). Slugs are the contract:
   dev, then add the `legal-versions.json` rows from the production pages.
   A link from a legal page to an app help guide (`/docs/guides/...`) shows a
   404 on levuche.com until the app release syncs that guide.
+- **Dev and production content drift.** A collection record edited in dev
+  isn't copied to production. On 17 Dec 2026 production's `home-features`
+  record 4 still read "Forms and newsletter, coming soon" while dev had read
+  "Forms and newsletter sign-ups" since 10 Dec, so levuche.com promised
+  forms later while the docs and the app had them live. After changing a
+  record in dev, list what the owner must publish in production, and read
+  both with `GET /api/collections/data/<slug>?latest=true` (Buildbase MCP,
+  `console_get`) to compare. `e2e/site.spec.ts` fails a home page that says
+  "coming soon" anywhere, so a preview run against real content catches it.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
   "Tracked short links", seed in `home-features.json`, and any pricing
@@ -316,8 +325,14 @@ key). Slugs are the contract:
   works. Downloads first; add a type there with its section.
 - `/fees` adds a worked-example table (`FeeExamples`) under the doc, from
   the fee schedule (`src/lib/fees.ts`): read from the app at
-  `/api/selling/fee-schedule` (not built yet), no saved copy, so it says the
-  examples can't be shown when it can't read it. Above the table, /fees
+  `/api/selling/fee-schedule`. When that read fails, /fees shows one $20
+  example from `src/lib/fee-fallback.ts` (Levuche $1.00, Stripe $0.88,
+  creator $18.12, with a line that Stripe's part is for a US card) in place
+  of an error (owner, 17 Dec 2026, after the app answered 503 on every
+  load). The fallback is the stand-in rule; `fee-fallback.test.ts` ties it
+  to `SELLER_FEE` and the golden rows, so change them together. The app's
+  route answers 503 when its Buildbase token can't read the fee rule
+  (`marketplace_settings:read`, app docs/DEPLOY.md). Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
   plus Stripe's card fee, with the 5% given back on a refund (owner,
   10 Dec 2026). The home pricing section, /pricing (its description, and a
@@ -339,6 +354,13 @@ key). Slugs are the contract:
   `/buying-from-a-creator` (`next.config.ts`). `refunds` covers only what
   people buy from Levuche (the page add-on, section packs). Never "pack" for a
   creator's product.
+- Guessed legal addresses redirect (308) to the real page
+  (`GUESSED_LEGAL_ADDRESSES` in `next.config.ts`): `/refund-policy` and
+  `/refund` to `/refunds`, `/privacy-policy`, `/cookie-policy`,
+  `/terms-of-service` and `/terms-and-conditions` (17 Dec 2026, after a typed
+  /refund-policy gave a 404). Add a guess there and in `e2e/legal.spec.ts`
+  together. `e2e/legal.spec.ts` also loads every link in the legal menu, as
+  `e2e/site.spec.ts` does for the footer.
 - Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
   built, Levuche would be the VAT seller there. The selling legal pages and
   any copy must say so and must not promise EU or UK sales until the owner
@@ -538,24 +560,34 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
   a link-only section shows on the live page (a cover and a link out) and
-  "Used in N of our 220 example pages" from the examples' `blocks`. The
+  "Used in N of our 223 example pages" from the examples' `blocks`. The
   settings table says "Up to N characters" from `maxLength` and "Default:
   …" from a field's `default` ("1 row", not "1 rows"). Section pages stay static (OpenNext cache):
   don't read Buildbase on them.
 
 ## Example pages (milestone "Example pages gallery", plan #137)
 
-- The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
+- The catalog is `src/lib/examples/`: `themes.ts` (re-exports @levuche/ui's
+  `EXAMPLE_THEMES` and helpers, so there's one copy: 20 brand themes plus the
+  Christmas Eve and Snowfall themes; change them in ui. Each theme is a
   whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
   hover, page background; through `fixContrast`), `content-a.ts` and
   `content-b.ts` (10 categories: 20 made-up brands each plus their links,
   offers, quotes, FAQs and picture names), `recipes.ts` (9 layouts: sections
-  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 220 pages built
-  the same way every time, so addresses stay put).
+  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 223 pages:
+  220 built the same way every time, so addresses stay put, plus 3
+  Christmas pages).
+- Christmas pages (Dec 2026): Hollyberry Café (local, with a Christmas menu
+  made from Collection), Clove and Crumb Kitchen (food) and For Sam, with
+  love (travel) are made by hand and live only in @levuche/ui
+  (`SEASONAL_EXAMPLES`). `index.ts` adds them last in their category, after
+  the pages of tiles. Don't copy them here: change them in ui, release it
+  and bump `@levuche/ui`. Their pictures are ui's `.jpg` names, which
+  `public/examples` also serves.
 - Pages of tiles (ui 0.18.0): the ninth layout, `tiles`, is not in any
   category's `recipes` rotation. `tiles.ts` (`TILE_BRANDS`) has two more
   brands per category, built by `buildTiles` after the category's own 20,
-  so the first 200 keep their addresses, layouts and themes (220 in all,
+  so the first 200 keep their addresses, layouts and themes (220 built,
   22 a category). A tiles example carries `grid`: a place for each of its
   sections, in order, on a phone, a tablet and a computer. `ExampleDrawn`
   then draws ui's `SiteGrid rows="even"` in place of `SitePage`, with each
@@ -680,7 +712,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
   category uses with its `why`.
-- `/examples/[category]/[slug]` (220 pages, static) shows the example in
+- `/examples/[category]/[slug]` (223 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
@@ -698,7 +730,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
   `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 220
+  page uses its category's), the sitemap (`/examples`, 10 categories, 223
   examples), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the

@@ -5,7 +5,7 @@ import { FeeExamples } from '@/components/fee-examples';
 import { LegalShell } from '@/components/legal-shell';
 import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
-import { getFeeSchedule } from '@/lib/fees';
+import { fallbackFeeSchedule, getFeeSchedule } from '@/lib/fees';
 import { getLegalPage, legalAnchors } from '@/lib/legal';
 import { legalTextHash, readLegalDoc } from '@/lib/legal-doc';
 import { renderMarkdown } from '@/lib/markdown';
@@ -51,16 +51,20 @@ function formatDate(value: unknown): string | null {
  * The version line (version and effective date) comes from the doc's front
  * matter (src/lib/legal-doc.ts). The body carries the SHA-256 of its text,
  * which e2e/legal-versions.spec.ts checks against content/legal-versions.json.
- * /fees adds the worked examples from the fee schedule (src/lib/fees.ts).
+ * /fees adds the worked examples from the fee schedule (src/lib/fees.ts),
+ * or one $20 example when the app can't answer (src/lib/fee-fallback.ts).
  */
 export default async function LegalPage({ params }: Props) {
   const page = getLegalPage((await params).slug);
   if (!page) notFound();
 
-  const [entry, schedule] = await Promise.all([
+  const [entry, liveSchedule] = await Promise.all([
     getLegalDoc(page.slug),
     page.slug === 'fees' ? getFeeSchedule() : Promise.resolve(null),
   ]);
+  // When the app's schedule can't be read, /fees shows one $20 example
+  // (src/lib/fee-fallback.ts) in place of an error.
+  const schedule = liveSchedule ?? fallbackFeeSchedule();
   const doc = entry ? readLegalDoc(entry.content) : null;
   const body = doc
     ? renderMarkdown(doc.body, { bareIds: legalAnchors(page.slug) })
@@ -123,7 +127,7 @@ export default async function LegalPage({ params }: Props) {
         )}
 
         {page.slug === 'fees' && body?.html ? (
-          <FeeExamples schedule={schedule} />
+          <FeeExamples schedule={schedule} fallback={liveSchedule === null} />
         ) : null}
 
         <h2 id="contact" className="text-h3 mt-2.5 mb-0 scroll-mt-4">
