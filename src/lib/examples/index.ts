@@ -1,3 +1,4 @@
+import { SEASONAL_EXAMPLES } from '@levuche/ui';
 import { FOOD, FITNESS, MUSIC, ART, BEAUTY } from './content-a';
 import { COACHING, DIGITAL, WRITERS, LOCAL, TRAVEL } from './content-b';
 import { RECIPES } from './recipes';
@@ -96,9 +97,13 @@ function buildTiles(category: CategoryContent): Example[] {
   });
 }
 
+// The Christmas pages come from @levuche/ui (SEASONAL_EXAMPLES), the one
+// copy the app also starts pages from. They go last in their category,
+// after the pages of tiles, so no earlier example moves.
 export const EXAMPLES: Example[] = CATEGORIES.flatMap((category) => [
   ...build(category),
   ...buildTiles(category),
+  ...((SEASONAL_EXAMPLES[category.id] ?? []) as Example[]),
 ]);
 
 export function categoryById(id: string): CategoryContent | undefined {

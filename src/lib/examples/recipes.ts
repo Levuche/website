@@ -580,10 +580,10 @@ export const RECIPES: Record<RecipeId, Recipe> = {
   local: {
     id: 'local',
     name: 'Local spot',
-    summary: 'Hours, a map, bookings and a message button.',
+    summary: 'Hours, a map, a message button and pictures of the place.',
     why: [
       'The map with opening hours answers “are they open?” at once.',
-      'Booking and messaging sit side by side for planners and askers.',
+      'A message button, with a booking card if you take bookings, serves askers and planners.',
       'Pictures of the place make people want to come in.',
     ],
     goals: ['reach', 'sell'],
