@@ -265,6 +265,15 @@ key). Slugs are the contract:
   dev, then add the `legal-versions.json` rows from the production pages.
   A link from a legal page to an app help guide (`/docs/guides/...`) shows a
   404 on levuche.com until the app release syncs that guide.
+- **Dev and production content drift.** A collection record edited in dev
+  isn't copied to production. On 17 Dec 2026 production's `home-features`
+  record 4 still read "Forms and newsletter, coming soon" while dev had read
+  "Forms and newsletter sign-ups" since 10 Dec, so levuche.com promised
+  forms later while the docs and the app had them live. After changing a
+  record in dev, list what the owner must publish in production, and read
+  both with `GET /api/collections/data/<slug>?latest=true` (Buildbase MCP,
+  `console_get`) to compare. `e2e/site.spec.ts` fails a home page that says
+  "coming soon" anywhere, so a preview run against real content catches it.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
   "Tracked short links", seed in `home-features.json`, and any pricing

@@ -89,6 +89,11 @@ test.describe('home page', () => {
       await expect(link).toHaveAttribute('href', '/dashboard');
     }
     await expect(page.getByRole('link', { name: /beta/i })).toHaveCount(0);
+    // Selling, downloads, forms and newsletters are live (owner, 10 Dec
+    // 2026), so no part of the home page calls anything "coming soon".
+    // Against real content (a preview) this also checks the home-features
+    // collection in Buildbase, which the production copy once lagged.
+    await expect(page.locator('main')).not.toContainText(/coming soon/i);
     // The hero's Get started is the one at the top, so the header leaves
     // its own out; the pricing card has the only other one.
     await expect(
