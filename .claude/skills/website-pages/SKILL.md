@@ -545,7 +545,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 
 ## Example pages (milestone "Example pages gallery", plan #137)
 
-- The catalog is `src/lib/examples/`: `themes.ts` (20 brand themes, each a
+- The catalog is `src/lib/examples/`: `themes.ts` (re-exports @levuche/ui's
+  `EXAMPLE_THEMES` and helpers, so there's one copy: 20 brand themes plus the
+  Christmas Eve and Snowfall themes; change them in ui. Each theme is a
   whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
   hover, page background; through `fixContrast`), `content-a.ts` and
   `content-b.ts` (10 categories: 20 made-up brands each plus their links,
