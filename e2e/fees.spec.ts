@@ -38,6 +38,12 @@ test('the worked examples follow the fee schedule', async ({ page }) => {
   );
   await page.goto('/fees');
   await expect(page.locator('[data-fee-examples] table')).toBeVisible();
+  // The schedule loaded, so the $20 fallback (src/lib/fee-fallback.ts) and
+  // its note stay out, and so does the old error.
+  await expect(page.locator('[data-fee-fallback-note]')).toHaveCount(0);
+  await expect(page.locator('[data-fee-examples]')).not.toContainText(
+    'can’t be shown'
+  );
   const rows = await rowsOf(page);
   expect(rows.map((row) => row.amount)).toEqual(schedule.examples);
   for (const row of rows) {

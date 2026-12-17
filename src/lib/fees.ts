@@ -6,15 +6,16 @@
  * The app owns the reads from Buildbase (its `feeRuleFor`), so the page
  * reads the schedule from the app, as /agents/tools reads the agent tools:
  * `${appUrl}/api/selling/fee-schedule`, answering a `FeeSchedule` below.
- * TODO(app): that route doesn't exist yet; until it does, /fees shows the
- * doc's text and says the examples can't be shown. There is no saved copy:
- * a fee shown wrong is worse than none.
+ * When the app can't answer (on 17 Dec 2026 it answered 503 on every load),
+ * /fees shows one $20 example from src/lib/fee-fallback.ts instead, at the
+ * owner's request, so no visitor sees an error where the examples go.
  *
  * Each row is kit's `feeSplit` and the headings are kit's labels, so the
  * website, the app and Buildbase's Money preview agree to the cent
  * (website#163). e2e/fees.spec.ts compares the rows with a golden fixture.
  */
 import { FEE_SPLIT_LABELS, feeSplit } from '@levuche/kit';
+import { FALLBACK_FEE_SCHEDULE } from '@/lib/fee-fallback';
 import { appUrl } from '@/lib/site';
 import { readStandIn } from '@/lib/stand-in';
 
@@ -126,9 +127,17 @@ export function formatMinor(amount: number, currency: string): string {
   return format.format(amount / 10 ** digits);
 }
 
+/** The $20 example /fees shows when the app's schedule can't be read. */
+export const fallbackFeeSchedule = (): FeeSchedule => ({
+  currency: FALLBACK_FEE_SCHEDULE.currency,
+  rule: { ...FALLBACK_FEE_SCHEDULE.rule },
+  stripeEstimate: { ...FALLBACK_FEE_SCHEDULE.stripeEstimate },
+  examples: [...FALLBACK_FEE_SCHEDULE.examples],
+});
+
 /**
  * The fee schedule as the app serves it now, or null when it can't be read
- * (the page then leaves the table out). In the e2e tests with no token, the
+ * (the page then shows `fallbackFeeSchedule()`). In the e2e tests with no token, the
  * placeholder in e2e/stand-in/fee-schedule.json stands in.
  */
 export async function getFeeSchedule(): Promise<FeeSchedule | null> {
