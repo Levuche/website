@@ -38,3 +38,9 @@ public/_headers
 
 # Blog drafts before they go into Buildbase (docs/BLOG.md). Never committed.
 /.blog-drafts/
+
+# Shared skills copied from Levuche/design by .claude/shared-skills.mjs
+# (design#100). This repo's own skills start with "website-" and are kept.
+/.claude/skills/*
+!/.claude/skills/website-*/
+/.claude/.design-cache/
