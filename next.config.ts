@@ -83,6 +83,12 @@ const crisp = {
 };
 
 /**
+ * Cloudflare Turnstile, the contact form's "Verify you are human" check when
+ * the Contact form in Buildbase uses it: its script, and the frame it draws.
+ */
+const turnstile = 'https://challenges.cloudflare.com';
+
+/**
  * The Content-Security-Policy: only the hosts the site needs. Next.js and
  * next-themes put small scripts and styles inline, so those stay allowed.
  * Blog and docs images come from Buildbase Content, and tracking pixels are
@@ -91,12 +97,12 @@ const crisp = {
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${cloudflareAnalytics.script} ${newRelic.script} ${crisp.script} ${tagScriptHosts.join(' ')}`,
+  `script-src 'self' 'unsafe-inline' ${cloudflareAnalytics.script} ${newRelic.script} ${crisp.script} ${turnstile} ${tagScriptHosts.join(' ')}`,
   `style-src 'self' 'unsafe-inline' ${crisp.script}`,
   "img-src 'self' data: blob: https:",
   `font-src 'self' data: ${crisp.script}`,
   `connect-src 'self' ${buildbaseApi} ${cloudflareAnalytics.connect} ${newRelic.connect} ${crisp.connect} ${tagConnectHosts.join(' ')}`,
-  "frame-src 'self'",
+  `frame-src 'self' ${turnstile}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -180,3 +180,117 @@ test.describe('posts that skip the page', () => {
     expect(body.error).toBe('invalid_fields');
   });
 });
+
+/*
+ * Cloudflare Turnstile, when the Contact form in Buildbase uses it. The
+ * check route and Cloudflare's script are both stood in for, so nothing
+ * reaches Cloudflare: the stand-in draws a button that hands over a token,
+ * as the real widget does once it is passed.
+ */
+test.describe('with Turnstile', () => {
+  const STAND_IN = `
+    window.__turnstileResets = 0;
+    window.turnstile = {
+      render(element, options) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Verify you are human';
+        button.onclick = () => options.callback('e2e-turnstile-token');
+        element.appendChild(button);
+        return 'e2e-widget';
+      },
+      reset() { window.__turnstileResets += 1; },
+      remove() {},
+    };`;
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/contact/check', (route) =>
+      route.fulfill({
+        status: 200,
+        json: { captcha: 'turnstile', siteKey: '1x00000000000000000000AA' },
+      })
+    );
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/javascript',
+        body: STAND_IN,
+      })
+    );
+    await page.goto('/contact');
+  });
+
+  /** How many times the form asked the stand-in for a new check. */
+  function resets() {
+    return (window as unknown as { __turnstileResets: number })
+      .__turnstileResets;
+  }
+
+  async function fill(page: import('@playwright/test').Page) {
+    await page.getByLabel('Name').fill('Test Person');
+    await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('Message').fill('Hello with Turnstile.');
+  }
+
+  test('shows the check and sends its token', async ({ page }) => {
+    let body: Record<string, string> | null = null;
+    let challenged = false;
+    await page.route('**/api/contact/challenge', (route) => {
+      challenged = true;
+      return route.fulfill({ status: 200, json: { captcha: null } });
+    });
+    await page.route('**/api/contact', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 200, json: { ok: true } });
+    });
+    await fill(page);
+    await page.getByRole('button', { name: 'Verify you are human' }).click();
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByRole('status')).toContainText('on its way');
+    expect(body).toMatchObject({ captcha: 'e2e-turnstile-token' });
+    // The widget's token is the answer: no built-in check is fetched.
+    expect(challenged).toBe(false);
+  });
+
+  test('asks to finish the check before sending', async ({ page }) => {
+    let sent = false;
+    await page.route('**/api/contact', (route) => {
+      sent = true;
+      return route.fulfill({ status: 200, json: { ok: true } });
+    });
+    await fill(page);
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'finish the check above' })
+    ).toBeVisible();
+    expect(sent).toBe(false);
+  });
+
+  test('a failed send asks for a new check', async ({ page }) => {
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({ status: 400, json: { error: 'captcha_failed' } })
+    );
+    await fill(page);
+    await page.getByRole('button', { name: 'Verify you are human' }).click();
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'not a bot' })
+    ).toBeVisible();
+    await expect.poll(() => page.evaluate(resets)).toBe(1);
+    // The message stays so the visitor can pass the check and send again.
+    await expect(page.getByLabel('Message')).toHaveValue(
+      'Hello with Turnstile.'
+    );
+  });
+
+  test('says so when the check does not load', async ({ page }) => {
+    await page.unroute('https://challenges.cloudflare.com/**');
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      route.abort()
+    );
+    await page.goto('/contact');
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'didn’t load' })
+    ).toBeVisible();
+  });
+});

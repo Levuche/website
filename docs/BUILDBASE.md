@@ -45,15 +45,21 @@ commit.
 - **Contact form** (`/contact`): org id and `BUILDBASE_CONTACT_FORM_ID`. Make
   a public form named Contact with the fields in
   `content/buildbase/forms/contact.json` (`name`, `email`, `message`).
-  Spam protection: in **Forms > Spam protection** choose the **Built-in
-  check** (a short calculation in the visitor's browser, no third-party
-  script or cookie; the Managed and provider widgets don't render on
-  levuche.com). Then on the form's **Protect** dialog turn on **Require a
+  Spam protection: in **Forms > Spam protection** choose either the
+  **Built-in check** (a short calculation in the visitor's browser, nothing
+  shown, no third-party script or cookie) or **Your Cloudflare Turnstile
+  keys** (the "Verify you are human" check shows on the form). Turnstile
+  needs a widget in Cloudflare that lists the site's hostname (levuche.com,
+  or dev.levuche.com in dev); Buildbase's Managed key doesn't render on
+  levuche.com. Then on the form's **Protect** dialog turn on **Require a
   captcha**, set a link limit (3 is plenty for a contact message), turn on
   **Block throwaway email addresses**, and keep **Hold for review**. The site
-  solves the check through `/api/contact/challenge` and sends the answer with
-  the message. Turn the captcha on only once this code is deployed in that
-  environment, or the form refuses every message.
+  reads which check the form uses (`/api/contact/check`): it solves the
+  built-in check through `/api/contact/challenge`, or shows Turnstile and
+  sends its token, with the message. Turn the captcha on, or switch it to
+  Turnstile, only once this code is deployed in that environment, or the
+  form refuses every message. The provider setting covers every form in the
+  org, the app's included.
 - **Docs feedback** ("Was this page helpful?" at the foot of every doc and
   section page): org id and `BUILDBASE_DOCS_FEEDBACK_FORM_ID`. A public form
   named Docs feedback with the fields `page` (text, required), `helpful`

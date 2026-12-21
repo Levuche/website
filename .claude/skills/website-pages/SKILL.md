@@ -783,9 +783,20 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 
 `contact-form.tsx` → `/api/contact`: kit `refuseCrossSitePost`, rate limit
 (`CONTACT_LIMITER` 5/min), kit `forwardForm` (name ≤200, email ≤320,
-message ≤5000, honeypot `company`), Buildbase Built-in captcha solved via
-`/api/contact/challenge`. Turn the console captcha on only after this code
-is deployed in that environment.
+message ≤5000, honeypot `company`, the browser's `captcha` going on as
+`_captcha`). Which check the form runs comes from the Buildbase form itself
+(`src/lib/contact-check.ts`): `/api/contact/check`, asked once when the page
+opens, answers `null`, `pow`, `turnstile` with its site key, or `unsupported`
+(hCaptcha, reCAPTCHA). Built-in check (`pow`): nothing shows, solved on send
+via `/api/contact/challenge`. Turnstile: the widget (`turnstile.tsx`,
+`render=explicit`, script and frame from `challenges.cloudflare.com` in the
+CSP) shows above the button, its token is the answer, a send without one is
+stopped in the page, and a failed send resets it. Buildbase's Managed
+Turnstile key only allows Buildbase's own hostname, so Turnstile here needs
+the org's own keys (Forms > Spam protection) on a widget that lists the
+site's hostname. That setting covers every form in the org: switch it only
+after this code is deployed in that environment, and check the app's forms
+too.
 
 ## Docs feedback
 
