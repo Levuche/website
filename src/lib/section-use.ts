@@ -6,21 +6,32 @@ import { EXAMPLES, examplePath } from './examples';
  */
 
 /**
- * The sections only a pasted link adds: the app's LINK_BLOCKS
- * (Levuche/app src/lib/blocks.ts). Keep the two lists the same. Live pages
- * run no scripts and load nothing from another site, so each of these shows
- * a cover and a link out there; what the other site shows inside the page
- * (a player, a calendar, a booking form) is in the editor only.
+ * The players a pasted link adds: the app's PLAYER_BLOCKS (Levuche/app
+ * src/lib/blocks.ts). A live page runs no scripts, and since @levuche/ui
+ * 0.30.0 a player plays on the page itself (Levuche/app#1223): it shows its
+ * cover with a play button, and the player loads from its own site only
+ * once a visitor presses it.
  */
-export const LINK_SECTIONS = [
+export const PLAYER_SECTIONS = [
   'youtube-video',
   'spotify-embed',
   'soundcloud-embed',
   'apple-music-embed',
   'deezer-embed',
+  'amazon-music-embed',
   'tiktok-video',
   'instagram-post',
   'link-embed',
+] as const;
+
+/**
+ * The sections only a pasted link adds: the app's LINK_BLOCKS. Keep the two
+ * lists the same. Beyond the players, a calendar, tickets and a booking
+ * page need a script or a frame, so on a live page each shows as a link
+ * out; what the other site shows inside the page is in the editor only.
+ */
+export const LINK_SECTIONS = [
+  ...PLAYER_SECTIONS,
   'calendar-embed',
   'ticket-embed',
   'booking-embed',
@@ -28,6 +39,18 @@ export const LINK_SECTIONS = [
 
 export const isLinkSection = (id: string) =>
   (LINK_SECTIONS as readonly string[]).includes(id);
+
+export const isPlayerSection = (id: string) =>
+  (PLAYER_SECTIONS as readonly string[]).includes(id);
+
+/**
+ * What a section only a pasted link adds does on a live page, in plain
+ * sentences. SectionUse says the same: keep the two in step.
+ */
+export const LIVE_PAGE_PLAYS =
+  'On your live page it shows its cover with a play button, and plays right on your page once a visitor presses it. Nothing loads from the other site until then, and the visitor may need to press play once more in the player itself.';
+export const LIVE_PAGE_LINKS_OUT =
+  'On your live page it shows as a link out. What the other site shows inside a page (a calendar or a booking form) appears in the editor only, because live pages run no scripts and load nothing from another site until a visitor chooses to go there.';
 
 /** An example page that uses a section: its name and address. */
 export interface ExampleUse {
@@ -54,7 +77,7 @@ export function howToAdd(id: string, name: string): string[] {
   return isLinkSection(id)
     ? [
         `Paste its link anywhere in the Levuche editor, or under Add a section, and the ${name} section is added for you. It isn’t in the list of sections to pick from.`,
-        'On your live page it shows its cover and a link out. What the other site shows inside a page (a player, a calendar or a booking form) appears in the editor only, because live pages run no scripts and load nothing from another site until a visitor chooses to go there.',
+        isPlayerSection(id) ? LIVE_PAGE_PLAYS : LIVE_PAGE_LINKS_OUT,
       ]
     : [
         `In the Levuche editor, choose Add a section, then pick ${name}. It goes at the end of your page and opens, ready to fill in.`,

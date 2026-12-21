@@ -355,12 +355,25 @@ test('a section’s page says how to add it, its limits and where it’s used', 
   await expect(table).toContainText(/Up to \d+ characters/);
   await expect(table).not.toContainText('Any words');
 
-  // A section only a pasted link adds says so, and what the live page shows.
-  await page.goto('/components/youtube-video');
+  // A section only a pasted link adds says so, and what the live page does:
+  // a player plays on the page itself (#608), Amazon Music's too (#611).
+  for (const id of ['youtube-video', 'amazon-music-embed']) {
+    await page.goto(`/components/${id}`);
+    const player = page.getByRole('region', { name: 'Add it to your page' });
+    await expect(player).toContainText('Paste its link');
+    await expect(player.locator('[data-live-page]')).toContainText(
+      'plays right on your page once a visitor presses it'
+    );
+    await expect(player.locator('[data-live-page]')).not.toContainText(
+      'link out'
+    );
+  }
+  // A calendar, tickets or a booking page can't show inside a live page.
+  await page.goto('/components/calendar-embed');
   const linkOnly = page.getByRole('region', { name: 'Add it to your page' });
   await expect(linkOnly).toContainText('Paste its link');
   await expect(linkOnly.locator('[data-live-page]')).toContainText(
-    'cover and a link out'
+    'shows as a link out'
   );
 });
 

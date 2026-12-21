@@ -6,9 +6,11 @@
  *
  * Keep one entry for each block in GALLERY (src/lib/gallery.ts);
  * e2e/gallery.spec.ts checks that they match, through /components.json.
- * Write for a creator, in plain words. A section only a pasted link adds
- * (LINK_SECTIONS in section-use.ts) shows a cover and a link out on a live
- * page, so never promise it plays or books inside the page (#434).
+ * Write for a creator, in plain words. A player (PLAYER_SECTIONS in
+ * section-use.ts) plays on a live page once a visitor presses its cover
+ * (@levuche/ui 0.30.0, #608). A calendar, tickets or a booking page shows
+ * as a link out there, so never promise it books or shows inside the page
+ * (#434).
  */
 
 export const GOALS = [
@@ -215,7 +217,7 @@ export const GUIDES: Record<string, SectionGuide> = {
       'Your newest or best video, with its cover on your page',
       'A trailer for a course or product',
     ],
-    tip: 'Your page shows its cover, and a tap opens it on YouTube, so your page stays fast.',
+    tip: 'Your page shows its cover, and the video plays right there once a visitor presses play, so your page stays fast.',
     related: ['tiktok-video', 'link-embed'],
     keywords: ['youtube', 'video', 'trailer', 'clip'],
   },
@@ -229,7 +231,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'soundcloud-embed': {
     goals: ['show', 'grow'],
     goodFor: ['Mixes, demos and tracks on SoundCloud'],
-    tip: 'Add a cover picture, so it looks good before anyone taps it.',
+    tip: 'Add a cover picture, so it looks good before anyone presses play.',
     related: ['spotify-embed'],
     keywords: ['soundcloud', 'music', 'mix', 'dj', 'track'],
   },
@@ -247,10 +249,17 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['spotify-embed', 'apple-music-embed'],
     keywords: ['deezer', 'music', 'playlist'],
   },
+  'amazon-music-embed': {
+    goals: ['show', 'grow'],
+    goodFor: ['A song, album or playlist on Amazon Music'],
+    tip: 'Use a song, album or playlist link. An artist’s page or a podcast has no player, so add those as a link.',
+    related: ['spotify-embed', 'apple-music-embed'],
+    keywords: ['amazon music', 'amazon', 'prime music', 'music', 'album'],
+  },
   'tiktok-video': {
     goals: ['show', 'grow'],
     goodFor: ['One TikTok that sums up what you do'],
-    tip: 'Pick a video whose cover makes people want to tap it.',
+    tip: 'Pick a video whose cover makes people want to press play.',
     related: ['instagram-post', 'youtube-video'],
     keywords: ['tiktok', 'short video', 'reel'],
   },
@@ -264,7 +273,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'link-embed': {
     goals: ['show'],
     goodFor: [
-      'A video or track from a listed service, with its cover on your page',
+      'A video or track from a listed service, played right on your page',
       'An Apple Podcasts episode, a Twitch video, or a post from X or Threads',
       'When you’re not sure which player to pick',
     ],

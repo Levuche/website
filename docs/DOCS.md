@@ -53,10 +53,11 @@ The brand voice (`levuche-brand`) holds everywhere. For help in particular:
 - **Choose** for buttons and links, **pick** for a choice in a list,
   **type** for a field, **turn on** and **turn off** for switches. Not
   "click", "tap", "hit", "toggle" or "simply".
-- Say what visitors see. Sections that only link out (video, music,
-  TikTok, Instagram, calendar, tickets, booking page) show a cover and a
-  link on the live page and play only in the editor; their doc says so in
-  its first lines.
+- Say what visitors see. A player (video, music, TikTok, Instagram) shows
+  its cover with a play button on the live page and plays right there once
+  a visitor presses it; a calendar, tickets and a booking page show as a
+  link out there and appear inside the page only in the editor. Each one's
+  doc says so in its first lines.
 - No promises: never "coming soon", "soon" or "will". Describe what a
   creator can use today in production. A setting that is only on dev
   waits until it ships.
