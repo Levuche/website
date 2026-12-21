@@ -116,9 +116,13 @@ works, with no role or bio.
    the date it was checked.
 8. **Link**: 2 to 4 links to other posts, docs or `/pricing`, one of them in
    the first third; then add 1 to 3 links to the new post from older posts.
-9. **Cover**: make the 1200x630 cover from the brand template in
-   `Levuche/design` (`brand/social/template`, dark theme, the folder name as
-   the eyebrow). Covers live in Buildbase, never in this repo.
+9. **Cover**: make the 1200x630 cover with `brand/blog-cover/cover.py` in
+   `Levuche/design`: the title and one flat picture of the post's topic (a
+   page with prices, a DM thread, a checklist, two options, bills, fees,
+   steps or a checkout lock) from the post's own words and numbers. Look at
+   it, then check it with `brand/blog-cover/cover_check.py`, which fails any
+   cover not made there. Never the plain title-only share template, a stock
+   photo or an AI picture. Covers live in Buildbase, never in this repo.
 10. **Put it in Buildbase dev** as a draft (unpublished), with every field
     filled, and look at it on the dev site.
 11. **The owner publishes** it in production, then shares it.

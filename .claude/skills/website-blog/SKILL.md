@@ -122,8 +122,12 @@ screen names, pictures).
 - The repo is public: no backlog, keyword research or notes on other
   products here. Never name another product, or say where an idea came
   from, in issues, pull requests or files.
-- Covers are made from the brand template in `Levuche/design` and uploaded
-  to Buildbase; never commit them.
+- Covers are made with `brand/blog-cover/cover.py` in `Levuche/design`, a
+  picture of the post's topic, and must pass `brand/blog-cover/cover_check.py`
+  before the post is published; then uploaded to Buildbase, never committed.
+  The plain title-only share template (`brand/social/template`) is not a
+  post cover (owner, 21 Dec 2026: covers must be related to the topic,
+  beautiful and not AI-looking).
 - The hook only fires in Claude Code sessions whose project is this repo;
   if it doesn't, open `/hooks` once or restart. Pipe-test it with
   `echo '{"tool_name":"Edit","tool_input":{"file_path":".blog-drafts/x.md"}}' | node scripts/blog-lint.mjs --hook`.
