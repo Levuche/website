@@ -789,6 +789,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
   fails when this site's `@levuche/ui` tag differs from the app's on `main`
   (read from GitHub; the app repo is public). Move both to the same tag.
+  So a ui bump here stays red in CI until the app's own bump is released
+  to its `main`: the app goes first, however early this site's pull
+  request is written (ui 0.30.0, website#608). For a new section that
+  leaves a gap the other way round: the app's "Help with this section"
+  link for it is a 404 from the app's release until this site's. Keep the
+  two releases close, and write the section's Buildbase doc before both.
+- A new section's pull request needs three things a cloud session can't
+  all make: its share picture (`scripts/share-images/sections.mjs`, a
+  browser; `e2e/gallery.spec.ts` fails without the file), its component
+  doc in Buildbase Docs (a write to Buildbase dev, the owner's yes) and
+  the app on `main` at the same ui. Say in the pull request which of the
+  three is still owed.
 - Node runs these `.mjs` files with `.ts` imports (`front-matter.ts`) by
   its type stripping; keep such imports free of `@/` paths and JSX.
 
