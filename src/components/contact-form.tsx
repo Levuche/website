@@ -39,8 +39,7 @@ export function ContactForm() {
   const send = useSendContactMessage();
   const check = useContactCheck();
   const checkData = check.data;
-  const siteKey =
-    checkData?.captcha === 'turnstile' ? checkData.siteKey : null;
+  const siteKey = checkData?.captcha === 'turnstile' ? checkData.siteKey : null;
   const [token, setToken] = useState<string | null>(null);
   // A token works once: after a failed send, the widget asks for a new one.
   const [resetKey, setResetKey] = useState(0);

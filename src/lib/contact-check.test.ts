@@ -12,10 +12,9 @@ test('the built-in check is pow, at the top or under data', () => {
   assert.deepEqual(readContactCheck({ captcha: { widget: 'pow' } }), {
     captcha: 'pow',
   });
-  assert.deepEqual(
-    readContactCheck({ data: { captcha: { widget: 'pow' } } }),
-    { captcha: 'pow' }
-  );
+  assert.deepEqual(readContactCheck({ data: { captcha: { widget: 'pow' } } }), {
+    captcha: 'pow',
+  });
 });
 
 test('Turnstile comes with its site key', () => {

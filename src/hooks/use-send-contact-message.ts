@@ -15,9 +15,7 @@ export type ContactMessage = {
 };
 
 /** A message, with the Turnstile widget's token when the form shows one. */
-export type ContactSend = ContactMessage & {
-  turnstileToken?: string | null;
-};
+export type ContactSend = ContactMessage & { turnstileToken?: string | null };
 
 type Check =
   | { captcha: null }
@@ -39,8 +37,7 @@ async function spamCheck(): Promise<string | undefined> {
   if (check.captcha === 'pow') return solveChallenge(check.challenge);
   // Turnstile's answer comes from the widget on the form; without one there
   // is nothing to send.
-  if (check.captcha === 'turnstile')
-    throw new ApiError('captcha_needed', 400);
+  if (check.captcha === 'turnstile') throw new ApiError('captcha_needed', 400);
   if (check.captcha === 'unsupported')
     throw new ApiError('captcha_failed', 400);
   return undefined;
