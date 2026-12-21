@@ -156,6 +156,13 @@ deploys `https://levuche.com`. To deploy a branch again without a change, open
 **Actions** > **Deploy to Cloudflare** > **Run workflow** and pick `dev` or
 `main`.
 
+After a production deploy, the **IndexNow** workflow
+(`.github/workflows/indexnow.yml`) tells the search engines that take
+IndexNow which fixed pages the release changed. It needs no secret, and a
+refused answer is a warning, never a failed run. Posts and docs live in
+Buildbase, so they are sent by hand (`docs/BLOG.md`, After publishing a
+post).
+
 ### Preview links
 
 Every pull request into `dev` gets a link of its own, posted as a comment on
