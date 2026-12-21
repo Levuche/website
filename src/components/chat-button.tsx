@@ -8,7 +8,7 @@ import { crispWebsiteId, openChat } from '@/lib/crisp';
 const chatId = crispWebsiteId(process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID);
 
 const look =
-  'text-lv-link text-body cursor-pointer border-0 bg-transparent p-0 font-[inherit]';
+  'text-lv-link inline-flex min-h-6 items-center cursor-pointer border-0 bg-transparent p-0 font-[inherit]';
 
 /**
  * "Chat with us": opens Crisp, loading it on the first press. Nothing at

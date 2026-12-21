@@ -22,7 +22,7 @@ function CookieSettingsButton() {
     <button
       type="button"
       onClick={() => openCookieBanner()}
-      className="text-lv-link text-body cursor-pointer border-0 bg-transparent p-0 font-[inherit]"
+      className="text-lv-link inline-flex min-h-6 cursor-pointer items-center border-0 bg-transparent p-0 font-[inherit]"
     >
       Cookie settings
     </button>

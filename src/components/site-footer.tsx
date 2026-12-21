@@ -5,6 +5,12 @@ import { CookieSettings } from '@/components/cookie-settings';
 import { site, statusUrl, youtubeUrl } from '@/lib/site';
 
 /**
+ * A footer link: at least 24 px tall, so it's a target a finger or a
+ * pointer can hit (WCAG 2.5.8), however small its words (app#1241).
+ */
+const LINK = 'text-lv-link inline-flex min-h-6 items-center';
+
+/**
  * Footer with the ownership line from the brand rollout checklist and,
  * under it, the tracked Built with BuildBase badge (outside the Footer nav,
  * so the nav holds only this site's own pages).
@@ -26,56 +32,56 @@ export function SiteFooter() {
           </p>
           <BuildbaseBadge />
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-5">
-          <Link href="/blog" className="text-lv-link">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link href="/blog" className={LINK}>
             Blog
           </Link>
-          <Link href="/docs" className="text-lv-link">
+          <Link href="/docs" className={LINK}>
             Docs
           </Link>
-          <Link href="/components" className="text-lv-link">
+          <Link href="/components" className={LINK}>
             Components
           </Link>
-          <Link href="/examples" className="text-lv-link">
+          <Link href="/examples" className={LINK}>
             Examples
           </Link>
-          <Link href="/showcases" className="text-lv-link">
+          <Link href="/showcases" className={LINK}>
             Showcases
           </Link>
-          <Link href="/agents" className="text-lv-link">
+          <Link href="/agents" className={LINK}>
             AI agents
           </Link>
-          <Link href="/affiliates" className="text-lv-link">
+          <Link href="/affiliates" className={LINK}>
             Affiliates
           </Link>
-          <Link href="/terms" className="text-lv-link">
+          <Link href="/terms" className={LINK}>
             Terms
           </Link>
-          <Link href="/privacy" className="text-lv-link">
+          <Link href="/privacy" className={LINK}>
             Privacy
           </Link>
-          <Link href="/seller-terms" className="text-lv-link">
+          <Link href="/seller-terms" className={LINK}>
             Seller terms
           </Link>
-          <Link href="/fees" className="text-lv-link">
+          <Link href="/fees" className={LINK}>
             Fees
           </Link>
-          <Link href="/buying-from-a-creator" className="text-lv-link">
+          <Link href="/buying-from-a-creator" className={LINK}>
             Buying from a creator
           </Link>
-          <Link href="/security" className="text-lv-link">
+          <Link href="/security" className={LINK}>
             Security
           </Link>
-          <Link href="/accessibility" className="text-lv-link">
+          <Link href="/accessibility" className={LINK}>
             Accessibility
           </Link>
-          <Link href="/contact" className="text-lv-link">
+          <Link href="/contact" className={LINK}>
             Contact
           </Link>
-          <a href={statusUrl} className="text-lv-link">
+          <a href={statusUrl} className={LINK}>
             Status
           </a>
-          <a href={youtubeUrl} className="text-lv-link">
+          <a href={youtubeUrl} className={LINK}>
             YouTube
           </a>
           <ChatButton />

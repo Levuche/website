@@ -114,7 +114,10 @@ export function Breadcrumbs({
         {crumbs.map((crumb, i) => (
           <li key={crumb.href} className="m-0 flex items-center gap-1.5">
             {i > 0 ? separator : null}
-            <Link href={crumb.href} className="text-lv-link font-semibold">
+            <Link
+              href={crumb.href}
+              className="text-lv-link inline-flex min-h-6 items-center font-semibold"
+            >
               {crumb.label}
             </Link>
           </li>

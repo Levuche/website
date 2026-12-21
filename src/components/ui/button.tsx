@@ -10,7 +10,7 @@ import { Spinner } from './spinner';
  * amber call to action.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-[inherit] whitespace-nowrap no-underline transition-[box-shadow,transform,border-color] duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lv-primary disabled:pointer-events-none disabled:cursor-not-allowed motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-[inherit] whitespace-nowrap no-underline transition-[box-shadow,transform,border-color] duration-150 outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-lv-primary disabled:pointer-events-none disabled:cursor-not-allowed motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {
