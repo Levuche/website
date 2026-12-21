@@ -122,9 +122,37 @@ works, with no role or bio.
 10. **Put it in Buildbase dev** as a draft (unpublished), with every field
     filled, and look at it on the dev site.
 11. **The owner publishes** it in production, then shares it.
-12. **After**: request indexing in Search Console, share it on Instagram (a
+12. **After**: send its address to IndexNow and request indexing in Search
+    Console (After publishing a post, below), share it on Instagram (a
     carousel of the steps, a reel of the result), and add it to the next
     post's links.
+
+## After publishing a post
+
+Publishing a post in Buildbase doesn't deploy the site, so nothing tells
+search engines about it by itself. Once the post is live:
+
+1. **Send its address to IndexNow**, which asks the search engines that take
+   it to fetch the page soon. Any one of these does it:
+   - `npm run submit:indexnow -- https://levuche.com/blog/<folder>/<slug>`
+     (one address or several).
+   - `npm run submit:indexnow -- --since 2026-12-20` reads the sitemap and
+     sends every post and doc dated on or after that day.
+   - **Actions** > **IndexNow** > **Run workflow**, with the addresses.
+
+   It prints the status code: 200 or 202 means accepted. Anything else is a
+   warning, never a failure. Do the same after an edit that changes what a
+   post says.
+
+2. **Request indexing in Search Console** (URL Inspection). Google doesn't
+   take IndexNow, so this stays the owner's step.
+
+The key is the file `public/<key>.txt`, served at
+`https://levuche.com/<key>.txt`. It is public by design, not a secret.
+`scripts/submit-indexnow.mjs` and the owner's blog routine both find it by
+that pattern, so don't rename it, move it or add a second one. A production
+deploy sends the fixed pages it changed by itself
+(`.github/workflows/indexnow.yml`).
 
 ## Checklist before publishing
 

@@ -1,0 +1,127 @@
+name: IndexNow
+
+# Tells the search engines that take IndexNow (indexnow.org) which pages on
+# levuche.com are new or changed, so they fetch them soon. The key is the
+# public file public/<key>.txt; there is no secret (scripts/submit-indexnow.mjs,
+# docs/BLOG.md "After publishing a post").
+#
+# - After a production deploy: when "Deploy to Cloudflare" finishes a push
+#   to main with success, this sends the fixed pages whose own page file
+#   changed since the last successful production deploy (home, pricing and
+#   the like) and that the sitemap lists. Templates and shared code can't be
+#   mapped to single pages, so they send nothing; neither does deploying
+#   main again by hand, which changes no page.
+# - By hand: Actions > IndexNow > Run workflow, with the addresses to send.
+#   Use it after publishing or editing a post or doc, since those live in
+#   Buildbase and never deploy the site.
+#
+# An answer other than 200 or 202, a key file that isn't live and a network
+# error are warnings on the run, never a failure.
+#
+# A workflow_run trigger is read from the default branch (dev). The job
+# checks out the commit that was deployed, so the script and the key are the
+# ones on levuche.com.
+
+on:
+  workflow_run:
+    workflows: [Deploy to Cloudflare]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: levuche.com addresses to send, separated by spaces or new lines
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  after-deploy:
+    name: Send the pages a deploy changed
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_CREATED: ${{ github.event.workflow_run.created_at }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # From the last successful production deploy before this one to the
+      # commit just deployed. With no earlier deploy on record, the release
+      # merge's first parent: main as it was before the merge.
+      - name: List the files this deploy changed
+        continue-on-error: true
+        run: |
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID and .created_at < \"$RUN_CREATED\" and .head_sha != \"$SHA\")] | first | .head_sha // empty")
+          if [ -z "$previous" ]; then
+            previous=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.parents[0].sha // empty')
+          fi
+          : > changed-files.txt
+          if [ -z "$previous" ]; then
+            echo "::warning::IndexNow: no earlier commit to compare $SHA with, so nothing is sent."
+            exit 0
+          fi
+          echo "Comparing $previous with $SHA"
+          for page in 1 2 3 4 5 6 7 8 9 10; do
+            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$previous...$SHA?per_page=100&page=$page" --jq '.files[]?.filename')
+            [ -z "$files" ] && break
+            printf '%s\n' "$files" >> changed-files.txt
+          done
+          echo "$(wc -l < changed-files.txt) changed files"
+
+      - name: Send the changed pages to IndexNow
+        continue-on-error: true
+        run: |
+          touch changed-files.txt
+          node scripts/submit-indexnow.mjs --files changed-files.txt
+
+  by-hand:
+    name: Send a list of pages
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # The addresses reach the script as arguments, never as part of the
+      # command, and the script refuses anything that isn't on levuche.com.
+      - name: Send the pages to IndexNow
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          read -r -d '' -a urls < <(printf '%s' "$URLS" | tr ',\r\n\t' '    '; printf '\0') || true
+          if [ "${#urls[@]}" -eq 0 ]; then
+            echo "::warning::IndexNow: no addresses given, so nothing is sent."
+            exit 0
+          fi
+          node scripts/submit-indexnow.mjs "${urls[@]}"
