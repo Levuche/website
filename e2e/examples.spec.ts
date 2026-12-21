@@ -477,3 +477,61 @@ test('a page of tiles is drawn on the grid, squares lined up on even rows', asyn
   expect(Math.abs(second.width - second.height)).toBeLessThan(3);
   await expect(page.getByText('Page of tiles').first()).toBeVisible();
 });
+
+test('an example’s picture grid has the columns it asks for, and its social links their own marks', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The columns are a computer’s (app#1242).');
+  // Kofi Strings: four pictures in two columns, and TikTok and YouTube links.
+  await page.goto('/examples/music/kofi-strings');
+  const grid = page.locator('[data-block="image-grid"]').first();
+  // The page is drawn once its script runs.
+  await expect(grid.locator('img')).toHaveCount(4);
+  const lefts = await grid
+    .locator('img')
+    .evaluateAll(
+      (all) =>
+        new Set(all.map((img) => Math.round(img.getBoundingClientRect().left)))
+          .size
+    );
+  expect(lefts).toBe(2);
+  await expect(grid).not.toHaveAttribute('columns', /./);
+  // Each platform draws its own mark, not a camera, a play button or a
+  // globe it shares with another (app#1243).
+  const icons = page.locator('[data-block="social-icons"] a');
+  await expect(icons.first()).toBeVisible();
+  const marks = await icons.evaluateAll((all) =>
+    all.map(
+      (a) =>
+        a.querySelector('[data-platform]')?.getAttribute('data-platform') ??
+        'none'
+    )
+  );
+  expect(marks.length).toBeGreaterThan(0);
+  for (const mark of marks)
+    expect([
+      'instagram',
+      'tiktok',
+      'youtube',
+      'spotify',
+      'soundcloud',
+      'pinterest',
+      'twitch',
+      'none',
+    ]).toContain(mark);
+  expect(marks.filter((mark) => mark !== 'none').length).toBeGreaterThan(0);
+});
+
+test('the sample song and video an example plays are served', async ({
+  request,
+}) => {
+  for (const [path, type] of [
+    ['/examples/sample-song.mp3', 'audio/mpeg'],
+    ['/examples/sample-video.mp4', 'video/mp4'],
+  ]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()['content-type'], path).toContain(type);
+  }
+});

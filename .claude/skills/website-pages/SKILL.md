@@ -577,6 +577,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   in order, goals, why it works) and `index.ts` (`EXAMPLES`, 223 pages:
   220 built the same way every time, so addresses stay put, plus 3
   Christmas pages).
+- The non-Christmas examples here are an older copy of ui's (`EXAMPLES`
+  in `@levuche/ui`); the app copies from ui's, and `app-match.ts` only
+  checks their sections and places line up. A fix made in ui's example
+  data (picture descriptions, Spotify links, badges, messages; ui's
+  app#1239/#1240 PR) doesn't reach this copy, and old settings drift: the
+  picture grids still passed `columns`, which ui stopped reading, so they
+  drew 3 across (app#1242). Use `itemLayoutFromColumns` for those. Drawing
+  ui's own `EXAMPLES` here instead is the lasting fix (website#614).
 - Christmas pages (Dec 2026): Hollyberry Café (local, with a Christmas menu
   made from Collection), Clove and Crumb Kitchen (food) and For Sam, with
   love (travel) are made by hand and live only in @levuche/ui
@@ -1107,6 +1115,20 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   and `mdx.test.ts`.
 
 ## Pitfalls
+
+- Tailwind 4's `outline-none` sets `outline-style: none` through the
+  `--tw-outline-style` variable, so `focus-visible:outline-3` and a colour
+  after it draw nothing: the button gets a width and a colour, no ring
+  (app#1241, on Get started and Copy prompt). Add
+  `focus-visible:outline-solid` with them, as the shadcn controls in
+  `src/components/ui/` now do. `e2e/site.spec.ts` "keyboard and touch"
+  checks with real Tab presses; a script's `el.focus()` can hide it.
+
+- Every link or button is a target at least 24 px tall (WCAG 2.5.8): a
+  link in a row of small words (footer, breadcrumbs) takes
+  `inline-flex min-h-6 items-center`, and an icon-only button
+  `min-w-control-md` beside its `min-h-control-md`. A button set among
+  links takes their size (`font-[inherit]` without `text-body`).
 
 - `/_next/static` files are served by Workers Static Assets, which sends
   `max-age=0, must-revalidate` unless `public/_headers` says otherwise.
