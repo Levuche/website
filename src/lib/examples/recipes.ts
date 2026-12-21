@@ -1,3 +1,4 @@
+import { itemLayoutFromColumns } from '@levuche/ui';
 import type { Goal } from '@/lib/gallery-guide';
 import type {
   CategoryContent,
@@ -223,7 +224,8 @@ function testimonials(ctx: Ctx, count: number, columns = 1): ExampleBlock {
         ...item,
         rating: 5,
       })),
-      columns,
+      // ui reads the layout settings now, not the old columns (app#1242).
+      ...itemLayoutFromColumns(columns),
       cardTone: ctx.index % 2 ? 'outline' : 'filled',
     },
   };
@@ -281,7 +283,12 @@ function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
   }));
   return {
     type: 'image-grid',
-    props: { images: pictures, columns, ratio: 'square' },
+    props: {
+      images: pictures,
+      // As ui's own examples: 3 across on a phone, `columns` on a computer.
+      ...itemLayoutFromColumns(columns, 3),
+      ratio: 'square',
+    },
   };
 }
 

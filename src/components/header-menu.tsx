@@ -90,7 +90,7 @@ export function HeaderMenu({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((was) => !was)}
-        className="text-lv-text-2 hover:text-lv-text rounded-tile min-h-control-md inline-flex items-center gap-1.5 px-1 font-semibold"
+        className="text-lv-text-2 hover:text-lv-text rounded-tile min-h-control-md min-w-control-md inline-flex items-center justify-center gap-1.5 px-1 font-semibold"
       >
         {open ? (
           <X aria-hidden className="size-5" />

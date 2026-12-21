@@ -8,7 +8,6 @@ import {
   BookingCard,
   BookingEmbed,
   CalendarEmbed,
-  CameraIcon,
   Collection,
   ContactForm,
   Countdown,
@@ -49,6 +48,8 @@ import {
   SitePage,
   SocialCard,
   SocialIcons,
+  SocialPlatformIcon,
+  socialPlatformFromHref,
   SoundCloudEmbed,
   Spacer,
   SpotifyEmbed,
@@ -91,14 +92,18 @@ import { cn } from '@/lib/utils';
  * is for looking, the editor for making.
  */
 
-/** An icon that fits a link's address, as the app picks it. */
+/**
+ * An icon that fits a link's address, as the app picks it (app#685): the
+ * platform's own mark for a social account, so TikTok, Pinterest and
+ * Spotify each look like themselves, an envelope for email, a play button
+ * for another video site and a globe for the rest (app#1243).
+ */
 function linkIcon(href: string): ReactNode {
+  const platform = socialPlatformFromHref(href);
+  if (platform) return <SocialPlatformIcon platform={platform} />;
   const address = href.toLowerCase();
   if (address.startsWith('mailto:')) return <EmailIcon size={20} />;
-  if (/instagram\.com|threads\.(net|com)|pinterest\./.test(address))
-    return <CameraIcon size={20} />;
-  if (/youtube\.com|youtu\.be|tiktok\.com|twitch\.tv|vimeo\.com/.test(address))
-    return <VideoIcon size={20} />;
+  if (/vimeo\.com|loom\.com/.test(address)) return <VideoIcon size={20} />;
   return <GlobeIcon size={20} />;
 }
 

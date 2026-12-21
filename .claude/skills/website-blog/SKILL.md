@@ -44,6 +44,12 @@ screen names, pictures).
   agent sees first: another reason to write it as a complete answer.
 - Checker: `scripts/blog-lint.mjs`, tests `scripts/blog-lint.test.mjs`,
   hook in `.claude/settings.json`.
+- IndexNow: `scripts/submit-indexnow.mjs` (`npm run submit:indexnow`),
+  tests `scripts/submit-indexnow.test.mjs`, workflow
+  `.github/workflows/indexnow.yml`. Publishing a post never deploys, so
+  the ping after a post is run by hand or by the owner's blog routine
+  (`docs/BLOG.md`, After publishing a post). The workflow only sends the
+  fixed pages a production deploy changed.
 - Tests: `e2e/blog.spec.ts` against `e2e/stand-in/blog.json` (placeholders
   only, read when `E2E_STAND_IN=1` and there is no token). It holds two
   published posts, a draft and an archived post; the last two must never
@@ -121,4 +127,9 @@ screen names, pictures).
 - The hook only fires in Claude Code sessions whose project is this repo;
   if it doesn't, open `/hooks` once or restart. Pipe-test it with
   `echo '{"tool_name":"Edit","tool_input":{"file_path":".blog-drafts/x.md"}}' | node scripts/blog-lint.mjs --hook`.
+- The IndexNow key is the one file `public/<key>.txt` whose only content
+  is its own name. It is public by design. The script here and the owner's
+  blog routine find it by that pattern: never rename or move it, add a
+  second file that fits, or copy the key into code. To change the key,
+  replace the file.
 - Change a checker rule, its test and the list in `docs/BLOG.md` together.

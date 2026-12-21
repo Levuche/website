@@ -870,3 +870,65 @@ test('the header stays at the top while the page scrolls', async ({
     expect((await header.boundingBox())?.height).toBeLessThan(100);
   }
 });
+
+test.describe('keyboard and touch (app#1241)', () => {
+  test('main buttons show the focus ring when reached with Tab', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Tab is a keyboard’s; the phone run has none.');
+    await page.goto('/examples/music/amber-reverb');
+    // Tailwind 4's outline-none keeps the style "none" in a variable, so a
+    // ring with a width and a colour but no style never draws.
+    for (const words of ['Get started', 'Copy prompt for your AI agent']) {
+      const button = page.locator('a, button', { hasText: words });
+      await expect(button.first()).toBeVisible();
+      let reached = false;
+      for (let i = 0; i < 60 && !reached; i++) {
+        await page.keyboard.press('Tab');
+        reached = await button
+          .first()
+          .evaluate((el) => el === document.activeElement);
+      }
+      expect(reached, words).toBe(true);
+      const ring = await button
+        .first()
+        .evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(ring, words).toBe('solid');
+    }
+  });
+
+  test('footer and breadcrumb links are targets at least 24 px tall', async ({
+    page,
+  }) => {
+    await page.goto('/docs/search');
+    const footer = page.getByRole('navigation', { name: 'Footer' });
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    for (const target of [
+      ...(await footer.getByRole('link').all()),
+      ...(await footer.getByRole('button').all()),
+      ...(await crumbs.getByRole('link').all()),
+    ]) {
+      const box = await target.boundingBox();
+      expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(24);
+    }
+    // The footer's buttons are the size of its links.
+    const sizes = new Set(
+      await footer
+        .locator('a, button')
+        .evaluateAll((all) => all.map((el) => getComputedStyle(el).fontSize))
+    );
+    expect([...sizes]).toHaveLength(1);
+  });
+
+  test('the phone Menu button is 48 px each way', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'Wide screens show every link on the row.');
+    await page.goto('/pricing');
+    const box = await page.getByRole('button', { name: 'Menu' }).boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(48);
+    expect(box?.height).toBeGreaterThanOrEqual(48);
+  });
+});
