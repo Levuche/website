@@ -538,6 +538,26 @@ test('the sample song and video an example plays are served', async ({
   }
 });
 
+test('example pages are ui’s, drawn with the lighter pictures (website#614)', async ({
+  page,
+}) => {
+  // Kofi Strings: ui's data gives each picture its own description and
+  // the Spotify card its address (app#1239, #1240).
+  await page.goto('/examples/music/kofi-strings/view');
+  const pictures = page.locator('[data-block] img[src*="/examples/"]');
+  await expect(pictures.first()).toBeVisible();
+  const srcs = await pictures.evaluateAll((all) =>
+    all.map((img) => img.getAttribute('src') ?? '')
+  );
+  for (const src of srcs)
+    expect(src).not.toMatch(/\/examples\/[a-z0-9-]+\.jpg/);
+  const alts = await page
+    .locator('[data-block="image-grid"] img')
+    .evaluateAll((all) => all.map((img) => img.getAttribute('alt')));
+  // Four different pictures, four different descriptions.
+  expect(new Set(alts).size).toBe(alts.length);
+});
+
 test('a desktop or tablet preview on an example page is drawn big enough to read (app#1242)', async ({
   page,
   isMobile,
