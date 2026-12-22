@@ -31,7 +31,7 @@ test('the home page shows 20 example pages and links to the gallery', async ({
     cards.first().locator('[data-example-block]').first()
   ).toBeAttached();
   await expect(
-    section.getByRole('link', { name: /Browse all 235 examples/ })
+    section.getByRole('link', { name: /Browse all 240 examples/ })
   ).toHaveAttribute('href', '/examples');
 
   // A category shows its own 22, and Food its two Christmas pages too.
@@ -54,7 +54,7 @@ test('the home page HTML has the examples and sections before scripts run', asyn
   // (website#330): the names and links are there, the previews come later.
   const html = await (await request.get('/')).text();
   expect(html).toContain('Example pages you can copy');
-  expect(html).toContain('Browse all 235 examples');
+  expect(html).toContain('Browse all 240 examples');
   expect(html).toMatch(/href="\/examples\/[a-z]+\/[a-z0-9-]+"/);
   expect(html).toMatch(/See all \d+ sections/);
   expect(html).toContain('href="/components/creator-header"');
@@ -86,7 +86,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   const cards = grid.locator('[data-example-card]');
   await expect(cards).toHaveCount(24);
   await expect(page.getByTestId('examples-count')).toHaveText(
-    '235 example pages'
+    '240 example pages'
   );
 
   // Fitness has both light and dark themes.
@@ -346,7 +346,7 @@ test('agents can read every example as JSON and find it in llms.txt', async ({
   expect(response.status()).toBe(200);
   const catalog = await response.json();
   expect(catalog.categories).toHaveLength(10);
-  expect(catalog.examples).toHaveLength(235);
+  expect(catalog.examples).toHaveLength(240);
   const types = new Set<string>();
   for (const example of catalog.examples) {
     expect(typeof example.name).toBe('string');
