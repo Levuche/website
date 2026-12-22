@@ -8,6 +8,7 @@ import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { CATEGORIES, categoryById, examplesIn } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
+import { newestFirst } from '@/lib/examples/newest';
 import { RECIPES } from '@/lib/examples/recipes';
 import { categoryJsonLd, categoryMeta } from '@/lib/examples/seo';
 import { pageMetadata } from '@/lib/metadata';
@@ -38,8 +39,8 @@ export async function generateMetadata({
 }
 
 /**
- * A category of example pages: who they're for, its 20 examples, the
- * layouts they use and why each works, and the other categories.
+ * A category of example pages: who they're for, its examples (the newest
+ * first), the layouts they use and why each works, and the other categories.
  */
 export default async function ExampleCategoryPage({
   params,
@@ -49,8 +50,10 @@ export default async function ExampleCategoryPage({
   const category = categoryById((await params).category);
   if (!category) notFound();
   const meta = categoryMeta(category);
-  const examples = examplesIn(category.id);
-  const layouts = [...new Set(examples.map((example) => example.recipe))].map(
+  const catalog = examplesIn(category.id);
+  const examples = newestFirst(catalog);
+  // The layouts keep the catalog's order: the category's own come first.
+  const layouts = [...new Set(catalog.map((example) => example.recipe))].map(
     (id) => RECIPES[id]
   );
   return (

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CATEGORIES, EXAMPLES } from '@/lib/examples';
 import { exampleCard, type ExampleCardData } from '@/lib/examples/cards';
+import { newestFirst } from '@/lib/examples/newest';
 import type { CategoryId } from '@/lib/examples/types';
 import { GOALS, type Goal } from '@/lib/gallery-guide';
 import { cn } from '@/lib/utils';
@@ -13,11 +14,11 @@ import { ExampleCard } from './example-card';
 import { ExamplePreviews } from './example-preview';
 
 /*
- * The gallery's grid at /examples: every example page, filtered by
- * category, goal, light or dark, and words. The filters live in the address
- * (?category=food&goal=sell&style=dark&q=bread), so a view can be shared
- * and Back brings the last one back. 24 cards at a time. A card opens its
- * example in the preview window (example-preview.tsx).
+ * The gallery's grid at /examples: every example page, the newest first,
+ * filtered by category, goal, light or dark, and words. The filters live in
+ * the address (?category=food&goal=sell&style=dark&q=bread), so a view can
+ * be shared and Back brings the last one back. 24 cards at a time. A card
+ * opens its example in the preview window (example-preview.tsx).
  */
 
 const PAGE = 24;
@@ -99,7 +100,7 @@ export function ExamplesBrowser() {
 
   const cards = useMemo(
     () =>
-      EXAMPLES.map((example) => {
+      newestFirst(EXAMPLES).map((example) => {
         const card = exampleCard(example);
         return {
           ...card,
