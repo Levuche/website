@@ -612,6 +612,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   the example page's narrower column. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
+- On an example's own page, picking Tablet or Desktop on a wide screen
+  makes the frame take the whole row and puts the facts under it
+  (`lg:has-[[data-width=…]]:grid-cols-1` on the page's grid). Beside the
+  440 px facts column a 1280 px desktop drew at 54% (body text about 9 px)
+  at 1440 px and 37% at 1024 px (app#1242); across the row it's 92% and
+  74%. Phones still shrink a desktop to about a quarter: the preview
+  window and full-screen view are the way to read one there.
 - **An example is added in ui first, never here alone.** "Get started"
   sends `?example=<category>/<slug>` to the app, which finds the example in
   `@levuche/ui` (`exampleBySlug`) and copies it; one that is only here
