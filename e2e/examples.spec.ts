@@ -537,3 +537,36 @@ test('the sample song and video an example plays are served', async ({
     expect(res.headers()['content-type'], path).toContain(type);
   }
 });
+
+test('a desktop or tablet preview on an example page is drawn big enough to read (app#1242)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone shows the phone frame at full size.');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/examples/music/kofi-strings');
+  const frame = page.getByTestId('example-page').locator('[data-width]');
+  for (const [screen, least] of [
+    ['Desktop', 0.85],
+    ['Tablet', 1],
+  ] as const) {
+    await page.getByRole('button', { name: screen, exact: true }).click();
+    await expect(frame).toHaveAttribute('data-width', screen.toLowerCase());
+    // Beside the facts a 1280 px desktop drew at about half size; across
+    // the row it keeps its words near their own size.
+    await expect
+      .poll(async () => Number(await frame.getAttribute('data-scale')))
+      .toBeGreaterThanOrEqual(least);
+  }
+  // Make a page like this is still on the page, under the frame.
+  await expect(
+    page.getByRole('heading', { name: 'Make a page like this' })
+  ).toBeVisible();
+  // The phone frame keeps the facts beside it.
+  await page.getByRole('button', { name: 'Phone', exact: true }).click();
+  const facts = await page
+    .getByRole('heading', { name: 'Make a page like this' })
+    .boundingBox();
+  const phone = await frame.boundingBox();
+  expect(facts!.x).toBeGreaterThan(phone!.x + phone!.width);
+});
