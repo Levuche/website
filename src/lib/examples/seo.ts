@@ -1,6 +1,7 @@
 import { fitSentences, PUBLISHER } from '@/lib/gallery-seo';
 import { absoluteUrl, site } from '@/lib/site';
 import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from './index';
+import { newestFirst } from './newest';
 import { RECIPES } from './recipes';
 import { themeById } from './themes';
 import type { CategoryContent, Example } from './types';
@@ -103,7 +104,7 @@ export function categoryMeta(category: CategoryContent) {
 export function categoryJsonLd(category: CategoryContent) {
   const meta = categoryMeta(category);
   const url = absoluteUrl(`/examples/${category.id}`);
-  const examples = examplesIn(category.id);
+  const examples = newestFirst(examplesIn(category.id));
   return {
     '@context': 'https://schema.org',
     '@graph': [

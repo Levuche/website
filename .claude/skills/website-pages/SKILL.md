@@ -572,24 +572,25 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 
 ## Example pages (milestone "Example pages gallery", plan #137)
 
-- The catalog is `src/lib/examples/`: `themes.ts` (re-exports @levuche/ui's
-  `EXAMPLE_THEMES` and helpers, so there's one copy: 20 brand themes plus the
-  Christmas Eve and Snowfall themes; change them in ui. Each theme is a
-  whole `SiteTheme`: colours, scheme, device fonts, cards, corners, buttons,
-  hover, page background; through `fixContrast`), `content-a.ts` and
-  `content-b.ts` (10 categories: 20 made-up brands each plus their links,
-  offers, quotes, FAQs and picture names), `recipes.ts` (9 layouts: sections
-  in order, goals, why it works) and `index.ts` (`EXAMPLES`, 223 pages:
-  220 built the same way every time, so addresses stay put, plus 3
-  Christmas pages).
-- The non-Christmas examples here are an older copy of ui's (`EXAMPLES`
-  in `@levuche/ui`); the app copies from ui's, and `app-match.ts` only
-  checks their sections and places line up. A fix made in ui's example
-  data (picture descriptions, Spotify links, badges, messages; ui's
-  app#1239/#1240 PR) doesn't reach this copy, and old settings drift: the
-  picture grids still passed `columns`, which ui stopped reading, so they
-  drew 3 across (app#1242). Use `itemLayoutFromColumns` for those. Drawing
-  ui's own `EXAMPLES` here instead is the lasting fix (website#614).
+- The example pages come from `@levuche/ui`, the one copy the app also
+  copies from (website#614, ui 0.30.0): `src/lib/examples/index.ts`,
+  `recipes.ts`, `types.ts` and `themes.ts` only re-export ui's `EXAMPLES`,
+  `EXAMPLE_CATEGORIES`, `EXAMPLE_LAYOUTS`, `EXAMPLE_THEMES` and helpers
+  under this site's old names (235 pages: 20 a category, 2 pages of tiles
+  a category, and the Christmas pages). Change an example, its words, its
+  pictures' descriptions or a theme in ui (`src/system/examples`), release
+  it and bump `@levuche/ui` here. Until 0.30.0 this site kept its own copy
+  of the 220 non-Christmas pages, which drifted from ui's: its picture
+  grids passed `columns` after ui stopped reading it, so they drew 3
+  across (app#1242), and ui's data fixes (app#1239, #1240) never showed
+  here. Before the switch, ui's 235 matched this copy exactly: addresses,
+  names, themes, sections, grid places and order.
+- What stays this site's own: `cards.ts` (`exampleCard`, the data a card
+  or preview draws from), `catalog.ts`, `hero.ts`, `prompt.ts`, `seo.ts`.
+  ui names each picture `/examples/<name>.jpg`; `exampleCard` runs
+  `lighterPictures`, which draws the `.webp` copy beside it (about 440 KB
+  for all 50 where the JPEGs are 1.1 MB). Keep both files for a new
+  picture.
 - Christmas pages (Dec 2026): Hollyberry Café (local, with a Christmas menu
   made from Collection), Clove and Crumb Kitchen (food) and For Sam, with
   love (travel) are made by hand and live only in @levuche/ui
@@ -623,13 +624,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   sends `?example=<category>/<slug>` to the app, which finds the example in
   `@levuche/ui` (`exampleBySlug`) and copies it; one that is only here
   opens an ordinary new page. That happened with the first 20 pages of
-  tiles. `src/lib/examples/app-match.ts` (`assertExamplesInApp`, called by
-  the example page's `generateStaticParams`) now stops the build when an
-  example isn't in ui, or its sections or grid places differ. The order
-  for a new or changed example: ui (`src/system/examples`, its story on
-  all examples, release and tag), then the app (bump; a copy keeps a
-  grid's places), then this site (bump, the same example here, pictures,
-  counts in `e2e/examples.spec.ts`). The shared skill
+  tiles, back when this site kept its own copy; now it draws ui's, so the
+  two can't differ. The order for a new or changed example: ui
+  (`src/system/examples`, its story on all examples, release and tag),
+  then the app (bump; a copy keeps a grid's places), then this site
+  (bump, pictures in `public/examples` as `.jpg` and `.webp`, counts in
+  `e2e/examples.spec.ts`). The shared skill
   `levuche-new-section` lists it under "Example pages".
 - Everything is made up: no real names, handles or photos, links to
   example.com, phone `+1 202 555 0143` (a range kept for fiction). Never show
@@ -702,6 +702,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   as a link, by category, for search engines and AI tools. Search covers
   name, tagline, category, layout, theme and section names
   (`exampleCard().sections`).
+- **The newest examples come first** in that grid (with any filter), in the
+  page's list of links and on category pages (`newestFirst` in
+  `src/lib/examples/newest.ts`). `added.ts` has each group of pages added
+  after the gallery opened, with its date. A page in no group counts as the
+  newest, so new pages lead with nothing to change; when you add pages, put
+  the ones added before them in a group there, or the two mix. `EXAMPLES`
+  and `examplesIn` keep the catalog's order (new pages last), which the home
+  page's picks, `relatedExamples` and `/examples.json` read.
 - **The preview window** (`example-preview.tsx`, website#522): inside
   `<ExamplePreviews from="gallery|category">` (the `/examples` grid and a
   category page), a plain click on a card's link opens the example in a
@@ -759,12 +767,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   included (`icon={SparklesIcon}` to `CopyText` failed the build with
   "Functions cannot be passed directly to Client Components"). Wrap it in a
   small client component instead, as `copy-prompt.tsx` does.
-- To add a theme: a new entry in `THEMES` (`themes.ts`) with all its
-  colours through `colors()`, then name its id in a category's `themes`;
-  run the bundled check (contrast and background must pass). To add a
-  category: a `CategoryContent` in `content-a.ts` or `content-b.ts` (20
-  brands, its pools, pictures named `<id>-1..4`), its id in `CategoryId`
-  and `CATEGORIES`, its palette and draw function in
+- To add a theme: in ui, a new entry in its `THEMES` with all its colours
+  through `colors()`, then its id in a category's `themes`; ui's story runs
+  the contrast and background checks. To add a category: its content in ui (20 brands, its pools,
+  pictures named `<id>-1..4`), then here its palette and draw function in
   `scripts/example-pictures/make.py`, and its share image line in
   `scripts/share-images/make.py`; run both scripts. Pages, sitemap,
   `/examples.json` and llms.txt follow by themselves.
@@ -1300,7 +1306,7 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   add a category, add its palette and a draw function there and run it;
   keep each picture under 80 KB (all 50 come to about 1.1 MB). The script
   also writes a WebP copy of each (the avatar's at 280x280), and
-  `src/lib/examples/recipes.ts` draws those: about 440 KB for all 50, which
+  `lighterPictures` in `src/lib/examples/cards.ts` draws those: about 440 KB for all 50, which
   took most of Lighthouse's image savings off the home page (17 Dec 2026).
   The JPEGs stay for anything that links them (the e2e stand-in showcases).
 - The root layout preconnects to the Buildbase API (`anonymous`, since the

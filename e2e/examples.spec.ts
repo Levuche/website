@@ -150,6 +150,45 @@ test('each category has its page with its examples', async ({ page }) => {
   expect(unknown?.status()).toBe(404);
 });
 
+test('the gallery and its category pages show the newest examples first', async ({
+  page,
+}) => {
+  // One Food page from each time pages were added (src/lib/examples/
+  // added.ts), newest to oldest. Pages added later go before them.
+  const newestToOldest = [
+    '/examples/food/basil-and-brass',
+    '/examples/food/little-lantern-bakery',
+    '/examples/food/clove-and-crumb-kitchen',
+    '/examples/food/crumb-and-ember',
+    '/examples/food/crumb-theory',
+  ];
+  for (const address of ['/examples?category=food', '/examples/food']) {
+    await page.goto(address);
+    const links = page.locator('[data-example-card] a[href^="/examples/"]');
+    await expect(links.first()).toBeVisible();
+    const hrefs = await links.evaluateAll((all) =>
+      all.map((link) => link.getAttribute('href'))
+    );
+    expect(hrefs.filter((href) => newestToOldest.includes(href!))).toEqual(
+      newestToOldest
+    );
+  }
+
+  // With no filter, the pages in columns come before every Christmas page.
+  await page.goto('/examples');
+  const cards = page
+    .getByTestId('examples-browser')
+    .locator('[data-example-card] a[href^="/examples/"]');
+  await expect(cards).toHaveCount(24);
+  const all = await cards.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href'))
+  );
+  expect(all.indexOf('/examples/writers/lantern-letters')).toBeGreaterThan(-1);
+  expect(all.indexOf('/examples/writers/lantern-letters')).toBeLessThan(
+    all.indexOf('/examples/food/little-lantern-bakery')
+  );
+});
+
 test('an example has its own page that says how it is made', async ({
   page,
   context,
@@ -536,6 +575,26 @@ test('the sample song and video an example plays are served', async ({
     expect(res.status(), path).toBe(200);
     expect(res.headers()['content-type'], path).toContain(type);
   }
+});
+
+test('example pages are ui’s, drawn with the lighter pictures (website#614)', async ({
+  page,
+}) => {
+  // Kofi Strings: ui's data gives each picture its own description and
+  // the Spotify card its address (app#1239, #1240).
+  await page.goto('/examples/music/kofi-strings/view');
+  const pictures = page.locator('[data-block] img[src*="/examples/"]');
+  await expect(pictures.first()).toBeVisible();
+  const srcs = await pictures.evaluateAll((all) =>
+    all.map((img) => img.getAttribute('src') ?? '')
+  );
+  for (const src of srcs)
+    expect(src).not.toMatch(/\/examples\/[a-z0-9-]+\.jpg/);
+  const alts = await page
+    .locator('[data-block="image-grid"] img')
+    .evaluateAll((all) => all.map((img) => img.getAttribute('alt')));
+  // Four different pictures, four different descriptions.
+  expect(new Set(alts).size).toBe(alts.length);
 });
 
 test('a desktop or tablet preview on an example page is drawn big enough to read (app#1242)', async ({
