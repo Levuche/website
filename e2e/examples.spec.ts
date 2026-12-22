@@ -34,13 +34,14 @@ test('the home page shows 20 example pages and links to the gallery', async ({
     section.getByRole('link', { name: /Browse all 240 examples/ })
   ).toHaveAttribute('href', '/examples');
 
-  // A category shows its own 22, and Food its two Christmas pages too.
+  // A category shows its own 22, and Food its two Christmas pages and its
+  // page in columns (Levuche/ui#510) too.
   await section.getByRole('button', { name: /^Food/ }).click();
   await expect(section.getByRole('button', { name: /^Food/ })).toHaveAttribute(
     'aria-pressed',
     'true'
   );
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(25);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/food\//
@@ -81,7 +82,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   // Every example is a plain link in the page's HTML.
   await expect(
     page.locator('#every-example ~ div a[href^="/examples/"]')
-  ).toHaveCount(245);
+  ).toHaveCount(250);
   const grid = page.getByTestId('examples-browser');
   const cards = grid.locator('[data-example-card]');
   await expect(cards).toHaveCount(24);
