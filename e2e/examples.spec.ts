@@ -150,6 +150,45 @@ test('each category has its page with its examples', async ({ page }) => {
   expect(unknown?.status()).toBe(404);
 });
 
+test('the gallery and its category pages show the newest examples first', async ({
+  page,
+}) => {
+  // One Food page from each time pages were added (src/lib/examples/
+  // added.ts), newest to oldest. Pages added later go before them.
+  const newestToOldest = [
+    '/examples/food/basil-and-brass',
+    '/examples/food/little-lantern-bakery',
+    '/examples/food/clove-and-crumb-kitchen',
+    '/examples/food/crumb-and-ember',
+    '/examples/food/crumb-theory',
+  ];
+  for (const address of ['/examples?category=food', '/examples/food']) {
+    await page.goto(address);
+    const links = page.locator('[data-example-card] a[href^="/examples/"]');
+    await expect(links.first()).toBeVisible();
+    const hrefs = await links.evaluateAll((all) =>
+      all.map((link) => link.getAttribute('href'))
+    );
+    expect(hrefs.filter((href) => newestToOldest.includes(href!))).toEqual(
+      newestToOldest
+    );
+  }
+
+  // With no filter, the pages in columns come before every Christmas page.
+  await page.goto('/examples');
+  const cards = page
+    .getByTestId('examples-browser')
+    .locator('[data-example-card] a[href^="/examples/"]');
+  await expect(cards).toHaveCount(24);
+  const all = await cards.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href'))
+  );
+  expect(all.indexOf('/examples/writers/lantern-letters')).toBeGreaterThan(-1);
+  expect(all.indexOf('/examples/writers/lantern-letters')).toBeLessThan(
+    all.indexOf('/examples/food/little-lantern-bakery')
+  );
+});
+
 test('an example has its own page that says how it is made', async ({
   page,
   context,

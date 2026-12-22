@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from '@/lib/examples';
+import { newestFirst } from '@/lib/examples/newest';
 import { RECIPES } from '@/lib/examples/recipes';
 import { EXAMPLES_DESCRIPTION, examplesJsonLd } from '@/lib/examples/seo';
 import { pageMetadata } from '@/lib/metadata';
@@ -68,7 +69,7 @@ export default function ExamplesPage() {
                   </Link>
                 </h3>
                 <ul className="text-small m-0 flex list-none flex-col gap-1 p-0">
-                  {examplesIn(category.id).map((example) => (
+                  {newestFirst(examplesIn(category.id)).map((example) => (
                     <li key={example.slug}>
                       <Link
                         href={examplePath(example)}

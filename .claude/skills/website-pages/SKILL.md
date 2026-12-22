@@ -702,6 +702,14 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   as a link, by category, for search engines and AI tools. Search covers
   name, tagline, category, layout, theme and section names
   (`exampleCard().sections`).
+- **The newest examples come first** in that grid (with any filter), in the
+  page's list of links and on category pages (`newestFirst` in
+  `src/lib/examples/newest.ts`). `added.ts` has each group of pages added
+  after the gallery opened, with its date. A page in no group counts as the
+  newest, so new pages lead with nothing to change; when you add pages, put
+  the ones added before them in a group there, or the two mix. `EXAMPLES`
+  and `examplesIn` keep the catalog's order (new pages last), which the home
+  page's picks, `relatedExamples` and `/examples.json` read.
 - **The preview window** (`example-preview.tsx`, website#522): inside
   `<ExamplePreviews from="gallery|category">` (the `/examples` grid and a
   category page), a plain click on a card's link opens the example in a
