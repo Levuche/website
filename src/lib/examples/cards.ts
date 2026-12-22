@@ -41,6 +41,34 @@ export type ExampleCardData = {
   grid?: ExampleGrid;
 };
 
+/** An example picture in ui's examples, as `/examples/food-1.jpg`. */
+const PICTURE = /^\/examples\/([a-z]+-(?:\d|avatar))\.jpg$/;
+
+/**
+ * `blocks` with each example picture drawn from its WebP copy beside it in
+ * public/examples (about 440 KB for all 50 where the JPEGs are 1.1 MB). ui
+ * names the JPEGs, which the app and other sites read; this site serves
+ * both, so its own pages take the lighter one.
+ */
+export function lighterPictures(
+  blocks: readonly ExampleBlock[]
+): ExampleBlock[] {
+  const swap = (value: unknown): unknown => {
+    if (typeof value === 'string')
+      return value.replace(PICTURE, '/examples/$1.webp');
+    if (Array.isArray(value)) return value.map(swap);
+    if (typeof value === 'object' && value !== null)
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, swap(item)])
+      );
+    return value;
+  };
+  return blocks.map((block) => ({
+    type: block.type,
+    props: swap(block.props) as Record<string, unknown>,
+  }));
+}
+
 export function exampleCard(example: Example): ExampleCardData {
   const theme = themeById(example.theme);
   return {
@@ -64,7 +92,7 @@ export function exampleCard(example: Example): ExampleCardData {
     ],
     href: examplePath(example),
     theme: siteThemeOf(theme),
-    blocks: example.blocks,
+    blocks: lighterPictures(example.blocks),
     ...(example.grid ? { grid: example.grid } : {}),
   };
 }
