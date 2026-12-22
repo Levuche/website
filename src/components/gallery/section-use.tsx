@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { galleryEntry } from '@/lib/gallery';
-import { EXAMPLE_COUNT, examplesUsing, isLinkSection } from '@/lib/section-use';
+import {
+  EXAMPLE_COUNT,
+  examplesUsing,
+  isLinkSection,
+  isPlayerSection,
+  LIVE_PAGE_LINKS_OUT,
+  LIVE_PAGE_PLAYS,
+} from '@/lib/section-use';
 
 /** How many example links show before "and N more". */
 const SHOWN = 6;
@@ -8,8 +15,9 @@ const SHOWN = 6;
 const text = 'text-lv-text-2 text-body m-0 leading-relaxed';
 
 /**
- * How a section gets onto a page, what a link-only one shows on the live
- * page, and the example pages that use it (#206). All generated: the editor's
+ * How a section gets onto a page, what a link-only one does on the live
+ * page (a player plays there, a calendar or booking page links out), and
+ * the example pages that use it (#206). All generated: the editor's
  * steps stay in the editing guide, which this links instead of repeating.
  */
 export function SectionUse({ id }: { id: string }) {
@@ -34,10 +42,7 @@ export function SectionUse({ id }: { id: string }) {
             added for you. It isn’t in the list of sections to pick from.
           </p>
           <p className={text} data-live-page>
-            On your live page it shows its cover and a link out. What the other
-            site shows inside a page (a player, a calendar or a booking form)
-            appears in the editor only, because live pages run no scripts and
-            load nothing from another site until a visitor chooses to go there.
+            {isPlayerSection(id) ? LIVE_PAGE_PLAYS : LIVE_PAGE_LINKS_OUT}
           </p>
         </>
       ) : (
