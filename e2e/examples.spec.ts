@@ -31,16 +31,17 @@ test('the home page shows 20 example pages and links to the gallery', async ({
     cards.first().locator('[data-example-block]').first()
   ).toBeAttached();
   await expect(
-    section.getByRole('link', { name: /Browse all 235 examples/ })
+    section.getByRole('link', { name: /Browse all 240 examples/ })
   ).toHaveAttribute('href', '/examples');
 
-  // A category shows its own 22, and Food its two Christmas pages too.
+  // A category shows its own 22, and Food its two Christmas pages and its
+  // page in columns (Levuche/ui#510) too.
   await section.getByRole('button', { name: /^Food/ }).click();
   await expect(section.getByRole('button', { name: /^Food/ })).toHaveAttribute(
     'aria-pressed',
     'true'
   );
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(25);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/food\//
@@ -54,7 +55,7 @@ test('the home page HTML has the examples and sections before scripts run', asyn
   // (website#330): the names and links are there, the previews come later.
   const html = await (await request.get('/')).text();
   expect(html).toContain('Example pages you can copy');
-  expect(html).toContain('Browse all 235 examples');
+  expect(html).toContain('Browse all 240 examples');
   expect(html).toMatch(/href="\/examples\/[a-z]+\/[a-z0-9-]+"/);
   expect(html).toMatch(/See all \d+ sections/);
   expect(html).toContain('href="/components/creator-header"');
@@ -81,12 +82,12 @@ test('the gallery filters example pages and keeps the filters in the address', a
   // Every example is a plain link in the page's HTML.
   await expect(
     page.locator('#every-example ~ div a[href^="/examples/"]')
-  ).toHaveCount(245);
+  ).toHaveCount(250);
   const grid = page.getByTestId('examples-browser');
   const cards = grid.locator('[data-example-card]');
   await expect(cards).toHaveCount(24);
   await expect(page.getByTestId('examples-count')).toHaveText(
-    '235 example pages'
+    '240 example pages'
   );
 
   // Fitness has both light and dark themes.
@@ -127,14 +128,15 @@ test('each category has its page with its examples', async ({ page }) => {
   await expect(
     page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')
   ).toHaveAttribute('href', '/examples');
-  // Music has 22, and its two Christmas pages last.
+  // Music has 22, then its two Christmas pages and its page in columns
+  // (Levuche/ui#510) last.
   const cards = page.locator('[data-example-card]');
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(25);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/music\/[a-z0-9-]+$/
   );
-  // Its structured data lists the same 24.
+  // Its structured data lists the same 25.
   const data = await page
     .locator('script[type="application/ld+json"]')
     .allTextContents();
@@ -142,7 +144,7 @@ test('each category has its page with its examples', async ({ page }) => {
     .map((text) => JSON.parse(text))
     .flatMap((item) => item['@graph'] ?? [item])
     .find((item) => item['@type'] === 'CollectionPage');
-  expect(list.mainEntity.numberOfItems).toBe(24);
+  expect(list.mainEntity.numberOfItems).toBe(25);
 
   const unknown = await page.goto('/examples/not-a-category');
   expect(unknown?.status()).toBe(404);
@@ -346,7 +348,7 @@ test('agents can read every example as JSON and find it in llms.txt', async ({
   expect(response.status()).toBe(200);
   const catalog = await response.json();
   expect(catalog.categories).toHaveLength(10);
-  expect(catalog.examples).toHaveLength(235);
+  expect(catalog.examples).toHaveLength(240);
   const types = new Set<string>();
   for (const example of catalog.examples) {
     expect(typeof example.name).toBe('string');
