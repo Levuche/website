@@ -128,14 +128,15 @@ test('each category has its page with its examples', async ({ page }) => {
   await expect(
     page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')
   ).toHaveAttribute('href', '/examples');
-  // Music has 22, and its two Christmas pages last.
+  // Music has 22, then its two Christmas pages and its page in columns
+  // (Levuche/ui#510) last.
   const cards = page.locator('[data-example-card]');
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(25);
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     /^\/examples\/music\/[a-z0-9-]+$/
   );
-  // Its structured data lists the same 24.
+  // Its structured data lists the same 25.
   const data = await page
     .locator('script[type="application/ld+json"]')
     .allTextContents();
@@ -143,7 +144,7 @@ test('each category has its page with its examples', async ({ page }) => {
     .map((text) => JSON.parse(text))
     .flatMap((item) => item['@graph'] ?? [item])
     .find((item) => item['@type'] === 'CollectionPage');
-  expect(list.mainEntity.numberOfItems).toBe(24);
+  expect(list.mainEntity.numberOfItems).toBe(25);
 
   const unknown = await page.goto('/examples/not-a-category');
   expect(unknown?.status()).toBe(404);
