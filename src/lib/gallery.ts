@@ -538,6 +538,18 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'amazon-music-embed',
+    name: 'Amazon Music',
+    group: 'media',
+    sample: {
+      // A made-up album: the address has the shape Amazon Music's have.
+      url: 'https://music.amazon.com/albums/B0ABCDEFGH',
+      title: 'Evening ragas',
+      showTitle: true,
+      poster: pic('sunrise'),
+    },
+  },
+  {
     id: 'tiktok-video',
     name: 'TikTok video',
     group: 'media',

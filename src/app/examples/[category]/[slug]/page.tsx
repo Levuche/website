@@ -95,7 +95,10 @@ export default async function ExampleDetailPage({
     <SiteShell current="examples" getStarted={false}>
       <JsonLd data={exampleJsonLd(example, category)} />
       <Container className="flex flex-col gap-12 pt-7 pb-16">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        {/* A tablet or desktop frame takes the whole row, with the facts
+            under it, so its words aren't shrunk past reading: beside the
+            facts a 1280 px desktop drew at about half size (app#1242). */}
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:has-[[data-width=desktop]]:grid-cols-1 lg:has-[[data-width=tablet]]:grid-cols-1">
           <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--lv-header-h)+1.5rem)] lg:order-2">
             <nav aria-label="Breadcrumb">
               <ol className="text-small m-0 flex list-none flex-wrap gap-1.5 p-0">

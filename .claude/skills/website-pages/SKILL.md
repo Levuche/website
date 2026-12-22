@@ -443,9 +443,11 @@ key). Slugs are the contract:
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. For `LINK_SECTIONS` (players, calendars, tickets, booking pages)
-  never promise playing or booking inside the page: live pages show a cover
-  and a link out, and a visitor taps to open the other site (website#434).
+  creator. A player (`PLAYER_SECTIONS` in `section-use.ts`) plays on a live
+  page once a visitor presses its cover (ui 0.30.0, website#608), so say
+  that; for the rest of `LINK_SECTIONS` (calendars, tickets, booking pages)
+  never promise booking or showing inside the page: live pages show a link
+  out, and a visitor opens the other site (website#434).
   The first "good for" line also goes into the section page's meta
   description (`sectionMeta`). The summary before it is ui's
   (`BLOCKS[].summary`), changed in the ui repo, not here. The index searches it (`/` focuses the search) and filters by
@@ -559,7 +561,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   (`src/components/gallery/section-use.tsx`) says how a section is added
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
   `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
-  a link-only section shows on the live page (a cover and a link out) and
+  a link-only section does on the live page (a player plays there once its
+  cover is pressed, `LIVE_PAGE_PLAYS`; a calendar, tickets or booking page
+  is a link out, `LIVE_PAGE_LINKS_OUT`; one sentence each, shared with the
+  Markdown twin and `/components.json`) and
   "Used in N of our 223 example pages" from the examples' `blocks`. The
   settings table says "Up to N characters" from `maxLength` and "Default:
   …" from a field's `default` ("1 row", not "1 rows"). Section pages stay static (OpenNext cache):
@@ -607,6 +612,13 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   the example page's narrower column. Check new places
   with ui's `fitLayout`: it must give them back unchanged (a profile is at
   least 3 rows, a card 2).
+- On an example's own page, picking Tablet or Desktop on a wide screen
+  makes the frame take the whole row and puts the facts under it
+  (`lg:has-[[data-width=…]]:grid-cols-1` on the page's grid). Beside the
+  440 px facts column a 1280 px desktop drew at 54% (body text about 9 px)
+  at 1440 px and 37% at 1024 px (app#1242); across the row it's 92% and
+  74%. Phones still shrink a desktop to about a quarter: the preview
+  window and full-screen view are the way to read one there.
 - **An example is added in ui first, never here alone.** "Get started"
   sends `?example=<category>/<slug>` to the app, which finds the example in
   `@levuche/ui` (`exampleBySlug`) and copies it; one that is only here
@@ -784,6 +796,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - The "Same @levuche/ui as the app" step in CI (`scripts/ui-pin-check.mjs`)
   fails when this site's `@levuche/ui` tag differs from the app's on `main`
   (read from GitHub; the app repo is public). Move both to the same tag.
+  So a ui bump here stays red in CI until the app's own bump is released
+  to its `main`: the app goes first, however early this site's pull
+  request is written (ui 0.30.0, website#608). For a new section that
+  leaves a gap the other way round: the app's "Help with this section"
+  link for it is a 404 from the app's release until this site's. Keep the
+  two releases close, and write the section's Buildbase doc before both.
+- A new section's pull request needs three things a cloud session can't
+  all make: its share picture (`scripts/share-images/sections.mjs`, a
+  browser; `e2e/gallery.spec.ts` fails without the file), its component
+  doc in Buildbase Docs (a write to Buildbase dev, the owner's yes) and
+  the app on `main` at the same ui. Say in the pull request which of the
+  three is still owed.
 - Node runs these `.mjs` files with `.ts` imports (`front-matter.ts`) by
   its type stripping; keep such imports free of `@/` paths and JSX.
 
@@ -933,9 +957,18 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `npm run dev` with `CHROME=<the path it prints>`, naming just the new
   sections after the address. The script hides the Next and React Query dev
   buttons that `npm run dev` draws in a corner. PR preview links sit behind Cloudflare
-  Access, which the remote browser can't pass. Shrink a new
+  Access, which the remote browser can't pass alone. It passes when the
+  owner signs in there with it: ask which address may open the preview,
+  enter it, and the owner types the emailed code (in the app's form, or by
+  taking control of the browser). The frame is fixed at the window's top
+  left, so save a screenshot of the window and crop it to 1200x630 from
+  (0, 0) with PIL; the window can come back larger after a hand-back. A
+  pull request's preview still answers after its merge. Shrink a new
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
+  If a section's pull request is merged without its picture, CI fails on
+  `dev` on the same test and `Deploy the dev site` is skipped for every
+  later merge too, until the picture is on `dev` (website#623, Dec 2026).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image. No priority or change frequency, and a
   date only where the content has a real one (website#343).

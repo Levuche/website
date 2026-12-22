@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AmazonMusicEmbed,
   AppBadges,
   AppleMusicEmbed,
   AudioPlayer,
@@ -149,6 +150,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'soundcloud-embed': SoundCloudEmbed,
   'apple-music-embed': AppleMusicEmbed,
   'deezer-embed': DeezerEmbed,
+  'amazon-music-embed': AmazonMusicEmbed,
   'tiktok-video': TikTokVideo,
   'instagram-post': InstagramPost,
   'link-embed': LinkEmbed,
