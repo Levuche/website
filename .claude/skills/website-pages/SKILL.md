@@ -950,9 +950,18 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `npm run dev` with `CHROME=<the path it prints>`, naming just the new
   sections after the address. The script hides the Next and React Query dev
   buttons that `npm run dev` draws in a corner. PR preview links sit behind Cloudflare
-  Access, which the remote browser can't pass. Shrink a new
+  Access, which the remote browser can't pass alone. It passes when the
+  owner signs in there with it: ask which address may open the preview,
+  enter it, and the owner types the emailed code (in the app's form, or by
+  taking control of the browser). The frame is fixed at the window's top
+  left, so save a screenshot of the window and crop it to 1200x630 from
+  (0, 0) with PIL; the window can come back larger after a hand-back. A
+  pull request's preview still answers after its merge. Shrink a new
   picture losslessly before committing (PIL `save(optimize=True)` takes a
   raw 380 KB screenshot to about 80 KB).
+  If a section's pull request is merged without its picture, CI fails on
+  `dev` on the same test and `Deploy the dev site` is skipped for every
+  later merge too, until the picture is on `dev` (website#623, Dec 2026).
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image. No priority or change frequency, and a
   date only where the content has a real one (website#343).
