@@ -29,7 +29,10 @@ export const ASK_EXAMPLES = [
   'Take this picture from my website and put it at the top.',
 ];
 
-/** What each tool does, in the words the creator uses. */
+/**
+ * The main tools only, in the words the creator uses. The full list is
+ * /agents/tools, so the guide says these aren't all (website#296).
+ */
 export const GUIDE_TOOLS: { name: string; does: string; permission: string }[] =
   [
     {

@@ -14,6 +14,7 @@ import {
   MCP_URL,
   mcpInstallLinks,
 } from '@/lib/agents-guide';
+import { TOOL_COUNT_LINE } from '@/lib/agent-tools';
 import { agentsJsonLd } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 import { cn } from '@/lib/utils';
@@ -211,10 +212,11 @@ export default function AgentsPage() {
             search your pages and tell you where selling stands. Buying a page
             or a section pack always waits for you.
           </p>
+          <p className={p}>These are the main tools. {TOOL_COUNT_LINE}</p>
           <div
             tabIndex={0}
             role="region"
-            aria-label="Tools"
+            aria-label="Main tools"
             className="overflow-x-auto"
           >
             <table className="text-small w-full min-w-120 border-collapse text-left">

@@ -17,14 +17,15 @@ import {
 } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getFaqs } from '@/lib/content';
+import { CHECKOUT_LINE, FREE_TO_BUILD_LINE } from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 export const metadata: Metadata = pageMetadata({
   path: '/pricing',
-  title: 'Pricing',
+  title: 'Pricing: $9 once for your link in bio page',
   image: '/og/pricing.png',
-  description: `Levuche pricing: pay once for your link-in-bio page, with no monthly fee. When you sell a product, Levuche takes ${SELLER_FEE} of the sale, plus Stripe’s card fee.`,
+  description: `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale, plus Stripe’s card fee.`,
 });
 
 // The cards and the compare table come from Buildbase Billing (add-ons and
@@ -77,6 +78,7 @@ export default async function PricingPage() {
           offers={offers}
           maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
+          checkoutNote={CHECKOUT_LINE}
           footnote={
             extras &&
             'Optional extras, such as your own domain, are added in the app after you buy.'
@@ -85,9 +87,14 @@ export default async function PricingPage() {
             <div className="max-w-form flex flex-col gap-2.5">
               <h1 className="text-h1 m-0">One price for your page</h1>
               {onlyOnce && (
-                <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-                  Pay once. No monthly fee.
-                </p>
+                <>
+                  <p className="text-lv-text-2 text-body m-0 leading-relaxed">
+                    Pay once. No monthly fee.
+                  </p>
+                  <p className="text-lv-text-2 text-body m-0 leading-relaxed">
+                    {FREE_TO_BUILD_LINE}
+                  </p>
+                </>
               )}
               {/* Selling's fee, said where people decide (#501). */}
               <p

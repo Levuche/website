@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckIcon } from 'lucide-react';
+import Link from 'next/link';
 import { useId } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -102,6 +103,13 @@ export function ContactForm() {
         />
       </div>
       {error && <Alert variant="destructive">{error}</Alert>}
+      <p className="text-lv-text-2 text-small m-0">
+        The{' '}
+        <Link href="/privacy" className="text-lv-link">
+          privacy policy
+        </Link>{' '}
+        says how we handle what you send.
+      </p>
       <Button
         type="submit"
         loading={send.isPending}

@@ -41,7 +41,7 @@ export async function generateMetadata({
     path: '/showcases',
     title: 'Showcases',
     description:
-      'Levuche pages we built with the Levuche MCP and an AI agent, each with a case study of how we made it.',
+      'Sample Levuche pages we built with the Levuche MCP and an AI agent, each with a case study of how we made it.',
     keywords: [
       'Levuche showcases',
       'Levuche MCP',
