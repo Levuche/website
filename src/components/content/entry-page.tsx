@@ -308,12 +308,18 @@ export function EntryPage({
         </p>
       ) : null}
       {image ? (
+        // Covers are made 1200x630 (docs/BLOG.md): the size keeps its place
+        // while it loads, and another shape still shows whole. Not lazy, as
+        // it is at the top of the page.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={image}
           alt={`Cover picture for “${item.title}”`}
-          className="rounded-card w-full"
-          loading="lazy"
+          width={1200}
+          height={630}
+          decoding="async"
+          className="rounded-card h-auto w-full"
+          data-testid="page-cover"
         />
       ) : null}
       <Contents headings={body.headings} />

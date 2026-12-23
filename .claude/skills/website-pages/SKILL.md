@@ -158,7 +158,10 @@ and What creators say), with links to each section's page and to
 since home is built on every request and drawn on the server they made the
 Worker fail (error 1102). Until they load, it shows `HomeShowcaseList`, the
 names, summaries and links drawn on the server, so they are in the HTML
-(website#330). The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
+(website#330). `BrowserOnly` waits until the part is about a screen away
+(`src/lib/when-near.ts`; anything above the window and a first key press count
+too), so a visitor who never scrolls downloads neither these nor the examples
+row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -681,7 +684,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - The home page's `#examples` (after `#how`), headed "Example pages you can
   copy" with a line that the people are made up (website#390), is
   `HomeExamplesLazy`: the row with its previews loads in the browser only,
-  and until then it shows `HomeExamplesList`, the same 20 names, lines,
+  once the visitor comes near it, and until then it shows `HomeExamplesList`, the same 20 names, lines,
   categories and links drawn on the server as plain HTML, so search engines
   and link previews see them (website#330). `mixedExamples(2)` picks, per category, the example
   whose theme then layout the row has shown least (19 themes in 20 cards,
@@ -1215,7 +1218,10 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `max-age=0, must-revalidate` unless `public/_headers` says otherwise.
   `scripts/write-asset-headers.mjs` writes the year-long immutable rule on
   every build, production too; never drop it, or every repeat visit
-  re-checks each JS and CSS file. `headers()` in `next.config.ts` can't
+  re-checks each JS and CSS file. The pictures in `public/` are kept for a day
+  (`PICTURES` in `scripts/asset-headers.mjs`), never for good, since a picture
+  drawn again keeps its name; a picture in a new folder fails
+  `scripts/asset-headers.test.mjs` until the folder has a line there. `headers()` in `next.config.ts` can't
   reach these files.
 
 - A link inside a sentence needs `underline` (with `underline-offset-2`),
@@ -1231,6 +1237,12 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   with error 1102 (503). The preview workflow uploads with wrangler's
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
+
+- Reads from Buildbase that don't need each other's answer go in one
+  `Promise.all`; a page's tree and the page itself go through `readTogether`
+  (`src/lib/read-all.ts`). A `loading.tsx` is not the cure for a slow page
+  here: it sends the page as a 200 before `notFound()` or `redirect()` can
+  answer, and with no script the visitor is left with the loading picture.
 
 - Never use Next's fetch cache (`next: { revalidate }`, `cache:
 'force-cache'`) on the website: on Workers it writes to the read-only

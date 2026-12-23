@@ -18,6 +18,8 @@ test('the home page shows 20 example pages and links to the gallery', async ({
       name: 'Example pages you can copy',
     })
   ).toBeVisible();
+  // The row takes the plain list's place once it is near the screen.
+  await section.scrollIntoViewIfNeeded();
   const cards = section.locator('[data-example-card]');
   await expect(cards).toHaveCount(20);
   // Each card's one link is its name, to the example's own page.
@@ -61,11 +63,39 @@ test('the home page HTML has the examples and sections before scripts run', asyn
   expect(html).toContain('href="/components/creator-header"');
 });
 
+test('the home page previews load only once they are near the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  // The hero has drawn its phones, so the page runs in the browser; the
+  // sections far below still show the server's plain list.
+  await expect(
+    page.getByTestId('hero-examples').locator('[data-hero-phone]')
+  ).toHaveCount(5);
+  await expect(page.getByTestId('home-showcase-list')).toBeAttached();
+  await expect(page.getByTestId('showcase-creator-header')).toHaveCount(0);
+
+  await page.locator('#sections').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
+  await expect(page.getByTestId('home-showcase-list')).toHaveCount(0);
+  // The examples above came with them, so scrolling back up moves nothing.
+  await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
+});
+
+test('a link straight to a place further down loads what is above it', async ({
+  page,
+}) => {
+  await page.goto('/#features');
+  await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
+});
+
 test('the row of examples does not make a phone page scroll sideways', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
+  await page.locator('#examples').scrollIntoViewIfNeeded();
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(375);

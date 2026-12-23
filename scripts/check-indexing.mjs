@@ -15,7 +15,8 @@
 // CF_ACCESS_CLIENT_SECRET (an Access service token) to check the pages
 // themselves. With CHECK_ASSET_HEADERS=1 it also checks the generated
 // public/_headers file (local builds): the year-long cache rule for build
-// files always, and noindex only off levuche.com.
+// files and the day-long one for pictures always, and noindex only off
+// levuche.com.
 
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -166,6 +167,10 @@ if (process.env.CHECK_ASSET_HEADERS === '1') {
       rules
     ),
     'public/_headers keeps /_next/static files for a year'
+  );
+  expect(
+    /\/examples\/\*\.webp\n\s+Cache-Control: public,max-age=86400,/.test(rules),
+    'public/_headers keeps the pictures in public/ for a day'
   );
   if (isPrivate) {
     expect(

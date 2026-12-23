@@ -498,11 +498,13 @@ export function entriesUnder(folder: FolderNode): EntryLink[] {
  * One published blog post or doc by its path on this site. Tries Buildbase's
  * own path lookup first, then the tree (for a post whose folder path the
  * lookup didn't match). Legal docs are never served under /docs.
+ * The tree may still be on its way (readTogether): it is waited for only when
+ * the lookup finds nothing.
  */
 export async function getEntry(
   kind: ContentKind,
   path: string,
-  tree?: ContentTree
+  tree?: ContentTree | Promise<ContentTree>
 ): Promise<Entry | null> {
   const target = trimSlashes(path);
   if (!target) return null;
@@ -513,7 +515,7 @@ export async function getEntry(
     if (kind === 'docs' && isLegalDoc(found as DocPage)) return null;
     return found;
   }
-  const link = (tree ?? (await getContentTree(kind))).all.find(
+  const link = (await (tree ?? getContentTree(kind))).all.find(
     (entry) => entry.path === target
   );
   if (!link) return null;

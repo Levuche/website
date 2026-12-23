@@ -6,6 +6,7 @@ import {
   MAX_PAGES,
   PAGE_SIZE,
   readAllPages,
+  readTogether,
   type ListPage,
 } from './read-all.ts';
 
@@ -73,5 +74,38 @@ describe('readAllPages', () => {
     });
     assert.equal(asked, 1);
     assert.deepEqual(result, []);
+  });
+});
+
+describe('readTogether', () => {
+  test('asks for the page while the tree is still on its way', async () => {
+    const steps: string[] = [];
+    let arrive: (tree: string) => void = () => {};
+    const both = readTogether(
+      () => {
+        steps.push('tree asked');
+        return new Promise<string>((resolve) => (arrive = resolve));
+      },
+      async () => {
+        steps.push('page asked');
+        return 'page';
+      }
+    );
+    assert.deepEqual(steps, ['tree asked', 'page asked']);
+    arrive('tree');
+    assert.deepEqual(await both, ['tree', 'page']);
+  });
+
+  test('gives the page the same tree, read once, when it needs it', async () => {
+    let reads = 0;
+    const both = await readTogether(
+      async () => {
+        reads += 1;
+        return ['a', 'b'];
+      },
+      async (coming) => (await coming).find((entry) => entry === 'b') ?? null
+    );
+    assert.deepEqual(both, [['a', 'b'], 'b']);
+    assert.equal(reads, 1);
   });
 });
