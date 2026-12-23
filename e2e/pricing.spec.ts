@@ -57,3 +57,25 @@ test('the pricing twin for agents leaves the extras out too', async ({
   expect(text).not.toContain('No Levuche badge');
   expect(text).toContain('Optional extras');
 });
+
+test('search engines read the price and the questions (#331)', async ({
+  page,
+}) => {
+  await page.goto('/pricing');
+  const blocks = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((text) => JSON.parse(text));
+  const app = blocks.find((item) => item['@type'] === 'SoftwareApplication');
+  expect(app.offers.length).toBeGreaterThan(0);
+  for (const offer of app.offers) {
+    expect(offer.price).toMatch(/^\d+(\.\d+)?$/);
+    expect(offer.priceCurrency).toBe('USD');
+    // The page shows the same price.
+    await expect(page.locator('main')).toContainText(`$${offer.price}`);
+  }
+  // Extras are sold in the app, so they are not named here either.
+  expect(JSON.stringify(app)).not.toContain('Your own domain');
+  const faq = blocks.find((item) => item['@type'] === 'FAQPage');
+  const shown = page.getByRole('heading', { level: 2, name: 'Questions' });
+  await expect(shown).toHaveCount(faq ? 1 : 0);
+});

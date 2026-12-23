@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ExamplesBrowser } from '@/components/examples/examples-browser';
+import { ExamplesFilterLinks } from '@/components/examples/examples-filter-links';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
@@ -13,7 +14,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = pageMetadata({
   path: '/examples',
-  title: 'Example pages for creators',
+  title: `${EXAMPLES.length} link in bio examples for creators`,
   image: '/og/examples.png',
   description: EXAMPLES_DESCRIPTION,
 });
@@ -29,12 +30,12 @@ export default function ExamplesPage() {
       <JsonLd data={examplesJsonLd()} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
-          <h1 className="text-title m-0">Example pages</h1>
+          <h1 className="text-title m-0">Link in bio examples</h1>
           <p className="text-lv-text-2 text-lead m-0">
-            {EXAMPLES.length} example pages in {CATEGORIES.length} categories,
-            each built from the sections and themes you get in the Levuche
-            editor. Filter by what you make, what you want your page to do, or
-            light and dark, then open one to see how it’s put together.
+            {EXAMPLES.length} example link in bio pages in {CATEGORIES.length}{' '}
+            categories, each built from the sections and themes you get in the
+            Levuche editor. Filter by what you make, what you want your page to
+            do, or light and dark, then open one to see how it’s put together.
           </p>
           <p className="text-lv-text-2 text-body m-0">
             The people and shops are made up. Every page here is one you can
@@ -46,7 +47,8 @@ export default function ExamplesPage() {
           </p>
         </div>
 
-        <Suspense fallback={<div aria-hidden className="min-h-[900px]" />}>
+        {/* The fallback is what the page's HTML holds before scripts run. */}
+        <Suspense fallback={<ExamplesFilterLinks />}>
           <ExamplesBrowser />
         </Suspense>
 

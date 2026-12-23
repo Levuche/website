@@ -7,6 +7,7 @@ import {
   isPlayerSection,
   LIVE_PAGE_LINKS_OUT,
   LIVE_PAGE_PLAYS,
+  variedExamples,
 } from '@/lib/section-use';
 
 /** How many example links show before "and N more". */
@@ -66,7 +67,7 @@ export function SectionUse({ id }: { id: string }) {
         {used.length ? (
           <>
             Used in {used.length} of our {EXAMPLE_COUNT} example pages, such as{' '}
-            {used.slice(0, SHOWN).map((example, i, shown) => (
+            {variedExamples(id, SHOWN).map((example, i, shown) => (
               <span key={example.href}>
                 {i === 0 ? '' : i === shown.length - 1 ? ' and ' : ', '}
                 <Link

@@ -27,6 +27,9 @@ Later, when there is enough to fill them: `templates` (bios and page layouts
 to copy) and `stories` (a creator's page, with their yes). Add a folder here
 and in `FOLDERS` in `scripts/blog-lint.mjs` in the same pull request.
 
+Give a new folder its heading, description and intro in
+`src/lib/blog-hubs.ts` too; without them its page shows only its name.
+
 Never use the slug `search` for a top-level folder: `/blog/search` is the
 search page.
 

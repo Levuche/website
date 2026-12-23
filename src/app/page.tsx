@@ -14,6 +14,7 @@ import { HomeShowcaseList } from '@/components/home-showcase-list';
 import { ShowcaseCard } from '@/components/showcases/showcase-card';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
+import { FromTheBlog } from '@/components/content/from-the-blog';
 import { Card } from '@/components/ui/card';
 import {
   Container,
@@ -26,6 +27,7 @@ import { addOnOffer, getAddOns, type Offer } from '@/lib/billing';
 import {
   CONTENT,
   getCollection,
+  getContentTree,
   getFaqs,
   getTestimonials,
 } from '@/lib/content';
@@ -41,6 +43,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site, youtubeUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
+import { faqJsonLd, websiteJsonLd } from '@/lib/site-seo';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
@@ -72,7 +75,7 @@ export const dynamic = 'force-dynamic';
 type Item = { title?: string; body?: string; order?: number };
 
 export default async function HomePage() {
-  const [steps, features, addOns, testimonials, faqs, showcases] =
+  const [steps, features, addOns, testimonials, faqs, showcases, blog] =
     await Promise.all([
       getCollection<Item>(CONTENT.collections.homeSteps),
       getCollection<Item>(CONTENT.collections.homeFeatures),
@@ -80,6 +83,7 @@ export default async function HomePage() {
       getTestimonials(),
       getFaqs(CONTENT.faqs.home),
       getShowcases(),
+      getContentTree('blogs'),
     ]);
   // Only a visitor who sent a session cookie can turn out signed in, so
   // only their header holds the Dashboard button's place while that's
@@ -92,11 +96,15 @@ export default async function HomePage() {
     addOns.map(addOnOffer).find((o): o is Offer => o !== null && !o.extra) ??
     null;
 
+  const faq = faqJsonLd(faqs);
+
   return (
     // Get started shows once at a time: the hero's (so not the header's
     // too, right above it), then the pricing card's further down.
     <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn}>
       <JsonLd data={organization} />
+      <JsonLd data={websiteJsonLd()} />
+      {faq ? <JsonLd data={faq} /> : null}
 
       <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
@@ -268,6 +276,13 @@ export default async function HomePage() {
           </Container>
         </Section>
       )}
+
+      {/* Under the questions it shares their space; without them it follows
+          the pricing band and needs its own. */}
+      <FromTheBlog
+        posts={blog.all}
+        {...(faqs.length > 0 ? { className: 'pt-0' } : {})}
+      />
     </SiteShell>
   );
 }

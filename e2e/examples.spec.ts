@@ -77,7 +77,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   const response = await page.goto('/examples');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Example pages' })
+    page.getByRole('heading', { level: 1, name: 'Link in bio examples' })
   ).toBeVisible();
   // Every example is a plain link in the page's HTML.
   await expect(
@@ -628,4 +628,16 @@ test('a desktop or tablet preview on an example page is drawn big enough to read
     .boundingBox();
   const phone = await frame.boundingBox();
   expect(facts!.x).toBeGreaterThan(phone!.x + phone!.width);
+});
+
+test('the gallery’s filters are links before scripts run (#341)', async ({
+  request,
+}) => {
+  const html = await (await request.get('/examples')).text();
+  for (const href of [
+    '/examples/food',
+    '/examples?goal=sell',
+    '/examples?style=dark',
+  ])
+    expect(html).toContain(`href="${href}"`);
 });

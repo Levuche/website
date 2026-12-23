@@ -27,7 +27,10 @@ test('shows every section, each with a link to copy', async ({ page }) => {
   const response = await page.goto('/components');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Every section for your page' })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Link in bio sections for your page',
+    })
   ).toBeVisible();
   for (const group of ['Profile', 'Links', 'Words and trust']) {
     await expect(
