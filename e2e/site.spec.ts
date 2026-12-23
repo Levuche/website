@@ -14,6 +14,8 @@ test.describe('home page', () => {
     page,
   }) => {
     await page.goto('/');
+    // The sections draw once they are near the screen (examples.spec.ts).
+    await page.locator('#sections').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
     await expect(
       page.getByRole('link', { name: /^See all \d+ sections$/ })
