@@ -4,26 +4,28 @@ name: CI
 # on every pull request and every push to dev and main. No secrets and no
 # Buildbase values: every Buildbase feature switches itself off, so this
 # builds what any fork can.
+#
+# A push to dev or main runs this from deploy.yml (its "CI" job), so the
+# deploy starts when the tests pass and no machine waits for them.
 
 on:
   workflow_dispatch:
-  # Work branches are checked once, by their pull request. A push runs only
-  # on dev and main, after a merge.
-  push:
-    branches: [dev, main]
+  # From deploy.yml, for a push to dev or main (after a merge).
+  workflow_call:
+  # Work branches are checked once, by their pull request.
   pull_request:
     branches: [dev, main]
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run. On dev and main each
-# commit gets its own group, so every merged commit is tested to the end and
-# the deploy can wait for its result.
+# One run per branch or pull request: a newer push cancels the older run,
+# on dev and main too, where the newest commit holds everything merged
+# before it. When deploy.yml runs this, only the tests are in this group, so
+# a deploy that has begun is never cancelled. stop-old-runs.yml uses the
+# same group name.
 concurrency:
-  group: >-
-    ci-${{ (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
-    && github.sha || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
