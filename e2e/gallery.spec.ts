@@ -32,7 +32,7 @@ test('shows every section, each with a link to copy', async ({ page }) => {
       name: 'Link in bio sections for your page',
     })
   ).toBeVisible();
-  for (const group of ['Profile', 'Links', 'Words and trust']) {
+  for (const group of ['Profile', 'Links', 'Words, trust and spacing']) {
     await expect(
       page.getByRole('heading', { level: 2, name: group })
     ).toBeVisible();
@@ -565,7 +565,7 @@ test('each section page tells search engines and link previews about itself', as
   page,
 }) => {
   await page.goto('/components/youtube-video');
-  await expect(page).toHaveTitle(/^Video section for your link in bio/);
+  await expect(page).toHaveTitle(/^YouTube video section for your link in bio/);
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute('content');
@@ -647,5 +647,61 @@ test('every section page has its own share picture', async ({
     const picture = await request.get(file);
     expect(picture.status(), file).toBe(200);
     expect(picture.headers()['content-type'], file).toBe('image/png');
+  }
+});
+
+test('a section only a pasted link adds says so on its card (#435)', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  const badge = (id: string) =>
+    page.getByTestId(`gallery-${id}`).locator('[data-link-only]');
+  for (const id of ['apple-music-embed', 'tiktok-video', 'link-embed'])
+    await expect(badge(id)).toHaveText('Added by pasting a link');
+  await expect(badge('link-list')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Read the help for each section' })
+  ).toHaveAttribute('href', '/docs/components');
+  // Chips come four to a row, so the card draws four (#387).
+  await expect(
+    page
+      .getByTestId('gallery-link-chip')
+      .locator('[data-gallery-preview] a[href]')
+  ).toHaveCount(4);
+});
+
+test('a section’s page has the words people search, and the editor’s name (#440)', async ({
+  page,
+}) => {
+  await page.goto('/components/faq-list');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'FAQ (questions and answers)'
+  );
+  await expect(page.locator('[data-editor-name]')).toContainText(
+    'Questions and answers'
+  );
+  // One whose name is already what people search has no such line.
+  await page.goto('/components/contact-form');
+  await expect(page.locator('[data-editor-name]')).toHaveCount(0);
+  // Where its messages go, what keeps spam out, and both guides (#443).
+  const note = page.locator('[data-answers-note]');
+  await expect(note).toContainText('Answers tab');
+  await expect(note).toContainText('spam');
+  await expect(note.getByRole('link', { name: 'Answers' })).toHaveAttribute(
+    'href',
+    '/docs/guides/answers'
+  );
+  await expect(
+    note.getByRole('link', { name: 'Your policies' })
+  ).toHaveAttribute('href', '/docs/guides/policies');
+});
+
+test('no section page says that no example uses it (#444)', async ({
+  request,
+}) => {
+  for (const id of ['spacer', 'qr-code', 'creator-header']) {
+    const html = await (await request.get(`/components/${id}`)).text();
+    expect(html, id).not.toContain('uses it yet');
+    expect(html, id).toContain('data-example-use');
   }
 });

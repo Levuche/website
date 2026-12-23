@@ -8,11 +8,13 @@ import {
   GALLERY,
   GALLERY_GROUPS,
   galleryInfo,
+  sectionTitle,
   variations,
   type GalleryEntry,
 } from '@/lib/gallery';
 import { GOALS, guideFor, goalTitle, type Goal } from '@/lib/gallery-guide';
 import { sectionMatches, sectionSearchWords } from '@/lib/gallery-search';
+import { isLinkSection } from '@/lib/link-sections';
 import { absoluteUrl, siteUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { CopyLink } from './copy-link';
@@ -281,9 +283,18 @@ function SectionCard({
             prefetch={false}
             className="text-lv-text underline-offset-4 hover:underline"
           >
-            {entry.name}
+            {sectionTitle(entry)}
           </Link>
         </h3>
+        {/* Not in the editor's list of sections (website#435). */}
+        {isLinkSection(entry.id) ? (
+          <p
+            className="bg-lv-accent-soft text-lv-on-accent-soft text-small m-0 w-fit rounded-full px-3 py-1 font-semibold"
+            data-link-only
+          >
+            Added by pasting a link
+          </p>
+        ) : null}
         <p className="text-lv-text-2 text-small m-0">
           {galleryInfo(entry.id)?.summary}
         </p>
@@ -297,6 +308,7 @@ function SectionCard({
       <BlockPreview
         id={entry.id}
         settings={entry.sample}
+        {...(entry.beside ? { beside: entry.beside } : {})}
         theme={theme}
         label={`${entry.name}, an example`}
         className="flex-1"

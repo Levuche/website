@@ -10,9 +10,10 @@ import {
   galleryKeywords,
 } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
+import { SECTION_HELP_FOLDER } from '@/lib/section-help';
 
 const description =
-  'See every section you can add to a Levuche link in bio page, in every look and colour: links, video, music, booking, reviews and more. Copy one’s link to add it.';
+  'See every section you can add to a Levuche link in bio page, in every look and colour: links, video, music, booking, reviews and more. Copy a section’s link, then paste it in the editor.';
 
 export const metadata: Metadata = pageMetadata({
   path: '/components',
@@ -47,6 +48,16 @@ export default function ComponentsPage() {
             them too:{' '}
             <Link href="/agents" className="text-lv-link font-semibold">
               connect your AI agent
+            </Link>
+            .
+          </p>
+          <p className="text-lv-text-2 text-body m-0">
+            Setting one up?{' '}
+            <Link
+              href={`/docs/${SECTION_HELP_FOLDER}`}
+              className="text-lv-link font-semibold"
+            >
+              Read the help for each section
             </Link>
             .
           </p>

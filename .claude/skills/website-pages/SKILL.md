@@ -455,7 +455,7 @@ key). Slugs are the contract:
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. A player (`PLAYER_SECTIONS` in `section-use.ts`) plays on a live
+  creator. A player (`PLAYER_SECTIONS` in `link-sections.ts`) plays on a live
   page once a visitor presses its cover (ui 0.30.0, website#608), so say
   that; for the rest of `LINK_SECTIONS` (calendars, tickets, booking pages)
   never promise booking or showing inside the page: live pages show a link
@@ -553,6 +553,18 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   the app's scopes (its `docs/AGENTS.md`). The Cursor and VS Code parts have
   one-click **Add to Cursor** and **Add to VS Code** links from the SDK's
   `buildMcpInstallLinks` (`mcpInstallLinks()`), above the JSON to paste.
+- A section whose editor name isn't what people search has a `title` in
+  `src/lib/gallery.ts` ("FAQ (questions and answers)"): the H1 and search
+  title of its page, its card and its Markdown twin, with a line saying what
+  the editor calls it (website#440). Buttons, links and `add_section` keep
+  the editor's name, and the address never changes.
+- `beside` in `gallery.ts` draws more of the same section on its card (four
+  link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
+  section whose own mark sits where Open larger does.
+- `galleryInfo` puts our summary over ui's where ui's only repeats the name
+  (`SUMMARIES`); drop the line when ui's says more.
+- A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
+  and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
   or a click outside closes it). Pass `zoom={false}` where a preview is
@@ -574,7 +586,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - **Section pages' generated help (#206)**: `SectionUse`
   (`src/components/gallery/section-use.tsx`) says how a section is added
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
-  `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
+  `src/lib/link-sections.ts`, which must match the app's `LINK_BLOCKS`; its
+  card says "Added by pasting a link"), where a form's answers go
+  (`answersNote`), what
   a link-only section does on the live page (a player plays there once its
   cover is pressed, `LIVE_PAGE_PLAYS`; a calendar, tickets or booking page
   is a link out, `LIVE_PAGE_LINKS_OUT`; one sentence each, shared with the

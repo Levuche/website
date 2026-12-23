@@ -13,6 +13,7 @@ import {
   BUTTON_OPTIONS,
   CARD_OPTIONS,
   CORNER_OPTIONS,
+  DEFAULT_LABEL,
   FONT_OPTIONS,
   HOVER_OPTIONS,
   LOOK_OPTIONS,
@@ -81,7 +82,6 @@ export function ThemeBar({
   const [picking, setPicking] = useState(false);
   const panelId = useId();
   const colourId = useId();
-  const own = 'As the look has it';
   const readyAccent = ACCENTS.some((accent) => accent.value === look.accent);
   const ownColour = picking || (look.accent !== '' && !readyAccent);
   return (
@@ -152,7 +152,7 @@ export function ThemeBar({
           label="Colour"
           value={ownColour ? 'own' : look.accent}
           options={[...ACCENTS, { value: 'own', label: 'Your own colour' }]}
-          ownLabel="The look’s own"
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) => {
             setPicking(value === 'own');
             if (value !== 'own') onChange({ accent: value });
@@ -174,7 +174,7 @@ export function ThemeBar({
           label="Cards"
           value={look.cards}
           options={CARD_OPTIONS}
-          ownLabel={own}
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) =>
             onChange({ cards: value as GalleryLook['cards'] })
           }
@@ -183,7 +183,7 @@ export function ThemeBar({
           label="Corners"
           value={look.corners}
           options={CORNER_OPTIONS}
-          ownLabel={own}
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) =>
             onChange({ corners: value as GalleryLook['corners'] })
           }
@@ -192,7 +192,7 @@ export function ThemeBar({
           label="Buttons"
           value={look.buttonShape}
           options={BUTTON_OPTIONS}
-          ownLabel={own}
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) =>
             onChange({ buttonShape: value as GalleryLook['buttonShape'] })
           }
@@ -201,7 +201,7 @@ export function ThemeBar({
           label="Under the pointer"
           value={look.hover}
           options={HOVER_OPTIONS}
-          ownLabel={own}
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) =>
             onChange({ hover: value as GalleryLook['hover'] })
           }
@@ -210,7 +210,7 @@ export function ThemeBar({
           label="Font"
           value={look.font}
           options={FONT_OPTIONS}
-          ownLabel={own}
+          ownLabel={DEFAULT_LABEL}
           onChange={(value) => onChange({ font: value })}
         />
       </div>

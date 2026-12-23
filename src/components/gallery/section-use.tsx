@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { galleryEntry } from '@/lib/gallery';
+import { isLinkSection, isPlayerSection } from '@/lib/link-sections';
 import {
+  answersNote,
   EXAMPLE_COUNT,
   examplesUsing,
-  isLinkSection,
-  isPlayerSection,
+  exampleUse,
   LIVE_PAGE_LINKS_OUT,
   LIVE_PAGE_PLAYS,
   variedExamples,
@@ -26,6 +27,8 @@ export function SectionUse({ id }: { id: string }) {
   if (!entry) return null;
   const linkOnly = isLinkSection(id);
   const used = examplesUsing(id);
+  const use = exampleUse(id);
+  const answers = answersNote(id);
   return (
     <section
       aria-labelledby="section-use"
@@ -63,10 +66,31 @@ export function SectionUse({ id }: { id: string }) {
         </Link>{' '}
         has the steps to add, move, hide and remove sections.
       </p>
+      {answers ? (
+        <p className={text} data-answers-note>
+          {answers.join(' ')} See{' '}
+          <Link
+            href="/docs/guides/answers"
+            className="text-lv-link underline underline-offset-2"
+          >
+            Answers
+          </Link>{' '}
+          for reading and downloading them, and{' '}
+          <Link
+            href="/docs/guides/policies"
+            className="text-lv-link underline underline-offset-2"
+          >
+            Your policies
+          </Link>{' '}
+          for the privacy policy your page needs.
+        </p>
+      ) : null}
       <p className={text} data-example-use>
-        {used.length ? (
+        {use !== 'none' ? (
           <>
-            Used in {used.length} of our {EXAMPLE_COUNT} example pages, such as{' '}
+            {use === 'all'
+              ? 'Used on every example page, such as'
+              : `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as`}{' '}
             {variedExamples(id, SHOWN).map((example, i, shown) => (
               <span key={example.href}>
                 {i === 0 ? '' : i === shown.length - 1 ? ' and ' : ', '}
@@ -82,12 +106,12 @@ export function SectionUse({ id }: { id: string }) {
           </>
         ) : (
           <>
-            None of our {EXAMPLE_COUNT} example pages uses it yet.{' '}
+            To see how sections work together on a page, look at{' '}
             <Link
               href="/examples"
               className="text-lv-link underline underline-offset-2"
             >
-              See the example pages
+              our example pages
             </Link>
             .
           </>

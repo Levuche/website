@@ -57,7 +57,12 @@ import {
 } from '@/lib/content';
 import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
 import { withoutFrontMatter } from '@/lib/front-matter';
-import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
+import {
+  GALLERY_GROUPS,
+  galleryEntry,
+  galleryInfo,
+  sectionTitle,
+} from '@/lib/gallery';
 import {
   addSectionCall,
   lookRows,
@@ -68,8 +73,10 @@ import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
 import {
+  answersNote,
   EXAMPLE_COUNT,
   examplesUsing,
+  exampleUse,
   howToAdd,
   variedExamples,
 } from '@/lib/section-use';
@@ -474,10 +481,13 @@ export function sectionMarkdown(id: string): string | null {
       : [];
   });
   const used = examplesUsing(id);
+  const use = exampleUse(id);
+  const answers = answersNote(id);
   const rows = settingRows(ownFields(info));
   return doc([
-    `# ${line(entry.name)}`,
+    `# ${line(sectionTitle(entry))}`,
     `> ${line(info.summary)}.`,
+    entry.title && `In the Levuche editor it’s called **${line(entry.name)}**.`,
     [
       `Page: ${absoluteUrl(`/components/${id}`)}`,
       `Help: ${absoluteUrl(twinOf(sectionHelpPath(id)))}`,
@@ -498,14 +508,16 @@ export function sectionMarkdown(id: string): string | null {
     '## Add it to your page',
     ...howToAdd(id, entry.name),
     `The [Editing your page guide](${absoluteUrl(twinOf('/docs/guides/editing'))}) has the steps to add, move, hide and remove sections.`,
-    used.length > 0
-      ? `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as ${variedExamples(
+    answers &&
+      `${answers.join(' ')} See [Answers](${absoluteUrl(twinOf('/docs/guides/answers'))}) for reading and downloading them, and [Your policies](${absoluteUrl(twinOf('/docs/guides/policies'))}) for the privacy policy your page needs.`,
+    use !== 'none'
+      ? `${use === 'all' ? 'Used on every example page' : `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages`}, such as ${variedExamples(
           id,
           6
         )
           .map((example) => `[${example.name}](${absoluteUrl(example.href)})`)
           .join(', ')}.`
-      : `None of our ${EXAMPLE_COUNT} example pages uses it yet.`,
+      : `To see how sections work together on a page, look at [our example pages](${absoluteUrl('/examples')}).`,
     '## Settings',
     rows.length > 0
       ? table(

@@ -24,6 +24,7 @@ export function sectionHaystack(entry: GalleryEntry): string {
   const group = GALLERY_GROUPS.find((item) => item.id === entry.group);
   return [
     entry.name,
+    entry.title ?? '',
     entry.id.replace(/-/g, ' '),
     group?.title ?? '',
     galleryInfo(entry.id)?.summary ?? '',
@@ -58,7 +59,8 @@ export function searchSections(words: string[]): GalleryEntry[] {
   if (words.length === 0) return [];
   const found = GALLERY.filter((entry) => sectionMatches(entry, words));
   const byName = (entry: GalleryEntry) => {
-    const name = `${entry.name} ${entry.id.replace(/-/g, ' ')}`.toLowerCase();
+    const name =
+      `${entry.name} ${entry.title ?? ''} ${entry.id.replace(/-/g, ' ')}`.toLowerCase();
     return words.every((word) => name.includes(word));
   };
   return [...found.filter(byName), ...found.filter((entry) => !byName(entry))];
