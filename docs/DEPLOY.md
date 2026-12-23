@@ -452,9 +452,10 @@ above, use 1 minute and Managed Challenge instead.
 
 ## 14. Page cache
 
-Home, pricing, blog and docs render per request, since they read Buildbase
-content. To save that render, `worker.ts` (the Worker's `main`) keeps the
-HTML a signed-out visitor gets in Cloudflare's cache in each data centre
+Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates` and
+`/agents/tools` render per request, since they read Buildbase or the app. To
+save that render, `worker.ts` (the Worker's `main`) keeps the HTML a
+signed-out visitor gets in Cloudflare's cache in each data centre
 (`caches.default`); the rules are in `src/lib/page-cache.ts`. It needs no
 setup, binding or bucket, and costs nothing.
 
@@ -462,14 +463,21 @@ setup, binding or bucket, and costs nothing.
 - **Up to a day old:** served from the copy while a new one renders in the
   background, so a content edit or price change shows from the visit after
   the next one. It was an hour until 17 Dec 2026; with ads bringing a few
-  visitors an hour, most of them waited about 1.5 s for a full render.
+  visitors an hour, most of them waited about 1.5 s for a full render. A
+  legal page's copy is served this way for an hour only, so nobody reads
+  terms that were replaced longer ago than that.
 - **Older:** rendered again before answering.
 - **Render fails:** when that render errors (a 5xx, such as Buildbase being
   down), a copy up to a week old answers instead, marked `FALLBACK`.
 - **Never cached:** a visitor with a session cookie, Markdown asks
   (`Accept: text/markdown`, `/docs/x.md`), Next's client navigations (RSC),
-  search pages, anything but GET, and any page that sets a cookie or isn't
-  a 200.
+  search pages, a showcase preview (`?preview=`), anything but GET, and any
+  page that sets a cookie, isn't a 200 or was drawn without its content
+  (`<NotKept />`, such as a legal page while Buildbase is down).
+- **Ad and affiliate links:** `utm_*`, `fbclid`, `gclid`, `ref` and the like
+  (`TRACKING_PARAMS`) are not part of the copy's key, so every click shares
+  one copy. The address keeps them for the page's script. A parameter the
+  server reads must never be on that list.
 
 Every answer on those pages carries `X-Page-Cache`: `HIT`, `STALE`, `MISS`,
 `FALLBACK` or `BYPASS`. To check it, signed out:

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container } from '@/components/marketing';
+import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
 import { MdxBody } from '@/components/showcases/mdx-body';
 import { Button } from '@/components/ui/button';
@@ -125,6 +126,7 @@ export default async function ShowcasesPage({
 
   return (
     <SiteShell current="showcases">
+      {all.length ? null : <NotKept />}
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <h1 className="text-title m-0">{intro.title}</h1>
