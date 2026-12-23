@@ -227,8 +227,10 @@ key). Slugs are the contract:
 - Collections need a published version; records sort by `order`.
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
-  visitors get home, pricing, blog and docs from the edge copy, which shows
-  an edit from the second visit after 5 minutes (`src/lib/page-cache.ts`).
+  visitors get home, pricing, blog, docs, legal pages, showcases, affiliates
+  and `/agents/tools` from the edge copy, which shows an edit from the second
+  visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
+  than an hour behind.
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
   (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
@@ -1257,17 +1259,23 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   ended"). That's also why `src/lib/content.ts` builds its Buildbase client
   once per request around one shared `memoryCache()`.
 
-- The pages that render per request (home, pricing, blog, docs) have an edge
-  copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
-  keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
-  minutes, then served stale while a new one renders, up to a day (an hour
-  left most ad visitors waiting for a full render, 17 Dec 2026). A
-  session cookie, Markdown asks, RSC requests, search and non-GET skip it,
-  and a page that sets a cookie isn't kept. A new dynamic page that should
-  share the copy goes in `isCachedPath`; one that differs per visitor (beyond
-  the session cookie) must stay out of it. A copy is kept a week so that a
-  failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
-  shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
+- The pages that render per request (home, pricing, blog, docs, legal pages,
+  showcases, affiliates, `/agents/tools`) have an edge copy instead:
+  `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and keeps the HTML a
+  signed-out visitor gets in `caches.default`, fresh for 5 minutes, then
+  served stale while a new one renders, up to a day (an hour left most ad
+  visitors waiting for a full render, 17 Dec 2026). A session cookie, Markdown
+  asks, RSC requests, search and non-GET skip it, and a page that sets a
+  cookie isn't kept. A new dynamic page that should share the copy goes in
+  `isCachedPath`; one that differs per visitor (beyond the session cookie)
+  must stay out of it. Ad and affiliate parameters (`TRACKING_PARAMS`:
+  `utm_*`, `fbclid`, `gclid`, `ref` ...) are left out of the key, since every
+  ad click was a full render with them in it (23 Dec 2026): only the page's
+  script may read them, so a parameter a page starts to read on the server
+  comes off that list. A page that answers without its content draws
+  `<NotKept />`, so the gap isn't kept. A copy is kept a week so that a failed render
+  (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache` shows HIT, STALE,
+  MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
 - Plain http is sent to https by the Worker itself (`src/lib/https-redirect.ts`,
   called first in `worker.ts`): 301 for GET and HEAD, 308 for other methods,
