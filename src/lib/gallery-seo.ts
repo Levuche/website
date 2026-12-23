@@ -1,4 +1,10 @@
-import { GALLERY, GALLERY_GROUPS, galleryEntry, galleryInfo } from './gallery';
+import {
+  GALLERY,
+  GALLERY_GROUPS,
+  galleryEntry,
+  galleryInfo,
+  sectionTitle,
+} from './gallery';
 import { goalTitle, guideFor } from './gallery-guide';
 import { fitSentences } from './seo-fit';
 import { absoluteUrl, site } from './site';
@@ -41,11 +47,13 @@ export function sectionMeta(id: string) {
   return {
     name: entry.name,
     summary,
-    title: `${entry.name} section for your link in bio`,
+    heading: sectionTitle(entry),
+    title: `${sectionTitle(entry)} section for your link in bio`,
     description: fitSentences(
       [`${summary}.`, goodFor, 'Add it to your Levuche page.'].filter(Boolean)
     ),
     keywords: [
+      sectionTitle(entry),
       entry.name,
       `${entry.name} section`,
       ...(group ? [group] : []),
@@ -118,7 +126,7 @@ export function galleryJsonLd(description: string) {
           itemListElement: GALLERY.map((entry, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            name: entry.name,
+            name: sectionTitle(entry),
             url: absoluteUrl(`/components/${entry.id}`),
           })),
         },
@@ -146,7 +154,7 @@ export function sectionJsonLd(id: string) {
         '@type': 'WebPage',
         '@id': url,
         url,
-        name: `${meta.name} section`,
+        name: `${meta.heading} section`,
         headline: meta.title,
         description: meta.description,
         keywords: [...new Set(meta.keywords)].join(', '),
@@ -174,7 +182,7 @@ export function sectionJsonLd(id: string) {
       },
       breadcrumbs([
         { name: 'Every section', path: '/components' },
-        { name: meta.name, path: `/components/${id}` },
+        { name: meta.heading, path: `/components/${id}` },
       ]),
     ],
   };

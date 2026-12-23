@@ -1,47 +1,10 @@
 import { EXAMPLES, examplePath } from './examples';
+import { isLinkSection, isPlayerSection } from './link-sections';
 
 /*
  * How a section gets onto a page and where it's used, for its
  * /components/<id> page (#206). Generated, never written in Buildbase.
  */
-
-/**
- * The players a pasted link adds: the app's PLAYER_BLOCKS (Levuche/app
- * src/lib/blocks.ts). A live page runs no scripts, and since @levuche/ui
- * 0.30.0 a player plays on the page itself (Levuche/app#1223): it shows its
- * cover with a play button, and the player loads from its own site only
- * once a visitor presses it.
- */
-export const PLAYER_SECTIONS = [
-  'youtube-video',
-  'spotify-embed',
-  'soundcloud-embed',
-  'apple-music-embed',
-  'deezer-embed',
-  'amazon-music-embed',
-  'tiktok-video',
-  'instagram-post',
-  'link-embed',
-] as const;
-
-/**
- * The sections only a pasted link adds: the app's LINK_BLOCKS. Keep the two
- * lists the same. Beyond the players, a calendar, tickets and a booking
- * page need a script or a frame, so on a live page each shows as a link
- * out; what the other site shows inside the page is in the editor only.
- */
-export const LINK_SECTIONS = [
-  ...PLAYER_SECTIONS,
-  'calendar-embed',
-  'ticket-embed',
-  'booking-embed',
-] as const;
-
-export const isLinkSection = (id: string) =>
-  (LINK_SECTIONS as readonly string[]).includes(id);
-
-export const isPlayerSection = (id: string) =>
-  (PLAYER_SECTIONS as readonly string[]).includes(id);
 
 /**
  * What a section only a pasted link adds does on a live page, in plain
@@ -102,4 +65,36 @@ export function howToAdd(id: string, name: string): string[] {
     : [
         `In the Levuche editor, choose Add a section, then pick ${name}. It goes at the end of your page and opens, ready to fill in.`,
       ];
+}
+
+/**
+ * Where a section's example pages are said to use it: every one, some, or
+ * none, when nothing is said about how many (website#444).
+ */
+export function exampleUse(id: string): 'all' | 'some' | 'none' {
+  const { length } = examplesUsing(id);
+  if (length === 0) return 'none';
+  return length === EXAMPLE_COUNT ? 'all' : 'some';
+}
+
+/** The sections that send visitors' answers to the page's owner. */
+const ANSWER_SECTIONS = ['contact-form', 'form-section', 'newsletter-band'];
+/** The ones with the box only bots fill (SpamTrap in @levuche/ui). */
+const SPAM_TRAP_SECTIONS = ['contact-form', 'form-section'];
+
+/**
+ * Where a form's answers go and what keeps spam out, in plain sentences
+ * (website#443), or null for a section that collects nothing. The same as
+ * the Answers guide and the section's help say.
+ */
+export function answersNote(id: string): string[] | null {
+  if (!ANSWER_SECTIONS.includes(id)) return null;
+  return [
+    'What visitors send lands on your page’s Answers tab in Levuche, and the page’s owner and admins also get it by email.',
+    ...(SPAM_TRAP_SECTIONS.includes(id)
+      ? [
+          'To keep spam out, a hidden box that only bots fill in catches automated messages, and a page takes only a few sends a minute from one visitor.',
+        ]
+      : []),
+  ];
 }

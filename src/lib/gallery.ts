@@ -22,7 +22,7 @@ export const GALLERY_GROUPS = [
   { id: 'links', title: 'Links' },
   { id: 'offers', title: 'Offers and bookings' },
   { id: 'media', title: 'Pictures, video and music' },
-  { id: 'words', title: 'Words and trust' },
+  { id: 'words', title: 'Words, trust and spacing' },
   { id: 'contact', title: 'Contact and places' },
 ] as const;
 
@@ -34,9 +34,20 @@ export type GalleryEntry = {
   id: string;
   /** Its name in the editor. */
   name: string;
+  /**
+   * What people search for, when the editor's name isn't it: "FAQ" for
+   * Questions and answers (website#440). The heading of its page and its
+   * card, and its title in search. Its address stays the same.
+   */
+  title?: string;
   group: GalleryGroup;
   /** What the sample shows: the block's settings. */
   sample: Record<string, unknown>;
+  /**
+   * More of the same section, drawn beside the sample on /components, for
+   * one that only makes sense in a row.
+   */
+  beside?: Record<string, unknown>[];
 };
 
 const pic = (name: string) => `/gallery/${name}.jpg`;
@@ -45,6 +56,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'creator-header',
     name: 'Profile',
+    title: 'Profile header',
     group: 'profile',
     sample: {
       name: 'Asha Rao',
@@ -103,7 +115,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'local-time',
     name: 'Local time',
-    group: 'profile',
+    group: 'contact',
     sample: {
       city: 'bengaluru',
       showOffset: true,
@@ -210,6 +222,26 @@ export const GALLERY: GalleryEntry[] = [
       look: 'text',
       tint: '#c2410c',
     },
+    beside: [
+      {
+        href: 'https://example.com/recipes',
+        title: 'Recipes',
+        look: 'text',
+        tint: '#15803d',
+      },
+      {
+        href: 'https://example.com/classes',
+        title: 'Classes',
+        look: 'text',
+        tint: '#1d4ed8',
+      },
+      {
+        href: 'https://example.com/podcast',
+        title: 'Podcast',
+        look: 'text',
+        tint: '#7e22ce',
+      },
+    ],
   },
   {
     id: 'app-badges',
@@ -228,6 +260,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'booking-card',
     name: 'Booking',
+    title: 'Booking card',
     group: 'offers',
     sample: {
       title: 'A 30-minute recipe call',
@@ -308,6 +341,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'booking-embed',
     name: 'Booking page',
+    title: 'Booking calendar link',
     group: 'offers',
     sample: {
       src: 'https://example.com/book',
@@ -339,6 +373,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'site-image',
     name: 'Picture',
+    title: 'Image or picture',
     group: 'media',
     sample: {
       src: pic('forest'),
@@ -486,6 +521,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'youtube-video',
     name: 'Video',
+    title: 'YouTube video',
     group: 'media',
     sample: {
       video: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
@@ -572,6 +608,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'link-embed',
     name: 'Player',
+    title: 'Video and music player',
     group: 'media',
     sample: {
       url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
@@ -649,6 +686,7 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'faq-list',
     name: 'Questions and answers',
+    title: 'FAQ (questions and answers)',
     group: 'words',
     sample: {
       items: [
@@ -788,12 +826,14 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'spacer',
     name: 'Space',
+    title: 'Space or divider',
     group: 'words',
     sample: { rows: 2, line: true },
   },
   {
     id: 'message-card',
     name: 'Message button',
+    title: 'WhatsApp or message button',
     group: 'contact',
     sample: {
       channel: 'whatsapp',
@@ -821,12 +861,13 @@ export const GALLERY: GalleryEntry[] = [
     sample: {
       title: 'Friday recipes',
       detail: 'One new recipe in your inbox every Friday.',
-      buttonLabel: 'Sign up',
+      buttonLabel: 'Get Friday recipes',
     },
   },
   {
     id: 'form-section',
     name: 'Form',
+    title: 'Custom form',
     group: 'contact',
     sample: {
       title: 'Book a cooking class',
@@ -889,9 +930,24 @@ export function galleryEntry(id: string): GalleryEntry | undefined {
   return GALLERY.find((entry) => entry.id === id);
 }
 
-/** The block's registry entry from @levuche/ui. */
+/** The words for a section's page and card: its title, else its name. */
+export const sectionTitle = (entry: GalleryEntry): string =>
+  entry.title ?? entry.name;
+
+/**
+ * Summaries that say more than @levuche/ui's own, which for these only
+ * repeats the section's name (website#382). Drop one when ui's is better.
+ */
+const SUMMARIES: Record<string, string> = {
+  'newsletter-band':
+    'A box that collects visitors’ email addresses for your newsletter',
+};
+
+/** The block's registry entry from @levuche/ui, with our own summary. */
 export function galleryInfo(id: string): BlockInfo | undefined {
-  return BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
+  const info = BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
+  const summary = SUMMARIES[id];
+  return info && summary ? { ...info, summary } : info;
 }
 
 /** One way a block can look: a setting and the values to show it with. */

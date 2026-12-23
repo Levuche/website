@@ -9,7 +9,12 @@ import { SectionUse } from '@/components/gallery/section-use';
 import { Container } from '@/components/marketing';
 import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
-import { GALLERY, galleryEntry, galleryInfo } from '@/lib/gallery';
+import {
+  GALLERY,
+  galleryEntry,
+  galleryInfo,
+  sectionTitle,
+} from '@/lib/gallery';
 import { sectionJsonLd, sectionMeta } from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 import { sectionHelpPath } from '@/lib/section-help';
@@ -74,10 +79,16 @@ export default async function ComponentPage({
               >
                 Every section
               </Link>
-              <h1 className="text-title m-0">{entry.name}</h1>
+              <h1 className="text-title m-0">{sectionTitle(entry)}</h1>
               <p className="text-lv-text-2 text-lead m-0">
                 {galleryInfo(id)?.summary}.
               </p>
+              {entry.title ? (
+                <p className="text-lv-text-2 text-body m-0" data-editor-name>
+                  In the Levuche editor it’s called{' '}
+                  <strong>{entry.name}</strong>.
+                </p>
+              ) : null}
               <p className="text-lv-text-2 text-body m-0">
                 Change the settings, then choose <strong>Copy link</strong> and
                 paste it into <strong>Paste a link</strong> in the Levuche

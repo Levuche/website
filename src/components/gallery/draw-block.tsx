@@ -206,6 +206,9 @@ export function drawBlock(id: string, props: Props): ReactNode {
   }
 }
 
+/** Sections with a mark of their own in the corner Open larger sits in. */
+const CORNER_TAKEN = new Set(['logo-tile']);
+
 const noChange = () => () => {};
 const inTheBrowser = () => true;
 const onTheServer = () => false;
@@ -226,6 +229,8 @@ type PreviewProps = {
   theme: SiteTheme;
   label: string;
   className?: string;
+  /** More of the same section, drawn in a row with it (link chips). */
+  beside?: Props[];
   /**
    * Only a picture of the section, as on the home page: its links and
    * headings are hidden from screen readers and keyboards, and the figure's
@@ -272,12 +277,25 @@ function Drawn({
   theme,
   label,
   className,
+  beside,
   decorative,
 }: PreviewProps) {
   const inBrowser = useInBrowser();
   const page = (
     <PreviewMode>
-      <SitePage>{inBrowser ? drawBlock(id, settings) : null}</SitePage>
+      <SitePage>
+        {!inBrowser ? null : beside?.length ? (
+          <div className="grid grid-cols-4 gap-2">
+            {[settings, ...beside].map((one, i) => (
+              <div key={i} className="min-w-0">
+                {drawBlock(id, one)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          drawBlock(id, settings)
+        )}
+      </SitePage>
     </PreviewMode>
   );
   return (
@@ -288,7 +306,11 @@ function Drawn({
     >
       <CreatorTheme
         theme={theme}
-        className="rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5"
+        className={cn(
+          'rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5',
+          // Room above it, so the button doesn't cover its arrow (#387).
+          CORNER_TAKEN.has(id) && 'pt-14 sm:pt-14'
+        )}
       >
         {decorative ? (
           <div aria-hidden inert className="h-full">

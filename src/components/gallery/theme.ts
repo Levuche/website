@@ -65,11 +65,15 @@ const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export const CARD_OPTIONS = SITE_CARD_STYLES.map((value) => ({
   value,
-  label: label(value),
+  // "Outline" is also a button style and a colour of a section.
+  label: value === 'outline' ? 'Outlined card' : label(value),
 }));
+/** What the first choice says when it may be left alone (website#442). */
+export const DEFAULT_LABEL = 'Default';
 export const CORNER_OPTIONS: { value: SiteCorners; label: string }[] = [
   { value: 'square', label: 'Square' },
-  { value: 'soft', label: 'Soft' },
+  // As the Corners setting of a section says it (website#442).
+  { value: 'soft', label: 'Slightly round' },
   { value: 'round', label: 'Round' },
 ];
 export const BUTTON_OPTIONS: { value: SiteButtonShape; label: string }[] = [

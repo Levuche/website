@@ -7,7 +7,7 @@
  * Keep one entry for each block in GALLERY (src/lib/gallery.ts);
  * e2e/gallery.spec.ts checks that they match, through /components.json.
  * Write for a creator, in plain words. A player (PLAYER_SECTIONS in
- * section-use.ts) plays on a live page once a visitor presses its cover
+ * link-sections.ts) plays on a live page once a visitor presses its cover
  * (@levuche/ui 0.30.0, #608). A calendar, tickets or a booking page shows
  * as a link out there, so never promise it books or shows inside the page
  * (#434).
@@ -19,7 +19,7 @@ export const GOALS = [
   { id: 'show', title: 'Show your work' },
   { id: 'trust', title: 'Build trust' },
   { id: 'reach', title: 'Be easy to reach' },
-  { id: 'links', title: 'Send people places' },
+  { id: 'links', title: 'Share your links' },
 ] as const;
 
 /** Something a creator wants their page to do. */
@@ -368,7 +368,7 @@ export const GUIDES: Record<string, SectionGuide> = {
       'A studio, shop or venue people visit',
       'Opening hours and directions in one place',
     ],
-    tip: 'Add your hours, so people know when to come.',
+    tip: 'Add your hours, so people know when to come. Shown as a tile, it has the address and hours over the map.',
     related: ['message-card', 'calendar-embed'],
     keywords: ['map', 'address', 'location', 'directions', 'hours', 'shop'],
   },
@@ -428,7 +428,7 @@ export const GUIDES: Record<string, SectionGuide> = {
       'Growing an email list you own',
       'A tile that opens a sign-up box, for a page of tiles',
     ],
-    tip: 'Say what people get and how often, in one line.',
+    tip: 'Say what people get and how often, in one line, and name it on the button, as “Get Friday recipes”.',
     related: ['contact-form', 'social-icons'],
     keywords: ['newsletter', 'email list', 'subscribe', 'sign up', 'mailing'],
   },
