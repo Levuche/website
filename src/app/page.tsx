@@ -152,10 +152,11 @@ export default async function HomePage() {
       {showcases.length > 0 && (
         <Section id="showcases" className="pt-0">
           <Container className="flex flex-col gap-4">
-            <SectionHeading>How we built real pages</SectionHeading>
+            {/* Made-up creators, so never "real pages" (website#390). */}
+            <SectionHeading>How we built these sample pages</SectionHeading>
             <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-              Pages we made with Levuche and an AI agent, with the prompts,
-              settings and screenshots from each one.
+              Sample pages for made-up creators, built with Levuche and an AI
+              agent, with the prompts, settings and screenshots from each one.
             </p>
             <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {showcases.slice(0, 3).map((item) => (
@@ -217,8 +218,9 @@ export default async function HomePage() {
           <div className="flex flex-col gap-4">
             <SectionHeading>Pay once. No monthly fee.</SectionHeading>
             <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              $9 once for each page keeps it online. Selling costs nothing to
-              turn on: {SELLER_FEE_LINE}
+              Building your page is free. $9 once for each page publishes it and
+              keeps it online. Selling costs nothing to turn on:{' '}
+              {SELLER_FEE_LINE}
             </p>
           </div>
           <Card className="rounded-panel p-card flex flex-col gap-4">

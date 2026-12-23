@@ -266,7 +266,11 @@ export default async function AffiliatesPage() {
                       every year they renew
                     </>
                   ) : null}
-                  . Bring ten customers like that and it’s ten times as much.
+                  .
+                </p>
+                <p className="text-lv-text-2 text-small m-0 leading-relaxed">
+                  This is an example, not a typical result. What you earn
+                  depends on how many people you bring and what they buy.
                 </p>
               </Card>
             )}

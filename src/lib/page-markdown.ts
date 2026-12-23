@@ -13,6 +13,7 @@
 import type { Faq } from '@buildbase/sdk/server';
 import {
   AGENT_TOOLS_URL,
+  TOOL_COUNT_LINE,
   type AgentTool,
   agentToolCatalog,
   exampleCall,
@@ -29,6 +30,8 @@ import {
   mcpInstallLinks,
 } from '@/lib/agents-guide';
 import {
+  CHECKOUT_LINE,
+  FREE_TO_BUILD_LINE,
   HERO_HEADLINE,
   HERO_PLATFORM_LINE,
   HERO_PRICE_LINE,
@@ -185,7 +188,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    `$9 once for each page keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
+    `Building your page is free. $9 once for each page publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
@@ -221,6 +224,7 @@ export async function pricingMarkdown(): Promise<string> {
   return doc([
     '# One price for your page',
     onlyOnce && 'Pay once. No monthly fee.',
+    onlyOnce && FREE_TO_BUILD_LINE,
     SELLER_FEE_LINE,
     offers.length === 0 &&
       'Plans are being finalised. Get started now and pick one when you’re ready to publish.',
@@ -231,6 +235,7 @@ export async function pricingMarkdown(): Promise<string> {
       points(description),
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
+    offers.length > 0 && CHECKOUT_LINE,
     extras &&
       'Optional extras, such as your own domain, are added in the app after you buy.',
     rows.length > 0 && columns.length > 0 && '## Compare plans',
@@ -281,6 +286,7 @@ export function agentsMarkdown(): string {
     `Many apps also offer the ${code('build_my_page')} prompt: say what your page is for, and the agent works through it step by step. To see every section it can add, and how each one looks, open [every section for your page](${absoluteUrl('/components')}).`,
     '## What an agent can do',
     'An agent works on your draft as you would in the editor, and only on pages you can edit. It can also publish, go back to an earlier version, take a page offline, make short links, publish a policy, make or delete a page and change who works on it, but each of these asks you first in Levuche unless you allow it without asking. It can search your pages and tell you where selling stands. Buying a page or a section pack always waits for you.',
+    `These are the main tools. ${TOOL_COUNT_LINE}`,
     table(
       ['Tool', 'What it does', 'Needs'],
       GUIDE_TOOLS.map((tool) => [code(tool.name), tool.does, tool.permission])

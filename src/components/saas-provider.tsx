@@ -36,6 +36,8 @@ export function SaaSProvider({ children }: { children: React.ReactNode }) {
       // nothing took it down when someone came Back from the hosted page.
       // The header already waits on useSaaSAuth().isLoading instead.
       fullScreenLoader={false}
+      // The cookie banner's link opens /cookies, so it says so (website#317).
+      ui={{ messages: { cookieBanner: { privacy: 'Cookie policy' } } }}
       auth={{
         clientId: buildbase.clientId,
         redirectUrl: buildbase.redirectUrl,

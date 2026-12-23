@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Contact',
   image: '/og/contact.png',
   description:
-    'How to reach the Levuche team about your page, your account, privacy or security.',
+    'How to reach the Levuche team about your page, your account, billing, privacy, security or copyright.',
 });
 
 function Address({ value }: { value: string }) {
@@ -48,11 +48,26 @@ export default function ContactPage() {
           <ContactForm />
         </section>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Every address the legal pages give, so each is easy to find
+            (website#293). Two to a row: the longest fits at any width. */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <section className={card}>
             <h2 className="text-lead m-0 font-bold">General and support</h2>
             <p className={text}>
               <Address value={contact.general} />
+            </p>
+          </section>
+          <section className={card}>
+            <h2 className="text-lead m-0 font-bold">Billing and refunds</h2>
+            <p className={text}>
+              <Address value={contact.billing} />
+            </p>
+            <p className="text-lv-text-3 text-small m-0">
+              See the{' '}
+              <Link href="/refunds" className="text-lv-link">
+                refund policy
+              </Link>
+              .
             </p>
           </section>
           <section className={card}>
@@ -81,12 +96,38 @@ export default function ContactPage() {
               .
             </p>
           </section>
+          <section className={card}>
+            <h2 className="text-lead m-0 font-bold">Legal</h2>
+            <p className={text}>
+              <Address value={contact.legal} />
+            </p>
+            <p className="text-lv-text-3 text-small m-0">
+              See the{' '}
+              <Link href="/terms" className="text-lv-link">
+                terms of service
+              </Link>
+              .
+            </p>
+          </section>
+          <section className={card}>
+            <h2 className="text-lead m-0 font-bold">Copyright</h2>
+            <p className={text}>
+              <Address value={contact.copyright} />
+            </p>
+            <p className="text-lv-text-3 text-small m-0">
+              See{' '}
+              <Link href="/copyright" className="text-lv-link">
+                copyright and takedowns
+              </Link>
+              .
+            </p>
+          </section>
         </div>
 
         <section className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-6">
           <h2 className="text-lead m-0 font-bold">Who runs Levuche</h2>
           <p className={text}>
-            Levuche was founded by {site.owner.founder} and is managed by{' '}
+            Levuche was founded by {site.owner.founder} and is operated by{' '}
             <a href={site.owner.url} className="text-lv-link">
               {site.owner.name}
             </a>

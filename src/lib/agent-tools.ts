@@ -81,6 +81,15 @@ export const savedCatalog = (): AgentToolCatalog => ({
 });
 
 /**
+ * How many tools there are, for the guide, whose table shows only the main
+ * ones. Rounded down to ten from the saved copy, so it stays true when the
+ * app adds a few before the copy is refreshed.
+ */
+export const TOOL_COUNT_LINE = `There are more than ${
+  Math.floor((saved.tools.length - 1) / 10) * 10
+} in all.`;
+
+/**
  * The app's tools as it serves them now, or the saved copy when the app
  * doesn't answer in time or answers something else.
  */

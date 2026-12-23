@@ -40,8 +40,10 @@ its own with `SiteShell current=` (every /docs page passes `docs`,
 website#209; every /blog page passes `blog`). Blog and Docs are
 `menuOnly`: they are in Menu below `lg` and always in the footer, never on
 the row (the owner's call, 15 Dec 2026; website#376 had put them on the row
-and AI agents in Menu). The footer also links every legal page people
-look for before paying, Fees included. Seven links and
+and AI agents in Menu). The footer is one nav in two rows: the site's
+pages, Pricing and Contact included, then every legal and trust page
+(website#327); a new page in `src/lib/legal.ts` gets a line in `LEGAL_LINKS`
+in `site-footer.tsx`. Seven links and
 Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
 the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
 the button); eight don't (the nav wrapped to a second row), so Showcases
@@ -344,6 +346,15 @@ key). Slugs are the contract:
   `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
   schedule (5%, with a US-card Stripe estimate), worked out with kit's
   `feeSplit`, so change it whenever `fee-schedule.json` changes.
+- Building and previewing are free and the $9 is paid at publish: say it
+  wherever the price is (website#301, #393). The words are in
+  `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
+  `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
+  Stripe.", under the first card's button, website#397), each also in the
+  page's Markdown twin.
+- Every published showcase is for a made-up creator, so the home band is
+  "How we built these sample pages", never "real pages" (website#390). Change
+  it only when a real creator's page is published there, with their yes.
 - Selling is live (owner, 10 Dec 2026). The legal pages no longer carry a
   "coming soon" banner, and no page, seed, Markdown twin or llms text says
   selling, downloads, forms or newsletters are coming soon;
@@ -525,6 +536,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   anything beyond the draft asks the creator first, unless they allow it
   without asking; buying always waits) and links here
   (under the table and in "For developers"), and `/llms.txt` lists it.
+  Above it, `TOOL_COUNT_LINE` says these are the main tools and about how
+  many there are, counted from the saved copy (website#296).
   That table is `GUIDE_TOOLS` in `src/lib/agents-guide.ts`, which also
   holds the apps, the setup snippets, "What to ask" and the permissions, so
   the page and its Markdown twin share them.
@@ -862,7 +875,8 @@ terms, buying from a creator, creator rules), `billing` billing@ (fees, refunds)
 copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
 address; a new legal page gets a line in its map. Each can be overridden
 by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an
-old value set on a Worker wins over the default: check it there.
+old value set on a Worker wins over the default: check it there. /contact
+lists all six (website#293), so a new purpose gets a card there too.
 
 ## Components
 
@@ -899,6 +913,10 @@ stable`).
   e2e test pins the tags: change both together. buildbase.app ignores the
   image's `?theme=` today (2 Dec 2026), so the one file follows the
   device's light or dark setting, as this site does (it has no toggle).
+- The footer, /contact and the legal pages all say Levuche is "operated by"
+  Jagodana LLC, with the one address in `site.owner.address` (website#295).
+- The cookie banner's link is "Cookie policy" and opens `/cookies`
+  (website#317); its words are set in `saas-provider.tsx` (`ui.messages`).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
