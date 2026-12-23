@@ -62,7 +62,7 @@ test.describe('paging long lists', () => {
     await expect(pager(page)).toContainText('Page 1 of 2');
     await pager(page).getByRole('link', { name: 'Page 2' }).click();
     await expect(page).toHaveURL(/\/blog\?page=2$/);
-    await expect(page).toHaveTitle(/Blog · Page 2/);
+    await expect(page).toHaveTitle(/comparisons and tips · Page 2/);
     expect(await canonical(page)).toMatch(/\/blog\?page=2$/);
     await expect(
       page.getByRole('link', { name: /Archive note 01/ })

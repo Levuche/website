@@ -2,8 +2,10 @@
 // edge copy in front of the pages that render per request (home, pricing,
 // blog and docs). The rules are in src/lib/page-cache.ts; docs/DEPLOY.md
 // says how to measure it. Plain http is sent to https first
-// (src/lib/https-redirect.ts).
+// (src/lib/https-redirect.ts), and a page address typed with capitals to the
+// lower-case one (src/lib/lowercase-redirect.ts).
 import { httpsRedirect } from './src/lib/https-redirect.ts';
+import { lowercaseRedirect } from './src/lib/lowercase-redirect.ts';
 import {
   cacheKey,
   canUseCache,
@@ -79,6 +81,8 @@ export default {
   async fetch(request: Request, env: unknown, ctx: Context) {
     const toHttps = httpsRedirect(request);
     if (toHttps) return toHttps;
+    const toLower = lowercaseRedirect(request);
+    if (toLower) return toLower;
     if (!canUseCache(request)) {
       const response = await handler.fetch(request, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.

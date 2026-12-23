@@ -55,6 +55,7 @@ import {
   getFaqs,
   getTestimonials,
 } from '@/lib/content';
+import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
 import {
@@ -66,8 +67,17 @@ import {
 import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
-import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
-import { sectionHelpPath } from '@/lib/section-help';
+import {
+  EXAMPLE_COUNT,
+  examplesUsing,
+  howToAdd,
+  variedExamples,
+} from '@/lib/section-use';
+import {
+  SECTION_HELP_FOLDER,
+  SECTION_HELP_WORDS,
+  sectionHelpPath,
+} from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
@@ -123,6 +133,22 @@ function questions(faqs: Faq[]): string[] {
   ];
 }
 
+/** The newest posts, as FromTheBlog shows them on home and pricing. */
+function fromTheBlog(posts: EntryLink[]): string[] {
+  if (!posts.length) return [];
+  return [
+    `## ${FROM_THE_BLOG.title}`,
+    FROM_THE_BLOG.intro,
+    newestPosts(posts)
+      .map((post) => {
+        const about = post.description ? `: ${line(post.description)}` : '';
+        return `- [${line(post.title)}](${absoluteUrl(`/blog/${post.path}`)})${about}`;
+      })
+      .join('\n'),
+    `[${FROM_THE_BLOG.more}](${absoluteUrl('/blog')})`,
+  ];
+}
+
 /** An add-on's description as its card shows it: one point a line. */
 function points(text: string | undefined): string {
   return (text ?? '')
@@ -150,13 +176,16 @@ type Item = { title?: string; body?: string; order?: number };
 
 /** The home page (src/app/page.tsx). */
 export async function homeMarkdown(): Promise<string> {
-  const [steps, features, addOns, testimonials, faqs] = await Promise.all([
-    getCollection<Item>(CONTENT.collections.homeSteps),
-    getCollection<Item>(CONTENT.collections.homeFeatures),
-    getAddOns(),
-    getTestimonials(),
-    getFaqs(CONTENT.faqs.home),
-  ]);
+  const [steps, features, addOns, testimonials, faqs, blog] = await Promise.all(
+    [
+      getCollection<Item>(CONTENT.collections.homeSteps),
+      getCollection<Item>(CONTENT.collections.homeFeatures),
+      getAddOns(),
+      getTestimonials(),
+      getFaqs(CONTENT.faqs.home),
+      getContentTree('blogs'),
+    ]
+  );
   // The home card shows the first add-on on sale, as the page does.
   const addOn = addOns.find((item) => {
     const o = addOnOffer(item);
@@ -193,15 +222,17 @@ export async function homeMarkdown(): Promise<string> {
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
     ...questions(faqs),
+    ...fromTheBlog(blog.all),
   ]);
 }
 
 /** The pricing page (src/app/pricing/page.tsx). */
 export async function pricingMarkdown(): Promise<string> {
-  const [addOns, group, faqs] = await Promise.all([
+  const [addOns, group, faqs, blog] = await Promise.all([
     getAddOns(),
     getPlanGroup(),
     getFaqs(CONTENT.faqs.pricing),
+    getContentTree('blogs'),
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
@@ -246,6 +277,7 @@ export async function pricingMarkdown(): Promise<string> {
         rows.map((row) => [row.name, ...row.values])
       ),
     ...questions(faqs),
+    ...fromTheBlog(blog.all),
   ]);
 }
 
@@ -413,7 +445,7 @@ export async function docMarkdown(path: string): Promise<string | null> {
   if (!found) return null;
   const { folder } = found;
   return doc([
-    `# ${line(folder.name)}`,
+    `# ${path === SECTION_HELP_FOLDER ? SECTION_HELP_WORDS.title : line(folder.name)}`,
     `Page: ${page}`,
     folder.entries.length > 0 && folder.entries.map(docLine).join('\n'),
     ...folder.folders.flatMap((sub) => [
@@ -467,8 +499,10 @@ export function sectionMarkdown(id: string): string | null {
     ...howToAdd(id, entry.name),
     `The [Editing your page guide](${absoluteUrl(twinOf('/docs/guides/editing'))}) has the steps to add, move, hide and remove sections.`,
     used.length > 0
-      ? `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as ${used
-          .slice(0, 6)
+      ? `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as ${variedExamples(
+          id,
+          6
+        )
           .map((example) => `[${example.name}](${absoluteUrl(example.href)})`)
           .join(', ')}.`
       : `None of our ${EXAMPLE_COUNT} example pages uses it yet.`,

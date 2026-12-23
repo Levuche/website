@@ -4,7 +4,11 @@ import { GalleryIndex } from '@/components/gallery/gallery-index';
 import { Container } from '@/components/marketing';
 import { JsonLd } from '@/components/json-ld';
 import { SiteShell } from '@/components/site-shell';
-import { galleryJsonLd, galleryKeywords } from '@/lib/gallery-seo';
+import {
+  GALLERY_TITLE,
+  galleryJsonLd,
+  galleryKeywords,
+} from '@/lib/gallery-seo';
 import { pageMetadata } from '@/lib/metadata';
 
 const description =
@@ -12,7 +16,7 @@ const description =
 
 export const metadata: Metadata = pageMetadata({
   path: '/components',
-  title: 'Every section for your page',
+  title: GALLERY_TITLE,
   image: '/og/components.png',
   description,
   keywords: galleryKeywords,
@@ -30,10 +34,11 @@ export default function ComponentsPage() {
       <JsonLd data={galleryJsonLd(description)} />
       <Container className="flex flex-col gap-8 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
-          <h1 className="text-title m-0">Every section for your page</h1>
+          <h1 className="text-title m-0">{GALLERY_TITLE}</h1>
           <p className="text-lv-text-2 text-lead m-0">
-            Here’s everything you can put on a Levuche page. Pick a look and a
-            colour to see each section the way your page would show it.
+            Every section you can put on a Levuche link in bio page: links,
+            video, music, booking, reviews and more. Pick a look and a colour to
+            see each one the way your page would show it.
           </p>
           <p className="text-lv-text-2 text-body m-0">
             Like one? Choose <strong>Copy link</strong>, then paste it into{' '}

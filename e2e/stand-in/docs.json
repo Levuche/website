@@ -17,6 +17,15 @@
       "url": "/docs/reference",
       "parentFolder": null,
       "subFolders": []
+    },
+    {
+      "_id": "f00000000000000000000103",
+      "name": "Components",
+      "slug": "components",
+      "path": "",
+      "url": "/docs/components",
+      "parentFolder": null,
+      "subFolders": []
     }
   ],
   "authors": [],
@@ -583,6 +592,52 @@
         "slug": "reference",
         "path": "",
         "url": "/docs/reference",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000301",
+      "title": "Links",
+      "slug": "link-list",
+      "description": "Placeholder help for the Links section. Not real content.",
+      "content": "## Set it up\n\nPlaceholder section help. Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-01T09:00:00.000Z",
+      "updatedAt": "2026-01-01T09:00:00.000Z",
+      "seo": {
+        "title": "Links",
+        "description": "Ways to set up Links, how it looks on phones and computers, fixes for common problems, and answers to common questions."
+      },
+      "folder": {
+        "_id": "f00000000000000000000103",
+        "name": "Components",
+        "slug": "components",
+        "path": "",
+        "url": "/docs/components",
+        "parentFolder": null,
+        "subFolders": []
+      },
+      "tags": [],
+      "archived": false
+    },
+    {
+      "_id": "d00000000000000000000302",
+      "title": "Video",
+      "slug": "youtube-video",
+      "description": "Placeholder help for the Video section. Not real content.",
+      "content": "## Set it up\n\nPlaceholder section help. Not real content.",
+      "published": true,
+      "publishedAt": "2026-01-01T09:00:00.000Z",
+      "updatedAt": "2026-01-01T09:00:00.000Z",
+      "folder": {
+        "_id": "f00000000000000000000103",
+        "name": "Components",
+        "slug": "components",
+        "path": "",
+        "url": "/docs/components",
         "parentFolder": null,
         "subFolders": []
       },

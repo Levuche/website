@@ -39,7 +39,7 @@ export function examplesJsonLd() {
         '@type': 'CollectionPage',
         '@id': absoluteUrl('/examples'),
         url: absoluteUrl('/examples'),
-        name: 'Example pages',
+        name: 'Link in bio examples',
         description: EXAMPLES_DESCRIPTION,
         image: absoluteUrl('/og/examples.png'),
         inLanguage: 'en',

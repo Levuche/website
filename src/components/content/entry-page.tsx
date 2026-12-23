@@ -23,6 +23,7 @@ import { renderMarkdown } from '@/lib/markdown';
 import { coverImage } from '@/lib/metadata';
 import { questionsOf } from '@/lib/post';
 import { withoutRepeatedLead } from '@/lib/repeated-lead';
+import { variedExamples } from '@/lib/section-use';
 import { absoluteUrl, site } from '@/lib/site';
 
 /** What a blog post adds to the page: its authors and posts to read next. */
@@ -177,6 +178,8 @@ export function EntryPage({
   const body = renderMarkdown(markdown);
   const date = isPost && !post ? formatDate(item.publishedAt) : null;
   const image = coverImage(item.image);
+  // Example pages with the section, each from another category (#335).
+  const seenOn = section ? variedExamples(section.id, 3) : [];
   const url = absoluteUrl(`${base}/${path}`);
   const updatedAt = typeof item.updatedAt === 'string' ? item.updatedAt : null;
   const authors = post?.authors ?? [];
@@ -286,11 +289,29 @@ export function EntryPage({
           </Link>
         </p>
       ) : null}
+      {seenOn.length > 0 ? (
+        <p className="text-lv-text-2 text-body m-0" data-seen-on>
+          See it on example pages:{' '}
+          {seenOn.map((example, i) => (
+            <span key={example.href}>
+              {i === 0 ? '' : i === seenOn.length - 1 ? ' and ' : ', '}
+              <Link
+                href={example.href}
+                prefetch={false}
+                className="text-lv-link underline underline-offset-2"
+              >
+                {example.name}
+              </Link>
+            </span>
+          ))}
+          .
+        </p>
+      ) : null}
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={image}
-          alt=""
+          alt={`Cover picture for “${item.title}”`}
           className="rounded-card w-full"
           loading="lazy"
         />

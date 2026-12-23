@@ -65,6 +65,26 @@ export function examplesUsing(id: string): ExampleUse[] {
   ).map((example) => ({ name: example.name, href: examplePath(example) }));
 }
 
+/**
+ * A few of the example pages that use a section, from as many categories
+ * as there are: the first of each category in turn, then the second. The
+ * catalog starts with food, so its first six were all food (website#335).
+ */
+export function variedExamples(id: string, count: number): ExampleUse[] {
+  const byCategory = new Map<string, ExampleUse[]>();
+  for (const example of examplesUsing(id)) {
+    const category = example.href.split('/')[2] ?? '';
+    byCategory.set(category, [...(byCategory.get(category) ?? []), example]);
+  }
+  const lists = [...byCategory.values()];
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  const picked: ExampleUse[] = [];
+  for (let i = 0; i < longest && picked.length < count; i += 1) {
+    picked.push(...lists.flatMap((list) => list[i] ?? []));
+  }
+  return picked.slice(0, count);
+}
+
 /** How many example pages there are in all. */
 export const EXAMPLE_COUNT = EXAMPLES.length;
 

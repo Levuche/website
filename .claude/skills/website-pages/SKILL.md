@@ -13,7 +13,8 @@ prices: `levuche-sign-in-billing`.
 ## Routes (`src/app/`)
 
 Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
-steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
+steps, features, pricing card, testimonials, FAQ, From the blog,
+Organization, WebSite and FAQPage JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
 `blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
@@ -996,11 +997,34 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image. No priority or change frequency, and a
   date only where the content has a real one (website#343).
+- A post's or doc's own cover is its image in the sitemap, and its `alt` on
+  the page is "Cover picture for “<title>”"; on a card it stays empty, since
+  the card's link already has the title (website#337).
 - A section's help, `/docs/components/<id>`, gets its title ("How to add
-  the <Name> section to your link in bio · Docs"), description and share
-  image from the section unless Buildbase sets its SEO title or
-  description (website#340). A blog folder's description names the folder
-  and its newest post titles (website#336).
+  the <Name> section to your link in bio"), description and share image
+  from the section. Buildbase's SEO title wins only when it says more than
+  the section's name (`sectionHelpTitle`), and its description unless it is
+  the "Ways to set up …" sentence every section shares (website#340).
+  `/docs/components` lists all of it on one page under the gallery's
+  headings, not 20 a page.
+- The blog's own page and its folders have their title, description and
+  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384). A
+  folder with none there, and page 2 and on, get a description made of the
+  titles listed. Write a hub's words when you add a folder.
+- `/` and `/pricing` end with the three newest posts (`FromTheBlog`), and
+  their Markdown twins list the same ones. A section's page and its help
+  link example pages from different categories (`variedExamples`), so not
+  all of them are food (website#335).
+- `src/lib/site-seo.ts` has the JSON-LD of `/` (`WebSite`, `FAQPage`) and
+  `/pricing` (`SoftwareApplication` with an `Offer` for each price sold
+  once, `FAQPage`). It says only what the page shows: never pass it extras
+  (website#331).
+- `/examples` and `/components` say "link in bio" in their title and H1
+  (`GALLERY_TITLE` for the second), since those are the words people search
+  (website#333). Home's headline is the owner's choice: leave it.
+- `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
+  Suspense fallback, is the same filters as plain links in the page's HTML:
+  keep the two looking alike (website#341).
 - Example pages have no keywords tag (website#457). An example's title is
   `<Name>: <Category> link in bio example`, the category's own capitals
   kept (website#451); "More like this" stays in its category (#454).
@@ -1238,6 +1262,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   browser that has been here upgrade on its own, while Googlebot got 200 on
   http and Search Console filled with http copies (#585). Check it with
   Search Console's live test of an http address, or `curl -sI http://…`.
+
+- A page address typed with capitals (`/PRICING`) goes to the lower-case
+  one with a 308, in the Worker too (`src/lib/lowercase-redirect.ts`,
+  website#349). Files, `/api`, `/_next` and the query keep their case, so a
+  page or folder slug must be lower case.
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.

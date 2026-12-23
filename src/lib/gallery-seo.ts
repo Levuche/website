@@ -57,6 +57,9 @@ export function sectionMeta(id: string) {
   };
 }
 
+/** The gallery's title and heading, with the words people search. */
+export const GALLERY_TITLE = 'Link in bio sections for your page';
+
 /** Keywords for /components. */
 export const galleryKeywords = [
   'link in bio sections',
@@ -99,7 +102,7 @@ export function galleryJsonLd(description: string) {
         '@type': 'CollectionPage',
         '@id': absoluteUrl('/components'),
         url: absoluteUrl('/components'),
-        name: 'Every section for your page',
+        name: GALLERY_TITLE,
         description,
         image: absoluteUrl('/og/components.png'),
         inLanguage: 'en',
@@ -158,7 +161,7 @@ export function sectionJsonLd(id: string) {
         isPartOf: {
           '@type': 'CollectionPage',
           '@id': absoluteUrl('/components'),
-          name: 'Every section for your page',
+          name: GALLERY_TITLE,
         },
         about: guide.goals.map((goal) => ({
           '@type': 'Thing',

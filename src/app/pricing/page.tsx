@@ -1,7 +1,9 @@
 import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { FromTheBlog } from '@/components/content/from-the-blog';
 import { FaqList } from '@/components/faq-list';
+import { JsonLd } from '@/components/json-ld';
 import { PricingPlans } from '@/components/pricing-plans';
 import { SiteShell } from '@/components/site-shell';
 import { TrackGoal } from '@/components/track-goal';
@@ -16,10 +18,11 @@ import {
   type Offer,
 } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
-import { CONTENT, getFaqs } from '@/lib/content';
+import { CONTENT, getContentTree, getFaqs } from '@/lib/content';
 import { CHECKOUT_LINE, FREE_TO_BUILD_LINE } from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
+import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
 
 export const metadata: Metadata = pageMetadata({
   path: '/pricing',
@@ -34,10 +37,11 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function PricingPage() {
-  const [addOns, group, questions] = await Promise.all([
+  const [addOns, group, questions, blog] = await Promise.all([
     getAddOns(),
     getPlanGroup(),
     getFaqs(CONTENT.faqs.pricing),
+    getContentTree('blogs'),
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
@@ -54,9 +58,15 @@ export default async function PricingPage() {
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
 
+  // What the page says, for search engines: the price and the questions.
+  const app = appJsonLd(offers, BILLING.currency);
+  const faq = faqJsonLd(questions);
+
   return (
     <SiteShell current="pricing" maybeSignedIn={maybeSignedIn}>
       <TrackGoal name="pricing_view" />
+      {app ? <JsonLd data={app} /> : null}
+      {faq ? <JsonLd data={faq} /> : null}
       <div
         className={cn(
           'max-w-layout px-gutter mx-auto flex flex-col gap-7 pt-7 pb-16',
@@ -172,6 +182,7 @@ export default async function PricingPage() {
           )}
         </div>
       </div>
+      <FromTheBlog posts={blog.all} className="pt-0" />
     </SiteShell>
   );
 }

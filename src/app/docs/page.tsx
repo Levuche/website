@@ -31,7 +31,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMetadata({
   path: '/docs',
-  title: 'Docs',
+  title: 'Docs: set up, edit and publish your page',
   image: '/og/docs.png',
   description:
     'How to make, edit and publish your Levuche page: guides, sections and fixes.',
