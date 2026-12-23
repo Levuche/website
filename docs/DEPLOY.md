@@ -7,7 +7,12 @@ GitHub Actions. The repository is public, so Actions minutes are free.
   push to `dev` and `main` (once per change, not twice).
 - `.github/workflows/deploy.yml` deploys `dev` to the dev site
   (`dev.levuche.com`) and `main` to production (`levuche.com`), each time
-  something is merged into that branch.
+  something is merged into that branch, once `ci.yml` passes on it. A newer
+  merge cancels the older one's tests, so merges close together end in one
+  deploy, of the newest. A deploy that has begun always finishes.
+- `.github/workflows/stop-old-runs.yml` cancels what is still waiting or
+  running for a branch when the branch is deleted, or its pull request is
+  merged or closed.
 - `.github/workflows/preview.yml` gives each pull request into `dev` its own
   preview link, posted on the pull request (section 5).
 
@@ -154,7 +159,8 @@ Merge a pull request into `dev` and the push deploys `https://dev.levuche.com`.
 Check it there, then open a pull request from `dev` into `main`; merging it
 deploys `https://levuche.com`. To deploy a branch again without a change, open
 **Actions** > **Deploy to Cloudflare** > **Run workflow** and pick `dev` or
-`main`.
+`main`. It tests the branch first. To deploy the same commit again at once,
+open its last run there and re-run only its deploy job.
 
 After a production deploy, the **IndexNow** workflow
 (`.github/workflows/indexnow.yml`) tells the search engines that take
