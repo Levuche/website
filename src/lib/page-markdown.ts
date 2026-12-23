@@ -72,6 +72,7 @@ import {
 import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
+import { readTogether } from '@/lib/read-all';
 import {
   answersNote,
   EXAMPLE_COUNT,
@@ -432,8 +433,10 @@ const docLine = (entry: EntryLink) =>
  * at that path.
  */
 export async function docMarkdown(path: string): Promise<string | null> {
-  const tree = await getContentTree('docs');
-  const item = await getEntry('docs', path, tree);
+  const [tree, item] = await readTogether(
+    () => getContentTree('docs'),
+    (coming) => getEntry('docs', path, coming)
+  );
   const page = absoluteUrl(`/docs/${path}`);
   if (item) {
     const link = tree.all.find((entry) => entry.id === item._id);

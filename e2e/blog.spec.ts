@@ -100,6 +100,14 @@ test.describe('a blog post', () => {
     expect(article?.image).toEqual(expect.stringMatching(/\/og\/blog\.png$/));
   });
 
+  test('a post keeps its cover a place while it loads', async ({ page }) => {
+    await page.goto('/blog/guides/second-placeholder');
+    const cover = page.getByTestId('page-cover');
+    await expect(cover).toHaveAttribute('src', 'https://example.com/cover.png');
+    await expect(cover).toHaveAttribute('width', '1200');
+    await expect(cover).toHaveAttribute('height', '630');
+  });
+
   test('a post without questions has no FAQPage data', async ({ page }) => {
     await page.goto('/blog/guides/second-placeholder');
     const types = (await jsonLdOf(page)).map((block) => block['@type']);

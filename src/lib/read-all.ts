@@ -36,3 +36,16 @@ export async function readAllPages<T>(
   }
   return all;
 }
+
+/**
+ * Reads the folder tree and one page at the same time, rather than the page
+ * after the tree. `readItem` gets the tree as a promise, for the page whose
+ * own lookup finds nothing.
+ */
+export async function readTogether<Tree, Item>(
+  readTree: () => Promise<Tree>,
+  readItem: (tree: Promise<Tree>) => Promise<Item>
+): Promise<[Tree, Item]> {
+  const tree = readTree();
+  return Promise.all([tree, readItem(tree)]);
+}

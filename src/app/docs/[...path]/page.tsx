@@ -28,6 +28,7 @@ import {
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
+import { readTogether } from '@/lib/read-all';
 import {
   helpSectionId,
   isSharedHelpDescription,
@@ -54,8 +55,10 @@ const DESCRIPTION =
  * one read.
  */
 const load = cache(async (path: string) => {
-  const tree = await getContentTree('docs');
-  const item = await getEntry('docs', path, tree);
+  const [tree, item] = await readTogether(
+    () => getContentTree('docs'),
+    (coming) => getEntry('docs', path, coming)
+  );
   const folder = item ? null : findFolder(tree, path);
   const parent = path.split('/').slice(0, -1).join('/');
   const above = parent ? findFolder(tree, parent) : null;
