@@ -107,6 +107,42 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['link-list', 'featured-link'],
     keywords: ['preview', 'card', 'thumbnail', 'article'],
   },
+  'locked-link': {
+    goals: ['links', 'grow'],
+    goodFor: [
+      'Early access for people you gave a code to',
+      'A link for adults only, or one visitors should be warned about',
+    ],
+    tip: 'Behind a code, the link stays off your page until the code is right. Don’t use it for something private: a code can be passed on.',
+    related: ['link-list', 'featured-link'],
+    keywords: ['password', 'code', 'locked', 'private', 'age check', 'warning'],
+  },
+  'top-picks': {
+    goals: ['sell', 'show'],
+    goodFor: [
+      'Things you use and recommend, with a line on why',
+      'Affiliate links, marked so visitors know',
+    ],
+    tip: 'Turn on Affiliate link for each one that pays you.',
+    related: ['link-card', 'collection'],
+    keywords: [
+      'recommendations',
+      'affiliate',
+      'favourites',
+      'gear',
+      'products',
+    ],
+  },
+  'event-list': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'Tour dates, classes and markets, with ticket links',
+      'Events visitors can add to their own calendar',
+    ],
+    tip: 'Take past events out: they stay on the page until you do.',
+    related: ['ticket-embed', 'countdown'],
+    keywords: ['events', 'tour dates', 'gigs', 'tickets', 'calendar', 'shows'],
+  },
   'featured-link': {
     goals: ['links', 'sell'],
     goodFor: [

@@ -203,6 +203,40 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'locked-link',
+    name: 'Locked link',
+    group: 'links',
+    sample: {
+      label: 'Early access: the autumn recipes',
+      mode: 'warning',
+      href: 'https://example.com/early-recipes',
+      message: 'These are drafts. Quantities may still change.',
+    },
+  },
+  {
+    id: 'top-picks',
+    name: 'Top picks',
+    group: 'links',
+    sample: {
+      title: 'What I cook with',
+      picks: [
+        {
+          name: 'Cast iron pan',
+          href: 'https://example.com/pan',
+          note: 'The one I use every day',
+          price: '$35',
+          affiliate: true,
+        },
+        {
+          name: 'Digital scale',
+          href: 'https://example.com/scale',
+          note: 'For bread, always weigh',
+          price: '$20',
+        },
+      ],
+    },
+  },
+  {
     id: 'logo-tile',
     name: 'Logo tile',
     group: 'links',
@@ -287,6 +321,34 @@ export const GALLERY: GalleryEntry[] = [
       href: 'https://example.com/join',
       featured: true,
       featuredLabel: 'Most loved',
+    },
+  },
+  {
+    id: 'event-list',
+    name: 'Events',
+    group: 'offers',
+    sample: {
+      title: 'Cook with me',
+      data: [
+        {
+          title: 'Bread morning',
+          date: 'Sat 5 Jan',
+          dateTime: '2030-01-05T10:00',
+          timeZone: 'Europe/London',
+          venue: 'The Corner Kitchen',
+          city: 'Bristol',
+          href: 'https://example.com/bread-morning',
+        },
+        {
+          title: 'Spice workshop',
+          date: 'Sat 19 Jan',
+          dateTime: '2030-01-19T14:00',
+          timeZone: 'Europe/London',
+          venue: 'Mill Hall',
+          city: 'Bath',
+          soldOut: true,
+        },
+      ],
     },
   },
   {

@@ -56,6 +56,9 @@ import {
   SpotifyEmbed,
   StatsRow,
   TechStack,
+  TopPicks,
+  EventList,
+  LockedLink,
   GitHubProfile,
   Testimonials,
   TextBlock,
@@ -174,6 +177,9 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'tile-gallery': TileGallery,
   'video-tile': VideoTile,
   'audio-player': AudioPlayer,
+  'top-picks': TopPicks,
+  'event-list': EventList,
+  'locked-link': LockedLink,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /** One block, or nothing for a block the gallery doesn't draw. */
