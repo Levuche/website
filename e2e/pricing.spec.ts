@@ -1,20 +1,21 @@
 import { expect } from '@playwright/test';
 import { test } from './fixtures';
 
-// The public pricing page shows only what makes a page live (the $9 page).
+// The public pricing page shows only what makes a page live: the $9 page and
+// the site with several pages.
 // Extras for a bought page (own domain, no badge, any future add-on that
 // doesn't grant `site`) are sold in the app, never listed here (owner, 8 Dec
 // 2026). The seed in content/buildbase/billing.json has both extras, so this
 // checks they stay off, and that the card holds a long title or line at
 // every width (the pricing break of 8 Dec 2026).
 for (const width of [320, 390, 820, 1100, 1440]) {
-  test(`pricing shows one card that keeps its content inside at ${width}px`, async ({
+  test(`pricing shows two cards that keep their content inside at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pricing');
     const cards = page.locator('main [data-slot="card"]');
-    await expect(cards).toHaveCount(1);
+    await expect(cards).toHaveCount(2);
     const problems = await cards.evaluateAll((all) =>
       all.flatMap((card) => {
         const box = card.getBoundingClientRect();
@@ -44,9 +45,34 @@ test('extras stay in the app, with one quiet line on the page', async ({
   const main = page.locator('main');
   await expect(main).not.toContainText('Your own domain');
   await expect(main).not.toContainText('No Levuche badge');
+  // More pages for a page already paid for: sold in the app, where the price
+  // is the rest, never here.
+  await expect(main).not.toContainText('Levuche, more pages');
+  // On the cards only: a question can use $20 as an example sale.
+  for (const card of await main.locator('[data-slot="card"]').all())
+    await expect(card).not.toContainText('$20');
   await expect(main).toContainText(
     'Optional extras, such as your own domain, are added in the app after you buy.'
   );
+});
+
+test('one page and several pages are two cards, each saying what it is per', async ({
+  page,
+}) => {
+  await page.goto('/pricing');
+  await expect(page.locator('main h1')).toHaveText('One page, or several');
+  const cards = page.locator('main [data-slot="card"]');
+  await expect(cards.nth(0)).toContainText(/\$9\s*once per page/);
+  await expect(cards.nth(1)).toContainText(/\$29\s*once per site/);
+  await expect(cards.nth(1)).toContainText(
+    'Already paid for your page? Add more pages to it in the app.'
+  );
+});
+
+test('home still leads with the one-page price', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#pricing [data-slot="card"]').first();
+  await expect(card).toContainText(/\$9\s*once per page/);
 });
 
 test('the pricing twin for agents leaves the extras out too', async ({

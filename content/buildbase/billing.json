@@ -27,6 +27,37 @@
       ]
     },
     {
+      "id": "seed-levuche-pages",
+      "slug": "levuche-pages",
+      "name": "Levuche, several pages",
+      "description": "Up to 10 pages at yourname.levuche.page, with a menu between them\nPay once, no monthly fee",
+      "payerType": "workspace",
+      "shape": "lifetime",
+      "items": [
+        {
+          "itemSlug": "site",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        },
+        {
+          "itemSlug": "pages",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        }
+      ],
+      "maxPerSubject": 1,
+      "pricingVariants": [
+        {
+          "currency": "usd",
+          "prices": {
+            "oneTime": 2900
+          }
+        }
+      ]
+    },
+    {
       "id": "seed-own-domain",
       "slug": "own-domain",
       "name": "Your own domain",
@@ -74,6 +105,31 @@
           "currency": "usd",
           "prices": {
             "oneTime": 9900
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-levuche-more-pages",
+      "slug": "levuche-more-pages",
+      "name": "Levuche, more pages",
+      "description": "Up to 10 pages for a site you already bought, with a menu between them\nPay once, no monthly fee",
+      "payerType": "workspace",
+      "shape": "lifetime",
+      "items": [
+        {
+          "itemSlug": "pages",
+          "itemKind": "feature",
+          "quantityPerUnit": 1,
+          "mode": "add"
+        }
+      ],
+      "maxPerSubject": 1,
+      "pricingVariants": [
+        {
+          "currency": "usd",
+          "prices": {
+            "oneTime": 2000
           }
         }
       ]

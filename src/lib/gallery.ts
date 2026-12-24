@@ -275,6 +275,18 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'action-card',
+    name: 'Action card',
+    group: 'links',
+    sample: {
+      title: 'Cook with me, one to one',
+      detail: 'An hour online, any recipe you like.',
+      buttonLabel: 'Pick a time',
+      href: 'https://example.com/lessons',
+      ribbon: 'New',
+    },
+  },
+  {
     id: 'locked-link',
     name: 'Locked link',
     group: 'links',
@@ -421,6 +433,20 @@ export const GALLERY: GalleryEntry[] = [
           soldOut: true,
         },
       ],
+    },
+  },
+  {
+    id: 'event-card',
+    name: 'Event card',
+    group: 'offers',
+    sample: {
+      title: 'Harvest supper',
+      start: '2030-09-21T18:30',
+      end: '2030-09-21T22:00',
+      timeZone: 'Europe/London',
+      venue: 'The Corner Kitchen',
+      city: 'Bristol',
+      href: 'https://example.com/harvest-supper',
     },
   },
   {

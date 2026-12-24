@@ -430,10 +430,13 @@ live keys.
 Each Levuche page is a workspace, and one person can run several pages, so
 the add-on is sold to workspaces: every page buys its own. A signed-in
 person with more than one page picks which page on the card; a page
-already paid for shows as "already paid" and can't be picked. In Setup,
+already paid for shows as "already paid" and can't be picked, on the
+several-pages card too: it adds pages in the app, where it pays only the
+rest (an add-on that grants `pages` without `site`, never shown here). In Setup,
 the workspace model has to let one person have several workspaces.
 
-An add-on card shows its name, its USD price ("$9 once per page"), its badge, and
+An add-on card shows its name, its USD price ("$9 once per page", or "once
+per site" when it grants `pages`), its badge, and
 its description one point per line. Selling is live (owner, 10 Dec 2026):
 the description says creators can sell their products and that Levuche
 takes 5% of each sale, plus Stripe's card fee (owner, 10 Dec 2026).

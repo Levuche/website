@@ -107,6 +107,16 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['link-list', 'featured-link'],
     keywords: ['preview', 'card', 'thumbnail', 'article'],
   },
+  'action-card': {
+    goals: ['links', 'sell'],
+    goodFor: [
+      'The one thing you most want visitors to do',
+      'Booking a call, joining a class or seeing a new shop',
+    ],
+    tip: 'Use one per page, near the top. Two compete with each other.',
+    related: ['featured-link', 'booking-card'],
+    keywords: ['call to action', 'cta', 'button', 'offer', 'promo', 'main'],
+  },
   'locked-link': {
     goals: ['links', 'grow'],
     goodFor: [
@@ -132,6 +142,16 @@ export const GUIDES: Record<string, SectionGuide> = {
       'gear',
       'products',
     ],
+  },
+  'event-card': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'One big date, such as a launch, a class or a show',
+      'An event visitors can add to their own calendar',
+    ],
+    tip: 'Pick the time zone where it happens, and take the card off once it’s over.',
+    related: ['event-list', 'countdown'],
+    keywords: ['event', 'gig', 'show', 'workshop', 'tickets', 'calendar'],
   },
   'event-list': {
     goals: ['grow', 'show'],
