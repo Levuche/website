@@ -70,3 +70,17 @@ export const HERO_ROTATE_WORDS: readonly string[] = [
 /** How long each word shows: quicker than Word Rotate's 2500, since the
  * list is long (owner's list, 11 Dec 2026). */
 export const HERO_ROTATE_MS = 1800;
+
+/**
+ * The pricing page's heading: one card, or one page beside several pages.
+ * The page and its Markdown twin say the same.
+ */
+export const pricingHeading = (offers: number) =>
+  offers > 1 ? 'One page, or several' : 'One price for your page';
+
+/**
+ * Under the several-pages card: a page already paid for isn't bought again
+ * here (page-choice.ts), it pays only the rest in the app.
+ */
+export const MORE_PAGES_LINE =
+  'Already paid for your page? Add more pages to it in the app.';

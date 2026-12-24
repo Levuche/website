@@ -38,7 +38,10 @@ import {
   HERO_HEADLINE,
   HERO_PLATFORM_LINE,
   HERO_PRICE_LINE,
+  MORE_PAGES_LINE,
+  pricingHeading,
 } from '@/lib/hero-copy';
+import { oncePer } from '@/lib/page-choice';
 import {
   type Offer,
   addOnOffer,
@@ -172,8 +175,7 @@ function points(text: string | undefined): string {
 
 /** An offer's price and what it's per, as its card shows it. */
 function price(offer: Offer): string {
-  if (offer.once)
-    return `**${offer.once}** ${offer.payerType === 'workspace' ? 'once per page' : 'once'}`;
+  if (offer.once) return `**${offer.once}** ${oncePer(offer)}`;
   if (offer.isFree) return `**${offer.monthly || offer.yearly}**`;
   return [
     offer.monthly && `**${offer.monthly}** a month`,
@@ -264,7 +266,7 @@ export async function pricingMarkdown(): Promise<string> {
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
   const onlyOnce = offers.length > 0 && offers.every(({ offer }) => offer.once);
   return doc([
-    '# One price for your page',
+    `# ${pricingHeading(offers.length)}`,
     onlyOnce && 'Pay once. No monthly fee.',
     onlyOnce && FREE_TO_BUILD_LINE,
     SELLER_FEE_LINE,
@@ -275,6 +277,7 @@ export async function pricingMarkdown(): Promise<string> {
       offer.badge && `*${line(offer.badge)}*`,
       price(offer),
       points(description),
+      offer.grants.includes('pages') && MORE_PAGES_LINE,
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
     offers.length > 0 && CHECKOUT_LINE,

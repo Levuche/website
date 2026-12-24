@@ -8,6 +8,7 @@ import {
   addOnFeatures,
   choiceLabel,
   holdsAddOn,
+  oncePer,
   pageChoices,
   pageToBuy,
   pageToResume,
@@ -72,13 +73,40 @@ describe('holdsAddOn', () => {
 
   test('every feature the add-on grants must be on', () => {
     assert.equal(
-      holdsAddOn(page('a', { site: true, extra: false }), ['site', 'extra']),
+      holdsAddOn(page('a', { one: true, two: false }), ['one', 'two']),
+      false
+    );
+  });
+
+  test('a page paid for is never sold again with several pages', () => {
+    const several = ['site', 'pages'];
+    // Bought at the one-page price: more pages are added in the app.
+    assert.equal(
+      holdsAddOn(page('a', { site: true, pages: false }), several),
+      true
+    );
+    assert.equal(
+      holdsAddOn(page('a', { site: false, pages: false }), several),
       false
     );
   });
 
   test('an add-on that grants no feature never reads as bought', () => {
     assert.equal(holdsAddOn(page('a', { site: true }), []), false);
+  });
+});
+
+describe('oncePer', () => {
+  test('one page, a site with several, or a person', () => {
+    assert.equal(
+      oncePer({ payerType: 'workspace', grants: SITE }),
+      'once per page'
+    );
+    assert.equal(
+      oncePer({ payerType: 'workspace', grants: ['site', 'pages'] }),
+      'once per site'
+    );
+    assert.equal(oncePer({ payerType: 'user', grants: [] }), 'once');
   });
 });
 
