@@ -16,11 +16,17 @@ import {
 } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
 import { examplePrompt } from '@/lib/examples/prompt';
+import { exampleUses, themeWords } from '@/lib/examples/labels';
+import { layoutPath } from '@/lib/examples/layout-words';
 import { RECIPES } from '@/lib/examples/recipes';
-import { exampleJsonLd, exampleMeta } from '@/lib/examples/seo';
-import { themeById, themeFacts } from '@/lib/examples/themes';
+import {
+  exampleImage,
+  exampleImageAlt,
+  exampleJsonLd,
+  exampleMeta,
+} from '@/lib/examples/seo';
+import { themeById } from '@/lib/examples/themes';
 import { galleryEntry, galleryInfo } from '@/lib/gallery';
-import { goalTitle } from '@/lib/gallery-guide';
 import { pageMetadata } from '@/lib/metadata';
 
 type Params = { category: string; slug: string };
@@ -55,23 +61,25 @@ export async function generateMetadata({
     path: `/examples/${category.id}/${example.slug}`,
     title: meta.title,
     description: meta.description,
-    image: `/og/examples-${category.id}.png`,
+    image: exampleImage(example),
+    imageAlt: exampleImageAlt(example),
   });
 }
 
-/** The colours a theme's swatches show, with the editor's names. */
+/** The colours a theme's swatches show, named by what they colour. */
 const SWATCHES = [
-  ['bg', 'Page'],
-  ['surface', 'Cards'],
-  ['text', 'Words'],
-  ['accent', 'Buttons'],
-  ['link', 'Links'],
+  ['bg', 'Page colour'],
+  ['surface', 'Card colour'],
+  ['text', 'Text colour'],
+  ['accent', 'Button colour'],
+  ['link', 'Link colour'],
 ] as const;
 
 /**
  * One example page: the page itself in a phone or desktop frame, how it's
  * designed (layout, theme, sections in order, each linking to its section's
- * page), who it suits, how to make one like it, and examples like it.
+ * page), who it suits, how to make one like it, and examples like it. The
+ * button to start from it is at the top and again at the end (website#452).
  * Everything on it comes from the catalog in src/lib/examples.
  */
 export default async function ExampleDetailPage({
@@ -88,6 +96,14 @@ export default async function ExampleDetailPage({
   const colors = card.theme.colors ?? theme.colors;
   const prompt = examplePrompt(example, card.theme);
   const related = relatedExamples(example, 6).map(exampleCard);
+  // Says that it opens a copy of this page, and that it costs nothing yet.
+  const start = (
+    <GetStarted
+      example={`${example.category}/${example.slug}`}
+      label={`Start from ${example.name}, free`}
+      className="max-w-full py-2 text-center whitespace-normal"
+    />
+  );
   return (
     <SiteShell current="examples" getStarted={false}>
       <JsonLd data={exampleJsonLd(example, category)} />
@@ -134,15 +150,28 @@ export default async function ExampleDetailPage({
                 Make a page like this
               </h2>
               <p className="text-body text-lv-text-2 m-0">
-                Get started and your new page opens as a copy of this one, its
-                sample words and pictures included, for you to change to your
-                own. Or take its theme only. Or copy a prompt and your AI agent
-                builds it for you.
+                Your new page opens as a copy of this one, its sample words and
+                pictures included, for you to change to your own. Or take its
+                theme only. Or copy a prompt and your AI agent builds it for
+                you. Building is free, and you pay when you publish.
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <GetStarted example={`${example.category}/${example.slug}`} />
+                {start}
                 <CopyPrompt prompt={prompt} name={example.name} />
               </div>
+              <details>
+                <summary className="text-small cursor-pointer font-semibold">
+                  Read the prompt
+                </summary>
+                <pre
+                  tabIndex={0}
+                  aria-label="The prompt for your AI agent"
+                  role="region"
+                  className="bg-lv-surface border-lv-line text-small m-0 mt-2 max-h-80 overflow-auto rounded-lg border p-4 [overflow-wrap:anywhere] whitespace-pre-wrap"
+                >
+                  {prompt}
+                </pre>
+              </details>
               <p className="text-small text-lv-text-2 m-0">
                 Not connected yet?{' '}
                 <Link href="/agents" className="text-lv-link font-semibold">
@@ -152,7 +181,21 @@ export default async function ExampleDetailPage({
               </p>
             </section>
           </div>
-          <ExamplePage example={card} className="lg:order-1" />
+          <div className="lg:order-1">
+            <ExamplePage example={card} />
+            {/* The page above is drawn by scripts; without them, its picture
+                (website#450). */}
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={exampleImage(example)}
+                alt={exampleImageAlt(example)}
+                width={1200}
+                height={630}
+                className="rounded-card h-auto w-full"
+              />
+            </noscript>
+          </div>
         </div>
 
         <section aria-labelledby="design" className="flex flex-col gap-6">
@@ -162,7 +205,10 @@ export default async function ExampleDetailPage({
           <div className="grid gap-6 md:grid-cols-3">
             <div className="flex flex-col gap-2">
               <h3 className="text-lead m-0 font-semibold">
-                Layout: {recipe.name}
+                Layout:{' '}
+                <Link href={layoutPath(recipe.id)} className="text-lv-link">
+                  {recipe.name}
+                </Link>
               </h3>
               <p className="text-body text-lv-text-2 m-0">{recipe.summary}</p>
               <ul className="text-body m-0 flex flex-col gap-1 pl-5">
@@ -197,7 +243,7 @@ export default async function ExampleDetailPage({
                 ))}
               </ul>
               <ul className="text-body m-0 flex flex-col gap-1 pl-5">
-                {themeFacts(theme).map((fact) => (
+                {themeWords(theme).map((fact) => (
                   <li key={fact}>{fact}</li>
                 ))}
               </ul>
@@ -231,18 +277,8 @@ export default async function ExampleDetailPage({
           </h2>
           <p className="text-body m-0 max-w-[65ch]">
             {category.people.charAt(0).toUpperCase() + category.people.slice(1)}
-            . {category.summary} It’s laid out to help you:
+            . {category.summary} {exampleUses(example.goals)}
           </p>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {example.goals.map((goal) => (
-              <li
-                key={goal}
-                className="bg-lv-surface-2 text-small rounded-full px-4 py-2 font-semibold"
-              >
-                {goalTitle(goal)}
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section aria-labelledby="more" className="flex flex-col gap-5">
@@ -262,6 +298,20 @@ export default async function ExampleDetailPage({
           >
             All {category.title.toLowerCase()} examples
           </Link>
+        </section>
+
+        <section
+          aria-labelledby="start"
+          className="bg-lv-surface-2 rounded-card flex flex-col items-start gap-3 p-6"
+        >
+          <h2 id="start" className="text-title m-0">
+            Make this page yours
+          </h2>
+          <p className="text-body text-lv-text-2 m-0 max-w-[65ch]">
+            Start from a copy of {example.name}, then change the words, the
+            pictures and the colours to your own.
+          </p>
+          {start}
         </section>
       </Container>
     </SiteShell>

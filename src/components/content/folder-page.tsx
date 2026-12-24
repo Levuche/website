@@ -75,6 +75,7 @@ export function FolderPage({
           items={entries}
           base={base}
           showDate={isBlog}
+          headingLevel={2}
           tags={tags}
           authors={authors}
         />

@@ -206,7 +206,7 @@ export function agentsJsonLd({
         '@type': 'TechArticle',
         '@id': url,
         url,
-        headline: 'Connect your AI agent to Levuche',
+        headline: 'Build your page by chatting with Claude or ChatGPT',
         description,
         image: absoluteUrl('/og/agents.png'),
         inLanguage: 'en',
@@ -219,11 +219,11 @@ export function agentsJsonLd({
           '@type': 'WebAPI',
           name: 'Levuche MCP server',
           url: mcp,
-          documentation: url,
+          documentation: absoluteUrl('/agents/tools'),
         },
         publisher: PUBLISHER,
       },
-      breadcrumbs([{ name: 'Connect your AI agent', path: '/agents' }]),
+      breadcrumbs([{ name: 'AI agents', path: '/agents' }]),
     ],
   };
 }

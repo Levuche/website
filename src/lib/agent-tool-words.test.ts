@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import {
+  argumentText,
+  creatorTools,
+  sentenceCase,
+  toolWords,
+  typeText,
+  type JsonSchema,
+} from './agent-tool-words.ts';
+
+const saved = JSON.parse(
+  readFileSync(new URL('./agent-tools.json', import.meta.url), 'utf8')
+) as {
+  groups: Record<string, string>;
+  tools: {
+    name: string;
+    title: string;
+    description: string;
+    group: string | null;
+    input_schema: JsonSchema;
+  }[];
+};
+
+test('every argument of the saved tools says what it is and its type', () => {
+  const empty: string[] = [];
+  for (const tool of saved.tools)
+    for (const [name, schema] of Object.entries(
+      tool.input_schema.properties ?? {}
+    )) {
+      if (!argumentText(tool.name, name, schema))
+        empty.push(`${tool.name}.${name}`);
+      if (/\bany\b/.test(typeText(schema)))
+        empty.push(`${tool.name}.${name}: any`);
+    }
+  assert.deepEqual(empty, []);
+});
+
+test('set_design takes the heading colours and section defaults', () => {
+  const design = saved.tools.find(({ name }) => name === 'set_design');
+  for (const name of [
+    'heading_colour',
+    'subheading_colour',
+    'dark_heading_colour',
+    'dark_subheading_colour',
+    'section_defaults',
+    'entrance_when',
+  ])
+    assert.ok(design?.input_schema.properties?.[name], name);
+});
+
+test('titles are in sentence case', () => {
+  assert.equal(sentenceCase('Get My Profile'), 'Get my profile');
+  assert.equal(sentenceCase('Publish'), 'Publish');
+  assert.equal(
+    sentenceCase('Ask the Levuche team to look again'),
+    'Ask the Levuche team to look again'
+  );
+});
+
+test('what every such tool repeats is said once, not on each', () => {
+  const asking = saved.tools.filter((tool) => toolWords(tool).asksFirst);
+  assert.ok(asking.length >= 15);
+  for (const tool of saved.tools) {
+    const { description } = toolWords(tool);
+    assert.ok(description, tool.name);
+    assert.doesNotMatch(
+      description,
+      /Only when the creator asked|Depending on the creator/,
+      tool.name
+    );
+  }
+  assert.equal(
+    toolWords(saved.tools.find(({ name }) => name === 'list_sites')!).asksFirst,
+    false
+  );
+});
+
+test('tools for the Levuche team only are left out', () => {
+  const { groups, tools } = creatorTools({
+    groups: { pages: 'Pages', team_only: 'Levuche team only' },
+    tools: [{ group: 'pages' }, { group: 'team_only' }, { group: null }],
+  });
+  assert.deepEqual(groups, { pages: 'Pages' });
+  assert.deepEqual(tools, [{ group: 'pages' }, { group: null }]);
+  assert.equal(creatorTools(saved).tools.length, saved.tools.length);
+});
+
+test('types read plainly, a choice with null included', () => {
+  assert.equal(typeText({ type: ['string', 'null'] }), 'string | null');
+  assert.equal(
+    typeText({ anyOf: [{ enum: ['spread', 'center'] }, { type: 'null' }] }),
+    '"spread" | "center" | null'
+  );
+  assert.equal(
+    typeText({ type: ['array', 'null'], items: { type: 'object' } }),
+    'object[] | null'
+  );
+});

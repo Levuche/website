@@ -184,6 +184,12 @@ const nextConfig: NextConfig = {
         destination: '/buying-from-a-creator',
         permanent: true,
       },
+      // The layouts are listed on /examples; each has its own page.
+      {
+        source: '/examples/layouts',
+        destination: '/examples#layouts',
+        permanent: false,
+      },
       // Addresses people guess for the legal pages (17 Dec 2026: someone
       // typed /refund-policy and got a 404; the Refund policy is /refunds).
       // The menus link the real addresses; these only catch the guesses.

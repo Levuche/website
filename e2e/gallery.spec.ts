@@ -210,7 +210,10 @@ test('the agents guide gives the server address and each app’s steps', async (
   const response = await page.goto('/agents');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Connect your AI agent' })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Build your page by chatting with Claude or ChatGPT',
+    })
   ).toBeVisible();
   await expect(
     page.getByText(/^https:\/\/app[-a-z]*\.levuche\.com\/mcp$/).first()
@@ -220,9 +223,21 @@ test('the agents guide gives the server address and each app’s steps', async (
       page.getByRole('heading', { level: 3, name: app, exact: true })
     ).toBeVisible();
   }
+  // For creators first (website#381): who does what, with no tool names or
+  // limits before the steps for coding apps.
   await expect(
-    page.getByRole('rowheader', { name: 'add_section' })
+    page.getByText(
+      'Your AI edits the draft. You approve anything that goes live.'
+    )
   ).toBeVisible();
+  const words = await page.locator('main').innerText();
+  for (const term of [
+    'add_section',
+    'insufficient_scope',
+    '429',
+    'still_needs',
+  ])
+    expect(words, term).not.toContain(term);
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
@@ -244,21 +259,6 @@ test('the agents guide gives the server address and each app’s steps', async (
     'href',
     /^https:\/\/vscode\.dev\/redirect\?url=vscode%3Amcp%2Finstall/
   );
-  // For developers: every permission the sign-in can grant.
-  const developers = page.locator('#developers');
-  for (const scope of [
-    'sites:read',
-    'sites:edit',
-    'sites:live',
-    'sites:manage',
-    'sites:delete',
-    'sites:team',
-    'sites:billing',
-  ]) {
-    await expect(
-      developers.getByRole('listitem').filter({ hasText: `${scope}:` })
-    ).toBeVisible();
-  }
 });
 
 test('the tools page lists every tool, its arguments and an example call', async ({
@@ -281,6 +281,41 @@ test('the tools page lists every tool, its arguments and an example call', async
   await expect(add.getByRole('rowheader', { name: /site_id/ })).toBeVisible();
   await add.getByText('Example call').click();
   await expect(add.getByText('"name": "add_section"')).toBeVisible();
+  // Every permission the sign-in can grant, and what a developer needs.
+  const scopes = page.locator('section[aria-labelledby="scopes-title"]');
+  for (const scope of [
+    'sites:read',
+    'sites:edit',
+    'sites:live',
+    'sites:manage',
+    'sites:delete',
+    'sites:team',
+    'sites:billing',
+  ]) {
+    await expect(
+      scopes.getByRole('listitem').filter({ hasText: `${scope}:` })
+    ).toBeVisible();
+  }
+  await expect(page.locator('#developers')).toContainText('insufficient_scope');
+  // Plain words (website#386): sentence case, no empty cell, no "any" type,
+  // and what twenty tools repeated is said once.
+  await expect(page.locator('article#get_user_profile h3')).toContainText(
+    'Get my profile'
+  );
+  for (const tool of ['list_form_answers', 'set_page_layout', 'set_footer']) {
+    const cells = await page.locator(`article#${tool} td`).allTextContents();
+    expect(cells.length, tool).toBeGreaterThan(2);
+    for (const cell of cells) {
+      expect(cell.trim(), tool).not.toBe('');
+      expect(cell.trim(), tool).not.toBe('any');
+    }
+  }
+  await expect(
+    page.getByText('Only when the creator asked for it')
+  ).toHaveCount(0);
+  await expect(page.locator('article#publish_draft')).toContainText(
+    'Asks first'
+  );
   await expect(
     page.getByRole('link', { name: 'the guide to connecting your AI agent' })
   ).toHaveAttribute('href', '/agents');

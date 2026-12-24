@@ -1,10 +1,19 @@
+import { galleryEntry } from '@/lib/gallery';
 import { fitSentences, PUBLISHER } from '@/lib/gallery-seo';
 import { absoluteUrl, site } from '@/lib/site';
-import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from './index';
+import { CATEGORY_WORDS } from './category-words';
+import {
+  CATEGORIES,
+  EXAMPLES,
+  examplePath,
+  examplesIn,
+  examplesWith,
+} from './index';
+import { layoutPath, LAYOUT_WORDS } from './layout-words';
 import { newestFirst } from './newest';
 import { RECIPES } from './recipes';
 import { themeById } from './themes';
-import type { CategoryContent, Example } from './types';
+import type { CategoryContent, Example, RecipeId } from './types';
 
 /*
  * What search engines and AI tools read about the example pages: the
@@ -85,15 +94,16 @@ export function examplesJsonLd() {
 /** A category's page title and description. */
 export function categoryMeta(category: CategoryContent) {
   const count = examplesIn(category.id).length;
+  // The words people search for (website#447), else the category's own.
+  const heading =
+    CATEGORY_WORDS[category.id]?.heading ??
+    `${category.title} link in bio templates`;
   return {
-    title: fitTitle(
-      `${category.title} link in bio examples`,
-      `${category.title} examples`
-    ),
-    heading: `Link in bio pages for ${category.people}`,
+    title: fitTitle(heading, `${category.title} examples`),
+    heading,
     // Whole sentences up to about 155 characters (website#508).
     description: fitSentences([
-      `${count} example pages for ${category.people}.`,
+      `${count} link in bio templates for ${category.people}.`,
       category.summary,
       'See the layout, theme and sections of each, then build yours with Levuche.',
     ]),
@@ -150,6 +160,85 @@ export function categoryJsonLd(category: CategoryContent) {
   };
 }
 
+/** A layout's page title, heading and description. */
+export function layoutMeta(id: RecipeId) {
+  const layout = RECIPES[id];
+  const words = LAYOUT_WORDS[id];
+  const count = examplesWith(id).length;
+  const heading = words?.heading ?? `${layout.name} link in bio templates`;
+  return {
+    title: fitTitle(heading, `${layout.name} templates`),
+    heading,
+    description: fitSentences([
+      `${count} link in bio templates with the ${layout.name} layout.`,
+      layout.summary,
+      'See why it works, open one, then build yours with Levuche.',
+    ]),
+  };
+}
+
+/** A layout's page: breadcrumbs and the list of the examples that use it. */
+export function layoutJsonLd(id: RecipeId) {
+  const layout = RECIPES[id];
+  const meta = layoutMeta(id);
+  const url = absoluteUrl(layoutPath(id));
+  const examples = newestFirst(examplesWith(id));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': url,
+        url,
+        name: meta.heading,
+        description: meta.description,
+        image: absoluteUrl('/og/examples.png'),
+        inLanguage: 'en',
+        isPartOf: { '@id': absoluteUrl('/examples') },
+        publisher: PUBLISHER,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: examples.length,
+          itemListElement: examples.map((example, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: example.name,
+            url: absoluteUrl(examplePath(example)),
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Example pages',
+            item: absoluteUrl('/examples'),
+          },
+          { '@type': 'ListItem', position: 2, name: layout.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+/** An example's own share picture, made by scripts/share-images/examples.py. */
+export const exampleImage = (example: Pick<Example, 'category' | 'slug'>) =>
+  `/og/examples/${example.category}/${example.slug}.png`;
+
+/** What that picture shows: the page's name and its first sections. */
+export function exampleImageAlt(example: Example): string {
+  const names = [
+    ...new Set(
+      example.blocks.map(
+        ({ type }) => galleryEntry(type)?.name.toLowerCase() ?? type
+      )
+    ),
+  ].slice(0, 4);
+  return `${example.name} link in bio page, drawn on a phone: ${names.join(', ')}`;
+}
+
 /** An example's page title and description. */
 export function exampleMeta(example: Example, category: CategoryContent) {
   const theme = themeById(example.theme);
@@ -187,7 +276,13 @@ export function exampleJsonLd(example: Example, category: CategoryContent) {
         description: meta.description,
         genre: category.title,
         inLanguage: 'en',
-        image: absoluteUrl(`/og/examples-${category.id}.png`),
+        image: {
+          '@type': 'ImageObject',
+          url: absoluteUrl(exampleImage(example)),
+          caption: exampleImageAlt(example),
+          width: 1200,
+          height: 630,
+        },
         isPartOf: { '@type': 'CollectionPage', '@id': categoryUrl },
         about: { '@type': 'Thing', name: category.title },
         audience: { '@type': 'Audience', audienceType: category.people },
