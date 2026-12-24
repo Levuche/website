@@ -149,7 +149,7 @@ export default async function DocsIndex() {
 
           {shownCards.length > 0 ? (
             <ul
-              className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-3"
+              className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-5 p-0"
               data-docs-cards
             >
               {shownCards.map((link) => (
@@ -268,7 +268,7 @@ export default async function DocsIndex() {
             <h2 id="more" className="text-h3 m-0">
               Also on Levuche
             </h2>
-            <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 p-0">
               {ELSEWHERE.map((link) => (
                 <li key={link.href} className="m-0">
                   <Link href={link.href} className={card}>
