@@ -26,7 +26,7 @@ export function websiteJsonLd() {
 }
 
 /** The page's questions and answers, or null with none. */
-export function faqJsonLd(faqs: Faq[]) {
+export function faqJsonLd(faqs: Pick<Faq, 'question' | 'answer'>[]) {
   const questions = faqs
     .map((faq) => ({
       question: faq.question.trim(),

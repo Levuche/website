@@ -51,7 +51,7 @@ export function ExamplePreviews({
   from,
   children,
 }: {
-  /** Where the cards are, for the example_open goal: gallery or category. */
+  /** Where the cards are, for the example_open goal: gallery, category or layout. */
   from: string;
   children: ReactNode;
 }) {

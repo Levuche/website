@@ -11,7 +11,7 @@ import {
   examplePath,
 } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
-import { exampleMeta } from '@/lib/examples/seo';
+import { exampleImage, exampleImageAlt, exampleMeta } from '@/lib/examples/seo';
 import { pageMetadata } from '@/lib/metadata';
 
 /*
@@ -53,7 +53,8 @@ export async function generateMetadata({
       path: examplePath(example),
       title: `${example.name}, full screen`,
       description: meta.description,
-      image: `/og/examples-${category.id}.png`,
+      image: exampleImage(example),
+      imageAlt: exampleImageAlt(example),
     }),
     robots: { index: false, follow: true },
   };

@@ -36,6 +36,7 @@ const FALLBACK = [
   '/examples',
   '/examples/food',
   '/examples/food/crumb-theory',
+  '/examples/layouts/shop-front',
 ];
 
 async function pagesToCheck(

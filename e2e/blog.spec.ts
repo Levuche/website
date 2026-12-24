@@ -219,6 +219,10 @@ test.describe('the blog index', () => {
     await expect(guide.getByTestId('entry-cover')).toHaveCount(0);
 
     const second = page.getByRole('link', { name: /Second placeholder post/ });
+    // Each title is a heading, for the page's outline (website#357).
+    await expect(second.getByRole('heading', { level: 2 })).toContainText(
+      'Second placeholder post'
+    );
     await expect(second.getByTestId('entry-cover')).toHaveAttribute(
       'src',
       'https://example.com/cover.png'
