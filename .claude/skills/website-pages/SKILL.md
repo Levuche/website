@@ -382,6 +382,9 @@ key). Slugs are the contract:
   built, Levuche would be the VAT seller there. The selling legal pages and
   any copy must say so and must not promise EU or UK sales until the owner
   opens them.
+- India, Brazil and Mexico (tax) and Cuba, Iran and North Korea (US
+  sanctions) are blocked too (owner, 24 Dec 2026, Levuche/app#1454). Free
+  downloads still work in the first three only. Don't promise sales there.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
