@@ -40,6 +40,7 @@ import {
   HOME_DESCRIPTION,
 } from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
+import { oncePer } from '@/lib/page-choice';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site, youtubeUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
@@ -240,9 +241,7 @@ export default async function HomePage() {
                   </strong>
                   <span className="text-lv-text-2 text-body">
                     {offer.once
-                      ? offer.payerType === 'workspace'
-                        ? 'once per page'
-                        : 'once'
+                      ? oncePer(offer)
                       : offer.monthly
                         ? 'a month'
                         : 'a year'}

@@ -8,6 +8,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Offer } from '@/lib/billing';
+import { MORE_PAGES_LINE } from '@/lib/hero-copy';
+import { oncePer } from '@/lib/page-choice';
 import { cn } from '@/lib/utils';
 
 type Period = 'monthly' | 'yearly';
@@ -94,8 +96,8 @@ export function PricingPlans({
               offer.monthly ||
               offer.yearly;
             const per = offer.once
-              ? offer.addOnSlug && offer.payerType === 'workspace'
-                ? 'once per page'
+              ? offer.addOnSlug
+                ? oncePer(offer)
                 : 'once'
               : offer.isFree
                 ? ''
@@ -162,6 +164,11 @@ export function PricingPlans({
                 {index === 0 && checkoutNote && (
                   <p className="text-lv-text-2 text-small m-0 text-center">
                     {checkoutNote}
+                  </p>
+                )}
+                {offer.grants.includes('pages') && (
+                  <p className="text-lv-text-2 text-small m-0 text-center">
+                    {MORE_PAGES_LINE}
                   </p>
                 )}
                 {index === 0 && footnote && (
