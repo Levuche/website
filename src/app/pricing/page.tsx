@@ -19,7 +19,11 @@ import {
 } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getContentTree, getFaqs } from '@/lib/content';
-import { CHECKOUT_LINE, FREE_TO_BUILD_LINE } from '@/lib/hero-copy';
+import {
+  CHECKOUT_LINE,
+  FREE_TO_BUILD_LINE,
+  pricingHeading,
+} from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
 import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
@@ -95,7 +99,7 @@ export default async function PricingPage() {
           }
           intro={
             <div className="max-w-form flex flex-col gap-2.5">
-              <h1 className="text-h1 m-0">One price for your page</h1>
+              <h1 className="text-h1 m-0">{pricingHeading(offers.length)}</h1>
               {onlyOnce && (
                 <>
                   <p className="text-lv-text-2 text-body m-0 leading-relaxed">

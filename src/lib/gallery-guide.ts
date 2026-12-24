@@ -107,6 +107,16 @@ export const GUIDES: Record<string, SectionGuide> = {
     related: ['link-list', 'featured-link'],
     keywords: ['preview', 'card', 'thumbnail', 'article'],
   },
+  'action-card': {
+    goals: ['links', 'sell'],
+    goodFor: [
+      'The one thing you most want visitors to do',
+      'Booking a call, joining a class or seeing a new shop',
+    ],
+    tip: 'Use one per page, near the top. Two compete with each other.',
+    related: ['featured-link', 'booking-card'],
+    keywords: ['call to action', 'cta', 'button', 'offer', 'promo', 'main'],
+  },
   'locked-link': {
     goals: ['links', 'grow'],
     goodFor: [
@@ -132,6 +142,16 @@ export const GUIDES: Record<string, SectionGuide> = {
       'gear',
       'products',
     ],
+  },
+  'event-card': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'One big date, such as a launch, a class or a show',
+      'An event visitors can add to their own calendar',
+    ],
+    tip: 'Pick the time zone where it happens, and take the card off once it’s over.',
+    related: ['event-list', 'countdown'],
+    keywords: ['event', 'gig', 'show', 'workshop', 'tickets', 'calendar'],
   },
   'event-list': {
     goals: ['grow', 'show'],
@@ -487,6 +507,73 @@ export const GUIDES: Record<string, SectionGuide> = {
     tip: 'Paste your GitHub profile link and it fills in; read it again after your profile changes.',
     related: ['tech-stack', 'creator-header'],
     keywords: ['github', 'developer', 'code', 'open source', 'repos', 'stars'],
+  },
+  'repo-card': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'The one project you want people to open first',
+      'Open-source makers showing stars and forks as they are now',
+    ],
+    tip: 'Paste the repository’s link and choose Read from GitHub. After you publish, its numbers stay up to date by themselves.',
+    related: ['repo-list', 'github-profile'],
+    keywords: ['github', 'repository', 'open source', 'stars', 'forks', 'code'],
+  },
+  'repo-list': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Developers with several projects worth a look',
+      'Teams showing what they share as open source',
+    ],
+    tip: 'It shows the repositories with the most stars, without forks. To pick one yourself, add a Repository section.',
+    related: ['repo-card', 'github-profile'],
+    keywords: ['github', 'repositories', 'projects', 'open source', 'code'],
+  },
+  'package-stats': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Package authors showing how many people use their work',
+      'A launch, with the newest version always right',
+    ],
+    tip: 'Paste the package’s npm link and choose Read from npm. The chart shows the last twelve weeks.',
+    related: ['repo-card', 'stats-row'],
+    keywords: [
+      'npm',
+      'package',
+      'downloads',
+      'version',
+      'developer',
+      'library',
+    ],
+  },
+  'latest-videos': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'YouTubers who want every new video on their page by itself',
+      'A page that stays fresh without editing it',
+    ],
+    tip: 'Paste your channel’s link, the one with your @name. After you publish, new videos show within a few hours.',
+    related: ['youtube-video', 'social-card'],
+    keywords: ['youtube', 'channel', 'videos', 'newest', 'uploads', 'feed'],
+  },
+  'latest-posts': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'Writers who want new posts on their page by themselves',
+      'A blog or a newsletter with a public feed',
+    ],
+    tip: 'Your blog’s own link is usually enough. If it isn’t found, paste its feed’s link, often the address with /feed after it.',
+    related: ['newsletter-band', 'link-card'],
+    keywords: ['blog', 'posts', 'rss', 'feed', 'articles', 'newsletter'],
+  },
+  'podcast-episodes': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'Podcasters who want each new episode ready to play',
+      'Visitors who’d rather listen here than open an app',
+    ],
+    tip: 'Paste your show’s RSS feed link. You’ll find it where you host the podcast.',
+    related: ['audio-player', 'spotify-embed'],
+    keywords: ['podcast', 'episodes', 'rss', 'audio', 'show', 'listen'],
   },
   'tech-stack': {
     goals: ['trust', 'show'],

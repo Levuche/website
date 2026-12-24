@@ -105,7 +105,10 @@ every page, one page included (it says which page the purchase is for).
 A page that already has every feature the add-on grants (`Offer.grants`,
 from the add-on's `feature` items, read against the workspace list's
 `entitlement.features`) stays in the list as "<name> (already paid)",
-disabled, and is never the default (`src/lib/page-choice.ts`, tested in
+disabled, and is never the default. So does a page that has `site` on an
+add-on that grants `site` with more, such as several pages (`pages`, app#6):
+it was sold once, and the rest is a cheaper add-on in the app, so buying it
+here would charge twice (24 Dec 2026) (`src/lib/page-choice.ts`, tested in
 `page-choice.test.ts`). With every page paid, "All your pages are paid
 for." takes the picker's place and the button is "Open your dashboard".
 The buy button ("Get <offer>") can be pressed while sign-in is still
@@ -382,6 +385,9 @@ key). Slugs are the contract:
   built, Levuche would be the VAT seller there. The selling legal pages and
   any copy must say so and must not promise EU or UK sales until the owner
   opens them.
+- India, Brazil and Mexico (tax) and Cuba, Iran and North Korea (US
+  sanctions) are blocked too (owner, 24 Dec 2026, Levuche/app#1454). Free
+  downloads still work in the first three only. Don't promise sales there.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;

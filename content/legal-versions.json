@@ -120,6 +120,16 @@
       "slug": "subprocessors",
       "version": "1.1",
       "sha256": "c1c10d5c28307a1385e5c2dd0fe15d94644a3ae99a1503a06a2584571a6d0e8b"
+    },
+    {
+      "slug": "seller-terms",
+      "version": "1.2",
+      "sha256": "690ac29df534ea02f15d005d41a73fcf1d860db9629dff3ddf08a01bc57c7be0"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.2",
+      "sha256": "1eb8608fefb0362b1800d4a38be8e76aefe37e91f3f4dc059f851bc4fd4efb8b"
     }
   ]
 }

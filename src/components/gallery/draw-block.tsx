@@ -18,6 +18,7 @@ import {
   DiscountCode,
   EmailIcon,
   FaqList,
+  ActionCard,
   FeaturedLink,
   FormSection,
   GlobeIcon,
@@ -57,8 +58,15 @@ import {
   StatsRow,
   TechStack,
   TopPicks,
+  EventCard,
   EventList,
   LockedLink,
+  LatestVideos,
+  LatestPosts,
+  PodcastEpisodes,
+  RepoCard,
+  RepoList,
+  PackageStats,
   GitHubProfile,
   Testimonials,
   TextBlock,
@@ -127,6 +135,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'social-card': SocialCard,
   'link-card': LinkCard,
   'featured-link': FeaturedLink,
+  'action-card': ActionCard,
   'logo-tile': LogoTile,
   'link-chip': LinkChip,
   'app-badges': AppBadges,
@@ -179,11 +188,35 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'audio-player': AudioPlayer,
   'top-picks': TopPicks,
   'event-list': EventList,
+  'event-card': EventCard,
   'locked-link': LockedLink,
+  'github-profile': GitHubProfile,
+  'latest-videos': LatestVideos,
+  'latest-posts': LatestPosts,
+  'podcast-episodes': PodcastEpisodes,
+  'repo-card': RepoCard,
+  'repo-list': RepoList,
+  'package-stats': PackageStats,
 } as unknown as Record<string, ComponentType<Props>>;
 
+/**
+ * The setting each section the app reads takes its link from: the app's to
+ * read, not one the section draws.
+ */
+const READ_FROM: Record<string, string> = {
+  'github-profile': 'profile',
+  'latest-videos': 'channel',
+  'latest-posts': 'feed',
+  'podcast-episodes': 'feed',
+  'repo-card': 'repo',
+  'repo-list': 'profile',
+  'package-stats': 'package',
+};
+
 /** One block, or nothing for a block the gallery doesn't draw. */
-export function drawBlock(id: string, props: Props): ReactNode {
+export function drawBlock(id: string, given: Props): ReactNode {
+  const props = { ...given };
+  if (READ_FROM[id]) delete props[READ_FROM[id]];
   switch (id) {
     case 'creator-header': {
       // The gallery page has its own h1, so the name is not a heading here.
@@ -197,13 +230,6 @@ export function drawBlock(id: string, props: Props): ReactNode {
     case 'link-list': {
       const List = LinkList as unknown as ComponentType<Props>;
       return <List {...props} links={withIcons(props.links)} />;
-    }
-    case 'github-profile': {
-      // The link is the app's to read, not a setting the section draws.
-      const Profile = GitHubProfile as unknown as ComponentType<Props>;
-      const drawn = { ...props };
-      delete drawn.profile;
-      return <Profile {...drawn} />;
     }
     default: {
       const Drawn = PLAIN[id];
