@@ -142,6 +142,78 @@ export const GALLERY: GalleryEntry[] = [
       },
     },
   },
+  // The six below are read by the app from the link, like the GitHub
+  // profile: "data" is what it keeps, made up here.
+  {
+    id: 'repo-card',
+    name: 'Repository',
+    title: 'GitHub repository',
+    group: 'profile',
+    sample: {
+      repo: 'https://github.com/example/meal-planner',
+      data: {
+        name: 'meal-planner',
+        owner: 'example',
+        description: 'Plans a week of meals from what is in the cupboard.',
+        stars: 2140,
+        forks: 186,
+        language: 'TypeScript',
+        languageColor: '#3178c6',
+        url: 'https://github.com/example/meal-planner',
+      },
+    },
+  },
+  {
+    id: 'repo-list',
+    name: 'Repositories',
+    title: 'GitHub repositories',
+    group: 'profile',
+    sample: {
+      title: 'Open source',
+      profile: 'https://github.com/example',
+      data: [
+        {
+          name: 'meal-planner',
+          owner: 'example',
+          description: 'Plans a week of meals.',
+          stars: 2140,
+          forks: 186,
+          language: 'TypeScript',
+          languageColor: '#3178c6',
+          url: 'https://github.com/example/meal-planner',
+        },
+        {
+          name: 'cup-to-gram',
+          owner: 'example',
+          description: 'Turns cups into grams.',
+          stars: 640,
+          forks: 41,
+          language: 'Python',
+          languageColor: '#3572A5',
+          url: 'https://github.com/example/cup-to-gram',
+        },
+      ],
+    },
+  },
+  {
+    id: 'package-stats',
+    name: 'Package stats',
+    title: 'npm package stats',
+    group: 'profile',
+    sample: {
+      package: 'https://www.npmjs.com/package/cup-to-gram',
+      data: {
+        name: 'cup-to-gram',
+        version: '3.2.0',
+        weeklyDownloads: 18400,
+        history: [
+          9100, 9800, 11200, 10500, 12600, 13400, 12900, 14800, 15300, 16700,
+          17200, 18400,
+        ],
+        url: 'https://www.npmjs.com/package/cup-to-gram',
+      },
+    },
+  },
   {
     id: 'tech-stack',
     name: 'Tech stack',
@@ -677,6 +749,98 @@ export const GALLERY: GalleryEntry[] = [
       title: 'Kitchen tour',
       showTitle: true,
       poster: pic('forest'),
+    },
+  },
+  {
+    id: 'latest-videos',
+    name: 'Latest videos',
+    title: 'Latest YouTube videos',
+    group: 'media',
+    sample: {
+      title: 'New this month',
+      channel: 'https://www.youtube.com/@example',
+      channelHref: 'https://www.youtube.com/@example',
+      data: [
+        {
+          title: 'One-pan dal in a minute',
+          href: 'https://www.youtube.com/watch?v=example0001',
+          thumbnail: pic('desk'),
+          detail: '12 Nov 2026',
+        },
+        {
+          title: 'Bread without a mixer',
+          href: 'https://www.youtube.com/watch?v=example0002',
+          thumbnail: pic('sunrise'),
+          detail: '5 Nov 2026',
+        },
+        {
+          title: 'A tour of my kitchen',
+          href: 'https://www.youtube.com/watch?v=example0003',
+          thumbnail: pic('studio'),
+          detail: '29 Oct 2026',
+        },
+        {
+          title: 'Cooking outdoors',
+          href: 'https://www.youtube.com/watch?v=example0004',
+          thumbnail: pic('forest'),
+          detail: '22 Oct 2026',
+        },
+      ],
+    },
+  },
+  {
+    id: 'podcast-episodes',
+    name: 'Podcast episodes',
+    title: 'Latest podcast episodes',
+    group: 'media',
+    sample: {
+      title: 'The slow kitchen',
+      feed: 'https://example.com/podcast/rss',
+      allHref: 'https://example.com/podcast',
+      data: [
+        {
+          title: '12. Why recipes lie about onions',
+          audioUrl: 'https://example.com/podcast/12.mp3',
+          detail: '12 Nov 2026 · 42 min',
+          href: 'https://example.com/podcast/12',
+          image: pic('studio'),
+        },
+        {
+          title: '11. Cooking for one',
+          audioUrl: 'https://example.com/podcast/11.mp3',
+          detail: '29 Oct 2026 · 35 min',
+          href: 'https://example.com/podcast/11',
+          image: pic('studio'),
+        },
+      ],
+    },
+  },
+  {
+    id: 'latest-posts',
+    name: 'Latest posts',
+    title: 'Latest blog posts',
+    group: 'words',
+    sample: {
+      title: 'From the blog',
+      feed: 'https://example.com/blog',
+      data: [
+        {
+          title: 'What to cook when it rains',
+          href: 'https://example.com/blog/rain',
+          date: '12 Nov 2026',
+          dateTime: '2026-11-12',
+          excerpt: 'Three soups, one pot, and the window open.',
+          image: pic('forest'),
+        },
+        {
+          title: 'The only three knives you need',
+          href: 'https://example.com/blog/knives',
+          date: '3 Nov 2026',
+          dateTime: '2026-11-03',
+          excerpt: 'And how to keep them sharp.',
+          image: pic('desk'),
+        },
+      ],
     },
   },
   {
