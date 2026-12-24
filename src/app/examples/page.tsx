@@ -7,8 +7,9 @@ import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { CATEGORIES, EXAMPLES, examplePath, examplesIn } from '@/lib/examples';
+import { layoutPath } from '@/lib/examples/layout-words';
 import { newestFirst } from '@/lib/examples/newest';
-import { RECIPES } from '@/lib/examples/recipes';
+import { RECIPE_LIST, RECIPES } from '@/lib/examples/recipes';
 import { EXAMPLES_DESCRIPTION, examplesJsonLd } from '@/lib/examples/seo';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -51,6 +52,31 @@ export default function ExamplesPage() {
         <Suspense fallback={<ExamplesFilterLinks />}>
           <ExamplesBrowser />
         </Suspense>
+
+        <section
+          id="layouts"
+          aria-labelledby="by-layout"
+          className="border-lv-line mt-8 flex scroll-mt-4 flex-col gap-5 border-t pt-10"
+        >
+          <h2 id="by-layout" className="text-title m-0">
+            Examples by layout
+          </h2>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
+            {RECIPE_LIST.map((layout) => (
+              <li
+                key={layout.id}
+                className="bg-lv-surface-2 rounded-card flex flex-col gap-1.5 p-5"
+              >
+                <h3 className="text-lead m-0 font-semibold">
+                  <Link href={layoutPath(layout.id)} className="text-lv-link">
+                    {layout.name}
+                  </Link>
+                </h3>
+                <p className="text-body text-lv-text-2 m-0">{layout.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section
           aria-labelledby="every-example"

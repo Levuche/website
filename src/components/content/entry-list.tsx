@@ -52,13 +52,17 @@ function CardAvatar({ author }: { author: AuthorLink }) {
 
 /**
  * Cards for the blog and docs index pages. Each card is one link, so its
- * tags and authors are plain text here; the post page links them.
+ * tags and authors are plain text here; the post page links them. Each
+ * title is a heading, so the list can be read from the page's outline
+ * (website#357): h2 straight under the page's title, h3 inside a section
+ * that has its own h2.
  */
 export function EntryList({
   items,
   base,
   showDate,
   columns = 3,
+  headingLevel = 3,
   tags = [],
   authors = [],
 }: {
@@ -67,12 +71,15 @@ export function EntryList({
   showDate: boolean;
   /** Three across on wide screens, or one under the other. */
   columns?: 1 | 3;
+  /** The level of each title in the page's outline. */
+  headingLevel?: 2 | 3;
   /** The blog's tags, to show each post's own on its card. */
   tags?: TagLink[];
   /** The blog's authors, to show who wrote each post. */
   authors?: AuthorLink[];
 }) {
   const grid = columns === 3;
+  const Title = `h${headingLevel}` as const;
   return (
     <ul
       className={
@@ -108,13 +115,13 @@ export function EntryList({
                   data-testid="entry-cover"
                 />
               ) : null}
-              <span className="flex flex-1 flex-col gap-2 p-6">
+              <div className="flex flex-1 flex-col gap-2 p-6">
                 {/* {' '} keeps the date, title and summary apart in the
                     link's name (website#356). */}
                 {date ? (
                   <span className="text-lv-text-3 text-small">{date}</span>
                 ) : null}{' '}
-                <span className="text-lead font-bold">{item.title}</span>{' '}
+                <Title className="text-lead m-0 font-bold">{item.title}</Title>{' '}
                 {item.description ? (
                   <span className="text-lv-text-2 text-body leading-relaxed">
                     {item.description}
@@ -150,7 +157,7 @@ export function EntryList({
                     </span>
                   </span>
                 ) : null}
-              </span>
+              </div>
             </Link>
           </li>
         );

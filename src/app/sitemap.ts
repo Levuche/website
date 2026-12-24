@@ -2,6 +2,9 @@ import type { MetadataRoute } from 'next';
 import { notFound } from 'next/navigation';
 import { allFolders, getAuthors, getContentTree } from '@/lib/content';
 import { CATEGORIES, EXAMPLES, examplePath } from '@/lib/examples';
+import { layoutPath } from '@/lib/examples/layout-words';
+import { RECIPE_LIST } from '@/lib/examples/recipes';
+import { exampleImage } from '@/lib/examples/seo';
 import { GALLERY } from '@/lib/gallery';
 import { sectionImage } from '@/lib/gallery-seo';
 import { legalPages } from '@/lib/legal';
@@ -47,16 +50,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: absoluteUrl(`/components/${entry.id}`),
     images: [absoluteUrl(sectionImage(entry.id))],
   }));
-  // The example pages: each category, then each example with its
-  // category's share image.
+  // The example pages: each category, each layout, then each example with
+  // its own share image.
   const examples: MetadataRoute.Sitemap = [
     ...CATEGORIES.map((category) => ({
       url: absoluteUrl(`/examples/${category.id}`),
       images: [absoluteUrl(`/og/examples-${category.id}.png`)],
     })),
+    ...RECIPE_LIST.map((layout) => ({
+      url: absoluteUrl(layoutPath(layout.id)),
+    })),
     ...EXAMPLES.map((example) => ({
       url: absoluteUrl(examplePath(example)),
-      images: [absoluteUrl(`/og/examples-${example.category}.png`)],
+      images: [absoluteUrl(exampleImage(example))],
     })),
   ];
   // Published showcases only (getShowcases leaves drafts out).

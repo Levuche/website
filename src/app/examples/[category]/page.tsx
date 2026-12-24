@@ -6,12 +6,22 @@ import { ExamplePreviews } from '@/components/examples/example-preview';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
-import { CATEGORIES, categoryById, examplesIn } from '@/lib/examples';
+import {
+  CATEGORIES,
+  categoryById,
+  exampleBySlug,
+  examplePath,
+  examplesIn,
+} from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
+import { CATEGORY_WORDS } from '@/lib/examples/category-words';
+import { layoutPath } from '@/lib/examples/layout-words';
 import { newestFirst } from '@/lib/examples/newest';
 import { RECIPES } from '@/lib/examples/recipes';
 import { categoryJsonLd, categoryMeta } from '@/lib/examples/seo';
+import { galleryEntry } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/metadata';
+import { faqJsonLd } from '@/lib/site-seo';
 
 type Params = { category: string };
 
@@ -38,9 +48,14 @@ export async function generateMetadata({
   });
 }
 
+const link = 'text-lv-link font-semibold';
+
 /**
- * A category of example pages: who they're for, its examples (the newest
- * first), the layouts they use and why each works, and the other categories.
+ * A category of example pages, for people who search for a link in bio page
+ * of their kind (website#447): who they're for, its examples (the newest
+ * first), the three to open first, what to put on such a page, the layouts
+ * they use and why each works, five questions, what to read next, and the
+ * other categories. Its words are in src/lib/examples/category-words.ts.
  */
 export default async function ExampleCategoryPage({
   params,
@@ -50,6 +65,12 @@ export default async function ExampleCategoryPage({
   const category = categoryById((await params).category);
   if (!category) notFound();
   const meta = categoryMeta(category);
+  const words = CATEGORY_WORDS[category.id];
+  const best = (words?.best ?? []).flatMap(({ slug, why }) => {
+    const example = exampleBySlug(category.id, slug);
+    return example ? [{ example, why }] : [];
+  });
+  const faq = words ? faqJsonLd(words.faqs) : null;
   const catalog = examplesIn(category.id);
   const examples = newestFirst(catalog);
   // The layouts keep the catalog's order: the category's own come first.
@@ -59,6 +80,7 @@ export default async function ExampleCategoryPage({
   return (
     <SiteShell current="examples">
       <JsonLd data={categoryJsonLd(category)} />
+      {faq ? <JsonLd data={faq} /> : null}
       <Container className="flex flex-col gap-10 pt-7 pb-16">
         <div className="max-w-form flex flex-col gap-3">
           <nav aria-label="Breadcrumb">
@@ -78,10 +100,39 @@ export default async function ExampleCategoryPage({
           </nav>
           <h1 className="text-title m-0">{meta.heading}</h1>
           <p className="text-lv-text-2 text-lead m-0">{category.intro}</p>
+          {words ? (
+            <p className="text-lv-text-2 text-body m-0">{words.suits}</p>
+          ) : null}
           <p className="text-lv-text-2 text-body m-0">
             The people and shops are made up, built to show what you can make.
           </p>
         </div>
+
+        {best.length > 0 ? (
+          <section
+            aria-labelledby="best-heading"
+            className="flex flex-col gap-5"
+          >
+            <h2 id="best-heading" className="text-title m-0">
+              Three to open first
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
+              {best.map(({ example, why }) => (
+                <li
+                  key={example.slug}
+                  className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-5"
+                >
+                  <h3 className="text-lead m-0 font-semibold">
+                    <Link href={examplePath(example)} className="text-lv-link">
+                      {example.name}
+                    </Link>
+                  </h3>
+                  <p className="text-body text-lv-text-2 m-0">{why}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section
           aria-labelledby="examples-heading"
@@ -104,6 +155,38 @@ export default async function ExampleCategoryPage({
           </ExamplePreviews>
         </section>
 
+        {words ? (
+          <section
+            aria-labelledby="advice-heading"
+            className="flex flex-col gap-5"
+          >
+            <h2 id="advice-heading" className="text-title m-0">
+              What to put on your page
+            </h2>
+            <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-8 gap-y-6 p-0">
+              {words.advice.map((item) => (
+                <li key={item.title} className="flex flex-col gap-1.5">
+                  <h3 className="text-lead m-0 font-semibold">{item.title}</h3>
+                  <p className="text-body text-lv-text-2 m-0 leading-relaxed">
+                    {item.text}
+                  </p>
+                  <p className="text-small m-0">
+                    {item.sections.length === 1 ? 'Section' : 'Sections'}:{' '}
+                    {item.sections.map((id, i) => (
+                      <span key={id}>
+                        {i > 0 ? ', ' : ''}
+                        <Link href={`/components/${id}`} className={link}>
+                          {galleryEntry(id)?.name ?? id}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
         <section
           aria-labelledby="layouts-heading"
           className="flex flex-col gap-5"
@@ -117,7 +200,11 @@ export default async function ExampleCategoryPage({
                 key={layout.id}
                 className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-5"
               >
-                <h3 className="text-lead m-0 font-semibold">{layout.name}</h3>
+                <h3 className="text-lead m-0 font-semibold">
+                  <Link href={layoutPath(layout.id)} className="text-lv-link">
+                    {layout.name}
+                  </Link>
+                </h3>
                 <p className="text-body text-lv-text-2 m-0">{layout.summary}</p>
                 <ul className="text-body m-0 flex flex-col gap-1 pl-5">
                   {layout.why.map((line) => (
@@ -128,6 +215,52 @@ export default async function ExampleCategoryPage({
             ))}
           </ul>
         </section>
+
+        {words ? (
+          <section aria-labelledby="questions" className="flex flex-col gap-5">
+            <h2 id="questions" className="text-title m-0">
+              Questions
+            </h2>
+            <div className="max-w-form flex flex-col gap-6">
+              {words.faqs.map((item) => (
+                <div key={item.question} className="flex flex-col gap-1.5">
+                  <h3 className="text-lead m-0 font-semibold">
+                    {item.question}
+                  </h3>
+                  <p className="text-body text-lv-text-2 m-0 leading-relaxed">
+                    {item.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {words ? (
+          <section aria-labelledby="next" className="flex flex-col gap-3">
+            <h2 id="next" className="text-title m-0">
+              Before you start
+            </h2>
+            <ul className="text-body m-0 flex flex-col gap-2 pl-5">
+              <li>
+                <Link href={words.guide.path} className={link}>
+                  {words.guide.title}
+                </Link>
+              </li>
+              <li>
+                <Link href="/components" className={link}>
+                  Every section you can add to your page
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className={link}>
+                  What a page costs
+                </Link>
+                . Building one is free, and you pay when you publish.
+              </li>
+            </ul>
+          </section>
+        ) : null}
 
         <nav
           aria-labelledby="other-categories"

@@ -4,6 +4,7 @@ import { GOALS } from '@/lib/gallery-guide';
 import { absoluteUrl } from '@/lib/site';
 import { exampleCard } from './cards';
 import { CATEGORIES, EXAMPLES, examplePath } from './index';
+import { layoutPath } from './layout-words';
 import { designCall } from './prompt';
 import { RECIPE_LIST } from './recipes';
 import { THEMES, siteThemeOf, themeById } from './themes';
@@ -38,6 +39,7 @@ export function examplesCatalog() {
       summary: recipe.summary,
       why: recipe.why,
       goals: recipe.goals,
+      page: absoluteUrl(layoutPath(recipe.id)),
     })),
     themes: THEMES.map((theme) => {
       const drawn = siteThemeOf(theme);
@@ -79,6 +81,7 @@ export function examplesLlms(): string {
     '',
     `- [Example pages](${absoluteUrl('/examples')}): ${EXAMPLES.length} made-up creator pages in ${CATEGORIES.length} categories, filtered by category, goal and light or dark.`,
     `- [Every example, as JSON](${absoluteUrl('/examples.json')}): each example’s design (a set_design call) and its sections in order (add_section calls).`,
+    `- Layouts, each with every example that uses it: ${RECIPE_LIST.map((recipe) => `[${recipe.name}](${absoluteUrl(layoutPath(recipe.id))})`).join(', ')}.`,
     ...CATEGORIES.map(
       (category) =>
         `- [${category.title}](${absoluteUrl(`/examples/${category.id}`)}): pages for ${category.people}. ${category.summary}`

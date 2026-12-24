@@ -68,6 +68,7 @@ export function pageMetadata({
   description: written,
   absoluteTitle = false,
   image = SHARE_IMAGE,
+  imageAlt,
   imageSize,
   keywords,
   types,
@@ -84,6 +85,8 @@ export function pageMetadata({
    * The brand image when left out.
    */
   image?: string;
+  /** What the share image shows, when that isn't the page's title. */
+  imageAlt?: string;
   /** An https share image's size in pixels, when known, so cards fit it. */
   imageSize?: { width: number; height: number };
   /** Words people search for this page by, for the keywords meta tag. */
@@ -106,7 +109,7 @@ export function pageMetadata({
     tags?: string[];
   };
 }): Metadata {
-  const share = shareImage(image, title, imageSize);
+  const share = shareImage(image, imageAlt ?? title, imageSize);
   const url = absoluteUrl(path);
   // A title too long for " | Levuche" goes without it, and a description
   // too long for search keeps its first whole sentences (website#519, #520).
