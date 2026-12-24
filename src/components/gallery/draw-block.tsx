@@ -18,6 +18,7 @@ import {
   DiscountCode,
   EmailIcon,
   FaqList,
+  ActionCard,
   FeaturedLink,
   FormSection,
   GlobeIcon,
@@ -57,6 +58,7 @@ import {
   StatsRow,
   TechStack,
   TopPicks,
+  EventCard,
   EventList,
   LockedLink,
   GitHubProfile,
@@ -127,6 +129,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'social-card': SocialCard,
   'link-card': LinkCard,
   'featured-link': FeaturedLink,
+  'action-card': ActionCard,
   'logo-tile': LogoTile,
   'link-chip': LinkChip,
   'app-badges': AppBadges,
@@ -179,6 +182,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'audio-player': AudioPlayer,
   'top-picks': TopPicks,
   'event-list': EventList,
+  'event-card': EventCard,
   'locked-link': LockedLink,
 } as unknown as Record<string, ComponentType<Props>>;
 
