@@ -82,6 +82,7 @@ export default async function BlogIndex({ searchParams }: Props) {
             items={items}
             base="/blog"
             showDate={true}
+            headingLevel={2}
             tags={tags}
             authors={authors}
           />

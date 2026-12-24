@@ -7,11 +7,17 @@ import {
   type AgentTool,
   agentToolCatalog,
   exampleCall,
-  type JsonSchema,
   toolEffect,
   toolGroups,
-  typeText,
 } from '@/lib/agent-tools';
+import {
+  argumentText,
+  ASKS_FIRST_NOTE,
+  type JsonSchema,
+  toolWords,
+  typeText,
+} from '@/lib/agent-tool-words';
+import { MCP_URL } from '@/lib/agents-guide';
 import { pageMetadata } from '@/lib/metadata';
 
 // Read from the app on each visit, so the page lists what agents can do now.
@@ -27,7 +33,7 @@ export const metadata: Metadata = pageMetadata({
 
 const p = 'text-lv-text-2 text-body m-0 leading-relaxed';
 
-function Arguments({ schema }: { schema: JsonSchema }) {
+function Arguments({ tool, schema }: { tool: string; schema: JsonSchema }) {
   const entries = Object.entries(schema.properties ?? {});
   if (!entries.length)
     return <p className="text-lv-text-2 text-small m-0">Takes no arguments.</p>;
@@ -66,7 +72,7 @@ function Arguments({ schema }: { schema: JsonSchema }) {
                 <code className="break-all">{typeText(property)}</code>
               </td>
               <td className="text-lv-text-2 py-2 align-top">
-                {property.description ?? ''}
+                {argumentText(tool, name, property)}
               </td>
             </tr>
           ))}
@@ -77,6 +83,7 @@ function Arguments({ schema }: { schema: JsonSchema }) {
 }
 
 function Tool({ tool }: { tool: AgentTool }) {
+  const { description, asksFirst } = toolWords(tool);
   return (
     <article
       id={tool.name}
@@ -87,10 +94,16 @@ function Tool({ tool }: { tool: AgentTool }) {
         <code>{tool.name}</code>
         <span className="text-lv-text-2 font-normal"> · {tool.title}</span>
       </h3>
-      <p className={p}>{tool.description}</p>
+      <p className={p}>{description}</p>
       <p className="text-small m-0">
         <strong>{toolEffect(tool)}</strong>
         {tool.open_world ? ', reaches the web' : ''}
+        {asksFirst ? (
+          <>
+            {' · '}
+            <strong>Asks first</strong>
+          </>
+        ) : null}
         {tool.scopes.length ? (
           <>
             {' · Needs '}
@@ -103,7 +116,7 @@ function Tool({ tool }: { tool: AgentTool }) {
           </>
         ) : null}
       </p>
-      <Arguments schema={tool.input_schema} />
+      <Arguments tool={tool.name} schema={tool.input_schema} />
       <details>
         <summary className="text-small cursor-pointer font-semibold">
           Example call
@@ -164,6 +177,8 @@ export default async function AgentToolsPage() {
           </ul>
         </section>
 
+        <p className={p}>{ASKS_FIRST_NOTE}</p>
+
         <nav aria-label="Tools on this page">
           <ul className="text-body m-0 flex flex-wrap gap-x-4 gap-y-2 p-0">
             {groups.map((group) => (
@@ -179,6 +194,11 @@ export default async function AgentToolsPage() {
             <li className="list-none">
               <a href="#prompts" className="text-lv-link font-semibold">
                 Prompts
+              </a>
+            </li>
+            <li className="list-none">
+              <a href="#developers" className="text-lv-link font-semibold">
+                For developers
               </a>
             </li>
           </ul>
@@ -232,12 +252,76 @@ export default async function AgentToolsPage() {
         </section>
 
         <section
+          id="developers"
           aria-labelledby="developers-title"
-          className="flex flex-col gap-3"
+          className="flex scroll-mt-4 flex-col gap-3"
         >
           <h2 id="developers-title" className="text-title m-0">
             For developers
           </h2>
+          <p className={p}>
+            The MCP server is Levuche’s API for agents. There’s no other public
+            API: anything that speaks MCP can use it.
+          </p>
+          <ul className="text-body m-0 flex list-disc flex-col gap-2 pl-5 leading-relaxed">
+            <li>
+              <strong>Address:</strong> <code>{MCP_URL}</code>, MCP over HTTP.
+            </li>
+            <li>
+              <strong>Sign-in:</strong> OAuth. The server’s{' '}
+              <code>/.well-known/oauth-protected-resource/mcp</code> names the
+              sign-in server and the permissions above. A first sign-in asks for{' '}
+              <code>sites:read</code> and <code>sites:edit</code>; each other
+              permission is asked for the first time a tool needs it. A token
+              lasts an hour.
+            </li>
+            <li>
+              <strong>Sections:</strong> each kind has a type, such as{' '}
+              <code>creator-header</code> or <code>link-list</code>, and its
+              settings as JSON Schema from <code>get_section_schema</code>.
+              Every section’s page in the{' '}
+              <Link href="/components" className="text-lv-link font-semibold">
+                gallery
+              </Link>{' '}
+              shows its type and settings ready to send.
+            </li>
+            <li>
+              <strong>Catalog:</strong>{' '}
+              <a href="/components.json" className="text-lv-link font-semibold">
+                /components.json
+              </a>{' '}
+              lists every section: its type, what it’s for, its settings as the
+              JSON Schema <code>get_section_schema</code> gives, and an example
+              ready for <code>add_section</code>.{' '}
+              <a href="/llms.txt" className="text-lv-link font-semibold">
+                /llms.txt
+              </a>{' '}
+              is a short map of this site for AI agents, and{' '}
+              <a href="/llms-full.txt" className="text-lv-link font-semibold">
+                /llms-full.txt
+              </a>{' '}
+              holds every blog post and help doc in full.
+            </li>
+            <li>
+              <strong>Checks:</strong> a setting a section doesn’t have, or a
+              value that doesn’t fit, is refused with{' '}
+              <code>invalid_settings</code> and nothing is saved. Required
+              settings still empty come back as <code>still_needs</code>; the
+              section stays off the live page until they’re filled. A section
+              changed by someone else meanwhile answers <code>conflict</code>:
+              read it again and retry.
+            </li>
+            <li>
+              <strong>Limits:</strong> 120 calls a minute for each creator and
+              agent; past that, <code>429</code> with{' '}
+              <code>Retry-After: 60</code>. A tool without its permission
+              answers <code>403 insufficient_scope</code>.
+            </li>
+            <li>
+              <strong>Pictures:</strong> public JPEG, PNG or WebP, up to 5 MB
+              and 4096 pixels a side, through <code>upload_picture</code>.
+            </li>
+          </ul>
           <p className={p}>
             This list is also JSON, built from the server itself, at{' '}
             <a

@@ -407,10 +407,12 @@ key). Slugs are the contract:
   path of an https address on levuche.com, dev.levuche.com or the running
   site, and drops anything else (app.levuche.com included). With no cards the seed's three
   (content/buildbase/collections/docs-home.json) show, and with no Start here
-  the first three guides do, so the page is never bare. The "If something
-  goes wrong" index is built from that `##` section in every doc: the bold
-  words opening each list item, each linked to the doc's
-  `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
+  the first three guides do, so the page is never bare. It has the same side
+  navigation as every doc, then each folder's guides with their one-line
+  `description` (website#385); the section help folder is one link, not a
+  list. Folded under each guide are the problems its "If something goes
+  wrong" `##` section answers: the bold words opening each list item, each
+  linked to the doc's `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
   that shape (`- **Problem**: what to do`) and the index picks them up.
   A card or Start here link under `/docs/` shows only when that doc or folder
   is in Buildbase (`liveLinks`); the guides arrive only when the app's help
@@ -510,8 +512,8 @@ key). Slugs are the contract:
   settings rows, `schema`, example and link) is a static route handler
   (`src/app/components.json/route.ts`); `/llms.txt` (llmstxt.org map,
   `src/app/llms.txt/route.ts`) is dynamic since it lists the blog and docs
-  ("What AI agents find"). Both are linked from `/agents` "For developers",
-  with `/llms-full.txt`.
+  ("What AI agents find"). Both are linked from `/agents/tools` "For
+  developers", with `/llms-full.txt`.
 - **Copy link** writes a component link with ui's `componentLink(siteUrl,
 id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,
@@ -537,25 +539,26 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `../../test/load-ui.ts`, then `./catalog.ts`, and prints
   `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
   with `node`, then delete it. Keep the production address in it, as the
-  saved copy always names app.levuche.com. `/agents`
-  keeps its short hand-written tools table as a summary (and says that
-  anything beyond the draft asks the creator first, unless they allow it
-  without asking; buying always waits) and links here
-  (under the table and in "For developers"), and `/llms.txt` lists it.
-  Above it, `TOOL_COUNT_LINE` says these are the main tools and about how
-  many there are, counted from the saved copy (website#296).
-  That table is `GUIDE_TOOLS` in `src/lib/agents-guide.ts`, which also
-  holds the apps, the setup snippets, "What to ask" and the permissions, so
-  the page and its Markdown twin share them.
-  Each time you refresh the saved copy, check its new tools and scope
-  lines against `GUIDE_TOOLS`, `AGENT_PERMISSIONS` and the "What an agent
-  can do" text (on the page and in `src/lib/page-markdown.ts`): the live
-  list updates itself, these don't (website#178 found search, fetch,
-  get_selling_status and buy_section_pack missing).
-- `/agents` "For developers" lists all seven permissions (`AGENT_PERMISSIONS`
-  in `src/lib/agents-guide.ts`: `sites:read`, `edit`, `live`, `manage`,
-  `delete`, `team`, `billing`), one short line each; keep them in step with
-  the app's scopes (its `docs/AGENTS.md`). The Cursor and VS Code parts have
+  saved copy always names app.levuche.com. The app needs no install for
+  this: a link from its `node_modules` to this repo's is enough.
+- What `/agents/tools` shows of a tool goes through
+  `src/lib/agent-tool-words.ts` (website#386): the tools only Levuche's team
+  can use are left out, titles are in sentence case, the two sentences
+  twenty tools repeat become an "Asks first" mark and one note above the
+  list, and `set_design` and `set_sharing` have plainer words. An argument
+  the app doesn't describe gets its text from `ARGUMENTS` there;
+  `agent-tool-words.test.ts` fails when a tool in the saved copy has an
+  argument with no text, so add a line when you refresh the copy. The app's
+  own words win once it has them.
+- `/agents` is for creators first (website#381): build your page by
+  chatting, four steps, what to ask, what it can do (`CAN_DO` in
+  `src/lib/agents-guide.ts`) and what stays with them, then the steps for
+  each app. No tool names, scopes or error codes there: tools, permissions,
+  checks and limits are on `/agents/tools`, whose permissions come from the
+  app's list. `agents-guide.ts` also holds the apps, the setup snippets and
+  "What to ask", so the page and its Markdown twin share them. When you
+  refresh the saved copy, read `CAN_DO` against its new tools: the live
+  list updates itself, that text doesn't. The Cursor and VS Code parts have
   one-click **Add to Cursor** and **Add to VS Code** links from the SDK's
   `buildMcpInstallLinks` (`mcpInstallLinks()`), above the JSON to paste.
 - A section whose editor name isn't what people search has a `title` in
@@ -772,17 +775,32 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   structured data (CollectionPage with an ItemList of its 20, and a
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
-  category uses with its `why`.
+  category uses with its `why`. The rest is this site's own copy in
+  `src/lib/examples/category-words.ts` (website#447): the H1 with the words
+  people search ("Fitness and yoga link in bio templates"), five things to
+  put on the page, three examples to open first, five questions (also
+  `FAQPage` JSON-LD) and one blog guide. No prices, counts or other
+  companies there, and no two categories share an answer
+  (`category-words.test.ts`). A new category in ui needs an entry.
+- `/examples/layouts/[layout]` (website#453): a page per layout with every
+  example that uses it, by category, its sections, why it works and when
+  another layout is better. Its address and words are in `layout-words.ts`,
+  keyed by ui's layout id; a new layout in ui needs an entry. `/examples`
+  lists them (`#layouts`, where `/examples/layouts` redirects), and each
+  category and example links to its layouts.
 - `/examples/[category]/[slug]` (223 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
-  Its header has no Get started (`getStarted={false}`): the page's one is
-  in "Make a page like this", beside **Copy prompt for your AI agent**
+  Its labels are in plain words (`labels.ts`, website#456). Its header has no
+  Get started (`getStarted={false}`): the page's own button says "Start from
+  <name>, free", in "Make a page like this" and again at the end
+  (website#452), beside **Copy prompt for your AI agent**, with the prompt
+  itself folded under it in the page's HTML
   (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
   own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
   and backgrounds plain, glow, fade, gradient, dots, grid; then one
-  `add_section` per section with `sendable()` settings). Its Get started
+  `add_section` per section with `sendable()` settings). That button
   is `<GetStarted example="<category>/<slug>">`, a link to
   `/dashboard?example=…`, and `dashboard/route.ts` sends a well-formed
   `example` on to the app's `/new?example=` (Levuche/app#171), which opens
@@ -790,9 +808,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   else in `example` is dropped. Signing in through Buildbase comes back to
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
-  `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 223
-  examples), `/llms.txt` (`examplesLlms` appended after the sections),
+  `examples-<category>.png` (in `scripts/share-images/make.py`), each
+  example's own `public/og/examples/<category>/<slug>.png` (website#450;
+  `exampleImage`, also its page's picture without scripts), the sitemap
+  (`/examples`, 10 categories, the layouts and every example), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the
   header's Examples link (`current="examples"`) and the footer.
@@ -985,7 +1004,10 @@ stable`).
   (website#509).
 - Share images 1200×630 in `public/og/`, made by
   `python3 scripts/share-images/make.py`; re-run when a title or legal page
-  changes. Each section page has its own, `public/og/components/<id>.png`,
+  changes. Each example page has its own, a drawing of the top of its page on
+  a phone made from its settings, with no browser:
+  `python3 scripts/share-images/examples.py <running site>` after ui's
+  examples change (`exampleImageAlt` says what it shows). Each section page has its own, `public/og/components/<id>.png`,
   showing the section itself. `scripts/share-images/sections.mjs` makes them
   by photographing `/share/components/<id>` on a running site, given as its
   one argument (a preview link works; the remote browser at 1200x630 does
