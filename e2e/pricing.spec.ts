@@ -48,7 +48,9 @@ test('extras stay in the app, with one quiet line on the page', async ({
   // More pages for a page already paid for: sold in the app, where the price
   // is the rest, never here.
   await expect(main).not.toContainText('Levuche, more pages');
-  await expect(main).not.toContainText('$20');
+  // On the cards only: a question can use $20 as an example sale.
+  for (const card of await main.locator('[data-slot="card"]').all())
+    await expect(card).not.toContainText('$20');
   await expect(main).toContainText(
     'Optional extras, such as your own domain, are added in the app after you buy.'
   );
