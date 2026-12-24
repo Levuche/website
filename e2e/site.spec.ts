@@ -14,6 +14,8 @@ test.describe('home page', () => {
     page,
   }) => {
     await page.goto('/');
+    // The sections draw once they are near the screen (examples.spec.ts).
+    await page.locator('#sections').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
     await expect(
       page.getByRole('link', { name: /^See all \d+ sections$/ })
@@ -671,7 +673,8 @@ test('each page has its own share image', async ({ page, request }) => {
     '/components/link-list': '/og/components/link-list.png',
     '/examples': '/og/examples.png',
     '/examples/food': '/og/examples-food.png',
-    '/examples/food/crumb-theory': '/og/examples-food.png',
+    '/examples/food/crumb-theory': '/og/examples/food/crumb-theory.png',
+    '/examples/layouts/shop-front': '/og/examples.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {
@@ -880,7 +883,7 @@ test.describe('keyboard and touch (app#1241)', () => {
     await page.goto('/examples/music/amber-reverb');
     // Tailwind 4's outline-none keeps the style "none" in a variable, so a
     // ring with a width and a colour but no style never draws.
-    for (const words of ['Get started', 'Copy prompt for your AI agent']) {
+    for (const words of ['Start from', 'Copy prompt for your AI agent']) {
       const button = page.locator('a, button', { hasText: words });
       await expect(button.first()).toBeVisible();
       let reached = false;

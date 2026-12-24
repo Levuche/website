@@ -1,4 +1,4 @@
-import { examplesIn } from '@levuche/ui';
+import { EXAMPLES, examplesIn } from '@levuche/ui';
 import type { Example } from './types';
 import { themeById } from './themes';
 
@@ -24,6 +24,10 @@ export {
 /** An example's page on this site. */
 export const examplePath = (example: Pick<Example, 'category' | 'slug'>) =>
   `/examples/${example.category}/${example.slug}`;
+
+/** Every example built with a layout, in the catalog's order. */
+export const examplesWith = (layout: Example['recipe']) =>
+  EXAMPLES.filter((example) => example.recipe === layout);
 
 export { themeById };
 

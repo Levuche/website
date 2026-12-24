@@ -23,6 +23,7 @@ import { renderMarkdown } from '@/lib/markdown';
 import { coverImage } from '@/lib/metadata';
 import { questionsOf } from '@/lib/post';
 import { withoutRepeatedLead } from '@/lib/repeated-lead';
+import { variedExamples } from '@/lib/section-use';
 import { absoluteUrl, site } from '@/lib/site';
 
 /** What a blog post adds to the page: its authors and posts to read next. */
@@ -177,6 +178,8 @@ export function EntryPage({
   const body = renderMarkdown(markdown);
   const date = isPost && !post ? formatDate(item.publishedAt) : null;
   const image = coverImage(item.image);
+  // Example pages with the section, each from another category (#335).
+  const seenOn = section ? variedExamples(section.id, 3) : [];
   const url = absoluteUrl(`${base}/${path}`);
   const updatedAt = typeof item.updatedAt === 'string' ? item.updatedAt : null;
   const authors = post?.authors ?? [];
@@ -286,13 +289,37 @@ export function EntryPage({
           </Link>
         </p>
       ) : null}
+      {seenOn.length > 0 ? (
+        <p className="text-lv-text-2 text-body m-0" data-seen-on>
+          See it on example pages:{' '}
+          {seenOn.map((example, i) => (
+            <span key={example.href}>
+              {i === 0 ? '' : i === seenOn.length - 1 ? ' and ' : ', '}
+              <Link
+                href={example.href}
+                prefetch={false}
+                className="text-lv-link underline underline-offset-2"
+              >
+                {example.name}
+              </Link>
+            </span>
+          ))}
+          .
+        </p>
+      ) : null}
       {image ? (
+        // Covers are made 1200x630 (docs/BLOG.md): the size keeps its place
+        // while it loads, and another shape still shows whole. Not lazy, as
+        // it is at the top of the page.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={image}
-          alt=""
-          className="rounded-card w-full"
-          loading="lazy"
+          alt={`Cover picture for “${item.title}”`}
+          width={1200}
+          height={630}
+          decoding="async"
+          className="rounded-card h-auto w-full"
+          data-testid="page-cover"
         />
       ) : null}
       <Contents headings={body.headings} />

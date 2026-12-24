@@ -10,6 +10,7 @@ import {
   SectionHeading,
   StepList,
 } from '@/components/marketing';
+import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -107,6 +108,7 @@ export default async function AffiliatesPage() {
 
   return (
     <SiteShell maybeSignedIn={maybeSignedIn}>
+      {rows.length ? null : <NotKept />}
       <section className="pt-hero pb-section overflow-x-clip">
         <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
           <div className="flex flex-col gap-5">
@@ -266,7 +268,11 @@ export default async function AffiliatesPage() {
                       every year they renew
                     </>
                   ) : null}
-                  . Bring ten customers like that and it’s ten times as much.
+                  .
+                </p>
+                <p className="text-lv-text-2 text-small m-0 leading-relaxed">
+                  This is an example, not a typical result. What you earn
+                  depends on how many people you bring and what they buy.
                 </p>
               </Card>
             )}

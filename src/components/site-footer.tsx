@@ -10,9 +10,41 @@ import { site, statusUrl, youtubeUrl } from '@/lib/site';
  */
 const LINK = 'text-lv-link inline-flex min-h-6 items-center';
 
+const ROW = 'flex flex-wrap gap-x-5 gap-y-1';
+
+/** The site's own pages. */
+const SITE_LINKS = [
+  ['/blog', 'Blog'],
+  ['/docs', 'Docs'],
+  ['/components', 'Components'],
+  ['/examples', 'Examples'],
+  ['/showcases', 'Showcases'],
+  ['/agents', 'AI agents'],
+  ['/pricing', 'Pricing'],
+  ['/affiliates', 'Affiliates'],
+  ['/contact', 'Contact'],
+] as const;
+
+/** Every legal and trust page (src/lib/legal.ts), by its short name. */
+const LEGAL_LINKS = [
+  ['/terms', 'Terms'],
+  ['/privacy', 'Privacy'],
+  ['/cookies', 'Cookies'],
+  ['/refunds', 'Refunds'],
+  ['/fees', 'Fees'],
+  ['/seller-terms', 'Seller terms'],
+  ['/creator-rules', 'Creator rules'],
+  ['/buying-from-a-creator', 'Buying from a creator'],
+  ['/affiliate-terms', 'Affiliate terms'],
+  ['/copyright', 'Copyright'],
+  ['/security', 'Security'],
+  ['/subprocessors', 'Subprocessors'],
+  ['/accessibility', 'Accessibility'],
+] as const;
+
 /**
- * Footer with the ownership line from the brand rollout checklist and,
- * under it, the tracked Built with BuildBase badge (outside the Footer nav,
+ * Footer with the ownership line ("operated by", the legal pages' words,
+ * website#295) and, under it, the tracked Built with BuildBase badge (outside the Footer nav,
  * so the nav holds only this site's own pages).
  */
 export function SiteFooter() {
@@ -28,64 +60,36 @@ export function SiteFooter() {
             >
               {site.owner.name}
             </a>
-            . Levuche is a product managed by {site.owner.name}.
+            . Levuche is operated by {site.owner.name}.
           </p>
           <BuildbaseBadge />
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
-          <Link href="/blog" className={LINK}>
-            Blog
-          </Link>
-          <Link href="/docs" className={LINK}>
-            Docs
-          </Link>
-          <Link href="/components" className={LINK}>
-            Components
-          </Link>
-          <Link href="/examples" className={LINK}>
-            Examples
-          </Link>
-          <Link href="/showcases" className={LINK}>
-            Showcases
-          </Link>
-          <Link href="/agents" className={LINK}>
-            AI agents
-          </Link>
-          <Link href="/affiliates" className={LINK}>
-            Affiliates
-          </Link>
-          <Link href="/terms" className={LINK}>
-            Terms
-          </Link>
-          <Link href="/privacy" className={LINK}>
-            Privacy
-          </Link>
-          <Link href="/seller-terms" className={LINK}>
-            Seller terms
-          </Link>
-          <Link href="/fees" className={LINK}>
-            Fees
-          </Link>
-          <Link href="/buying-from-a-creator" className={LINK}>
-            Buying from a creator
-          </Link>
-          <Link href="/security" className={LINK}>
-            Security
-          </Link>
-          <Link href="/accessibility" className={LINK}>
-            Accessibility
-          </Link>
-          <Link href="/contact" className={LINK}>
-            Contact
-          </Link>
-          <a href={statusUrl} className={LINK}>
-            Status
-          </a>
-          <a href={youtubeUrl} className={LINK}>
-            YouTube
-          </a>
-          <ChatButton />
-          <CookieSettings />
+        {/* Two rows of links in one nav: the site, then every legal page
+            (website#327), so refund terms and the copyright address are one
+            press from anywhere. */}
+        <nav aria-label="Footer" className="flex flex-col gap-3">
+          <div className={ROW}>
+            {SITE_LINKS.map(([href, name]) => (
+              <Link key={href} href={href} className={LINK}>
+                {name}
+              </Link>
+            ))}
+            <a href={statusUrl} className={LINK}>
+              Status
+            </a>
+            <a href={youtubeUrl} className={LINK}>
+              YouTube
+            </a>
+            <ChatButton />
+          </div>
+          <div className={ROW}>
+            {LEGAL_LINKS.map(([href, name]) => (
+              <Link key={href} href={href} className={LINK}>
+                {name}
+              </Link>
+            ))}
+            <CookieSettings />
+          </div>
         </nav>
       </div>
     </footer>

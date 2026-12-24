@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArticleHtml } from '@/components/article-html';
 import { FeeExamples } from '@/components/fee-examples';
 import { LegalShell } from '@/components/legal-shell';
+import { NotKept } from '@/components/not-kept';
 import { contactForLegalPage } from '@/lib/contact';
 import { getLegalDoc } from '@/lib/content';
 import { fallbackFeeSchedule, getFeeSchedule } from '@/lib/fees';
@@ -81,8 +82,14 @@ export default async function LegalPage({ params }: Props) {
 
   const address = contactForLegalPage(page.slug);
 
+  // Without its text (or, on /fees, the app's schedule) the page may only be
+  // missing it for now, so no copy of it is kept.
+  const whole =
+    Boolean(body?.html) && (page.slug !== 'fees' || liveSchedule !== null);
+
   return (
     <LegalShell>
+      {whole ? null : <NotKept />}
       <article className="max-w-measure flex flex-col gap-4.5">
         <p className="text-lv-text-3 text-small m-0">
           {page.group} / {page.title}

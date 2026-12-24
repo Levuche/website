@@ -18,6 +18,8 @@ test('the home page shows 20 example pages and links to the gallery', async ({
       name: 'Example pages you can copy',
     })
   ).toBeVisible();
+  // The row takes the plain list's place once it is near the screen.
+  await section.scrollIntoViewIfNeeded();
   const cards = section.locator('[data-example-card]');
   await expect(cards).toHaveCount(20);
   // Each card's one link is its name, to the example's own page.
@@ -61,11 +63,39 @@ test('the home page HTML has the examples and sections before scripts run', asyn
   expect(html).toContain('href="/components/creator-header"');
 });
 
+test('the home page previews load only once they are near the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  // The hero has drawn its phones, so the page runs in the browser; the
+  // sections far below still show the server's plain list.
+  await expect(
+    page.getByTestId('hero-examples').locator('[data-hero-phone]')
+  ).toHaveCount(5);
+  await expect(page.getByTestId('home-showcase-list')).toBeAttached();
+  await expect(page.getByTestId('showcase-creator-header')).toHaveCount(0);
+
+  await page.locator('#sections').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
+  await expect(page.getByTestId('home-showcase-list')).toHaveCount(0);
+  // The examples above came with them, so scrolling back up moves nothing.
+  await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
+});
+
+test('a link straight to a place further down loads what is above it', async ({
+  page,
+}) => {
+  await page.goto('/#features');
+  await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
+});
+
 test('the row of examples does not make a phone page scroll sideways', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
+  await page.locator('#examples').scrollIntoViewIfNeeded();
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(375);
@@ -77,7 +107,7 @@ test('the gallery filters example pages and keeps the filters in the address', a
   const response = await page.goto('/examples');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Example pages' })
+    page.getByRole('heading', { level: 1, name: 'Link in bio examples' })
   ).toBeVisible();
   // Every example is a plain link in the page's HTML.
   await expect(
@@ -123,7 +153,10 @@ test('each category has its page with its examples', async ({ page }) => {
   const response = await page.goto('/examples/music');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: /^Link in bio pages for/ })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Musician and DJ link in bio templates',
+    })
   ).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')
@@ -189,6 +222,82 @@ test('the gallery and its category pages show the newest examples first', async 
   );
 });
 
+test('a category page helps people make a page of their kind', async ({
+  page,
+}) => {
+  // website#447: what to put on it, where to start and what people ask.
+  await page.goto('/examples/fitness');
+  await expect(page).toHaveTitle(/^Fitness and yoga link in bio templates/);
+  const best = page.locator('section[aria-labelledby="best-heading"]');
+  await expect(best.getByRole('link')).toHaveCount(3);
+  for (const link of await best.getByRole('link').all())
+    await expect(link).toHaveAttribute('href', /^\/examples\/fitness\//);
+  const advice = page.locator('section[aria-labelledby="advice-heading"]');
+  await expect(advice.getByRole('heading', { level: 3 })).toHaveCount(5);
+  await expect(
+    advice.getByRole('link', { name: 'Booking', exact: true })
+  ).toHaveAttribute('href', '/components/booking-card');
+  const questions = page.locator('section[aria-labelledby="questions"]');
+  await expect(questions.getByRole('heading', { level: 3 })).toHaveCount(5);
+  const next = page.locator('section[aria-labelledby="next"]');
+  await expect(next.getByRole('link').first()).toHaveAttribute(
+    'href',
+    '/blog/use-cases/website-for-yoga-and-fitness-teachers'
+  );
+  await expect(next.locator('a[href="/components"]')).toHaveCount(1);
+  await expect(next.locator('a[href="/pricing"]')).toHaveCount(1);
+  // Search reads the same questions.
+  const data = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents();
+  const faq = data
+    .map((text) => JSON.parse(text))
+    .find((item) => item['@type'] === 'FAQPage');
+  expect(faq.mainEntity).toHaveLength(5);
+  await expectNoA11yViolations(page, 'main');
+});
+
+test('each layout has a page with every example that uses it', async ({
+  page,
+  request,
+}) => {
+  // website#453.
+  await page.goto('/examples');
+  const layouts = page.locator('#layouts a[href^="/examples/layouts/"]');
+  await expect(layouts).toHaveCount(9);
+  const paths = await layouts.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')!)
+  );
+  for (const path of paths)
+    expect((await request.get(path)).status(), path).toBe(200);
+
+  await page.goto('/examples/layouts/shop-front');
+  await expect(
+    page.getByRole('heading', { level: 1, name: /^Shop front/ })
+  ).toBeVisible();
+  const cards = page.locator('[data-example-card]');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(20);
+  await expect(
+    page.getByRole('heading', {
+      name: `${count} example pages with this layout`,
+    })
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-example-card] a[href="/examples/food/tamarind-table"]')
+  ).toHaveCount(1);
+  await expectNoA11yViolations(page, 'main');
+
+  // An example links to its layout, and the list has one address.
+  await page.goto('/examples/food/tamarind-table');
+  await expect(
+    page.locator('main a[href="/examples/layouts/shop-front"]')
+  ).toHaveCount(1);
+  await page.goto('/examples/layouts');
+  await expect(page).toHaveURL(/\/examples#layouts$/);
+  expect((await request.get('/examples/layouts/nothing')).status()).toBe(404);
+});
+
 test('an example has its own page that says how it is made', async ({
   page,
   context,
@@ -223,13 +332,29 @@ test('an example has its own page that says how it is made', async ({
     design.getByRole('link', { name: 'Profile' }).first()
   ).toHaveAttribute('href', '/components/creator-header');
   await expect(design.getByText('Theme:')).toBeVisible();
-  // One Get started on the page, and the prompt names the tools to use.
-  await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(1);
-  // It opens the app's new page with this example's sections and theme.
-  await expect(page.getByRole('link', { name: 'Get started' })).toHaveAttribute(
-    'href',
-    '/dashboard?example=music%2Fsitar-and-sub'
-  );
+  // Its fonts and colours have plain names (website#456).
+  await expect(design.getByText('Text colour')).toBeVisible();
+  await expect(
+    design.getByText(/^Font: (Sans serif|Serif|Mono)/)
+  ).toBeVisible();
+  await expect(page.getByText(/Its layout helps you [a-z]/)).toBeVisible();
+  // The button says it starts from this example, at the top and at the end
+  // (website#452); both open the app's new page with its sections and theme.
+  const starts = page.getByRole('link', {
+    name: 'Start from Sitar & Sub, free',
+  });
+  await expect(starts).toHaveCount(2);
+  for (const start of await starts.all())
+    await expect(start).toHaveAttribute(
+      'href',
+      '/dashboard?example=music%2Fsitar-and-sub'
+    );
+  await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(0);
+  // The prompt can be read on the page, and names the tools to use.
+  await page.getByText('Read the prompt').click();
+  await expect(
+    page.getByRole('region', { name: 'The prompt for your AI agent' })
+  ).toContainText('set_design');
   await page
     .getByRole('button', { name: /^Copy prompt for your AI agent/ })
     .click();
@@ -628,4 +753,16 @@ test('a desktop or tablet preview on an example page is drawn big enough to read
     .boundingBox();
   const phone = await frame.boundingBox();
   expect(facts!.x).toBeGreaterThan(phone!.x + phone!.width);
+});
+
+test('the gallery’s filters are links before scripts run (#341)', async ({
+  request,
+}) => {
+  const html = await (await request.get('/examples')).text();
+  for (const href of [
+    '/examples/food',
+    '/examples?goal=sell',
+    '/examples?style=dark',
+  ])
+    expect(html).toContain(`href="${href}"`);
 });

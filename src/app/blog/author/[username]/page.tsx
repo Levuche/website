@@ -16,15 +16,16 @@ type Props = { params: Promise<{ username: string }> };
 
 /** The author with this username and their published posts, newest first. */
 const load = cache(async (username: string) => {
-  const [authors, tree] = await Promise.all([
+  const [authors, tree, tags] = await Promise.all([
     getAuthors(),
     getContentTree('blogs'),
+    getTags('blogs'),
   ]);
   const author = authors.find((a) => a.username === username) ?? null;
   const posts = author
     ? tree.all.filter((post) => post.authorIds.includes(author.id))
     : [];
-  return { author, posts, authors };
+  return { author, posts, authors, tags };
 });
 
 async function usernameOf(params: Props['params']) {
@@ -60,9 +61,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * post still has a page, so a byline never links to a 404.
  */
 export default async function AuthorPage({ params }: Props) {
-  const { author, posts, authors } = await load(await usernameOf(params));
+  const { author, posts, authors, tags } = await load(await usernameOf(params));
   if (!author) notFound();
-  const tags = await getTags('blogs');
   const url = absoluteUrl(authorPath(author));
   const jsonLd = {
     '@context': 'https://schema.org',

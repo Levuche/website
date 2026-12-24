@@ -13,7 +13,8 @@ prices: `levuche-sign-in-billing`.
 ## Routes (`src/app/`)
 
 Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
-steps, features, pricing card, testimonials, FAQ, Organization JSON-LD),
+steps, features, pricing card, testimonials, FAQ, From the blog,
+Organization, WebSite and FAQPage JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
 `blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
@@ -40,8 +41,10 @@ its own with `SiteShell current=` (every /docs page passes `docs`,
 website#209; every /blog page passes `blog`). Blog and Docs are
 `menuOnly`: they are in Menu below `lg` and always in the footer, never on
 the row (the owner's call, 15 Dec 2026; website#376 had put them on the row
-and AI agents in Menu). The footer also links every legal page people
-look for before paying, Fees included. Seven links and
+and AI agents in Menu). The footer is one nav in two rows: the site's
+pages, Pricing and Contact included, then every legal and trust page
+(website#327); a new page in `src/lib/legal.ts` gets a line in `LEGAL_LINKS`
+in `site-footer.tsx`. Seven links and
 Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
 the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
 the button); eight don't (the nav wrapped to a second row), so Showcases
@@ -155,7 +158,10 @@ and What creators say), with links to each section's page and to
 since home is built on every request and drawn on the server they made the
 Worker fail (error 1102). Until they load, it shows `HomeShowcaseList`, the
 names, summaries and links drawn on the server, so they are in the HTML
-(website#330). The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
+(website#330). `BrowserOnly` waits until the part is about a screen away
+(`src/lib/when-near.ts`; anything above the window and a first key press count
+too), so a visitor who never scrolls downloads neither these nor the examples
+row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -224,8 +230,10 @@ key). Slugs are the contract:
 - Collections need a published version; records sort by `order`.
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
-  visitors get home, pricing, blog and docs from the edge copy, which shows
-  an edit from the second visit after 5 minutes (`src/lib/page-cache.ts`).
+  visitors get home, pricing, blog, docs, legal pages, showcases, affiliates
+  and `/agents/tools` from the edge copy, which shows an edit from the second
+  visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
+  than an hour behind.
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
   (`src/lib/read-all.ts`, 100 a page while `hasNextPage`). Never read one
@@ -344,6 +352,15 @@ key). Slugs are the contract:
   `e2e/stand-in/fee-golden.json` holds the expected rows for the stand-in
   schedule (5%, with a US-card Stripe estimate), worked out with kit's
   `feeSplit`, so change it whenever `fee-schedule.json` changes.
+- Building and previewing are free and the $9 is paid at publish: say it
+  wherever the price is (website#301, #393). The words are in
+  `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
+  `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
+  Stripe.", under the first card's button, website#397), each also in the
+  page's Markdown twin.
+- Every published showcase is for a made-up creator, so the home band is
+  "How we built these sample pages", never "real pages" (website#390). Change
+  it only when a real creator's page is published there, with their yes.
 - Selling is live (owner, 10 Dec 2026). The legal pages no longer carry a
   "coming soon" banner, and no page, seed, Markdown twin or llms text says
   selling, downloads, forms or newsletters are coming soon;
@@ -390,10 +407,12 @@ key). Slugs are the contract:
   path of an https address on levuche.com, dev.levuche.com or the running
   site, and drops anything else (app.levuche.com included). With no cards the seed's three
   (content/buildbase/collections/docs-home.json) show, and with no Start here
-  the first three guides do, so the page is never bare. The "If something
-  goes wrong" index is built from that `##` section in every doc: the bold
-  words opening each list item, each linked to the doc's
-  `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
+  the first three guides do, so the page is never bare. It has the same side
+  navigation as every doc, then each folder's guides with their one-line
+  `description` (website#385); the section help folder is one link, not a
+  list. Folded under each guide are the problems its "If something goes
+  wrong" `##` section answers: the bold words opening each list item, each
+  linked to the doc's `#md-if-something-goes-wrong`, never the fix itself. Write a doc's fixes in
   that shape (`- **Problem**: what to do`) and the index picks them up.
   A card or Start here link under `/docs/` shows only when that doc or folder
   is in Buildbase (`liveLinks`); the guides arrive only when the app's help
@@ -443,7 +462,7 @@ key). Slugs are the contract:
 - What each section is for lives in `src/lib/gallery-guide.ts` (`GUIDES`:
   goals, good for, a tip, related sections, search keywords), one entry per
   `GALLERY` block; the catalog e2e fails if one is missing. Write it for a
-  creator. A player (`PLAYER_SECTIONS` in `section-use.ts`) plays on a live
+  creator. A player (`PLAYER_SECTIONS` in `link-sections.ts`) plays on a live
   page once a visitor presses its cover (ui 0.30.0, website#608), so say
   that; for the rest of `LINK_SECTIONS` (calendars, tickets, booking pages)
   never promise booking or showing inside the page: live pages show a link
@@ -493,8 +512,8 @@ key). Slugs are the contract:
   settings rows, `schema`, example and link) is a static route handler
   (`src/app/components.json/route.ts`); `/llms.txt` (llmstxt.org map,
   `src/app/llms.txt/route.ts`) is dynamic since it lists the blog and docs
-  ("What AI agents find"). Both are linked from `/agents` "For developers",
-  with `/llms-full.txt`.
+  ("What AI agents find"). Both are linked from `/agents/tools` "For
+  developers", with `/llms-full.txt`.
 - **Copy link** writes a component link with ui's `componentLink(siteUrl,
 id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   Paste a link reads it with `readComponentLink` (app `src/lib/paste-link.ts`,
@@ -520,25 +539,40 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `../../test/load-ui.ts`, then `./catalog.ts`, and prints
   `JSON.stringify(agentToolCatalog('https://app.levuche.com/mcp'))`; run it
   with `node`, then delete it. Keep the production address in it, as the
-  saved copy always names app.levuche.com. `/agents`
-  keeps its short hand-written tools table as a summary (and says that
-  anything beyond the draft asks the creator first, unless they allow it
-  without asking; buying always waits) and links here
-  (under the table and in "For developers"), and `/llms.txt` lists it.
-  That table is `GUIDE_TOOLS` in `src/lib/agents-guide.ts`, which also
-  holds the apps, the setup snippets, "What to ask" and the permissions, so
-  the page and its Markdown twin share them.
-  Each time you refresh the saved copy, check its new tools and scope
-  lines against `GUIDE_TOOLS`, `AGENT_PERMISSIONS` and the "What an agent
-  can do" text (on the page and in `src/lib/page-markdown.ts`): the live
-  list updates itself, these don't (website#178 found search, fetch,
-  get_selling_status and buy_section_pack missing).
-- `/agents` "For developers" lists all seven permissions (`AGENT_PERMISSIONS`
-  in `src/lib/agents-guide.ts`: `sites:read`, `edit`, `live`, `manage`,
-  `delete`, `team`, `billing`), one short line each; keep them in step with
-  the app's scopes (its `docs/AGENTS.md`). The Cursor and VS Code parts have
+  saved copy always names app.levuche.com. The app needs no install for
+  this: a link from its `node_modules` to this repo's is enough.
+- What `/agents/tools` shows of a tool goes through
+  `src/lib/agent-tool-words.ts` (website#386): the tools only Levuche's team
+  can use are left out, titles are in sentence case, the two sentences
+  twenty tools repeat become an "Asks first" mark and one note above the
+  list, and `set_design` and `set_sharing` have plainer words. An argument
+  the app doesn't describe gets its text from `ARGUMENTS` there;
+  `agent-tool-words.test.ts` fails when a tool in the saved copy has an
+  argument with no text, so add a line when you refresh the copy. The app's
+  own words win once it has them.
+- `/agents` is for creators first (website#381): build your page by
+  chatting, four steps, what to ask, what it can do (`CAN_DO` in
+  `src/lib/agents-guide.ts`) and what stays with them, then the steps for
+  each app. No tool names, scopes or error codes there: tools, permissions,
+  checks and limits are on `/agents/tools`, whose permissions come from the
+  app's list. `agents-guide.ts` also holds the apps, the setup snippets and
+  "What to ask", so the page and its Markdown twin share them. When you
+  refresh the saved copy, read `CAN_DO` against its new tools: the live
+  list updates itself, that text doesn't. The Cursor and VS Code parts have
   one-click **Add to Cursor** and **Add to VS Code** links from the SDK's
   `buildMcpInstallLinks` (`mcpInstallLinks()`), above the JSON to paste.
+- A section whose editor name isn't what people search has a `title` in
+  `src/lib/gallery.ts` ("FAQ (questions and answers)"): the H1 and search
+  title of its page, its card and its Markdown twin, with a line saying what
+  the editor calls it (website#440). Buttons, links and `add_section` keep
+  the editor's name, and the address never changes.
+- `beside` in `gallery.ts` draws more of the same section on its card (four
+  link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
+  section whose own mark sits where Open larger does.
+- `galleryInfo` puts our summary over ui's where ui's only repeats the name
+  (`SUMMARIES`); drop the line when ui's says more.
+- A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
+  and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
   that opens a native modal `<dialog>` (Phone or Wide width; Escape, Close
   or a click outside closes it). Pass `zoom={false}` where a preview is
@@ -560,7 +594,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - **Section pages' generated help (#206)**: `SectionUse`
   (`src/components/gallery/section-use.tsx`) says how a section is added
   (**Add a section**, or a pasted link for `LINK_SECTIONS` in
-  `src/lib/section-use.ts`, which must match the app's `LINK_BLOCKS`), what
+  `src/lib/link-sections.ts`, which must match the app's `LINK_BLOCKS`; its
+  card says "Added by pasting a link"), where a form's answers go
+  (`answersNote`), what
   a link-only section does on the live page (a player plays there once its
   cover is pressed, `LIVE_PAGE_PLAYS`; a calendar, tickets or booking page
   is a link out, `LIVE_PAGE_LINKS_OUT`; one sentence each, shared with the
@@ -667,7 +703,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - The home page's `#examples` (after `#how`), headed "Example pages you can
   copy" with a line that the people are made up (website#390), is
   `HomeExamplesLazy`: the row with its previews loads in the browser only,
-  and until then it shows `HomeExamplesList`, the same 20 names, lines,
+  once the visitor comes near it, and until then it shows `HomeExamplesList`, the same 20 names, lines,
   categories and links drawn on the server as plain HTML, so search engines
   and link previews see them (website#330). `mixedExamples(2)` picks, per category, the example
   whose theme then layout the row has shown least (19 themes in 20 cards,
@@ -739,17 +775,32 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   structured data (CollectionPage with an ItemList of its 20, and a
   BreadcrumbList) come from `categoryMeta` and `categoryJsonLd` in
   `src/lib/examples/seo.ts`; the layouts section lists each layout the
-  category uses with its `why`.
+  category uses with its `why`. The rest is this site's own copy in
+  `src/lib/examples/category-words.ts` (website#447): the H1 with the words
+  people search ("Fitness and yoga link in bio templates"), five things to
+  put on the page, three examples to open first, five questions (also
+  `FAQPage` JSON-LD) and one blog guide. No prices, counts or other
+  companies there, and no two categories share an answer
+  (`category-words.test.ts`). A new category in ui needs an entry.
+- `/examples/layouts/[layout]` (website#453): a page per layout with every
+  example that uses it, by category, its sections, why it works and when
+  another layout is better. Its address and words are in `layout-words.ts`,
+  keyed by ui's layout id; a new layout in ui needs an entry. `/examples`
+  lists them (`#layouts`, where `/examples/layouts` redirects), and each
+  category and example links to its layouts.
 - `/examples/[category]/[slug]` (223 pages, static) shows the example in
   `ExamplePage`, then how it's designed (layout and why, theme with
   swatches from the drawn `SiteTheme` and `themeFacts`, sections in order
   linking to `/components/<id>`), who it suits and 6 `relatedExamples`.
-  Its header has no Get started (`getStarted={false}`): the page's one is
-  in "Make a page like this", beside **Copy prompt for your AI agent**
+  Its labels are in plain words (`labels.ts`, website#456). Its header has no
+  Get started (`getStarted={false}`): the page's own button says "Start from
+  <name>, free", in "Make a page like this" and again at the end
+  (website#452), beside **Copy prompt for your AI agent**, with the prompt
+  itself folded under it in the page's HTML
   (`examplePrompt` in `prompt.ts`: a `set_design` call mapped to the app's
   own choices in its `src/lib/design.ts`, fonts plain, rounded, book, code
   and backgrounds plain, glow, fade, gradient, dots, grid; then one
-  `add_section` per section with `sendable()` settings). Its Get started
+  `add_section` per section with `sendable()` settings). That button
   is `<GetStarted example="<category>/<slug>">`, a link to
   `/dashboard?example=…`, and `dashboard/route.ts` sends a well-formed
   `example` on to the app's `/new?example=` (Levuche/app#171), which opens
@@ -757,9 +808,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   else in `example` is dropped. Signing in through Buildbase comes back to
   that same `/dashboard?example=…`.
 - Found by: share images `public/og/examples.png` and
-  `examples-<category>.png` (in `scripts/share-images/make.py`; an example
-  page uses its category's), the sitemap (`/examples`, 10 categories, 223
-  examples), `/llms.txt` (`examplesLlms` appended after the sections),
+  `examples-<category>.png` (in `scripts/share-images/make.py`), each
+  example's own `public/og/examples/<category>/<slug>.png` (website#450;
+  `exampleImage`, also its page's picture without scripts), the sitemap
+  (`/examples`, 10 categories, the layouts and every example), `/llms.txt` (`examplesLlms` appended after the sections),
   `/examples.json` (`examplesCatalog`: categories, layouts, themes with
   their `set_design` call, and every example's design and sections), the
   header's Examples link (`current="examples"`) and the footer.
@@ -862,7 +914,8 @@ terms, buying from a creator, creator rules), `billing` billing@ (fees, refunds)
 copyright@ (takedowns). `contactForLegalPage(slug)` picks a legal page's
 address; a new legal page gets a line in its map. Each can be overridden
 by its `NEXT_PUBLIC_*_EMAIL` variable (levuche.com addresses only), so an
-old value set on a Worker wins over the default: check it there.
+old value set on a Worker wins over the default: check it there. /contact
+lists all six (website#293), so a new purpose gets a card there too.
 
 ## Components
 
@@ -899,6 +952,10 @@ stable`).
   e2e test pins the tags: change both together. buildbase.app ignores the
   image's `?theme=` today (2 Dec 2026), so the one file follows the
   device's light or dark setting, as this site does (it has no toggle).
+- The footer, /contact and the legal pages all say Levuche is "operated by"
+  Jagodana LLC, with the one address in `site.owner.address` (website#295).
+- The cookie banner's link is "Cookie policy" and opens `/cookies`
+  (website#317); its words are set in `saas-provider.tsx` (`ui.messages`).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
@@ -947,7 +1004,10 @@ stable`).
   (website#509).
 - Share images 1200×630 in `public/og/`, made by
   `python3 scripts/share-images/make.py`; re-run when a title or legal page
-  changes. Each section page has its own, `public/og/components/<id>.png`,
+  changes. Each example page has its own, a drawing of the top of its page on
+  a phone made from its settings, with no browser:
+  `python3 scripts/share-images/examples.py <running site>` after ui's
+  examples change (`exampleImageAlt` says what it shows). Each section page has its own, `public/og/components/<id>.png`,
   showing the section itself. `scripts/share-images/sections.mjs` makes them
   by photographing `/share/components/<id>` on a running site, given as its
   one argument (a preview link works; the remote browser at 1200x630 does
@@ -978,11 +1038,34 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - Sitemap is dynamic (pages, legal, blog and docs), with each section
   page's share image as its image. No priority or change frequency, and a
   date only where the content has a real one (website#343).
+- A post's or doc's own cover is its image in the sitemap, and its `alt` on
+  the page is "Cover picture for “<title>”"; on a card it stays empty, since
+  the card's link already has the title (website#337).
 - A section's help, `/docs/components/<id>`, gets its title ("How to add
-  the <Name> section to your link in bio · Docs"), description and share
-  image from the section unless Buildbase sets its SEO title or
-  description (website#340). A blog folder's description names the folder
-  and its newest post titles (website#336).
+  the <Name> section to your link in bio"), description and share image
+  from the section. Buildbase's SEO title wins only when it says more than
+  the section's name (`sectionHelpTitle`), and its description unless it is
+  the "Ways to set up …" sentence every section shares (website#340).
+  `/docs/components` lists all of it on one page under the gallery's
+  headings, not 20 a page.
+- The blog's own page and its folders have their title, description and
+  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384). A
+  folder with none there, and page 2 and on, get a description made of the
+  titles listed. Write a hub's words when you add a folder.
+- `/` and `/pricing` end with the three newest posts (`FromTheBlog`), and
+  their Markdown twins list the same ones. A section's page and its help
+  link example pages from different categories (`variedExamples`), so not
+  all of them are food (website#335).
+- `src/lib/site-seo.ts` has the JSON-LD of `/` (`WebSite`, `FAQPage`) and
+  `/pricing` (`SoftwareApplication` with an `Offer` for each price sold
+  once, `FAQPage`). It says only what the page shows: never pass it extras
+  (website#331).
+- `/examples` and `/components` say "link in bio" in their title and H1
+  (`GALLERY_TITLE` for the second), since those are the words people search
+  (website#333). Home's headline is the owner's choice: leave it.
+- `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
+  Suspense fallback, is the same filters as plain links in the page's HTML:
+  keep the two looking alike (website#341).
 - Example pages have no keywords tag (website#457). An example's title is
   `<Name>: <Category> link in bio example`, the category's own capitals
   kept (website#451); "More like this" stays in its category (#454).
@@ -1173,7 +1256,10 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `max-age=0, must-revalidate` unless `public/_headers` says otherwise.
   `scripts/write-asset-headers.mjs` writes the year-long immutable rule on
   every build, production too; never drop it, or every repeat visit
-  re-checks each JS and CSS file. `headers()` in `next.config.ts` can't
+  re-checks each JS and CSS file. The pictures in `public/` are kept for a day
+  (`PICTURES` in `scripts/asset-headers.mjs`), never for good, since a picture
+  drawn again keeps its name; a picture in a new folder fails
+  `scripts/asset-headers.test.mjs` until the folder has a line there. `headers()` in `next.config.ts` can't
   reach these files.
 
 - A link inside a sentence needs `underline` (with `underline-offset-2`),
@@ -1190,6 +1276,12 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `versions upload`, so it runs `opennextjs-cloudflare populateCache remote`
   first; `opennextjs-cloudflare deploy` does that itself.
 
+- Reads from Buildbase that don't need each other's answer go in one
+  `Promise.all`; a page's tree and the page itself go through `readTogether`
+  (`src/lib/read-all.ts`). A `loading.tsx` is not the cure for a slow page
+  here: it sends the page as a 200 before `notFound()` or `redirect()` can
+  answer, and with no script the visitor is left with the loading picture.
+
 - Never use Next's fetch cache (`next: { revalidate }`, `cache:
 'force-cache'`) on the website: on Workers it writes to the read-only
   static-assets cache above, and each write logged "StaticAssetsIncrementalCache:
@@ -1201,17 +1293,23 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   ended"). That's also why `src/lib/content.ts` builds its Buildbase client
   once per request around one shared `memoryCache()`.
 
-- The pages that render per request (home, pricing, blog, docs) have an edge
-  copy instead: `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and
-  keeps the HTML a signed-out visitor gets in `caches.default`, fresh for 5
-  minutes, then served stale while a new one renders, up to a day (an hour
-  left most ad visitors waiting for a full render, 17 Dec 2026). A
-  session cookie, Markdown asks, RSC requests, search and non-GET skip it,
-  and a page that sets a cookie isn't kept. A new dynamic page that should
-  share the copy goes in `isCachedPath`; one that differs per visitor (beyond
-  the session cookie) must stay out of it. A copy is kept a week so that a
-  failed render (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache`
-  shows HIT, STALE, MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
+- The pages that render per request (home, pricing, blog, docs, legal pages,
+  showcases, affiliates, `/agents/tools`) have an edge copy instead:
+  `worker.ts` (wrangler's `main`) wraps OpenNext's Worker and keeps the HTML a
+  signed-out visitor gets in `caches.default`, fresh for 5 minutes, then
+  served stale while a new one renders, up to a day (an hour left most ad
+  visitors waiting for a full render, 17 Dec 2026). A session cookie, Markdown
+  asks, RSC requests, search and non-GET skip it, and a page that sets a
+  cookie isn't kept. A new dynamic page that should share the copy goes in
+  `isCachedPath`; one that differs per visitor (beyond the session cookie)
+  must stay out of it. Ad and affiliate parameters (`TRACKING_PARAMS`:
+  `utm_*`, `fbclid`, `gclid`, `ref` ...) are left out of the key, since every
+  ad click was a full render with them in it (23 Dec 2026): only the page's
+  script may read them, so a parameter a page starts to read on the server
+  comes off that list. A page that answers without its content draws
+  `<NotKept />`, so the gap isn't kept. A copy is kept a week so that a failed render
+  (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache` shows HIT, STALE,
+  MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
 - Plain http is sent to https by the Worker itself (`src/lib/https-redirect.ts`,
   called first in `worker.ts`): 301 for GET and HEAD, 308 for other methods,
@@ -1220,6 +1318,11 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   browser that has been here upgrade on its own, while Googlebot got 200 on
   http and Search Console filled with http copies (#585). Check it with
   Search Console's live test of an http address, or `curl -sI http://…`.
+
+- A page address typed with capitals (`/PRICING`) goes to the lower-case
+  one with a 308, in the Worker too (`src/lib/lowercase-redirect.ts`,
+  website#349). Files, `/api`, `/_next` and the query keep their case, so a
+  page or folder slug must be lower case.
 
 - The preview build has no Buildbase sign-in values yet (#81): sign-in and
   cookie banner are off there and tests skip.

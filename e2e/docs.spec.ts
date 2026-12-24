@@ -87,3 +87,47 @@ test.describe('docs in order', () => {
     );
   });
 });
+
+test.describe('the help for each section (#340)', () => {
+  test.skip(!standIn, 'Needs the stand-in docs.');
+
+  test('all of it is on one page, under the gallery’s headings', async ({
+    page,
+  }) => {
+    await page.goto('/docs/components');
+    await expect(page).toHaveTitle(/^How to set up every section of your page/);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Links' })
+    ).toBeVisible();
+    await expect(
+      page.locator('main a[href="/docs/components/link-list"]').last()
+    ).toBeVisible();
+    await expect(page.locator('[data-pager]')).toHaveCount(0);
+    await expectNoA11yViolations(page, 'main');
+    // The page 2 it used to have.
+    await page.goto('/docs/components?page=2');
+    await expect(page).toHaveURL(/\/docs\/components$/);
+  });
+
+  test('a section’s help says so in its title and links examples', async ({
+    page,
+  }) => {
+    // Buildbase's own title here is just "Links", and its description is
+    // the sentence every section shares.
+    await page.goto('/docs/components/link-list');
+    await expect(page).toHaveTitle(
+      /^How to add the Links section to your link in bio/
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /^How to add the Links section to your Levuche page/
+    );
+    const seen = page.locator('[data-seen-on] a');
+    await expect(seen).toHaveCount(3);
+    // Each from another category.
+    const hrefs = await seen.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')!.split('/')[2])
+    );
+    expect(new Set(hrefs).size).toBe(3);
+  });
+});

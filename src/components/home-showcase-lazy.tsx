@@ -10,7 +10,8 @@ const HomeShowcase = lazy(() =>
 );
 
 /**
- * The home page's sections showcase, loaded in the browser only. The home
+ * The home page's sections showcase, loaded in the browser only, once the
+ * visitor comes near it. The home
  * page is built on every request, so it keeps the previews out of its
  * server work: they only draw in the browser anyway (drawn on the server,
  * they made the Worker fail with error 1102). Until then it shows

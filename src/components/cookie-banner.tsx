@@ -75,7 +75,9 @@ export function CookieBanner({
   return (
     <div ref={slot} className="contents">
       <BuildbaseCookieBanner
-        privacyHref="/privacy"
+        // The Cookie policy, not Privacy: it names every cookie and who sets
+        // it (website#317). saas-provider.tsx gives the link its words.
+        privacyHref="/cookies"
         categories={categories}
         buttons="equal"
         fixed={pinned}

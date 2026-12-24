@@ -10,6 +10,7 @@ import {
   NativeSelectOption,
 } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { DEFAULT_LABEL } from './theme';
 
 type Settings = Record<string, unknown>;
 
@@ -89,9 +90,7 @@ function FieldControl({
         }}
       >
         {field.default === undefined ? (
-          <NativeSelectOption value="">
-            As the section has it
-          </NativeSelectOption>
+          <NativeSelectOption value="">{DEFAULT_LABEL}</NativeSelectOption>
         ) : null}
         {field.options.map((option) => (
           <NativeSelectOption key={String(option)} value={String(option)}>

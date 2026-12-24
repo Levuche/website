@@ -100,6 +100,14 @@ test.describe('a blog post', () => {
     expect(article?.image).toEqual(expect.stringMatching(/\/og\/blog\.png$/));
   });
 
+  test('a post keeps its cover a place while it loads', async ({ page }) => {
+    await page.goto('/blog/guides/second-placeholder');
+    const cover = page.getByTestId('page-cover');
+    await expect(cover).toHaveAttribute('src', 'https://example.com/cover.png');
+    await expect(cover).toHaveAttribute('width', '1200');
+    await expect(cover).toHaveAttribute('height', '630');
+  });
+
   test('a post without questions has no FAQPage data', async ({ page }) => {
     await page.goto('/blog/guides/second-placeholder');
     const types = (await jsonLdOf(page)).map((block) => block['@type']);
@@ -211,6 +219,10 @@ test.describe('the blog index', () => {
     await expect(guide.getByTestId('entry-cover')).toHaveCount(0);
 
     const second = page.getByRole('link', { name: /Second placeholder post/ });
+    // Each title is a heading, for the page's outline (website#357).
+    await expect(second.getByRole('heading', { level: 2 })).toContainText(
+      'Second placeholder post'
+    );
     await expect(second.getByTestId('entry-cover')).toHaveAttribute(
       'src',
       'https://example.com/cover.png'
@@ -261,5 +273,59 @@ test.describe('author pages', () => {
     expect(xml).toContain('<dc:creator>Test Author</dc:creator>');
     expect(xml).toContain('<category>Guides</category>');
     expect(xml).not.toContain('Unpublished placeholder');
+  });
+});
+
+test.describe('the blog’s hub pages (#336, #384)', () => {
+  test.skip(!standIn, 'Needs the stand-in blog.');
+
+  test('each has its own title, description and words', async ({ page }) => {
+    const seen = new Set<string>();
+    for (const path of [
+      '/blog',
+      '/blog?page=2',
+      '/blog/guides',
+      '/blog/archive',
+      '/blog/archive?page=2',
+    ]) {
+      await page.goto(path);
+      const description = await page
+        .locator('meta[name="description"]')
+        .getAttribute('content');
+      expect(description!.length, path).toBeLessThanOrEqual(160);
+      seen.add(await page.title());
+      seen.add(description!);
+    }
+    expect(seen.size).toBe(10);
+
+    await page.goto('/blog/guides');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Guides to selling from one page'
+    );
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'About these posts' })
+    ).toBeVisible();
+    await expectNoA11yViolations(page, 'main');
+  });
+
+  test('home and pricing link the newest posts (#335)', async ({ page }) => {
+    for (const path of ['/', '/pricing']) {
+      await page.goto(path);
+      const block = page.locator('#blog');
+      await expect(
+        block.getByRole('heading', { level: 2, name: 'From the blog' })
+      ).toBeVisible();
+      await expect(block.locator('li a[href^="/blog/"]')).toHaveCount(3);
+      await expect(
+        block.getByRole('link', { name: 'See every post' })
+      ).toHaveAttribute('href', '/blog');
+    }
+  });
+
+  test('a post’s cover has words for its picture (#337)', async ({ page }) => {
+    await page.goto('/blog/guides/second-placeholder');
+    await expect(
+      page.getByAltText('Cover picture for “Second placeholder post”')
+    ).toHaveCount(1);
   });
 });

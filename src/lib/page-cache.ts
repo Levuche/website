@@ -1,6 +1,7 @@
 /**
- * The edge copy of the pages that render per request (home, pricing, blog
- * and docs): worker.ts keeps the HTML a signed-out visitor gets in
+ * The edge copy of the pages that render per request (home, pricing, blog,
+ * docs, the legal pages, showcases, affiliates and the agent tools):
+ * worker.ts keeps the HTML a signed-out visitor gets in
  * Cloudflare's cache in each data centre, so the next visitor there skips
  * the render and the Buildbase reads behind it. Pure rules only, so they can
  * be tested without a Worker.
@@ -10,7 +11,8 @@
  *   background (stale while revalidate), so content edits and price changes
  *   show from the visit after the next one. A day, not an hour: ad visitors
  *   come a few an hour, so an hour-long window left most of them waiting
- *   about 1.5 s for a full render (17 Dec 2026).
+ *   about 1.5 s for a full render (17 Dec 2026). A legal page's copy is
+ *   served this way for an hour only, so replaced terms don't linger.
  * - Older than a day: rendered again before answering.
  * - If that render fails (an error page or a thrown error, such as Buildbase
  *   being down), a copy up to a week old is served instead of the error.
@@ -22,13 +24,26 @@
  *
  * A visitor with a session cookie always gets the page rendered for them,
  * since the header shows signed-in places for them. So do Markdown asks,
- * Next's own navigation requests, search pages and anything but GET.
+ * Next's own navigation requests, search pages, a showcase preview and
+ * anything but GET.
+ *
+ * An ad or affiliate link adds its own marks to the address (utm_source,
+ * fbclid, ref), new for each click. The server never reads them, so they
+ * are left out of the key and out of the page that is kept: every click
+ * shares one copy. The visitor's address keeps them, and the page's script
+ * reads them there.
  */
+import { legalPages } from './legal.ts';
 
 /** Served from the copy without a new render. */
 export const FRESH_SECONDS = 5 * 60;
 /** Served from the copy while a new one renders. */
 export const STALE_SECONDS = 24 * 60 * 60;
+/**
+ * The same for a legal page: an hour, so a visitor never reads terms that
+ * were replaced longer ago than that.
+ */
+export const LEGAL_STALE_SECONDS = 60 * 60;
 /** Kept this long, to stand in for a page whose render fails. */
 export const KEEP_SECONDS = 7 * 24 * 60 * 60;
 
@@ -40,9 +55,25 @@ const ORIGINAL_VARY = 'x-page-cache-vary';
 /** What worker.ts reports in `X-Page-Cache`, for measuring. */
 export type PageCacheState = 'HIT' | 'STALE' | 'MISS' | 'BYPASS' | 'FALLBACK';
 
-/** Home, pricing, and the blog and docs pages, but not their search. */
+const LEGAL_PATHS = new Set(legalPages.map((page) => `/${page.slug}`));
+
+/** Single pages that are the same for every signed-out visitor. */
+const CACHED_PAGES = new Set([
+  '/',
+  '/pricing',
+  '/affiliates',
+  '/agents/tools',
+  '/showcases',
+  ...LEGAL_PATHS,
+]);
+
+/**
+ * Home, pricing, the legal pages and the others above, each showcase, and
+ * the blog and docs pages, but not their search.
+ */
 export function isCachedPath(pathname: string): boolean {
-  if (pathname === '/' || pathname === '/pricing') return true;
+  if (CACHED_PAGES.has(pathname)) return true;
+  if (/^\/showcases\/[^/.]+$/.test(pathname)) return true;
   const section = /^\/(blog|docs)(\/.*)?$/.exec(pathname);
   if (!section) return false;
   const rest = section[2] ?? '';
@@ -54,13 +85,21 @@ export function isCachedPath(pathname: string): boolean {
 /** The session cookie's name starts with this, in every environment. */
 const SESSION_COOKIE = /(?:^|;\s*)bb-session-id[^=]*=/;
 
+/**
+ * Asked for with one of these, a page isn't kept: Next's client navigations
+ * and prefetches (the RSC payload), a showcase preview, which shows drafts,
+ * and a search in the showcases, different for each one.
+ */
+const NEVER_KEPT_PARAMS = ['_rsc', 'preview', 'q'];
+
 /** Whether this request may be answered from, or fill, the edge copy. */
 export function canUseCache(request: Request): boolean {
   if (request.method !== 'GET') return false;
   const url = new URL(request.url);
   if (!isCachedPath(url.pathname)) return false;
-  // Next's client navigations and prefetches ask for the RSC payload.
-  if (url.searchParams.has('_rsc')) return false;
+  if (NEVER_KEPT_PARAMS.some((name) => url.searchParams.has(name))) {
+    return false;
+  }
   const headers = request.headers;
   if (headers.has('rsc') || headers.has('next-router-state-tree')) {
     return false;
@@ -73,16 +112,87 @@ export function canUseCache(request: Request): boolean {
   return accept.includes('text/html') && !/text\/(?:x-)?markdown/.test(accept);
 }
 
+/**
+ * What ads, newsletters and affiliate links add to an address, in lower
+ * case, besides every `utm_*`. Read only by the page's script (the
+ * Buildbase SDK's tags, src/lib/referral.ts), never by the server: a name
+ * the server starts to read must come off this list.
+ */
+const TRACKING_PARAMS = new Set([
+  // Google and Google Analytics
+  'gclid',
+  'gclsrc',
+  'gbraid',
+  'wbraid',
+  'dclid',
+  'gad_source',
+  'gad_campaignid',
+  'srsltid',
+  '_gl',
+  // Meta
+  'fbclid',
+  'igsh',
+  'igshid',
+  // Microsoft, TikTok, X, LinkedIn, Reddit, Pinterest, Snapchat, Yandex
+  'msclkid',
+  'ttclid',
+  'twclid',
+  'li_fat_id',
+  'rdt_cid',
+  'epik',
+  'sccid',
+  'yclid',
+  // Mailchimp
+  'mc_cid',
+  'mc_eid',
+  // Affiliate and referral links
+  'ref',
+  'via',
+]);
+
+function isTrackingParam(name: string): boolean {
+  const lower = name.toLowerCase();
+  return lower.startsWith('utm_') || TRACKING_PARAMS.has(lower);
+}
+
+/** The address without what an ad or affiliate link added to it. */
+function withoutTracking(address: string): URL {
+  const url = new URL(address);
+  const names = [...url.searchParams.keys()].filter(isTrackingParam);
+  for (const name of names) url.searchParams.delete(name);
+  return url;
+}
+
+/**
+ * Renders the page to keep, asked for without the tracking parameters: Next
+ * writes the address it was asked for into the page, and one visitor's click
+ * id has no place in a copy others get. A redirect is asked for again as the
+ * visitor sent it, so it leads where it did, parameters included.
+ */
+export async function renderToKeep(
+  request: Request,
+  render: (request: Request) => Promise<Response>
+): Promise<Response> {
+  const url = withoutTracking(request.url);
+  if (url.href === new URL(request.url).href) return render(request);
+  const response = await render(new Request(url.toString(), request));
+  if (response.status < 300 || response.status >= 400) return response;
+  await response.body?.cancel();
+  return render(request);
+}
+
 /** Added to the key's address to keep each deploy's copies apart. */
 export const DEPLOY_PARAM = '__deploy';
 
 /**
- * The key for the copy: the address without its fragment, as a GET, with
- * the deploy's version id when there is one.
+ * The key for the copy: the address without its fragment and tracking
+ * parameters, the rest in one order, as a GET, with the deploy's version id
+ * when there is one.
  */
 export function cacheKey(request: Request, version?: string): Request {
-  const url = new URL(request.url);
+  const url = withoutTracking(request.url);
   url.hash = '';
+  url.searchParams.sort();
   if (version) url.searchParams.set(DEPLOY_PARAM, version);
   return new Request(url.toString(), { method: 'GET' });
 }
@@ -95,15 +205,32 @@ export function isStorable(response: Response): boolean {
   return type.startsWith('text/html');
 }
 
-/** How old the copy is, against the two limits. */
+/**
+ * In a page that answered without its main content, such as a legal page
+ * while Buildbase is down (src/components/not-kept.tsx draws it).
+ */
+export const NOT_KEPT = 'data-not-kept';
+
+/** Whether this HTML may be kept: false for a page missing its content. */
+export function isWholePage(html: string): boolean {
+  return !html.includes(NOT_KEPT);
+}
+
+/** How long this page's copy may be served while a new one renders. */
+export function staleSeconds(pathname: string): number {
+  return LEGAL_PATHS.has(pathname) ? LEGAL_STALE_SECONDS : STALE_SECONDS;
+}
+
+/** How old the copy is, against the limits. */
 export function freshness(
   storedAt: number,
-  now: number
+  now: number,
+  stale = STALE_SECONDS
 ): 'fresh' | 'stale' | 'expired' | 'gone' {
   const age = (now - storedAt) / 1000;
   if (!Number.isFinite(age) || age < 0) return 'gone';
   if (age <= FRESH_SECONDS) return 'fresh';
-  if (age <= STALE_SECONDS) return 'stale';
+  if (age <= stale) return 'stale';
   // Rendered again before answering, but kept in case that render fails.
   if (age <= KEEP_SECONDS) return 'expired';
   return 'gone';

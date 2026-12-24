@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { DocsNav } from '@/components/content/docs-nav';
 import {
@@ -11,26 +11,31 @@ import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
 import { SearchBox } from '@/components/content/search-box';
 import {
+  type EntryLink,
   findFolder,
   getContentTree,
   getEntry,
   getTags,
   tagsOf,
 } from '@/lib/content';
-import { GALLERY, galleryEntry } from '@/lib/gallery';
+import { GALLERY, GALLERY_GROUPS, galleryEntry } from '@/lib/gallery';
 import { fitSentences, sectionImage, sectionMeta } from '@/lib/gallery-seo';
 import { entryImage, pageMetadata } from '@/lib/metadata';
-import { pageHref, pagedTitle } from '@/lib/paging';
+import { pageHref, pageOf, pagedTitle } from '@/lib/paging';
 import {
   askedPage,
   metadataPage,
   pageOrNotFound,
   type SearchParams,
 } from '@/lib/paging-route';
+import { readTogether } from '@/lib/read-all';
 import {
   helpSectionId,
+  isSharedHelpDescription,
   SECTION_HELP_FALLBACK,
   SECTION_HELP_FOLDER,
+  SECTION_HELP_WORDS,
+  sectionHelpTitle,
 } from '@/lib/section-help';
 
 export const dynamic = 'force-dynamic';
@@ -50,14 +55,32 @@ const DESCRIPTION =
  * one read.
  */
 const load = cache(async (path: string) => {
-  const tree = await getContentTree('docs');
-  const item = await getEntry('docs', path, tree);
+  const [tree, item] = await readTogether(
+    () => getContentTree('docs'),
+    (coming) => getEntry('docs', path, coming)
+  );
   const folder = item ? null : findFolder(tree, path);
   const parent = path.split('/').slice(0, -1).join('/');
   const above = parent ? findFolder(tree, parent) : null;
   const parents = above ? [...above.parents, above.folder] : [];
   return { tree, item, folder, parents };
 });
+
+/**
+ * The section help under the gallery's own headings, so all of it shows on
+ * one page (website#340). A doc for no known section goes last.
+ */
+function helpGroups(entries: EntryLink[]) {
+  const groupOf = (entry: EntryLink) =>
+    galleryEntry(helpSectionId(entry.path) ?? '')?.group;
+  return [
+    ...GALLERY_GROUPS.map(({ id, title }) => ({
+      title,
+      items: entries.filter((entry) => groupOf(entry) === id),
+    })),
+    { title: 'More', items: entries.filter((entry) => !groupOf(entry)) },
+  ].filter((group) => group.items.length > 0);
+}
 
 async function pathOf(params: Props['params']) {
   return (await params).path.map(decodeURIComponent).join('/');
@@ -72,20 +95,19 @@ export async function generateMetadata({
   if (item) {
     // A section's help says which section it is for in its title and
     // description, with the section's share picture (website#340), unless
-    // Buildbase sets its own SEO title or description.
+    // Buildbase sets an SEO title or description that says more.
     const id = helpSectionId(path);
     const section = id ? sectionMeta(id) : null;
     return pageMetadata({
       path: `/docs/${path}`,
       // Its Markdown twin, for agents (#208).
       types: { 'text/markdown': `/docs/${path}.md` },
-      title:
-        item.seo?.title ||
-        (section
-          ? `How to add the ${section.name} section to your link in bio · Docs`
-          : item.title),
+      title: section
+        ? sectionHelpTitle(item.seo?.title, section.name, item.title)
+        : item.seo?.title || item.title,
       description:
-        item.seo?.description ||
+        (!(section && isSharedHelpDescription(item.seo?.description ?? '')) &&
+          item.seo?.description) ||
         (section
           ? fitSentences([
               `How to add the ${section.name} section to your Levuche page and set it up.`,
@@ -101,16 +123,19 @@ export async function generateMetadata({
     });
   }
   if (folder) {
-    const page = metadataPage(await searchParams);
+    const isHelp = path === SECTION_HELP_FOLDER;
+    // The section help is one page, whatever ?page says.
+    const page = isHelp ? 1 : metadataPage(await searchParams);
     return pageMetadata({
       path: pageHref(`/docs/${path}`, page),
       // Its Markdown twin, for agents (#208).
       types: { 'text/markdown': `/docs/${path}.md` },
-      title: pagedTitle(`${folder.folder.name} · Docs`, page),
-      description:
-        path === SECTION_HELP_FOLDER
-          ? `How to add and set up each of the ${GALLERY.length} sections on your Levuche page: links, video, music, booking, reviews and more.`
-          : DESCRIPTION,
+      title: isHelp
+        ? SECTION_HELP_WORDS.title
+        : pagedTitle(`${folder.folder.name} · Docs`, page),
+      description: isHelp
+        ? `How to add and set up each of the ${GALLERY.length} sections on your Levuche page: links, video, music, booking, reviews and more.`
+        : DESCRIPTION,
       image: '/og/docs.png',
     });
   }
@@ -127,13 +152,17 @@ export default async function DocsEntry({ params, searchParams }: Props) {
     if (id && galleryEntry(id)) redirect(SECTION_HELP_FALLBACK);
     notFound();
   }
-  // A folder's pages come 20 at a time (#203).
-  const paged = folder
-    ? pageOrNotFound(
-        folder.folder.entries,
-        askedPage(await searchParams, `/docs/${path}`)
-      )
-    : null;
+  // A folder's pages come 20 at a time (#203), but the section help is all
+  // on one page, so its old page 2 goes there.
+  const isHelp = Boolean(folder) && path === SECTION_HELP_FOLDER;
+  const asked = folder ? askedPage(await searchParams, `/docs/${path}`) : 1;
+  if (isHelp && asked > 1) permanentRedirect(`/docs/${path}`);
+  const entries = folder?.folder.entries ?? [];
+  const paged = isHelp
+    ? pageOf(entries, 1, Math.max(1, entries.length))
+    : folder
+      ? pageOrNotFound(entries, asked)
+      : null;
   const link = item ? tree.all.find((entry) => entry.id === item._id) : null;
   // Previous and next within its folder, in the folder's order (`order:`).
   const siblings = link?.folder
@@ -171,6 +200,9 @@ export default async function DocsEntry({ params, searchParams }: Props) {
             paged={paged}
             base="/docs"
             crumbs={folderCrumbs('/docs', 'Docs', folder.parents)}
+            {...(isHelp
+              ? { words: SECTION_HELP_WORDS, groups: helpGroups(entries) }
+              : {})}
           />
         ) : null}
       </div>

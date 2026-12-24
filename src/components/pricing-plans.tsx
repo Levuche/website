@@ -26,9 +26,12 @@ export function PricingPlans({
   offers,
   currency,
   maybeSignedIn = true,
+  checkoutNote,
   footnote,
 }: {
   intro: React.ReactNode;
+  /** Who takes the payment, right under the first card's button. */
+  checkoutNote?: React.ReactNode;
   /** A quiet line at the bottom of the first card, under its button. */
   footnote?: React.ReactNode;
   offers: Offer[];
@@ -155,6 +158,11 @@ export function PricingPlans({
                     size={size}
                     className={CARD_BUTTON}
                   />
+                )}
+                {index === 0 && checkoutNote && (
+                  <p className="text-lv-text-2 text-small m-0 text-center">
+                    {checkoutNote}
+                  </p>
                 )}
                 {index === 0 && footnote && (
                   <p className="text-lv-text-2 text-small m-0 text-center">

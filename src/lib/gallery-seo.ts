@@ -1,4 +1,10 @@
-import { GALLERY, GALLERY_GROUPS, galleryEntry, galleryInfo } from './gallery';
+import {
+  GALLERY,
+  GALLERY_GROUPS,
+  galleryEntry,
+  galleryInfo,
+  sectionTitle,
+} from './gallery';
 import { goalTitle, guideFor } from './gallery-guide';
 import { fitSentences } from './seo-fit';
 import { absoluteUrl, site } from './site';
@@ -41,11 +47,13 @@ export function sectionMeta(id: string) {
   return {
     name: entry.name,
     summary,
-    title: `${entry.name} section for your link in bio`,
+    heading: sectionTitle(entry),
+    title: `${sectionTitle(entry)} section for your link in bio`,
     description: fitSentences(
       [`${summary}.`, goodFor, 'Add it to your Levuche page.'].filter(Boolean)
     ),
     keywords: [
+      sectionTitle(entry),
       entry.name,
       `${entry.name} section`,
       ...(group ? [group] : []),
@@ -56,6 +64,9 @@ export function sectionMeta(id: string) {
     image: sectionImage(id),
   };
 }
+
+/** The gallery's title and heading, with the words people search. */
+export const GALLERY_TITLE = 'Link in bio sections for your page';
 
 /** Keywords for /components. */
 export const galleryKeywords = [
@@ -99,7 +110,7 @@ export function galleryJsonLd(description: string) {
         '@type': 'CollectionPage',
         '@id': absoluteUrl('/components'),
         url: absoluteUrl('/components'),
-        name: 'Every section for your page',
+        name: GALLERY_TITLE,
         description,
         image: absoluteUrl('/og/components.png'),
         inLanguage: 'en',
@@ -115,7 +126,7 @@ export function galleryJsonLd(description: string) {
           itemListElement: GALLERY.map((entry, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            name: entry.name,
+            name: sectionTitle(entry),
             url: absoluteUrl(`/components/${entry.id}`),
           })),
         },
@@ -143,7 +154,7 @@ export function sectionJsonLd(id: string) {
         '@type': 'WebPage',
         '@id': url,
         url,
-        name: `${meta.name} section`,
+        name: `${meta.heading} section`,
         headline: meta.title,
         description: meta.description,
         keywords: [...new Set(meta.keywords)].join(', '),
@@ -158,7 +169,7 @@ export function sectionJsonLd(id: string) {
         isPartOf: {
           '@type': 'CollectionPage',
           '@id': absoluteUrl('/components'),
-          name: 'Every section for your page',
+          name: GALLERY_TITLE,
         },
         about: guide.goals.map((goal) => ({
           '@type': 'Thing',
@@ -171,7 +182,7 @@ export function sectionJsonLd(id: string) {
       },
       breadcrumbs([
         { name: 'Every section', path: '/components' },
-        { name: meta.name, path: `/components/${id}` },
+        { name: meta.heading, path: `/components/${id}` },
       ]),
     ],
   };
@@ -195,7 +206,7 @@ export function agentsJsonLd({
         '@type': 'TechArticle',
         '@id': url,
         url,
-        headline: 'Connect your AI agent to Levuche',
+        headline: 'Build your page by chatting with Claude or ChatGPT',
         description,
         image: absoluteUrl('/og/agents.png'),
         inLanguage: 'en',
@@ -208,11 +219,11 @@ export function agentsJsonLd({
           '@type': 'WebAPI',
           name: 'Levuche MCP server',
           url: mcp,
-          documentation: url,
+          documentation: absoluteUrl('/agents/tools'),
         },
         publisher: PUBLISHER,
       },
-      breadcrumbs([{ name: 'Connect your AI agent', path: '/agents' }]),
+      breadcrumbs([{ name: 'AI agents', path: '/agents' }]),
     ],
   };
 }

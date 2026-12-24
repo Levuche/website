@@ -4,9 +4,10 @@ import { EntryList, FolderList } from '@/components/content/entry-list';
 import { Pager } from '@/components/content/pager';
 import { SearchBox } from '@/components/content/search-box';
 import { SiteShell } from '@/components/site-shell';
+import { BLOG_HOME, listDescription } from '@/lib/blog-hubs';
 import { getAuthors, getContentTree, getTags } from '@/lib/content';
 import { BLOG_FEED, pageMetadata } from '@/lib/metadata';
-import { pageHref, pagedTitle } from '@/lib/paging';
+import { pageHref, pageOf, pagedTitle } from '@/lib/paging';
 import {
   askedPage,
   metadataPage,
@@ -24,11 +25,16 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const page = metadataPage(await searchParams);
+  const { all } = await getContentTree('blogs');
+  const titles = (pageOf(all, page)?.items ?? []).map((post) => post.title);
   return pageMetadata({
     path: pageHref('/blog', page),
-    title: pagedTitle('Blog', page),
+    title: pagedTitle(BLOG_HOME.title, page),
     image: '/og/blog.png',
-    description: 'News, guides and stories from Levuche.',
+    description:
+      (page > 1 &&
+        listDescription(`Page ${page} of the Levuche blog`, titles)) ||
+      BLOG_HOME.description,
   });
 }
 
@@ -49,9 +55,9 @@ export default async function BlogIndex({ searchParams }: Props) {
     <SiteShell current="blog">
       <div className="max-w-layout px-gutter mx-auto flex flex-col gap-8 pt-7 pb-16">
         <div className="flex flex-col gap-2.5">
-          <h1 className="text-h1 m-0">Blog</h1>
+          <h1 className="text-h1 m-0">{BLOG_HOME.title}</h1>
           <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-            News, guides and stories from Levuche.
+            {BLOG_HOME.intro}
           </p>
           {/* A file, not a page: a plain link, so the browser downloads or
               hands it to a feed reader. */}
@@ -76,6 +82,7 @@ export default async function BlogIndex({ searchParams }: Props) {
             items={items}
             base="/blog"
             showDate={true}
+            headingLevel={2}
             tags={tags}
             authors={authors}
           />

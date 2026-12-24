@@ -5,23 +5,17 @@
  * the page reads them from there. When the app can't be reached, the page
  * shows agent-tools.json, a copy of that answer kept here: update it with
  * `curl -s https://app.levuche.com/api/agent/tools > src/lib/agent-tools.json`
- * when the app's tools change.
+ * when the app's tools change. The tools only the Levuche team can use are
+ * left out of both (agent-tool-words.ts), and how a tool's words are shown is
+ * there too.
  */
 import { appUrl } from '@/lib/site';
+import {
+  creatorTools,
+  sentenceCase,
+  type JsonSchema,
+} from './agent-tool-words';
 import saved from './agent-tools.json';
-
-export interface JsonSchema {
-  type?: string | string[];
-  description?: string;
-  enum?: unknown[];
-  items?: JsonSchema;
-  properties?: Record<string, JsonSchema>;
-  required?: string[];
-  pattern?: string;
-  maxLength?: number;
-  minItems?: number;
-  maxItems?: number;
-}
 
 export interface AgentTool {
   name: string;
@@ -74,9 +68,21 @@ const isCatalog = (value: unknown): value is AgentToolCatalog => {
   );
 };
 
+/** The tools a creator's agent can use, their titles in sentence case. */
+const forCreators = (catalog: AgentToolCatalog): AgentToolCatalog => {
+  const shown = creatorTools(catalog);
+  return {
+    ...shown,
+    tools: shown.tools.map((tool) => ({
+      ...tool,
+      title: sentenceCase(tool.title),
+    })),
+  };
+};
+
 /** The copy kept here, pointed at this site's app. */
 export const savedCatalog = (): AgentToolCatalog => ({
-  ...(saved as unknown as AgentToolCatalog),
+  ...forCreators(saved as unknown as AgentToolCatalog),
   mcp_url: `${appUrl}/mcp`,
 });
 
@@ -96,7 +102,8 @@ export async function agentToolCatalog(): Promise<{
     });
     if (response.ok) {
       const catalog: unknown = await response.json();
-      if (isCatalog(catalog)) return { catalog, live: true };
+      if (isCatalog(catalog))
+        return { catalog: forCreators(catalog), live: true };
     }
   } catch {
     // The app is down or out of reach: show the saved copy.
@@ -128,16 +135,6 @@ export function toolEffect(tool: AgentTool) {
   if (tool.read_only) return 'Reads';
   if (tool.destructive) return 'Removes';
   return 'Changes the draft';
-}
-
-/** A schema's type, in words a developer reads at a glance. */
-export function typeText(schema: JsonSchema): string {
-  if (schema.enum?.length)
-    return schema.enum.map((value) => JSON.stringify(value)).join(' | ');
-  const type = [schema.type ?? 'any'].flat().join(' | ');
-  return type === 'array' && schema.items
-    ? `${typeText(schema.items)}[]`
-    : type;
 }
 
 /** Example values for the arguments most tools share. */

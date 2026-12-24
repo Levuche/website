@@ -18,17 +18,23 @@ import {
   exampleCall,
   toolEffect,
   toolGroups,
-  typeText,
 } from '@/lib/agent-tools';
 import {
-  AGENT_PERMISSIONS,
+  argumentText,
+  ASKS_FIRST_NOTE,
+  toolWords,
+  typeText,
+} from '@/lib/agent-tool-words';
+import {
   APP_SETUP,
   ASK_EXAMPLES,
-  GUIDE_TOOLS,
+  CAN_DO,
   MCP_URL,
   mcpInstallLinks,
 } from '@/lib/agents-guide';
 import {
+  CHECKOUT_LINE,
+  FREE_TO_BUILD_LINE,
   HERO_HEADLINE,
   HERO_PLATFORM_LINE,
   HERO_PRICE_LINE,
@@ -52,8 +58,14 @@ import {
   getFaqs,
   getTestimonials,
 } from '@/lib/content';
+import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
 import { withoutFrontMatter } from '@/lib/front-matter';
-import { GALLERY_GROUPS, galleryEntry, galleryInfo } from '@/lib/gallery';
+import {
+  GALLERY_GROUPS,
+  galleryEntry,
+  galleryInfo,
+  sectionTitle,
+} from '@/lib/gallery';
 import {
   addSectionCall,
   lookRows,
@@ -63,8 +75,20 @@ import {
 import { partExample, sectionParts } from '@/lib/section-parts';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
 import { absoluteLinks, isoDay } from '@/lib/llms-content';
-import { EXAMPLE_COUNT, examplesUsing, howToAdd } from '@/lib/section-use';
-import { sectionHelpPath } from '@/lib/section-help';
+import { readTogether } from '@/lib/read-all';
+import {
+  answersNote,
+  EXAMPLE_COUNT,
+  examplesUsing,
+  exampleUse,
+  howToAdd,
+  variedExamples,
+} from '@/lib/section-use';
+import {
+  SECTION_HELP_FOLDER,
+  SECTION_HELP_WORDS,
+  sectionHelpPath,
+} from '@/lib/section-help';
 import { absoluteUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
@@ -120,6 +144,22 @@ function questions(faqs: Faq[]): string[] {
   ];
 }
 
+/** The newest posts, as FromTheBlog shows them on home and pricing. */
+function fromTheBlog(posts: EntryLink[]): string[] {
+  if (!posts.length) return [];
+  return [
+    `## ${FROM_THE_BLOG.title}`,
+    FROM_THE_BLOG.intro,
+    newestPosts(posts)
+      .map((post) => {
+        const about = post.description ? `: ${line(post.description)}` : '';
+        return `- [${line(post.title)}](${absoluteUrl(`/blog/${post.path}`)})${about}`;
+      })
+      .join('\n'),
+    `[${FROM_THE_BLOG.more}](${absoluteUrl('/blog')})`,
+  ];
+}
+
 /** An add-on's description as its card shows it: one point a line. */
 function points(text: string | undefined): string {
   return (text ?? '')
@@ -147,13 +187,16 @@ type Item = { title?: string; body?: string; order?: number };
 
 /** The home page (src/app/page.tsx). */
 export async function homeMarkdown(): Promise<string> {
-  const [steps, features, addOns, testimonials, faqs] = await Promise.all([
-    getCollection<Item>(CONTENT.collections.homeSteps),
-    getCollection<Item>(CONTENT.collections.homeFeatures),
-    getAddOns(),
-    getTestimonials(),
-    getFaqs(CONTENT.faqs.home),
-  ]);
+  const [steps, features, addOns, testimonials, faqs, blog] = await Promise.all(
+    [
+      getCollection<Item>(CONTENT.collections.homeSteps),
+      getCollection<Item>(CONTENT.collections.homeFeatures),
+      getAddOns(),
+      getTestimonials(),
+      getFaqs(CONTENT.faqs.home),
+      getContentTree('blogs'),
+    ]
+  );
   // The home card shows the first add-on on sale, as the page does.
   const addOn = addOns.find((item) => {
     const o = addOnOffer(item);
@@ -185,20 +228,22 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    `$9 once for each page keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
+    `Building your page is free. $9 once for each page publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
     ...questions(faqs),
+    ...fromTheBlog(blog.all),
   ]);
 }
 
 /** The pricing page (src/app/pricing/page.tsx). */
 export async function pricingMarkdown(): Promise<string> {
-  const [addOns, group, faqs] = await Promise.all([
+  const [addOns, group, faqs, blog] = await Promise.all([
     getAddOns(),
     getPlanGroup(),
     getFaqs(CONTENT.faqs.pricing),
+    getContentTree('blogs'),
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
@@ -221,6 +266,7 @@ export async function pricingMarkdown(): Promise<string> {
   return doc([
     '# One price for your page',
     onlyOnce && 'Pay once. No monthly fee.',
+    onlyOnce && FREE_TO_BUILD_LINE,
     SELLER_FEE_LINE,
     offers.length === 0 &&
       'Plans are being finalised. Get started now and pick one when you’re ready to publish.',
@@ -231,6 +277,7 @@ export async function pricingMarkdown(): Promise<string> {
       points(description),
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
+    offers.length > 0 && CHECKOUT_LINE,
     extras &&
       'Optional extras, such as your own domain, are added in the app after you buy.',
     rows.length > 0 && columns.length > 0 && '## Compare plans',
@@ -241,6 +288,7 @@ export async function pricingMarkdown(): Promise<string> {
         rows.map((row) => [row.name, ...row.values])
       ),
     ...questions(faqs),
+    ...fromTheBlog(blog.all),
   ]);
 }
 
@@ -248,21 +296,38 @@ export async function pricingMarkdown(): Promise<string> {
 export function agentsMarkdown(): string {
   const install = mcpInstallLinks();
   return doc([
-    '# Connect your AI agent',
-    'Connect Claude, ChatGPT or any app that speaks MCP to Levuche, and ask it to build your page: add sections, change them, put them in order and bring in pictures. Anything beyond your draft, such as publishing, asks you first.',
-    '## The short guide',
+    '# Build your page by chatting with Claude or ChatGPT',
+    'Say what you’d like in your own words. Your AI app adds the sections, writes the words, puts them in order and brings in your pictures.',
+    '**Your AI edits the draft. You approve anything that goes live.**',
+    '## Connect it in four steps',
     [
-      `1. Copy Levuche’s server address: ${code(MCP_URL)}`,
-      '2. Add it in your AI app as a connector (some apps call it an MCP server). The steps for each app are below.',
+      `1. Copy this address. It’s how your AI app finds Levuche: ${code(MCP_URL)}`,
+      '2. Add it in your AI app’s settings as a connector. The steps for Claude, ChatGPT and other apps are below.',
       '3. Your AI app opens a Levuche sign-in. Sign in, look over what it asks to do, and allow it.',
       '4. Ask it for what you’d like, such as “Add my three newest videos to my page”. When it’s done, open the link it gives you, look over its changes and choose **Publish**.',
     ].join('\n'),
     'Signed in to Levuche? The same steps are under **AI agents** in your account menu, where you can also see and disconnect your agents.',
+    '## What to ask',
+    ASK_EXAMPLES.map((ask) => `- “${ask}”`).join('\n'),
+    `You can also start from a page you like: every [example page](${absoluteUrl('/examples')}) has a prompt to copy. To see what your AI app can add, and how each part looks, open [every section for your page](${absoluteUrl('/components')}).`,
+    '## What it can do',
+    CAN_DO.map((line) => `- ${line}`).join('\n'),
+    `It works only on pages you can edit yourself. The full list is on [What AI agents can do](${absoluteUrl('/agents/tools')}).`,
+    '## You stay in charge',
+    [
+      '- Publishing, deleting a page or changing your team waits for you: your AI app gives you a link, and nothing happens until you confirm it in Levuche. Under **AI agents** you can let some of these happen without asking. Buying always waits.',
+      '- The Publish screen lists every change an agent made, with its links written out in full, so you can see where each one goes.',
+      '- If the agent changes your draft again while you’re looking, nothing is published until you’ve seen its new changes.',
+      '- It can only use pictures it brought in for you, or ones your page already has.',
+      '- To disconnect it, open **AI agents** from your account menu and choose **Disconnect**. It loses access at once.',
+    ].join('\n'),
     '## In your AI app',
     '### Claude',
     'In Claude on the web or the desktop app, open **Settings**, then **Connectors**, and choose **Add custom connector**. Name it Levuche, paste the address and choose **Connect**.',
     '### ChatGPT',
     'Where your ChatGPT plan offers custom connectors, add one in its settings with the address above, then sign in to Levuche when it asks.',
+    '## In a coding app',
+    'If you use an app made for writing code, connect it with a command or a few lines in its settings file.',
     '### Claude Code',
     fence('sh', APP_SETUP.claudeCode),
     `Then run ${code('/mcp')} in Claude Code to sign in.`,
@@ -275,46 +340,13 @@ export function agentsMarkdown(): string {
     `${install ? 'Or add' : 'Add'} this to ${code('.vscode/mcp.json')}:`,
     fence('json', APP_SETUP.vscode),
     '### Any other app',
-    'Any app that connects to MCP servers over HTTP and signs in with OAuth works: give it the address above.',
-    '## What to ask',
-    ASK_EXAMPLES.map((ask) => `- “${ask}”`).join('\n'),
-    `Many apps also offer the ${code('build_my_page')} prompt: say what your page is for, and the agent works through it step by step. To see every section it can add, and how each one looks, open [every section for your page](${absoluteUrl('/components')}).`,
-    '## What an agent can do',
-    'An agent works on your draft as you would in the editor, and only on pages you can edit. It can also publish, go back to an earlier version, take a page offline, make short links, publish a policy, make or delete a page and change who works on it, but each of these asks you first in Levuche unless you allow it without asking. It can search your pages and tell you where selling stands. Buying a page or a section pack always waits for you.',
-    table(
-      ['Tool', 'What it does', 'Needs'],
-      GUIDE_TOOLS.map((tool) => [code(tool.name), tool.does, tool.permission])
-    ),
-    `See [every tool, with its arguments and an example call](${absoluteUrl('/agents/tools')}).`,
-    '## You stay in charge',
-    [
-      '- Anything beyond your draft, such as publishing, deleting a page or changing your team, asks you first: the agent gives you a link, and nothing happens until you confirm it in Levuche. Under **AI agents** you can let a group of these happen without asking. Buying always waits for you.',
-      '- The Publish screen lists every change an agent made, with its links written out in full, so you can see where each one goes.',
-      '- If the agent changes your draft again while you’re looking, nothing is published until you’ve seen its new changes.',
-      `- An agent can only use pictures it brought in with ${code('upload_picture')} or ones your page already has.`,
-      '- To disconnect it, open **AI agents** from your account menu and choose **Disconnect**. It loses access at once.',
-    ].join('\n'),
-    '## For developers',
-    'The MCP server is Levuche’s API for agents. There’s no other public API: anything that speaks MCP can use it.',
-    [
-      `- **Address:** ${code(MCP_URL)}, MCP over HTTP.`,
-      `- **Sign-in:** OAuth. The server’s ${code('/.well-known/oauth-protected-resource/mcp')} names the sign-in server and the permissions below. A first sign-in asks for ${code('sites:read')} and ${code('sites:edit')}; each other permission is asked for the first time a tool needs it. A token lasts an hour.`,
-      `- **Sections:** each kind has a type, such as ${code('creator-header')} or ${code('link-list')}, and its settings as JSON Schema from ${code('get_section_schema')}. Every section’s page in the [gallery](${absoluteUrl('/components')}) shows its type and settings ready to send.`,
-      `- **Catalog:** [/components.json](${absoluteUrl('/components.json')}) lists every section: its type, what it’s for, its settings as the JSON Schema ${code('get_section_schema')} gives, and an example ready for ${code('add_section')}. [/llms.txt](${absoluteUrl('/llms.txt')}) is a short map of this site for AI agents, and [/llms-full.txt](${absoluteUrl('/llms-full.txt')}) holds every blog post and help doc in full.`,
-      `- **Tools:** [What AI agents can do](${absoluteUrl('/agents/tools')}) lists every tool from the server itself, with its arguments as JSON Schema and an example call.`,
-      `- **Checks:** a setting a section doesn’t have, or a value that doesn’t fit, is refused with ${code('invalid_settings')} and nothing is saved. Required settings still empty come back as ${code('still_needs')}; the section stays off the live page until they’re filled. A section changed by someone else meanwhile answers ${code('conflict')}: read it again and retry.`,
-      `- **Limits:** 120 calls a minute for each creator and agent; past that, ${code('429')} with ${code('Retry-After: 60')}. A tool without its permission answers ${code('403 insufficient_scope')}.`,
-      `- **Pictures:** public JPEG, PNG or WebP, up to 5 MB and 4096 pixels a side, through ${code('upload_picture')}.`,
-    ].join('\n'),
-    '### Permissions',
-    AGENT_PERMISSIONS.map(
-      ({ scope, means }) => `- ${code(scope)}: ${means}`
-    ).join('\n'),
+    `Any app that takes connectors, also called MCP servers, over HTTP and signs in with OAuth works: give it the address above. See [every tool, with its arguments and an example call](${absoluteUrl('/agents/tools')}), and what a developer needs, on a page of their own.`,
   ]);
 }
 
 /** One tool, as /agents/tools shows it. */
 function toolMarkdown(tool: AgentTool): string {
+  const { description, asksFirst } = toolWords(tool);
   const args = Object.entries(tool.input_schema.properties ?? {});
   const required = new Set(tool.input_schema.required ?? []);
   const needs = tool.scopes.length
@@ -322,15 +354,15 @@ function toolMarkdown(tool: AgentTool): string {
     : '';
   return doc([
     `### ${code(tool.name)} · ${line(tool.title)}`,
-    line(tool.description),
-    `**${toolEffect(tool)}**${tool.open_world ? ', reaches the web' : ''}${needs}`,
+    line(description),
+    `**${toolEffect(tool)}**${tool.open_world ? ', reaches the web' : ''}${asksFirst ? ' · **Asks first**' : ''}${needs}`,
     args.length
       ? table(
           ['Argument', 'Type', 'What it is'],
           args.map(([name, schema]) => [
             `${code(name)}${required.has(name) ? ' (required)' : ''}`,
             code(typeText(schema)),
-            schema.description ?? '',
+            argumentText(tool.name, name, schema),
           ])
         )
       : 'Takes no arguments.',
@@ -351,6 +383,7 @@ export async function agentToolsMarkdown(): Promise<string> {
     Object.entries(catalog.scopes)
       .map(([scope, means]) => `- ${code(scope)}: ${line(means)}`)
       .join('\n'),
+    ASKS_FIRST_NOTE,
     ...toolGroups(catalog).flatMap((group) => [
       `## ${line(group.name)}`,
       ...group.tools.map(toolMarkdown),
@@ -367,6 +400,16 @@ export async function agentToolsMarkdown(): Promise<string> {
         .join('\n'),
     ]),
     '## For developers',
+    'The MCP server is Levuche’s API for agents. There’s no other public API: anything that speaks MCP can use it.',
+    [
+      `- **Address:** ${code(MCP_URL)}, MCP over HTTP.`,
+      `- **Sign-in:** OAuth. The server’s ${code('/.well-known/oauth-protected-resource/mcp')} names the sign-in server and the permissions above. A first sign-in asks for ${code('sites:read')} and ${code('sites:edit')}; each other permission is asked for the first time a tool needs it. A token lasts an hour.`,
+      `- **Sections:** each kind has a type, such as ${code('creator-header')} or ${code('link-list')}, and its settings as JSON Schema from ${code('get_section_schema')}. Every section’s page in the [gallery](${absoluteUrl('/components')}) shows its type and settings ready to send.`,
+      `- **Catalog:** [/components.json](${absoluteUrl('/components.json')}) lists every section: its type, what it’s for, its settings as the JSON Schema ${code('get_section_schema')} gives, and an example ready for ${code('add_section')}. [/llms.txt](${absoluteUrl('/llms.txt')}) is a short map of this site for AI agents, and [/llms-full.txt](${absoluteUrl('/llms-full.txt')}) holds every blog post and help doc in full.`,
+      `- **Checks:** a setting a section doesn’t have, or a value that doesn’t fit, is refused with ${code('invalid_settings')} and nothing is saved. Required settings still empty come back as ${code('still_needs')}; the section stays off the live page until they’re filled. A section changed by someone else meanwhile answers ${code('conflict')}: read it again and retry.`,
+      `- **Limits:** 120 calls a minute for each creator and agent; past that, ${code('429')} with ${code('Retry-After: 60')}. A tool without its permission answers ${code('403 insufficient_scope')}.`,
+      `- **Pictures:** public JPEG, PNG or WebP, up to 5 MB and 4096 pixels a side, through ${code('upload_picture')}.`,
+    ].join('\n'),
     `This list is also JSON, built from the server itself, at ${AGENT_TOOLS_URL}. Anyone can read it, without signing in. Each section’s settings, with how it looks, are in [every section for your page](${absoluteUrl('/components')}), and ${code('get_section_catalog')} gives them all to an agent in one call.`,
   ]);
 }
@@ -387,8 +430,10 @@ const docLine = (entry: EntryLink) =>
  * at that path.
  */
 export async function docMarkdown(path: string): Promise<string | null> {
-  const tree = await getContentTree('docs');
-  const item = await getEntry('docs', path, tree);
+  const [tree, item] = await readTogether(
+    () => getContentTree('docs'),
+    (coming) => getEntry('docs', path, coming)
+  );
   const page = absoluteUrl(`/docs/${path}`);
   if (item) {
     const link = tree.all.find((entry) => entry.id === item._id);
@@ -407,7 +452,7 @@ export async function docMarkdown(path: string): Promise<string | null> {
   if (!found) return null;
   const { folder } = found;
   return doc([
-    `# ${line(folder.name)}`,
+    `# ${path === SECTION_HELP_FOLDER ? SECTION_HELP_WORDS.title : line(folder.name)}`,
     `Page: ${page}`,
     folder.entries.length > 0 && folder.entries.map(docLine).join('\n'),
     ...folder.folders.flatMap((sub) => [
@@ -436,10 +481,13 @@ export function sectionMarkdown(id: string): string | null {
       : [];
   });
   const used = examplesUsing(id);
+  const use = exampleUse(id);
+  const answers = answersNote(id);
   const rows = settingRows(ownFields(info));
   return doc([
-    `# ${line(entry.name)}`,
+    `# ${line(sectionTitle(entry))}`,
     `> ${line(info.summary)}.`,
+    entry.title && `In the Levuche editor it’s called **${line(entry.name)}**.`,
     [
       `Page: ${absoluteUrl(`/components/${id}`)}`,
       `Help: ${absoluteUrl(twinOf(sectionHelpPath(id)))}`,
@@ -460,12 +508,16 @@ export function sectionMarkdown(id: string): string | null {
     '## Add it to your page',
     ...howToAdd(id, entry.name),
     `The [Editing your page guide](${absoluteUrl(twinOf('/docs/guides/editing'))}) has the steps to add, move, hide and remove sections.`,
-    used.length > 0
-      ? `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages, such as ${used
-          .slice(0, 6)
+    answers &&
+      `${answers.join(' ')} See [Answers](${absoluteUrl(twinOf('/docs/guides/answers'))}) for reading and downloading them, and [Your policies](${absoluteUrl(twinOf('/docs/guides/policies'))}) for the privacy policy your page needs.`,
+    use !== 'none'
+      ? `${use === 'all' ? 'Used on every example page' : `Used in ${used.length} of our ${EXAMPLE_COUNT} example pages`}, such as ${variedExamples(
+          id,
+          6
+        )
           .map((example) => `[${example.name}](${absoluteUrl(example.href)})`)
           .join(', ')}.`
-      : `None of our ${EXAMPLE_COUNT} example pages uses it yet.`,
+      : `To see how sections work together on a page, look at [our example pages](${absoluteUrl('/examples')}).`,
     '## Settings',
     rows.length > 0
       ? table(

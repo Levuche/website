@@ -10,7 +10,12 @@ import {
   isFailure,
   KEEP_SECONDS,
   isStorable,
+  isWholePage,
+  LEGAL_STALE_SECONDS,
+  NOT_KEPT,
+  renderToKeep,
   STALE_SECONDS,
+  staleSeconds,
   toStored,
 } from './page-cache.ts';
 
@@ -22,7 +27,7 @@ function get(path: string, headers: Record<string, string> = {}) {
   });
 }
 
-test('isCachedPath takes home, pricing, blog and docs, not search', () => {
+test('isCachedPath takes the pages that are the same for everyone', () => {
   for (const path of [
     '/',
     '/pricing',
@@ -31,6 +36,14 @@ test('isCachedPath takes home, pricing, blog and docs, not search', () => {
     '/blog/tag/news',
     '/docs',
     '/docs/guides/editing',
+    '/terms',
+    '/fees',
+    '/accessibility',
+    '/affiliate-terms',
+    '/affiliates',
+    '/agents/tools',
+    '/showcases',
+    '/showcases/bakery-story',
   ]) {
     assert.equal(isCachedPath(path), true, path);
   }
@@ -45,6 +58,10 @@ test('isCachedPath takes home, pricing, blog and docs, not search', () => {
     '/contact',
     '/blogs',
     '/docsx',
+    '/not-a-page',
+    '/agents/tools.md',
+    '/showcases/a/b',
+    '/dashboard',
   ]) {
     assert.equal(isCachedPath(path), false, path);
   }
@@ -57,6 +74,15 @@ test('canUseCache takes a signed-out visitor asking for HTML', () => {
     canUseCache(get('/docs', { cookie: 'theme=dark; bb_consent=v1.a0.m0' })),
     true
   );
+});
+
+test('canUseCache never takes a showcase preview or search', () => {
+  assert.equal(canUseCache(get('/showcases')), true);
+  assert.equal(canUseCache(get('/showcases?tag=food')), true);
+  assert.equal(canUseCache(get('/showcases?preview=1')), false);
+  assert.equal(canUseCache(get('/showcases/story?preview=some-key')), false);
+  assert.equal(canUseCache(get('/showcases/story?preview=')), false);
+  assert.equal(canUseCache(get('/showcases?tag=food&q=cake')), false);
 });
 
 test('canUseCache leaves out signed-in visitors and everything else', () => {
@@ -86,6 +112,85 @@ test('cacheKey keeps the query and drops the fragment', () => {
   const key = cacheKey(get('/blog?page=2#top'));
   assert.equal(key.url, 'https://levuche.com/blog?page=2');
   assert.equal(key.method, 'GET');
+});
+
+test('cacheKey gives every ad and affiliate click the same copy', () => {
+  for (const path of [
+    '/?utm_source=ig&utm_medium=paid&utm_id=12&fbclid=IwAR0',
+    '/?gclid=abc&gad_source=1&gbraid=x',
+    '/?ref=MAYA',
+    '/?UTM_Source=ig&ScCid=1',
+    '/?ttclid=1&via=friend#pricing',
+  ]) {
+    assert.equal(cacheKey(get(path)).url, 'https://levuche.com/', path);
+  }
+  assert.equal(
+    cacheKey(get('/blog?utm_source=x&page=2&fbclid=y')).url,
+    'https://levuche.com/blog?page=2'
+  );
+});
+
+test('cacheKey keeps what the server reads, in one order', () => {
+  const one = cacheKey(get('/showcases?use=shop&tag=food'));
+  const two = cacheKey(get('/showcases?tag=food&ref=MAYA&use=shop'));
+  assert.equal(one.url, 'https://levuche.com/showcases?tag=food&use=shop');
+  assert.equal(one.url, two.url);
+  assert.notEqual(
+    cacheKey(get('/blog?page=2')).url,
+    cacheKey(get('/blog')).url
+  );
+});
+
+test('renderToKeep asks for the page without the click ids', async () => {
+  const asked: Request[] = [];
+  const render = async (request: Request) => {
+    asked.push(request);
+    return new Response('page');
+  };
+  await renderToKeep(
+    get('/blog?page=2&fbclid=secret', { cookie: 'theme=dark' }),
+    render
+  );
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].url, 'https://levuche.com/blog?page=2');
+  assert.equal(asked[0].headers.get('accept'), HTML);
+  assert.equal(asked[0].headers.get('cookie'), 'theme=dark');
+
+  // Nothing to take off: the visitor's own request, untouched.
+  const plain = get('/blog?page=2');
+  await renderToKeep(plain, render);
+  assert.equal(asked[1], plain);
+});
+
+test('renderToKeep lets a redirect keep the parameters', async () => {
+  // As Next does for a trailing slash: the query goes along.
+  const render = async (request: Request) => {
+    const url = new URL(request.url);
+    return new Response(null, {
+      status: 308,
+      headers: { location: `/blog${url.search}` },
+    });
+  };
+  const response = await renderToKeep(get('/blog/?utm_source=ig'), render);
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get('location'), '/blog?utm_source=ig');
+});
+
+test('isWholePage refuses a page drawn without its content', () => {
+  assert.equal(isWholePage('<main><p>Terms</p></main>'), true);
+  assert.equal(
+    isWholePage(`<main><span hidden="" ${NOT_KEPT}=""></span></main>`),
+    false
+  );
+});
+
+test('a legal page is never served more than an hour old', () => {
+  const now = 1_000_000_000;
+  assert.equal(staleSeconds('/terms'), LEGAL_STALE_SECONDS);
+  assert.equal(staleSeconds('/pricing'), STALE_SECONDS);
+  const old = now - (LEGAL_STALE_SECONDS + 1) * 1000;
+  assert.equal(freshness(old, now, staleSeconds('/terms')), 'expired');
+  assert.equal(freshness(old, now, staleSeconds('/pricing')), 'stale');
 });
 
 test('cacheKey keeps each deploy apart', () => {

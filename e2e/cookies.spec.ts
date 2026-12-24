@@ -150,8 +150,8 @@ test.describe('cookie banner', () => {
     const banner = page.getByRole('region', { name: 'Cookie consent' });
     await expect(banner).toBeVisible();
     await expect(
-      banner.getByRole('link', { name: /privacy/i })
-    ).toHaveAttribute('href', '/privacy');
+      banner.getByRole('link', { name: 'Cookie policy' })
+    ).toHaveAttribute('href', '/cookies');
 
     await banner.getByRole('button', { name: 'Reject all' }).click();
     await expect(banner).toBeHidden();

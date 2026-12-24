@@ -41,8 +41,17 @@ export const HERO_PLATFORM_LINE = `${HERO_PLATFORM_LEAD} ${HERO_PLATFORMS.join(
   ', '
 )} and ${HERO_PLATFORMS_END}.`;
 
-/** The line under it, the same for every visitor. */
-export const HERO_PRICE_LINE = 'Pay $9 once. No monthly fee.';
+/** The line under it, the same for every visitor: building is free, said
+ * where people decide (website#301, #393). */
+export const HERO_PRICE_LINE =
+  'Build it for free. Pay $9 once when you publish. No monthly fee.';
+
+/** The same on /pricing and its Markdown twin, a little fuller. */
+export const FREE_TO_BUILD_LINE =
+  'Building your page and sharing a private preview are free. You pay when you publish.';
+
+/** Beside the price, on the card and in the twin (website#397). */
+export const CHECKOUT_LINE = 'Secure checkout by Stripe.';
 
 /** What Levuche is, in a sentence: the site's description and post ends. */
 export const SITE_DESCRIPTION =

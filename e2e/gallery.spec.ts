@@ -27,9 +27,12 @@ test('shows every section, each with a link to copy', async ({ page }) => {
   const response = await page.goto('/components');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Every section for your page' })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Link in bio sections for your page',
+    })
   ).toBeVisible();
-  for (const group of ['Profile', 'Links', 'Words and trust']) {
+  for (const group of ['Profile', 'Links', 'Words, trust and spacing']) {
     await expect(
       page.getByRole('heading', { level: 2, name: group })
     ).toBeVisible();
@@ -207,7 +210,10 @@ test('the agents guide gives the server address and each app’s steps', async (
   const response = await page.goto('/agents');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Connect your AI agent' })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Build your page by chatting with Claude or ChatGPT',
+    })
   ).toBeVisible();
   await expect(
     page.getByText(/^https:\/\/app[-a-z]*\.levuche\.com\/mcp$/).first()
@@ -217,9 +223,21 @@ test('the agents guide gives the server address and each app’s steps', async (
       page.getByRole('heading', { level: 3, name: app, exact: true })
     ).toBeVisible();
   }
+  // For creators first (website#381): who does what, with no tool names or
+  // limits before the steps for coding apps.
   await expect(
-    page.getByRole('rowheader', { name: 'add_section' })
+    page.getByText(
+      'Your AI edits the draft. You approve anything that goes live.'
+    )
   ).toBeVisible();
+  const words = await page.locator('main').innerText();
+  for (const term of [
+    'add_section',
+    'insufficient_scope',
+    '429',
+    'still_needs',
+  ])
+    expect(words, term).not.toContain(term);
   await expect(
     page.getByRole('link', { name: 'every section for your page' })
   ).toHaveAttribute('href', '/components');
@@ -241,21 +259,6 @@ test('the agents guide gives the server address and each app’s steps', async (
     'href',
     /^https:\/\/vscode\.dev\/redirect\?url=vscode%3Amcp%2Finstall/
   );
-  // For developers: every permission the sign-in can grant.
-  const developers = page.locator('#developers');
-  for (const scope of [
-    'sites:read',
-    'sites:edit',
-    'sites:live',
-    'sites:manage',
-    'sites:delete',
-    'sites:team',
-    'sites:billing',
-  ]) {
-    await expect(
-      developers.getByRole('listitem').filter({ hasText: `${scope}:` })
-    ).toBeVisible();
-  }
 });
 
 test('the tools page lists every tool, its arguments and an example call', async ({
@@ -278,6 +281,41 @@ test('the tools page lists every tool, its arguments and an example call', async
   await expect(add.getByRole('rowheader', { name: /site_id/ })).toBeVisible();
   await add.getByText('Example call').click();
   await expect(add.getByText('"name": "add_section"')).toBeVisible();
+  // Every permission the sign-in can grant, and what a developer needs.
+  const scopes = page.locator('section[aria-labelledby="scopes-title"]');
+  for (const scope of [
+    'sites:read',
+    'sites:edit',
+    'sites:live',
+    'sites:manage',
+    'sites:delete',
+    'sites:team',
+    'sites:billing',
+  ]) {
+    await expect(
+      scopes.getByRole('listitem').filter({ hasText: `${scope}:` })
+    ).toBeVisible();
+  }
+  await expect(page.locator('#developers')).toContainText('insufficient_scope');
+  // Plain words (website#386): sentence case, no empty cell, no "any" type,
+  // and what twenty tools repeated is said once.
+  await expect(page.locator('article#get_user_profile h3')).toContainText(
+    'Get my profile'
+  );
+  for (const tool of ['list_form_answers', 'set_page_layout', 'set_footer']) {
+    const cells = await page.locator(`article#${tool} td`).allTextContents();
+    expect(cells.length, tool).toBeGreaterThan(2);
+    for (const cell of cells) {
+      expect(cell.trim(), tool).not.toBe('');
+      expect(cell.trim(), tool).not.toBe('any');
+    }
+  }
+  await expect(
+    page.getByText('Only when the creator asked for it')
+  ).toHaveCount(0);
+  await expect(page.locator('article#publish_draft')).toContainText(
+    'Asks first'
+  );
   await expect(
     page.getByRole('link', { name: 'the guide to connecting your AI agent' })
   ).toHaveAttribute('href', '/agents');
@@ -562,7 +600,7 @@ test('each section page tells search engines and link previews about itself', as
   page,
 }) => {
   await page.goto('/components/youtube-video');
-  await expect(page).toHaveTitle(/^Video section for your link in bio/);
+  await expect(page).toHaveTitle(/^YouTube video section for your link in bio/);
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute('content');
@@ -644,5 +682,61 @@ test('every section page has its own share picture', async ({
     const picture = await request.get(file);
     expect(picture.status(), file).toBe(200);
     expect(picture.headers()['content-type'], file).toBe('image/png');
+  }
+});
+
+test('a section only a pasted link adds says so on its card (#435)', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  const badge = (id: string) =>
+    page.getByTestId(`gallery-${id}`).locator('[data-link-only]');
+  for (const id of ['apple-music-embed', 'tiktok-video', 'link-embed'])
+    await expect(badge(id)).toHaveText('Added by pasting a link');
+  await expect(badge('link-list')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Read the help for each section' })
+  ).toHaveAttribute('href', '/docs/components');
+  // Chips come four to a row, so the card draws four (#387).
+  await expect(
+    page
+      .getByTestId('gallery-link-chip')
+      .locator('[data-gallery-preview] a[href]')
+  ).toHaveCount(4);
+});
+
+test('a section’s page has the words people search, and the editor’s name (#440)', async ({
+  page,
+}) => {
+  await page.goto('/components/faq-list');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'FAQ (questions and answers)'
+  );
+  await expect(page.locator('[data-editor-name]')).toContainText(
+    'Questions and answers'
+  );
+  // One whose name is already what people search has no such line.
+  await page.goto('/components/contact-form');
+  await expect(page.locator('[data-editor-name]')).toHaveCount(0);
+  // Where its messages go, what keeps spam out, and both guides (#443).
+  const note = page.locator('[data-answers-note]');
+  await expect(note).toContainText('Answers tab');
+  await expect(note).toContainText('spam');
+  await expect(note.getByRole('link', { name: 'Answers' })).toHaveAttribute(
+    'href',
+    '/docs/guides/answers'
+  );
+  await expect(
+    note.getByRole('link', { name: 'Your policies' })
+  ).toHaveAttribute('href', '/docs/guides/policies');
+});
+
+test('no section page says that no example uses it (#444)', async ({
+  request,
+}) => {
+  for (const id of ['spacer', 'qr-code', 'creator-header']) {
+    const html = await (await request.get(`/components/${id}`)).text();
+    expect(html, id).not.toContain('uses it yet');
+    expect(html, id).toContain('data-example-use');
   }
 });

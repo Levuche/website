@@ -5,6 +5,7 @@ import { EntryPage, folderCrumbs } from '@/components/content/entry-page';
 import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
 import { authorPath } from '@/components/content/post-parts';
+import { hubWords, listDescription } from '@/lib/blog-hubs';
 import {
   authorIdsOf,
   authorsOf,
@@ -17,7 +18,7 @@ import {
   tagsOf,
 } from '@/lib/content';
 import { entryImage, pageMetadata } from '@/lib/metadata';
-import { pageHref, pagedTitle } from '@/lib/paging';
+import { pageHref, pageOf, pagedTitle } from '@/lib/paging';
 import {
   askedPage,
   metadataPage,
@@ -25,6 +26,7 @@ import {
   type SearchParams,
 } from '@/lib/paging-route';
 import { relatedPosts } from '@/lib/post';
+import { readTogether } from '@/lib/read-all';
 import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -39,11 +41,17 @@ const DESCRIPTION = 'News, guides and stories from Levuche.';
 /**
  * A path under /blog names a post (`folder/slug`) or a folder (`folder`), as
  * filed in Buildbase. Cached per request, so the metadata and the page share
- * one read.
+ * one read. Everything a post or a folder shows is asked for at once.
  */
 const load = cache(async (path: string) => {
-  const tree = await getContentTree('blogs');
-  const item = await getEntry('blogs', path, tree);
+  const [[tree, item], allAuthors, allTags] = await Promise.all([
+    readTogether(
+      () => getContentTree('blogs'),
+      (coming) => getEntry('blogs', path, coming)
+    ),
+    getAuthors(),
+    getTags('blogs'),
+  ]);
   const folder = item ? null : findFolder(tree, path);
   const parent = path.split('/').slice(0, -1).join('/');
   const above = parent ? findFolder(tree, parent) : null;
@@ -52,25 +60,18 @@ const load = cache(async (path: string) => {
     ? (tree.all.find((entry) => entry.id === item._id) ?? null)
     : null;
   const ids = item ? authorIdsOf(item) : [];
-  const authors = ids.length ? authorsOf(ids, await getAuthors()) : [];
-  return { tree, item, folder, parents, link, authors };
+  const authors = authorsOf(ids, allAuthors);
+  return {
+    tree,
+    item,
+    folder,
+    parents,
+    link,
+    authors,
+    allAuthors,
+    allTags,
+  };
 });
-
-/**
- * A blog folder's own description (website#336): the folder and the titles
- * of its posts, as many whole titles as fit in 155 characters.
- */
-function folderDescription(name: string, titles: string[]): string {
-  if (!titles.length) return DESCRIPTION;
-  let text = `${name} on the Levuche blog: ${titles[0]}`;
-  for (const title of titles.slice(1)) {
-    if (`${text}; ${title}; and more.`.length > 155) {
-      return `${text}; and more.`;
-    }
-    text = `${text}; ${title}`;
-  }
-  return text.length > 155 ? DESCRIPTION : `${text}.`;
-}
 
 /** The posts picked under Suggested blogs in Buildbase, by id. */
 function suggestedOf(item: object): string[] {
@@ -89,11 +90,9 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const path = await pathOf(params);
-  const { tree, item, folder, link, authors } = await load(path);
+  const { tree, item, folder, link, authors, allTags } = await load(path);
   if (item) {
-    const tags = link?.tagIds.length
-      ? tagsOf(link.tagIds, await getTags('blogs'))
-      : [];
+    const tags = tagsOf(link?.tagIds ?? [], allTags);
     return pageMetadata({
       path: `/blog/${path}`,
       title: item.seo?.title || item.title,
@@ -114,13 +113,24 @@ export async function generateMetadata({
   if (folder) {
     const page = metadataPage(await searchParams);
     const ids = new Set(entriesUnder(folder.folder).map((entry) => entry.id));
-    const titles = tree.all
-      .filter((entry) => ids.has(entry.id))
-      .map((entry) => entry.title);
+    const entries = tree.all.filter((entry) => ids.has(entry.id));
+    const titles = (pageOf(entries, page)?.items ?? []).map(
+      (entry) => entry.title
+    );
+    // Its own words (src/lib/blog-hubs.ts) on page 1; past that, and for a
+    // folder with none, the posts on the page (website#336).
+    const { name } = folder.folder;
+    const words = hubWords(path);
     return pageMetadata({
       path: pageHref(`/blog/${path}`, page),
-      title: pagedTitle(`${folder.folder.name} · Blog`, page),
-      description: folderDescription(folder.folder.name, titles),
+      title: pagedTitle(words?.title ?? `${name} · Blog`, page),
+      description:
+        (page === 1 && words?.description) ||
+        listDescription(
+          page > 1 ? `${name}, page ${page}` : `${name} on the Levuche blog`,
+          titles
+        ) ||
+        DESCRIPTION,
       image: '/og/blog.png',
     });
   }
@@ -129,11 +139,10 @@ export async function generateMetadata({
 
 export default async function BlogEntry({ params, searchParams }: Props) {
   const path = await pathOf(params);
-  const { tree, item, folder, parents, link, authors } = await load(path);
+  const { tree, item, folder, parents, link, authors, allAuthors, allTags } =
+    await load(path);
   if (item) {
-    const tags = link?.tagIds.length
-      ? tagsOf(link.tagIds, await getTags('blogs'))
-      : [];
+    const tags = tagsOf(link?.tagIds ?? [], allTags);
     const related = link ? relatedPosts(link, tree.all, suggestedOf(item)) : [];
     return (
       <SiteShell current="blog">
@@ -157,10 +166,6 @@ export default async function BlogEntry({ params, searchParams }: Props) {
     entries,
     askedPage(await searchParams, `/blog/${path}`)
   );
-  const [tags, allAuthors] = await Promise.all([
-    getTags('blogs'),
-    getAuthors(),
-  ]);
   return (
     <SiteShell current="blog">
       <FolderPage
@@ -168,8 +173,9 @@ export default async function BlogEntry({ params, searchParams }: Props) {
         paged={paged}
         base="/blog"
         crumbs={folderCrumbs('/blog', 'Blog', folder.parents)}
-        tags={tags}
+        tags={allTags}
         authors={allAuthors}
+        words={hubWords(path)}
       />
     </SiteShell>
   );

@@ -1,9 +1,11 @@
 // The Worker's entry (wrangler.jsonc "main"): OpenNext's Worker, with an
 // edge copy in front of the pages that render per request (home, pricing,
-// blog and docs). The rules are in src/lib/page-cache.ts; docs/DEPLOY.md
-// says how to measure it. Plain http is sent to https first
-// (src/lib/https-redirect.ts).
+// blog, docs, legal pages and a few more). The rules are in
+// src/lib/page-cache.ts; docs/DEPLOY.md says how to measure it. Plain http is
+// sent to https first (src/lib/https-redirect.ts), and a page address typed
+// with capitals to the lower-case one (src/lib/lowercase-redirect.ts).
 import { httpsRedirect } from './src/lib/https-redirect.ts';
+import { lowercaseRedirect } from './src/lib/lowercase-redirect.ts';
 import {
   cacheKey,
   canUseCache,
@@ -12,6 +14,9 @@ import {
   isCachedPath,
   isFailure,
   isStorable,
+  isWholePage,
+  renderToKeep,
+  staleSeconds,
   STORED_AT,
   toStored,
   withState,
@@ -42,6 +47,19 @@ function deployVersion(env: unknown): string | undefined {
   return meta?.id || undefined;
 }
 
+/** Puts a copy of the page in the cache, unless its content is missing. */
+async function keep(request: Request, response: Response, env: unknown) {
+  const copy = response.clone();
+  if (!isWholePage(await response.text())) {
+    await copy.body?.cancel();
+    return;
+  }
+  await edgeCache().put(
+    cacheKey(request, deployVersion(env)),
+    toStored(copy, Date.now())
+  );
+}
+
 /** Keeps a copy of the page when it's one that may be kept. */
 function store(
   request: Request,
@@ -50,35 +68,31 @@ function store(
   ctx: Context
 ): Response {
   if (!isStorable(response)) return response;
-  const forCache = response.clone();
-  ctx.waitUntil(
-    edgeCache()
-      .put(
-        cacheKey(request, deployVersion(env)),
-        toStored(forCache, Date.now())
-      )
-      .catch(() => undefined)
-  );
+  ctx.waitUntil(keep(request, response.clone(), env).catch(() => undefined));
   return response;
+}
+
+/** The page rendered so that it can be kept (renderToKeep). */
+function render(request: Request, env: unknown, ctx: Context) {
+  return renderToKeep(request, (asked) => handler.fetch(asked, env, ctx));
 }
 
 /** Renders a new copy in the background, for the next visitor. */
 async function refresh(request: Request, env: unknown, ctx: Context) {
-  const response = await handler.fetch(request, env, ctx);
+  const response = await render(request, env, ctx);
   if (!isStorable(response)) {
     await response.body?.cancel();
     return;
   }
-  await edgeCache().put(
-    cacheKey(request, deployVersion(env)),
-    toStored(response, Date.now())
-  );
+  await keep(request, response, env);
 }
 
 export default {
   async fetch(request: Request, env: unknown, ctx: Context) {
     const toHttps = httpsRedirect(request);
     if (toHttps) return toHttps;
+    const toLower = lowercaseRedirect(request);
+    if (toLower) return toLower;
     if (!canUseCache(request)) {
       const response = await handler.fetch(request, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
@@ -91,7 +105,11 @@ export default {
       .match(cacheKey(request, deployVersion(env)))
       .catch(() => undefined);
     const age = found
-      ? freshness(Number(found.headers.get(STORED_AT)), Date.now())
+      ? freshness(
+          Number(found.headers.get(STORED_AT)),
+          Date.now(),
+          staleSeconds(new URL(request.url).pathname)
+        )
       : 'gone';
     const stored = age === 'gone' ? undefined : found;
     if (stored && age === 'fresh') return fromStored(stored, 'HIT');
@@ -104,7 +122,7 @@ export default {
     // than an error page.
     let response: Response;
     try {
-      response = await handler.fetch(request, env, ctx);
+      response = await render(request, env, ctx);
     } catch (error) {
       if (stored) return fromStored(stored, 'FALLBACK');
       throw error;

@@ -27,6 +27,10 @@ screen names, pictures).
   credited author. Pass the page's `getTags('blogs')` and `getAuthors()`.
   Each card is one link, so tags and names on it are plain text. Read next
   (one column) has no cover.
+- The blog's page and its folders: their heading, search title and
+  description, intro and the "About these posts" words are in
+  `src/lib/blog-hubs.ts`, not Buildbase. No counts, prices or other
+  companies' names there, since they go out of date.
 - Co-authors: a post may credit several authors in Buildbase; the byline
   and the cards name them all, in the post's order.
 - Author pages: `src/app/blog/author/` (everyone with a published post) and
