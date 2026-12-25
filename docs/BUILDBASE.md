@@ -302,19 +302,22 @@ failing test prints); never change the hash of a row already there.
   sells; its heading's slug is the anchor the app links to
   (`## Downloads` is `/seller-terms#downloads`, and comes first). The
   anchors are listed in `SELLER_TERMS_ANCHORS` (`src/lib/legal.ts`).
-- `cookies`: besides levuche.com's own cookies, it lists the one cookie a
+- `cookies`: besides levuche.com's own cookies, it lists the cookies a
   creator's page on levuche.page can set, so the policy covers "Levuche
   sites" as its description says:
 
-  | Cookie       | What it does                                                                                                                                        | How long |
-  | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-  | `page_state` | Remembers what a visitor did on that page, as sending its form, so it keeps showing them the right sections ("page states"). Holds only state names | 180 days |
+  | Cookie                       | What it does                                                                                                                                        | How long |
+  | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+  | `page_state`                 | Remembers what a visitor did on that page, as sending its form, so it keeps showing them the right sections ("page states"). Holds only state names | 180 days |
+  | `buy_form_0` to `buy_form_3` | Keeps what a buyer typed on a buy page, for the way back from the payment page: name, email and answers, never a card                               | 1 hour   |
 
-  It is set only when the visitor presses a link or sends a form that turns
-  a state on, only on that page's own address, and no script can read it.
-  It is needed for what the visitor asked for, so it is essential: no
-  banner asks for it. The app's `docs/SITES.md` (Page states) has the
-  details; when they change, change this row and the doc.
+  `page_state` is set only when the visitor presses a link or sends a form
+  that turns a state on, and `buy_form_*` only when a buyer presses Continue
+  to payment, for that one buy page. Both stay on that page's own address,
+  and no script can read them. Both are needed for what the visitor asked
+  for, so they are essential: no banner asks for them. The app's
+  `docs/SITES.md` (Page states, and "The buy form, kept for the way back")
+  has the details; when they change, change these rows and the doc.
 
 - `fees`: the fee rule in words. The worked-example table under it is not
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
