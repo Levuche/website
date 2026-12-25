@@ -246,7 +246,7 @@ export function drawBlock(id: string, given: Props): ReactNode {
 }
 
 /** Sections with a mark of their own in the corner Open larger sits in. */
-const CORNER_TAKEN = new Set(['logo-tile']);
+const CORNER_TAKEN = new Set(['logo-tile', 'live-status']);
 
 const noChange = () => () => {};
 const inTheBrowser = () => true;
@@ -379,7 +379,7 @@ function Drawn({
         theme={theme}
         className={cn(
           'rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5',
-          // Room above it, so the button doesn't cover its arrow (#387).
+          // Room above it, so the button doesn't cover its arrow or badge (#387).
           CORNER_TAKEN.has(id) && 'pt-14 sm:pt-14'
         )}
       >
