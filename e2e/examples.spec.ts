@@ -476,6 +476,21 @@ test('a category page opens its examples in the preview window', async ({
   await expect(page).toHaveURL(/\/examples\/fitness$/);
 });
 
+test('an example’s first pictures load ahead of the script that draws it (#355)', async ({
+  request,
+}) => {
+  for (const path of [
+    '/examples/food/tamarind-table',
+    '/examples/food/tamarind-table/view',
+  ]) {
+    const html = await (await request.get(path)).text();
+    for (const picture of ['food-avatar', 'food-1', 'food-3'])
+      expect(html, path).toMatch(
+        new RegExp(`<link rel="preload" href="/examples/${picture}\\.webp"`)
+      );
+  }
+});
+
 test('an example has a full-screen view that search engines skip', async ({
   page,
 }) => {
@@ -601,6 +616,26 @@ test.describe('the home page hero', () => {
     await expect(
       hero.getByRole('button', { name: 'Play the examples' })
     ).toBeVisible();
+  });
+
+  test('shows its phones, at the right size, before its script runs (#365)', async ({
+    page,
+  }) => {
+    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/');
+    const place = (n: number) => page.locator(`[data-place="${n}"]`);
+    await expect(place(0)).toBeVisible();
+    await expect(place(0).locator('[data-example-block]')).toHaveCount(4);
+    for (const n of [1, -1])
+      await expect(place(n).locator('[data-example-block]')).toHaveCount(3);
+    // The page drawn inside fills the phone's screen, as it will once the
+    // script has measured it, so nothing jumps then.
+    const screen = place(0).locator('.lv-hero-screen');
+    const outer = (await screen.boundingBox())!;
+    const inner = (await screen.locator('> div').boundingBox())!;
+    expect(Math.abs(inner.width - outer.width)).toBeLessThan(2);
+    expect(Math.abs(inner.height - outer.height)).toBeLessThan(3);
   });
 
   test('stays still with reduced motion', async ({ page }) => {

@@ -66,9 +66,9 @@ export function useGalleryLook(): [
   () => void,
 ] {
   const look = useSyncExternalStore(subscribe, snapshot, () => DEFAULT_LOOK);
-  return [
-    look,
-    (change) => save({ ...snapshot(), ...change }),
-    () => save(DEFAULT_LOOK),
-  ];
+  return [look, changeLook, resetLook];
 }
+
+const changeLook = (change: Partial<GalleryLook>) =>
+  save({ ...snapshot(), ...change });
+const resetLook = () => save(DEFAULT_LOOK);

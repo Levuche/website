@@ -456,6 +456,16 @@ key). Slugs are the contract:
   browser (`useInBrowser`): drawn on the server, a section's page with
   dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
   links don't prefetch, for the same reason.
+- **A preview draws once it comes near the screen** (`useNear`,
+  `src/components/use-near.ts`; website#351): a section's page holds close to
+  a hundred. Until then its figure is an empty card with its name, as tall as
+  the first one drawn in the same `<ul>` (`--lv-preview-h`). `eager` skips the
+  wait: the page's one main preview, the pop-up, the share frame, home. The
+  hundred under "Every variation" are `EveryVersion`, memoised and a moment
+  behind the main preview (`useDeferredValue`), so typing stays quick: keep
+  what it's given stable. In e2e, `drawPreviews(page)` (`e2e/previews.ts`)
+  draws them all; call it before a layout or axe check of the whole page, or
+  scroll to the one you read.
 - The theme bar (look, light or dark, colour, cards, corners, buttons,
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes
@@ -733,8 +743,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
   "December 6, 20264 min read" when read as text (website#356). The
   hero `<section>` has `overflow-x-clip` because
-  the side phones reach past the column on a phone screen. Its loading
-  stand-in has the same size, so the hero doesn't move. The old
+  the side phones reach past the column on a phone screen. The server draws
+  the fan at rest into the HTML (website#365): the front phone's first four
+  sections and its neighbours' first three (`IN_HTML`), the only drawn
+  sections the Worker makes, so keep them few and free of clocks. Until the
+  script has measured the phones, CSS alone sizes the page inside
+  (`.lv-hero-screen` in `globals.css`), so nothing jumps. The old
   `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.
 - `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
   `ExamplesBrowser`, reads the filters from the address
@@ -766,6 +780,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   While the address is the example's, `ExamplesBrowser` keeps the filters
   it had (its `pathname` is no longer its own), or the grid behind would
   reset and focus couldn't return to the card.
+- An example's page and its full-screen view `preload` the pictures of its
+  first three sections (`firstPictures` in `src/lib/examples/first-pictures.ts`,
+  website#355), since the script that draws them comes later. A picture still
+  loading shows its shape in the theme's quiet colour.
 - **The full-screen view** `/examples/[category]/[slug]/view`: only the
   example, a small "Example" label with Make one like this and Leave full
   screen. `robots: noindex, follow` and the example page as canonical; not
@@ -835,7 +853,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
   category, example page and prompt, JSON and llms.txt, header link, axe on
   each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
-  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too.
+  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too, and
+  on `/components` and two sections' pages.
   Card test ids start `example-`, never `gallery-` (the gallery e2e counts
   those).
 
@@ -1080,7 +1099,11 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `security.txt` has a fixed Expires date: move it on a year before it
   passes (#360).
 - Checks: `npm run check:indexing -- <base> production|private`;
-  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9); the
+  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9; its log and
+  summary show each page's scores, LCP, CLS and TBT). Until 25 Dec 2026 it
+  measured the home page only: the preview's address was in `LHCI_URL`, which
+  Lighthouse CI reads as its own `--url`, over the config's list
+  (website#354). Never name a variable `LHCI_…` there; the
   agent-ready check (below).
 
 ## What AI agents find (website#173)

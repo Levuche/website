@@ -56,6 +56,7 @@ export function ShareSection({
           theme={galleryTheme(DEFAULT_LOOK)}
           label={`${name}, an example`}
           zoom={false}
+          eager
         />
       </div>
     </div>

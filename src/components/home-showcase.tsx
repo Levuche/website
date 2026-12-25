@@ -63,6 +63,8 @@ export function HomeShowcase() {
                 label={`${entry.name}, an example`}
                 className="flex-1"
                 decorative
+                // The whole row waited until it was near (HomeShowcaseLazy).
+                eager
               />
             </li>
           );
