@@ -131,6 +131,28 @@ jobs:
           done
           echo "::warning::dev.levuche.com did not answer 200 yet (a new custom domain's certificate can take a few minutes)."
 
+      # Receipts name this address (docs/DEPLOY.md, "The order door"). A
+      # made-up order: the door only sends on, so nothing is looked up.
+      - name: Check the order door
+        run: |
+          # Without the service token Cloudflare Access answers for the site.
+          if [ -z "$CF_ACCESS_CLIENT_ID" ] || [ -z "$CF_ACCESS_CLIENT_SECRET" ]; then
+            echo "::warning::The order door wasn't checked: add the Access service token (docs/DEPLOY.md, section 10)."
+            exit 0
+          fi
+          auth=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          for i in 1 2 3 4 5 6; do
+            answer=$(curl -s -o /dev/null -D - --max-time 10 "${auth[@]}" 'https://dev.levuche.com/order/late?order=check&token=check&next=x' | tr -d '\r' || true)
+            if grep -q '^HTTP/[0-9.]* 302' <<< "$answer" \
+              && grep -qix 'location: https://sites-dev.levuche.com/order/late?order=check&token=check' <<< "$answer" \
+              && grep -qix 'referrer-policy: no-referrer' <<< "$answer"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::dev.levuche.com/order doesn't send buyers on to their order. Every receipt points there: see docs/DEPLOY.md, The order door."
+          exit 1
+
       - name: Check the dev site stays out of search
         run: node scripts/check-indexing.mjs https://dev.levuche.com private
 
@@ -215,3 +237,19 @@ jobs:
             sleep 10
           done
           echo "::warning::levuche.com did not answer 200 yet (a new custom domain's certificate can take a few minutes)."
+
+      # Receipts name this address (docs/DEPLOY.md, "The order door"). A
+      # made-up order: the door only sends on, so nothing is looked up.
+      - name: Check the order door
+        run: |
+          for i in 1 2 3 4 5 6; do
+            answer=$(curl -s -o /dev/null -D - --max-time 10 'https://levuche.com/order/late?order=check&token=check&next=x' | tr -d '\r' || true)
+            if grep -q '^HTTP/[0-9.]* 302' <<< "$answer" \
+              && grep -qix 'location: https://levuche.page/order/late?order=check&token=check' <<< "$answer" \
+              && grep -qix 'referrer-policy: no-referrer' <<< "$answer"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::levuche.com/order doesn't send buyers on to their order. Every receipt points there: see docs/DEPLOY.md, The order door."
+          exit 1

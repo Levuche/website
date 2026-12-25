@@ -40,6 +40,10 @@ describe('robots.txt', () => {
     assert.doesNotMatch(production, /^Disallow: \/$/m);
   });
 
+  test('levuche.com keeps crawlers off the address of a buyer’s order', () => {
+    assert.equal(production.match(/^Disallow: \/order$/gm)?.length, 2);
+  });
+
   test('levuche.com names the known AI crawlers, with the same rules', () => {
     const agents = production.match(/^User-agent: .+$/gm) ?? [];
     assert.equal(agents.length, 1 + AI_BOT_USER_AGENTS.length);

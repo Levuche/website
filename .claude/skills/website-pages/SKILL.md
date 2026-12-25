@@ -1381,6 +1381,13 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   http and Search Console filled with http copies (#585). Check it with
   Search Console's live test of an http address, or `curl -sI http://…`.
 
+- `/order` isn't a page: it is the address in every buyer's receipt, and
+  `src/lib/order-door.ts` (called in `worker.ts` right after https) sends it on
+  to `ORDER_PAGE`. Never make a page called `order`, never add a parameter to
+  it without its test, and keep query strings out of the logs in both wrangler
+  files, since the link holds the order's key (docs/DEPLOY.md, "The order
+  door").
+
 - A page address typed with capitals (`/PRICING`) goes to the lower-case
   one with a 308, in the Worker too (`src/lib/lowercase-redirect.ts`,
   website#349). Files, `/api`, `/_next` and the query keep their case, so a
