@@ -10,5 +10,10 @@ playwright-report
 # e2e/stand-in/legal-versions.json, so a reformat would break them.
 e2e/stand-in/legal
 
+# The full legal texts waiting to be published: their hashes are listed in
+# content/legal-versions.json (src/lib/legal-drafts.test.ts checks them).
+content/legal-drafts/*.md
+!content/legal-drafts/README.md
+
 # The PolyForm licence text must stay word for word, so Prettier leaves it alone.
 LICENSE.md

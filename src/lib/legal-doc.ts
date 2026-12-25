@@ -19,7 +19,7 @@
  * Worker, and the e2e specs may import it.
  */
 
-import { isRealDate, readFrontMatter } from './front-matter';
+import { isRealDate, readFrontMatter } from './front-matter.ts';
 
 export interface LegalVersion {
   /** As the doc writes it, such as `1.0` or `2026-12`. */

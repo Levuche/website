@@ -277,6 +277,11 @@ same pull request that adds its `legal-versions.json` row, and the folder
 with its last draft. The selling pages went this way in website#496 and the
 pull request that published them.
 
+A full text that's ready to publish can be listed before its day: put it in
+`content/legal-drafts/<slug>.md`, front matter included, and its hash in
+`legal-versions.json`. `src/lib/legal-drafts.test.ts` checks that the two
+match. Its row may still change until the text is published, never after.
+
 Every legal doc starts with its version and effective date, in a front
 matter block at the very top of its Markdown, which the page takes off and
 shows as its version line ("Version 1.0, effective December 15, 2026"):
