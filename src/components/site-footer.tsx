@@ -16,7 +16,7 @@ const ROW = 'flex flex-wrap gap-x-5 gap-y-1';
 const SITE_LINKS = [
   ['/blog', 'Blog'],
   ['/docs', 'Docs'],
-  ['/components', 'Components'],
+  ['/components', 'Sections'],
   ['/examples', 'Examples'],
   ['/showcases', 'Showcases'],
   ['/agents', 'AI agents'],

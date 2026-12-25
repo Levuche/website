@@ -256,6 +256,11 @@ test.describe('author pages', () => {
     );
     const types = (await jsonLdOf(page)).map((block) => block['@type']);
     expect(types).toContain('ProfilePage');
+    // A person's page, not a website, to link previews (#406).
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+      'content',
+      'profile'
+    );
     await expectNoA11yViolations(page, 'main');
   });
 

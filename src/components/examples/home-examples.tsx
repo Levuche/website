@@ -86,7 +86,9 @@ export function HomeExamples() {
           </button>
         ))}
       </div>
-      <div className="relative">
+      {/* The arrows have room of their own beside the row, never over a card
+          (website#373). */}
+      <div className="relative sm:px-14">
         <ul
           ref={row}
           aria-label={
@@ -94,7 +96,7 @@ export function HomeExamples() {
               ? 'Example pages from every category'
               : `${choices.find((choice) => choice.id === picked)?.label} example pages`
           }
-          className="m-0 -mx-1 flex snap-x snap-mandatory scroll-px-1 list-none gap-4 overflow-x-auto overscroll-x-contain p-1 pb-4"
+          className="m-0 -mx-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] list-none gap-4 overflow-x-auto overscroll-x-contain p-1 [&::-webkit-scrollbar]:hidden"
         >
           {cards.map((card) => (
             <li
@@ -105,7 +107,7 @@ export function HomeExamples() {
             </li>
           ))}
         </ul>
-        <div className="pointer-events-none absolute inset-y-0 -right-2 -left-2 hidden items-center justify-between sm:flex">
+        <div className="pointer-events-none absolute inset-0 hidden items-center justify-between sm:flex">
           {([-1, 1] as const).map((way) => (
             <button
               key={way}

@@ -23,7 +23,7 @@ export type Current =
 const LINKS: HeaderLink[] = [
   { href: '/#how', label: 'How it works' },
   { href: '/#features', label: 'Features' },
-  { href: '/components', label: 'Components', id: 'components' },
+  { href: '/components', label: 'Sections', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
   { href: '/showcases', label: 'Showcases', id: 'showcases' },
   { href: '/agents', label: 'AI agents', id: 'agents' },

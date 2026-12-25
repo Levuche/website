@@ -1,6 +1,6 @@
 // Lighthouse budget for pull request previews (.github/workflows/preview.yml,
 // job "Lighthouse"). Fails when performance, accessibility or SEO on the
-// home, pricing, blog, example (the gallery, a category, an example) or
+// home, pricing, blog (the index, a post), example (the gallery, a category, an example) or
 // section pages (the gallery, two sections) drops below 90.
 //
 // PREVIEW_URL is the preview link. Never name it LHCI_ anything: Lighthouse
@@ -31,6 +31,8 @@ module.exports = {
         '/',
         '/pricing',
         '/blog',
+        // The newest post, picked by preview.yml.
+        ...(process.env.PREVIEW_POST ? [process.env.PREVIEW_POST] : []),
         '/examples',
         '/examples/food',
         '/examples/food/crumb-theory',

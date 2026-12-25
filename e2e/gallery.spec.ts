@@ -414,6 +414,20 @@ test('a section’s page says what it’s for and hands it to an AI agent', asyn
   expect(call.arguments.type).toBe('link-list');
 });
 
+test('a section’s page says how it works with a keyboard and a screen reader, and has a picture without scripts (#441, #341)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/link-list');
+  const guide = page.getByRole('region', { name: 'What it’s for' });
+  await expect(guide).toContainText('With a keyboard:');
+  await expect(guide).toContainText('With a screen reader:');
+  const html = await (await request.get('/components/link-list')).text();
+  expect(html).toMatch(
+    /<noscript>.*?\/og\/components\/link-list\.png.*?<\/noscript>/s
+  );
+});
+
 test('a section’s page says how to add it, its limits and where it’s used', async ({
   page,
 }) => {

@@ -64,7 +64,6 @@ export const GALLERY: GalleryEntry[] = [
         'Home cooking, slow mornings and the recipes my readers ask for.',
       highlight: 'slow mornings',
       avatar: pic('avatar'),
-      verified: true,
       badge: 'New recipes every Friday',
     },
   },
@@ -93,7 +92,6 @@ export const GALLERY: GalleryEntry[] = [
       name: 'Asha Rao',
       avatar: pic('avatar'),
       followers: 48200,
-      verified: true,
     },
   },
   {

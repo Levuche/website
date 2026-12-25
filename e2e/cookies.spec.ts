@@ -221,6 +221,105 @@ test.describe('cookie banner', () => {
   });
 });
 
+/*
+ * What the Cookies policy promises, in a real browser (website#516). The SDK
+ * keeps quiet in an automated browser, so these pages say they aren't one,
+ * and its address answers here instead of at Buildbase: nothing is counted.
+ * The answer carries what the visitor's country allows by default, which is
+ * how a visit from the EEA, the UK or Switzerland is played.
+ */
+test.describe('consent, as the Cookies policy has it', () => {
+  test.skip(!analyticsOn, 'Web analytics is off for this build.');
+  test.skip(!signInSetUp, 'Buildbase sign-in is not set for this build.');
+
+  type Sent = { t?: string; vid?: string; pc?: boolean };
+
+  /** Plays a visit; `country` is the default Buildbase answers with. */
+  async function visit(page: Page, country: 'denied' | 'unknown') {
+    const sent: Sent[] = [];
+    await page.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, 'webdriver', {
+        get: () => false,
+      })
+    );
+    await page.route('**/api/v1/public/*/e', async (route) => {
+      sent.push(JSON.parse(route.request().postData() ?? '{}') as Sent);
+      await route.fulfill({
+        status: 202,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(country === 'unknown' ? {} : { c: country }),
+      });
+    });
+    await page.goto('/');
+    await expect(bannerIn(page)).toBeVisible();
+    await expect.poll(() => sent.length).toBeGreaterThan(0);
+    return sent;
+  }
+
+  /** The two analytics cookies, by name. */
+  const ids = async (page: Page) =>
+    (await page.context().cookies())
+      .map((cookie) => cookie.name)
+      .filter((name) => name === 'bb_vid' || name === 'bb_sid')
+      .sort();
+
+  const settings = (page: Page) =>
+    page
+      .getByRole('navigation', { name: 'Footer' })
+      .getByRole('button', { name: 'Cookie settings' });
+
+  for (const country of ['denied', 'unknown'] as const) {
+    const who =
+      country === 'denied'
+        ? 'where a yes is needed'
+        : 'whose country isn’t known';
+
+    test(`a visitor ${who}: no analytics cookie before a yes, none after a no`, async ({
+      page,
+    }) => {
+      const sent = await visit(page, country);
+      expect(await ids(page)).toEqual([]);
+
+      await bannerIn(page).getByRole('button', { name: 'Reject all' }).click();
+      await expect(bannerIn(page)).toBeHidden();
+      sent.length = 0;
+      await page.goto('/pricing');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(settings(page)).toBeVisible();
+      expect(await ids(page)).toEqual([]);
+      // Whatever is still counted can't tell one visitor from another.
+      expect(sent.filter((event) => event.vid)).toEqual([]);
+    });
+  }
+
+  test('a yes can be taken back, and clearing cookies asks again', async ({
+    page,
+    context,
+  }) => {
+    const sent = await visit(page, 'denied');
+    await bannerIn(page).getByRole('button', { name: 'Accept all' }).click();
+    await expect.poll(() => ids(page)).toEqual(['bb_sid', 'bb_vid']);
+
+    // Taken back: the cookies go at once, and stay away.
+    await settings(page).click();
+    await bannerIn(page).getByRole('button', { name: 'Reject all' }).click();
+    await expect.poll(() => ids(page)).toEqual([]);
+    sent.length = 0;
+    await page.goto('/pricing');
+    await expect(settings(page)).toBeVisible();
+    await expect(bannerIn(page)).toBeHidden();
+    expect(await ids(page)).toEqual([]);
+    expect(sent.filter((event) => event.vid)).toEqual([]);
+
+    // A cleared answer is no answer.
+    await context.clearCookies();
+    await page.goto('/');
+    await expect(bannerIn(page)).toBeVisible();
+    expect(await ids(page)).toEqual([]);
+  });
+});
+
 test('no cookie banner while web analytics is off', async ({ page }) => {
   test.skip(analyticsOn && signInSetUp, 'Web analytics is on for this build.');
   await page.goto('/');

@@ -78,7 +78,7 @@ const questions: Faq[] = (
     {
       question: 'How may I promote Levuche?',
       answer:
-        'Honestly, with your own link, and saying you earn a commission. Ads bidding on the Levuche name, coupon and deal sites, spam and pretending to be Levuche are not allowed. The [affiliate terms](/affiliate-terms) have the full list.',
+        'Honestly, with your own link, and saying you earn a commission. Bidding on “Levuche” in search ads, coupon and deal sites, spam and pretending to be Levuche are not allowed. The [affiliate terms](/affiliate-terms) have the full list.',
     },
   ] as const
 ).map((faq, i) => ({
@@ -116,7 +116,7 @@ export default async function AffiliatesPage() {
               Levuche affiliate program
             </p>
             <h1 className="text-display m-0">
-              Earn {percent}% of everything your people buy. For life.
+              Earn {percent}% of every purchase by the people you bring
             </h1>
             <p className="text-lv-text-2 max-w-form text-lead m-0">
               Share your link. When someone you sent buys their Levuche page,

@@ -194,6 +194,17 @@ export default async function HomePage() {
                 body: feature.body,
               }))}
             />
+            <p className="text-lv-text-2 text-body m-0">
+              The{' '}
+              <Link href="/docs" className="text-lv-link font-semibold">
+                docs
+              </Link>{' '}
+              show how to set up each one. Using another link in bio tool now?{' '}
+              <Link href="/blog/compare" className="text-lv-link font-semibold">
+                See how Levuche compares
+              </Link>
+              .
+            </p>
           </Container>
         </Section>
       )}

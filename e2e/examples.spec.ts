@@ -106,6 +106,27 @@ test('the row of examples does not make a phone page scroll sideways', async ({
   expect(width).toBeLessThanOrEqual(375);
 });
 
+test('the arrows of the row of examples never cover a card (#373)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones swipe the row; it has no arrows there.');
+  await page.goto('/');
+  const section = page.locator('#examples');
+  await section.scrollIntoViewIfNeeded();
+  const row = section.locator('ul:has([data-example-card])');
+  await expect(row.locator('[data-example-card]')).toHaveCount(20);
+  const cards = (await row.boundingBox())!;
+  const previous = (await section
+    .getByRole('button', { name: 'Previous examples' })
+    .boundingBox())!;
+  const next = (await section
+    .getByRole('button', { name: 'Next examples' })
+    .boundingBox())!;
+  expect(previous.x + previous.width).toBeLessThanOrEqual(cards.x);
+  expect(next.x).toBeGreaterThanOrEqual(cards.x + cards.width);
+});
+
 test('the gallery filters example pages and keeps the filters in the address', async ({
   page,
 }) => {

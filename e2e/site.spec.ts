@@ -809,7 +809,7 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
   await menu.click();
-  await nav.getByRole('link', { name: 'Components' }).click();
+  await nav.getByRole('link', { name: 'Sections' }).click();
   await expect(page).toHaveURL(/\/components$/);
 });
 

@@ -7,7 +7,7 @@ export function formatDate(value: string | null | undefined): string | null {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? null
-    : date.toLocaleDateString('en-US', {
+    : date.toLocaleDateString('en-GB', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
