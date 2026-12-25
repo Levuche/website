@@ -1,14 +1,17 @@
 // Lighthouse budget for pull request previews (.github/workflows/preview.yml,
 // job "Lighthouse"). Fails when performance, accessibility or SEO on the
-// home, pricing, blog or example pages (the gallery, a category, an
-// example) drops below 90.
+// home, pricing, blog, example (the gallery, a category, an example) or
+// section pages (the gallery, two sections) drops below 90.
 //
-// LHCI_URL is the preview link. Previews sit behind Cloudflare Access, so the
+// PREVIEW_URL is the preview link. Never name it LHCI_ anything: Lighthouse
+// CI reads variables that start so as its own settings, and LHCI_URL there
+// took the place of the whole list below, so only the home page was ever
+// measured (website#354). Previews sit behind Cloudflare Access, so the
 // service token (if set) goes along as headers. They also send noindex and
 // block crawlers on purpose, so the two audits that check for that are
 // skipped: they would fail on every preview and say nothing about the page.
 
-const base = (process.env.LHCI_URL || 'http://localhost:3000').replace(
+const base = (process.env.PREVIEW_URL || 'http://localhost:3000').replace(
   /\/+$/,
   ''
 );
@@ -31,6 +34,9 @@ module.exports = {
         '/examples',
         '/examples/food',
         '/examples/food/crumb-theory',
+        '/components',
+        '/components/local-time',
+        '/components/link-chip',
       ].map((path) => `${base}${path}`),
       numberOfRuns: 3,
       settings: {

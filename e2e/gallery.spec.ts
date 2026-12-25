@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
+import { drawPreviews } from './previews';
 
 /*
  * The component gallery (/components): every section the Levuche editor
@@ -178,6 +179,31 @@ test('a section page shows its live preview beside the title (#436)', async ({
   ).toBeInViewport();
 });
 
+test('a section page draws its previews as they come near the screen (#351)', async ({
+  page,
+}) => {
+  await page.goto('/components/local-time');
+  const previews = page.locator('[data-gallery-preview]');
+  const drawn = page.locator('[data-gallery-preview][data-drawn]');
+  const yours = page.getByRole('figure', { name: 'Local time, your version' });
+  // The main one draws at once, wherever it is; those far down wait, each
+  // with its name and about the height it will have.
+  await expect(yours).toHaveAttribute('data-drawn', '');
+  const all = await previews.count();
+  expect(all).toBeGreaterThan(40);
+  expect(await drawn.count()).toBeLessThan(all / 2);
+  const last = previews.last();
+  await expect(last).not.toHaveAttribute('data-drawn', '');
+  await expect(last.locator('[data-block]')).toHaveCount(0);
+  expect((await last.boundingBox())!.height).toBeGreaterThan(60);
+  // Scrolled to, it draws.
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toHaveAttribute('data-drawn', '');
+  await expect(last.locator('[data-block]').first()).toBeAttached();
+  await drawPreviews(page);
+  await expect(drawn).toHaveCount(all);
+});
+
 test('a copied link opens showing its settings', async ({ page }) => {
   const settings = Buffer.from(
     JSON.stringify({ name: 'Meera Iyer', layout: 'row' })
@@ -200,6 +226,7 @@ test('has no serious accessibility problems', async ({ page }) => {
     '/agents/tools',
   ]) {
     await page.goto(path);
+    await drawPreviews(page);
     await expectNoA11yViolations(page);
   }
 });
@@ -698,6 +725,7 @@ test('a section only a pasted link adds says so on its card (#435)', async ({
     page.getByRole('link', { name: 'Read the help for each section' })
   ).toHaveAttribute('href', '/docs/components');
   // Chips come four to a row, so the card draws four (#387).
+  await page.getByTestId('gallery-link-chip').scrollIntoViewIfNeeded();
   await expect(
     page
       .getByTestId('gallery-link-chip')
