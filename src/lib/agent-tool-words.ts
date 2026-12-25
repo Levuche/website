@@ -70,6 +70,13 @@ const REPEATED = [
   /\s*Depending on the creator[’']s choice in Levuche, it happens at once \(status done\) or waits for them to confirm \(status waiting_for_creator, with confirm_url to give them\)\./g,
 ];
 
+/**
+ * A sentence that tells the agent when to use a tool that doesn't ask first
+ * ("Remove a page only when the creator asked for it."). It says nothing to
+ * the person reading, so it is left out too.
+ */
+const TO_THE_AGENT = /\s*[A-Z][^.]* only when the creator asked for it\./g;
+
 /** Plainer words for the two tools whose own are hard to follow. */
 const PLAIN: Record<string, string> = {
   set_design:
@@ -88,7 +95,7 @@ export function toolWords(tool: { name: string; description: string }): {
     tool.description
   ).trim();
   return {
-    description: PLAIN[tool.name] ?? own,
+    description: PLAIN[tool.name] ?? own.replace(TO_THE_AGENT, '').trim(),
     asksFirst: own !== tool.description.trim(),
   };
 }

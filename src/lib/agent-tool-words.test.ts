@@ -77,6 +77,20 @@ test('what every such tool repeats is said once, not on each', () => {
   );
 });
 
+test('what only the agent needs is left out, without saying it asks', () => {
+  assert.deepEqual(
+    toolWords({
+      name: 'remove_page',
+      description:
+        'Takes a page off the draft. Remove a page only when the creator asked for it. Home can’t be removed.',
+    }),
+    {
+      description: 'Takes a page off the draft. Home can’t be removed.',
+      asksFirst: false,
+    }
+  );
+});
+
 test('tools for the Levuche team only are left out', () => {
   const { groups, tools } = creatorTools({
     groups: { pages: 'Pages', team_only: 'Levuche team only' },
