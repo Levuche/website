@@ -122,11 +122,16 @@ export const legalPages: LegalPage[] = [
  * each a `## <Name>` heading in the doc whose slug is the anchor here
  * (`## Downloads` is `/seller-terms#downloads`). The app links to them from
  * each sale card. Downloads come first; add a kind here when it can be sold
- * and its section is in the doc. Services (custom work, Levuche/app#348) come
- * with Seller terms 1.3; until that's published, `#services` opens the page
- * at the top.
+ * and its section is in the doc. Goods (Levuche/app#349), bookings
+ * (Levuche/app#344) and services (Levuche/app#348) come with Seller terms
+ * 1.3; until that's published, their links open the page at the top.
  */
-export const SELLER_TERMS_ANCHORS = ['downloads', 'services'] as const;
+export const SELLER_TERMS_ANCHORS = [
+  'downloads',
+  'goods',
+  'bookings',
+  'services',
+] as const;
 
 /** Anchors a legal page keeps without the `md-` prefix content ids get. */
 export function legalAnchors(slug: string): readonly string[] {

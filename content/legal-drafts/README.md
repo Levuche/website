@@ -1,21 +1,26 @@
-# Legal texts for services, ready to publish
+# Legal texts for services, goods and calls, ready to publish
 
 The site never reads this folder. A legal page's text lives in one place, the
 Buildbase doc `legal/<slug>` (docs/BUILDBASE.md). These are the four full texts
-for services (Levuche/app#348), each made from the text that is live today with
-only the services words added. This is draft text, not legal advice.
+for services (Levuche/app#348), goods (Levuche/app#349) and calls
+(Levuche/app#344), each made from the text that is live today with only the new
+words added. This is draft text, not legal advice.
 
-| File                       | Version | Goes live       | What's new                                                                    |
-| -------------------------- | ------- | --------------- | ----------------------------------------------------------------------------- |
-| `seller-terms.md`          | 1.3     | 28 January 2027 | A **Services** section at the end                                             |
-| `buying-from-a-creator.md` | 1.3     | 28 January 2027 | Deposits, refunds for services, and what the buyer may do with the work       |
-| `privacy.md`               | 1.6     | When published  | Buyers' answers, the record of their agreement, and how long answers are kept |
-| `cookies.md`               | 1.6     | When published  | The one-hour cookie that keeps what a buyer typed on a creator's buy page     |
+| File                       | Version | Goes live       | What's new                                                                                                   |
+| -------------------------- | ------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `seller-terms.md`          | 1.3     | 28 January 2027 | Sections for **Goods**, **Bookings** and **Services**, and three lines that only fitted downloads            |
+| `buying-from-a-creator.md` | 1.3     | 28 January 2027 | Parcels, calls, deposits, their refunds, and what the buyer may do with a service's work                     |
+| `privacy.md`               | 1.6     | When published  | Buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept |
+| `cookies.md`               | 1.6     | When published  | The one-hour cookie that keeps what a buyer typed on a creator's buy page                                    |
 
 Their hashes are in `content/legal-versions.json`, and
 `src/lib/legal-drafts.test.ts` fails when a text here changes without its
 hash. If another change to one of these docs is published first, make its text
 here again from the new live text, with the next number.
+
+Affiliate programs of a creator's own aren't in here. Levuche would hold the
+affiliates' money before paying it out, and an expert has to say whether that
+needs a licence.
 
 ## For the owner to decide
 
@@ -23,20 +28,34 @@ here again from the new live text, with the next number.
   change. 28 January 2027 works if that email goes out by 29 December 2026. If
   no page but the owner's own has agreed to the Seller terms, the owner may
   choose an earlier day.
-- **Late work:** a full refund when the buyer asks before it's delivered. The
-  app never refunds late work by itself.
+- **Late work on a service:** a full refund when the buyer asks before it's
+  delivered. The app never refunds late work by itself.
 - **Work that isn't as described:** 14 days to ask, as for downloads.
 - **Who owns the work:** the creator keeps the copyright and the buyer may use
   it. US law moves a copyright only with a signed document, so a sale can't
   promise ownership by itself.
+- **Goods:** 30 days to send when the page gives no time, 14 days to report
+  damage, 30 days to report a missing parcel and 7 days to refund.
+- **Calls:** a new time or a full refund when the creator is more than 15
+  minutes late, and a wait of 15 minutes for a late buyer.
+
+## Before goods go on sale
+
+The US INFORM Consumers Act covers online marketplaces for new goods. For a
+seller with 200 or more sales worth $5,000 or more in 12 months, the
+marketplace has to collect and check bank, tax and contact details, and show
+buyers a phone number and an online way to report the seller on each product.
+The Goods section tells creators about it. Levuche has no screen or steps for
+it yet, so settle those before the `physical` type is published in production.
+A tax adviser should also say whether Levuche must collect sales tax on goods.
 
 ## How to publish
 
 1. Email the account holders about all four, with the new words. The page
    at `/seller-terms` shows the old text until the day.
 2. Release the app with the buy page's card box and its Seller terms 1.3 row.
-   The day in that row must be the day in `seller-terms.md` here. Changing the
-   day never changes a hash.
+   The row's hash must be the one in `content/legal-versions.json`, and its day
+   the day in `seller-terms.md` here. Changing the day never changes a hash.
 3. Publish `privacy.md` and `cookies.md` once the card box is live, because
    the privacy policy names the record it makes. Set `effective` to the day you
    publish them.
