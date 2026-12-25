@@ -3,8 +3,10 @@
  * docs, the legal pages, showcases, affiliates and the agent tools):
  * worker.ts keeps the HTML a signed-out visitor gets in
  * Cloudflare's cache in each data centre, so the next visitor there skips
- * the render and the Buildbase reads behind it. Pure rules only, so they can
- * be tested without a Worker.
+ * the render and the Buildbase reads behind it. near/worker.ts keeps a second
+ * copy near each visitor by the same rules, and asks worker.ts when it has
+ * none. Pure rules only, so they can be tested without a Worker;
+ * serve-page.ts puts them to work.
  *
  * - Fresh for 5 minutes: served from the copy.
  * - Then, up to a day old: the copy is served and a new one rendered in the
@@ -16,6 +18,9 @@
  * - Older than a day: rendered again before answering.
  * - If that render fails (an error page or a thrown error, such as Buildbase
  *   being down), a copy up to a week old is served instead of the error.
+ *
+ * A copy says how old it is in `Age`, so the near one counts its age from
+ * the render too, and the limits above hold for the two together.
  *
  * Each copy belongs to one deploy: its key carries the Worker's version id,
  * so a new deploy never serves a copy whose script and style files the
@@ -52,8 +57,19 @@ export const STORED_AT = 'x-page-cache-stored-at';
 const ORIGINAL_CACHE_CONTROL = 'x-page-cache-cache-control';
 const ORIGINAL_VARY = 'x-page-cache-vary';
 
-/** What worker.ts reports in `X-Page-Cache`, for measuring. */
-export type PageCacheState = 'HIT' | 'STALE' | 'MISS' | 'BYPASS' | 'FALLBACK';
+/**
+ * What `X-Page-Cache` reports, for measuring. With `NEAR-`, the copy near the
+ * visitor answered (near/worker.ts); without it, the site's own (worker.ts).
+ */
+export type PageCacheState =
+  | 'HIT'
+  | 'STALE'
+  | 'MISS'
+  | 'BYPASS'
+  | 'FALLBACK'
+  | 'NEAR-HIT'
+  | 'NEAR-STALE'
+  | 'NEAR-FALLBACK';
 
 const LEGAL_PATHS = new Set(legalPages.map((page) => `/${page.slug}`));
 
@@ -242,23 +258,40 @@ export function isFailure(response: Response): boolean {
 }
 
 /**
+ * When the page was rendered: now, or as long ago as its `Age` says when it
+ * comes from a kept copy.
+ */
+export function renderedAt(response: Response, now: number): number {
+  const age = Number(response.headers.get('age') ?? 0);
+  return Number.isFinite(age) && age > 0 ? now - age * 1000 : now;
+}
+
+/**
  * The copy to put in the cache: kept for a week, with the page's own
  * Cache-Control and Vary set aside so the visitor gets them back.
  */
-export function toStored(response: Response, now: number): Response {
+export function toStored(response: Response, at: number): Response {
   const headers = new Headers(response.headers);
   const cacheControl = headers.get('cache-control');
   const vary = headers.get('vary');
   if (cacheControl) headers.set(ORIGINAL_CACHE_CONTROL, cacheControl);
   if (vary) headers.set(ORIGINAL_VARY, vary);
   headers.delete('vary');
+  headers.delete('age');
   headers.set('cache-control', `public, max-age=${KEEP_SECONDS}`);
-  headers.set(STORED_AT, String(now));
+  headers.set(STORED_AT, String(at));
   return new Response(response.body, { status: 200, headers });
 }
 
-/** The copy as the visitor gets it, with the page's own headers back. */
-export function fromStored(stored: Response, state: PageCacheState): Response {
+/**
+ * The copy as the visitor gets it, with the page's own headers back and its
+ * age in seconds.
+ */
+export function fromStored(
+  stored: Response,
+  state: PageCacheState,
+  now: number
+): Response {
   const headers = new Headers(stored.headers);
   const cacheControl = headers.get(ORIGINAL_CACHE_CONTROL);
   const vary = headers.get(ORIGINAL_VARY);
@@ -268,7 +301,8 @@ export function fromStored(stored: Response, state: PageCacheState): Response {
   for (const name of [ORIGINAL_CACHE_CONTROL, ORIGINAL_VARY, STORED_AT]) {
     headers.delete(name);
   }
-  headers.delete('age');
+  const age = Math.floor((now - Number(stored.headers.get(STORED_AT))) / 1000);
+  headers.set('age', String(Math.max(0, age) || 0));
   headers.set('x-page-cache', state);
   return new Response(stored.body, { status: stored.status, headers });
 }

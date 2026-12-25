@@ -29,14 +29,14 @@ Worker itself can stay: GitHub Actions deploys to the same name, `levuche-com`.
 
 ## Domain plan
 
-| Address                       | Serves                                           | Set up                                        |
-| ----------------------------- | ------------------------------------------------ | --------------------------------------------- |
-| `levuche.com`                 | This site (Worker `levuche-com`)                 | Custom domain, from `wrangler.jsonc`          |
-| `www.levuche.com`             | 301 to `levuche.com`                             | Redirect rule (step 6)                        |
-| `dev.levuche.com`             | The dev site (Worker `levuche-com-dev`), private | Custom domain, from `wrangler.jsonc`          |
-| `app.levuche.com` (suggested) | The Levuche app, once it exists                  | Its own Worker with a custom domain (step 9)  |
-| `<name>.levuche.page`         | Creator storefronts, once they exist             | Wildcard DNS and a Worker route (step 9)      |
-| A creator's own domain        | Their storefront                                 | Cloudflare for SaaS custom hostnames (step 9) |
+| Address                       | Serves                                                                    | Set up                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `levuche.com`                 | This site (Worker `levuche-com`), through `levuche-com-near` (section 14) | Custom domain, from `wrangler.jsonc`; route, from `near/wrangler.jsonc` |
+| `www.levuche.com`             | 301 to `levuche.com`                                                      | Redirect rule (step 6)                                                  |
+| `dev.levuche.com`             | The dev site (Worker `levuche-com-dev`), private, the same way            | Custom domain, from `wrangler.jsonc`                                    |
+| `app.levuche.com` (suggested) | The Levuche app, once it exists                                           | Its own Worker with a custom domain (step 9)                            |
+| `<name>.levuche.page`         | Creator storefronts, once they exist                                      | Wildcard DNS and a Worker route (step 9)                                |
+| A creator's own domain        | Their storefront                                                          | Cloudflare for SaaS custom hostnames (step 9)                           |
 
 Only `levuche.com` is indexed. The dev site and preview links are for the
 team only (section 10): Cloudflare Access asks for sign-in, and behind it
@@ -455,14 +455,15 @@ above, use 1 minute and Managed Challenge instead.
 Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates` and
 `/agents/tools` render per request, since they read Buildbase or the app. To
 save that render, `worker.ts` (the Worker's `main`) keeps the HTML a
-signed-out visitor gets in Cloudflare's cache in each data centre
-(`caches.default`); the rules are in `src/lib/page-cache.ts`. It needs no
-setup, binding or bucket, and costs nothing.
+signed-out visitor gets in Cloudflare's cache (`caches.default`), and a small
+Worker near each visitor (below) keeps a second copy; the rules are in
+`src/lib/page-cache.ts`. It needs no setup or bucket, and costs nothing.
 
 - **Fresh for 5 minutes:** served from the copy.
 - **Up to a day old:** served from the copy while a new one renders in the
   background, so a content edit or price change shows from the visit after
-  the next one. It was an hour until 17 Dec 2026; with ads bringing a few
+  the next one, or one visit later where the near copy was old too. It was
+  an hour until 17 Dec 2026; with ads bringing a few
   visitors an hour, most of them waited about 1.5 s for a full render. A
   legal page's copy is served this way for an hour only, so nobody reads
   terms that were replaced longer ago than that.
@@ -479,32 +480,62 @@ setup, binding or bucket, and costs nothing.
   one copy. The address keeps them for the page's script. A parameter the
   server reads must never be on that list.
 
-Every answer on those pages carries `X-Page-Cache`: `HIT`, `STALE`, `MISS`,
-`FALLBACK` or `BYPASS`. To check it, signed out:
+Every answer on those pages carries `X-Page-Cache`: `NEAR-HIT`, `NEAR-STALE`
+or `NEAR-FALLBACK` from the copy near the visitor, and `HIT`, `STALE`, `MISS`,
+`FALLBACK` or `BYPASS` from the site's own Worker. `Age` says how many seconds
+ago a copy was rendered. To check it, signed out:
 
 ```sh
-curl -sI https://dev.levuche.com/pricing | grep -i x-page-cache
+curl -s -o /dev/null -D - -H 'Accept: text/html' https://levuche.com/pricing | grep -iE 'x-page-cache|^age'
 ```
 
 (dev.levuche.com is behind Access, so use a browser signed in to Access and
 look at the response headers in the network panel.) The first visit in a
-data centre is a `MISS`; the next ones are `HIT`.
+data centre is a `HIT` or a `MISS`; the next ones are `NEAR-HIT`.
 
-To see an edit at once, purge the zone's cache for that page in the
-dashboard (**Caching** > **Configuration** > **Custom Purge**, by URL), or
-load the page twice: the first visit after 5 minutes starts the new render,
-the next one shows it.
+To see an edit at once, purge the zone's cache in the dashboard (**Caching** >
+**Configuration** > **Purge Everything**), or load the page three times: a
+visit after 5 minutes starts the new render, and one of the next two shows it.
 
-The Worker runs with Smart Placement (`"placement": { "mode": "smart" }` in
-`wrangler.jsonc`): Cloudflare may run it near the Buildbase API instead of
-near the visitor, which shortens each render's reads and keeps fewer, fuller
-page copies. Static files are still served from the visitor's data centre.
+### Two Workers
+
+| Worker                                | Runs                                     | Does                                                       |
+| ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| `levuche-com-near` (`near/`)          | In the data centre nearest each visitor  | Static files, a copy of each page, asks the other for rest |
+| `levuche-com` (`worker.ts`, the site) | Where Smart Placement puts it, one place | Renders, and keeps the central copy of each page           |
+
+The site's Worker has Smart Placement (`"placement": { "mode": "smart" }` in
+`wrangler.jsonc`): Cloudflare runs it near the Buildbase API, which shortens
+each render's reads. The page copies used to be only there, so a visitor in India
+waited for a trip to Paris even for a copy (0.35 s, against 0.2 s for a file
+from nearby; measured 25 Dec 2026). The Worker in front answers those pages
+nearby. When it has no copy yet, it gets the central one, so a quiet data
+centre doesn't mean a new render.
+
+- **Cost:** nothing extra to run. A call from one Worker to the other over a
+  service binding isn't a billed request, the cache is free, and static files
+  are free because the front Worker has them too (`assets` in
+  `near/wrangler.jsonc`). Each page request adds a little CPU time.
+  Cloudflare's own `"cache"` setting for Workers does a similar job, but it
+  bills every request it sees, static files included, so it isn't used.
+- **Order:** every deploy puts out the site first and then the Worker in
+  front, from the same build (`deploy.yml`). The other way round, the front
+  one could keep a page of the last deploy, whose script files are gone.
+- **Previews:** a pull request's preview link goes to the site's Worker
+  directly, so it never says `NEAR-`.
+- **Undo:** in the dashboard, remove the route `levuche.com/*` from
+  `levuche-com-near` (**Workers & Pages** > the Worker > **Settings** >
+  **Domains & Routes**). The site's Worker has the custom domain and answers
+  again at once. Then take the step out of `deploy.yml`, or the next deploy
+  puts the route back. A roll back of the site needs the same version of both
+  Workers: roll back the site, then `levuche-com-near`.
 
 ## Sources
 
 Cloudflare docs, read November 2026:
 
 - [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) and [Routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)
+- [Placement and two Workers](https://developers.cloudflare.com/workers/configuration/placement/) and [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) (read December 2026)
 - [Wildcard DNS records](https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/)
 - [Workers as the Cloudflare for SaaS fallback origin](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/start/advanced-settings/worker-as-origin/) and [Cloudflare for SaaS plans](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/)
 - [OpenNext on Cloudflare: deploying](https://opennext.js.org/cloudflare/howtos/dev-deploy)

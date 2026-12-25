@@ -100,6 +100,8 @@ Each environment has its own users, sign-in client, content and forms, so set th
 | `dev`             | `dev.levuche.com` (Worker `levuche-com-dev`) |
 | `main`            | `levuche.com` (Worker `levuche-com`)         |
 
+A small Worker in front of each (`near/`, deployed by the same runs) keeps the static files and a copy of each page near every visitor: docs/DEPLOY.md, "Page cache".
+
 1. Branch from `dev` with a name like `feature/pricing-page`. Types: `feature`, `fix`, `hotfix`, `chore`, `docs`, `ci`.
 2. Open a pull request into `dev`, fill in `.github/pull_request_template.md` and write `Closes #N` for the issue it finishes.
 3. Wait for every check to pass, then **squash and merge**. The push deploys `dev.levuche.com`.
