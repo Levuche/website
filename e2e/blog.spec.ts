@@ -33,6 +33,10 @@ test.describe('a blog post', () => {
     await expect(page.getByText(/min read/)).toBeVisible();
     await expect(page.locator('.lv-reading-progress')).toHaveCount(1);
     await expect(page.getByText(/^Updated/)).toBeVisible();
+    // The parts of the line stay apart when read as text (website#356).
+    await expect(
+      page.locator('article p', { hasText: 'min read' }).first()
+    ).toHaveText(/\d{4} · Updated .+ · \d+ min read · Guides$/);
     await expect(
       page.getByRole('complementary', { name: 'In short' })
     ).toContainText('stands in for the short answer');

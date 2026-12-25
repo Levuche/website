@@ -68,7 +68,7 @@ is signed in, the header shows **Get started**, a real link to `/dashboard`
 in the server HTML on every page, static ones (/components, examples, docs,
 blog, the 404) included, and swaps it for Dashboard if the answer is signed
 in. Both labels are as wide as the longest (`ActionLabel`: they share one
-grid cell, the other invisible), so the swap moves nothing. Log in is a real
+grid cell, the other invisible and drawn by CSS, not text), so the swap moves nothing. Log in is a real
 link the same way; signed in, an invisible, `aria-hidden` "Log in"
 (`LogInPlace`) keeps its place, so Dashboard appearing moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
@@ -561,7 +561,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `src/lib/agent-tool-words.ts` (website#386): the tools only Levuche's team
   can use are left out, titles are in sentence case, the two sentences
   twenty tools repeat become an "Asks first" mark and one note above the
-  list, and `set_design` and `set_sharing` have plainer words. An argument
+  list, a sentence only the agent needs is dropped (`TO_THE_AGENT`), and
+  `set_design` and `set_sharing` have plainer words. An argument
   the app doesn't describe gets its text from `ARGUMENTS` there;
   `agent-tool-words.test.ts` fails when a tool in the saved copy has an
   argument with no text, so add a line when you refresh the copy. The app's
@@ -586,7 +587,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
   section whose own mark sits where Open larger does.
 - `galleryInfo` puts our summary over ui's where ui's only repeats the name
-  (`SUMMARIES`); drop the line when ui's says more.
+  or says less than a visitor needs (`SUMMARIES`); drop the line when ui's
+  says more.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
@@ -735,13 +737,15 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   button (needed: it moves for more than 5 seconds). With reduced motion
   nothing moves by itself and there is no pause button; the dots still
   work. Phones are `aria-hidden` with an `inert` screen, the name under
-  them is the one link. The dots are 44px buttons (`size-11`) for fingers
-  (website#388). The home sections showcase passes `decorative` to
+  them is the one link. The dots are 44px buttons (`size-11`) for fingers,
+  and a strip in the page's own colour (`data-hero-notch`) hides the page as
+  it scrolls behind the notch (website#388). The home sections showcase passes `decorative` to
   `BlockPreview`, so each drawn section is a labelled figure whose links
   and headings are hidden; its zoom pop-up is not (website#352). Text in a
-  flex row (byline, folder and filter counts, card date, title and
+  flex row (folder, filter and goal counts, card date, title and
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
-  "December 6, 20264 min read" when read as text (website#356). The
+  "Everything39" when read as text; a post's byline has " · " between its
+  parts (website#356). The
   hero `<section>` has `overflow-x-clip` because
   the side phones reach past the column on a phone screen. The server draws
   the fan at rest into the HTML (website#365): the front phone's first four
@@ -1065,7 +1069,11 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   date only where the content has a real one (website#343).
 - A post's or doc's own cover is its image in the sitemap, and its `alt` on
   the page is "Cover picture for “<title>”"; on a card it stays empty, since
-  the card's link already has the title (website#337).
+  the card's link already has the title (website#337). A cover uploaded to
+  Buildbase is served from this site at `/og/covers/<file>`
+  (`src/lib/cover-path.ts`, `coverImage`), on the page, its cards, the share
+  picture, the structured data and the sitemap; only our own uploads'
+  pictures are read, and any other https image keeps its address.
 - A section's help, `/docs/components/<id>`, gets its title ("How to add
   the <Name> section to your link in bio"), description and share image
   from the section. Buildbase's SEO title wins only when it says more than

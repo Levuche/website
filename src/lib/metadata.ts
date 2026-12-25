@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { buildbase } from '@/lib/buildbase-config';
+import { coverPath, pictureType } from '@/lib/cover-path';
 import { fitDescription, keepsSiteSuffix } from '@/lib/seo-fit';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -7,9 +9,10 @@ const SHARE_IMAGE = '/og.png';
 
 /**
  * A page's share image: one of the site's own (public/og.png, or a page's in
- * public/og/, made by scripts/share-images/make.py) or an https image from
- * Buildbase, such as a blog post's thumbnail. The site's own are 1200x630
- * PNGs; a Buildbase image's size is left for the reader to find.
+ * public/og/, made by scripts/share-images/make.py, or a post's cover at
+ * /og/covers/) or an https image from elsewhere. The site's own and the
+ * covers (docs/BLOG.md) are 1200x630; another image's size is left for the
+ * reader to find.
  */
 function shareImage(
   image: string,
@@ -17,7 +20,13 @@ function shareImage(
   size?: { width: number; height: number }
 ) {
   if (image.startsWith('/'))
-    return { url: image, width: 1200, height: 630, alt, type: 'image/png' };
+    return {
+      url: image,
+      width: 1200,
+      height: 630,
+      alt,
+      type: pictureType(image) ?? 'image/png',
+    };
   return size?.width && size.height
     ? { url: image, width: size.width, height: size.height, alt }
     : { url: image, alt };
@@ -26,12 +35,14 @@ function shareImage(
 /**
  * A blog post's or doc's own cover: an https URL, but not the stand-in
  * Buildbase gives every new post (a grey box from placehold.co), which would
- * otherwise show as the cover and share image until someone uploads one.
+ * otherwise show as the cover and share image until someone uploads one. One
+ * uploaded to Buildbase is a path on this site (/og/covers/, website#337).
  */
 export function coverImage(image: string | undefined): string | null {
   if (!image || !/^https:\/\//.test(image)) return null;
   try {
-    return new URL(image).hostname === 'placehold.co' ? null : image;
+    if (new URL(image).hostname === 'placehold.co') return null;
+    return coverPath(image, buildbase.orgId) ?? image;
   } catch {
     return null;
   }

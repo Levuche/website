@@ -85,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(`${base}/${item.path}`),
       ...(modified ? { lastModified: modified } : {}),
       // Its own cover, for image search (website#337).
-      ...(item.image ? { images: [item.image] } : {}),
+      ...(item.image ? { images: [absoluteUrl(item.image)] } : {}),
     };
   });
   // Authors with a published post, and the page that lists them.

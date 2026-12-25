@@ -198,7 +198,7 @@ export function EntryPage({
     mainEntityOfPage: url,
     ...(item.publishedAt ? { datePublished: item.publishedAt } : {}),
     ...(updatedAt ? { dateModified: updatedAt } : {}),
-    image: image ?? absoluteUrl(isPost ? '/og/blog.png' : '/og/docs.png'),
+    image: absoluteUrl(image ?? (isPost ? '/og/blog.png' : '/og/docs.png')),
     ...(authors.length
       ? {
           author: authors.map((author) => ({
