@@ -555,6 +555,7 @@ export function sectionMarkdown(id: string): string | null {
     '## Privacy',
     line(info.privacy.reason),
     '## Accessibility',
-    line(`${info.accessibility.keyboard} ${info.accessibility.screenReader}`),
+    line(`With a keyboard: ${info.accessibility.keyboard}`),
+    line(`With a screen reader: ${info.accessibility.screenReader}`),
   ]);
 }

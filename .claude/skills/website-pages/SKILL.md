@@ -36,7 +36,9 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, AI agents and Pricing; a page marks
+Sections, Examples, Showcases, AI agents and Pricing. `/components` is
+"Sections" wherever a visitor reads its name, as in the editor; its address,
+and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
 website#209; every /blog page passes `blog`). Blog and Docs are
 `menuOnly`: they are in Menu below `lg` and always in the footer, never on
@@ -988,6 +990,11 @@ stable`).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
+- `e2e/cookies.spec.ts` plays what the Cookies policy promises on the
+  preview: no analytics cookie before a yes, none after a no, a yes taken
+  back, and a cleared answer (website#516). The SDK counts nothing in an
+  automated browser, so those tests hide `navigator.webdriver` and answer
+  its address themselves; nothing reaches Buildbase.
 
 ## SEO
 
@@ -1096,9 +1103,15 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - `/examples` and `/components` say "link in bio" in their title and H1
   (`GALLERY_TITLE` for the second), since those are the words people search
   (website#333). Home's headline is the owner's choice: leave it.
+- Words are British (docs/BLOG.md, docs/DOCS.md), so `og:locale` is `en_GB`
+  and dates are written "26 November 2026" (`en-GB`), on posts and legal
+  pages alike (website#348, #389).
 - `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
   Suspense fallback, is the same filters as plain links in the page's HTML:
   keep the two looking alike (website#341).
+- What scripts draw has a picture without them: an example's page and a
+  section's page hold their own share picture in a `<noscript>`
+  (website#450, #341).
 - Example pages have no keywords tag (website#457). An example's title is
   `<Name>: <Category> link in bio example`, the category's own capitals
   kept (website#451); "More like this" stays in its category (#454).

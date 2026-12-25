@@ -100,6 +100,21 @@ test('the pricing page and its twin say 5%', async ({ page, request }) => {
   );
 });
 
+// Where the questions about selling are answered (#183).
+test('the pricing page links to the Selling guide', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/pricing');
+  const guide = page
+    .getByRole('main')
+    .getByRole('link', { name: 'Selling guide' });
+  await expect(guide).toHaveAttribute('href', '/docs/guides/selling');
+  // The stand-in docs don't have the guide; Buildbase does.
+  if (!standIn)
+    expect((await request.get('/docs/guides/selling')).status()).toBe(200);
+});
+
 test('llms.txt gives the 5% fee', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text();
   expect(text).toContain('Levuche takes 5% of each sale');

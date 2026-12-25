@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 import { FromTheBlog } from '@/components/content/from-the-blog';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
@@ -182,6 +183,16 @@ export default async function PricingPage() {
             <section className="flex flex-col gap-2.5">
               <h2 className="text-h3 m-0 mb-0.5">Questions</h2>
               <FaqList faqs={questions} openFirst />
+              <p className="text-lv-text-2 text-body m-0 mt-2 leading-relaxed">
+                Selling from your page? The{' '}
+                <Link
+                  href="/docs/guides/selling"
+                  className="text-lv-link font-semibold"
+                >
+                  Selling guide
+                </Link>{' '}
+                covers payouts, refunds, taxes and disputes.
+              </p>
             </section>
           )}
         </div>

@@ -10,6 +10,7 @@ import {
   NativeSelectOption,
 } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { site } from '@/lib/site';
 import { DEFAULT_LABEL } from './theme';
 
 type Settings = Record<string, unknown>;
@@ -125,7 +126,9 @@ function FieldControl({
         <input
           id={id}
           type="color"
-          value={colour || (field.default as string | undefined) || '#2563eb'}
+          value={
+            colour || (field.default as string | undefined) || site.themeColor
+          }
           onChange={(event) => onChange(event.target.value)}
           className="border-lv-line-strong rounded-tile min-h-control-md w-24 cursor-pointer border bg-transparent p-1"
         />

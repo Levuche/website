@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${author.name} · Blog`,
     description: describe(author.name, author.role, author.bio),
     image: '/og/blog.png',
+    profile: { username: author.username },
   });
 }
 

@@ -84,6 +84,7 @@ export function pageMetadata({
   keywords,
   types,
   article,
+  profile,
 }: {
   /** Path on the site, such as `/pricing`. */
   path: string;
@@ -119,6 +120,8 @@ export function pageMetadata({
     section?: string | null;
     tags?: string[];
   };
+  /** A person's page: Open Graph type `profile`. */
+  profile?: { username: string };
 }): Metadata {
   const share = shareImage(image, imageAlt ?? title, imageSize);
   const url = absoluteUrl(path);
@@ -149,9 +152,12 @@ export function pageMetadata({
             ...(article.section ? { section: article.section } : {}),
             ...(article.tags?.length ? { tags: article.tags } : {}),
           }
-        : { type: 'website' as const }),
+        : profile
+          ? { type: 'profile' as const, username: profile.username }
+          : { type: 'website' as const }),
       siteName: site.name,
-      locale: 'en_US',
+      // British spelling and dates, as docs/BLOG.md asks (website#348).
+      locale: 'en_GB',
       url,
       title: fullTitle,
       description,

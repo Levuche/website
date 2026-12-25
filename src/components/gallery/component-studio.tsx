@@ -161,6 +161,18 @@ export function ComponentStudio({
             label={`${entry.name}, your version`}
             eager
           />
+          {/* The preview is drawn by scripts; without them, its share picture
+              (website#341). */}
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/og/components/${id}.png`}
+              alt={`The ${entry.name} section, drawn on a page`}
+              width={1200}
+              height={630}
+              className="rounded-card h-auto w-full"
+            />
+          </noscript>
           <CopyLink link={link} name={`your ${entry.name}`} variant="default" />
           <div
             role="group"

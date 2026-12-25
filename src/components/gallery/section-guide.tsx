@@ -93,7 +93,11 @@ export function SectionGuide({ id }: { id: string }) {
           </Part>
           <Part title="Accessibility">
             <p className={text}>
-              {info.accessibility.keyboard} {info.accessibility.screenReader}
+              <strong>With a keyboard:</strong> {info.accessibility.keyboard}
+            </p>
+            <p className={text}>
+              <strong>With a screen reader:</strong>{' '}
+              {info.accessibility.screenReader}
             </p>
           </Part>
         </div>
