@@ -108,6 +108,18 @@ test.describe('home page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
 
+  test('the header’s Get started has no other words in its text', async ({
+    page,
+  }) => {
+    // It keeps Dashboard's width, but says only its own words (website#356).
+    await page.goto('/pricing');
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Get started' })
+    ).toHaveText('Get started');
+  });
+
   test('skip link moves focus to the main content', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');

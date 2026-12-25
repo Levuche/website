@@ -172,6 +172,15 @@ function Phone({
             !measured && 'lv-hero-screen'
           )}
         >
+          {/* The page passes behind the phone's top, not around its notch
+              (website#388). */}
+          <span
+            data-hero-notch
+            className="absolute inset-x-0 top-0 z-[5] h-9"
+            style={{
+              background: `linear-gradient(${example.theme.colors?.bg ?? 'transparent'} 78%, transparent)`,
+            }}
+          />
           <span className="bg-lv-text absolute top-2.5 left-1/2 z-10 h-[18px] w-[30%] -translate-x-1/2 rounded-full" />
           <div
             className="absolute top-0 left-0 origin-top-left"

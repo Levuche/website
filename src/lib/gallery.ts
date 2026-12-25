@@ -1193,6 +1193,9 @@ export const sectionTitle = (entry: GalleryEntry): string =>
 const SUMMARIES: Record<string, string> = {
   'newsletter-band':
     'A box that collects visitors’ email addresses for your newsletter',
+  // "A link from a listed service": the list isn't on the page (website#441).
+  'link-embed':
+    'A player for a link from YouTube, Spotify, TikTok, Twitch and more',
 };
 
 /** The block's registry entry from @levuche/ui, with our own summary. */

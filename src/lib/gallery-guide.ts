@@ -329,7 +329,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'link-embed': {
     goals: ['show'],
     goodFor: [
-      'A video or track from a listed service, played right on your page',
+      'A video or track from Vimeo, SoundCloud or Deezer, played right on your page',
       'An Apple Podcasts episode, a Twitch video, or a post from X or Threads',
       'When you’re not sure which player to pick',
     ],

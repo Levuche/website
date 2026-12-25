@@ -94,23 +94,31 @@ export function Byline({
           </p>
         </div>
       ) : null}
-      <p className="text-lv-text-3 text-small m-0 flex flex-wrap gap-x-3 gap-y-1">
-        {/* The {' '}s draw nothing in the flex row, but keep the words apart
-            when the line is read as text ("December 6, 2026 4 min read",
-            not "20264", website#356). */}
+      {/* " · " between the parts, so they stay apart read as text too
+          (website#356). */}
+      <p className="text-lv-text-3 text-small m-0">
         {published && publishedAt ? (
-          <time dateTime={publishedAt}>{published}</time>
-        ) : null}{' '}
+          <>
+            <time dateTime={publishedAt}>{published}</time>
+            {' · '}
+          </>
+        ) : null}
         {updated && updatedAt ? (
-          <span>
-            Updated <time dateTime={updatedAt}>{updated}</time>
-          </span>
-        ) : null}{' '}
-        <span>{minutes} min read</span>{' '}
+          <>
+            <span>
+              Updated <time dateTime={updatedAt}>{updated}</time>
+            </span>
+            {' · '}
+          </>
+        ) : null}
+        <span>{minutes} min read</span>
         {folder ? (
-          <Link href={`/blog/${folder.path}`} className="text-lv-link">
-            {folder.name}
-          </Link>
+          <>
+            {' · '}
+            <Link href={`/blog/${folder.path}`} className="text-lv-link">
+              {folder.name}
+            </Link>
+          </>
         ) : null}
       </p>
     </div>

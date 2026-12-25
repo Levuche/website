@@ -353,6 +353,14 @@ test('search and goals narrow the sections, and say how many fit', async ({
 }) => {
   await page.goto('/components');
   const search = page.getByRole('searchbox', { name: 'Search sections' });
+  // A goal and its count stay apart when read as text (website#356).
+  const goals = page.getByRole('group', { name: 'What should your page do?' });
+  await expect(goals.getByRole('button').first()).toHaveText(
+    /^Everything \d+$/
+  );
+  await expect(goals.getByRole('button').nth(1)).toHaveText(
+    /^\D+ \d+ sections$/
+  );
   // "/" from anywhere on the page goes to the search.
   await page.keyboard.press('/');
   await expect(search).toBeFocused();

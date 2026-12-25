@@ -78,6 +78,11 @@ test('the home page previews load only once they are near the screen', async ({
 
   await page.locator('#sections').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
+  // One dot before the goal, with nothing between it and the section's line
+  // (website#388).
+  await expect(
+    page.getByTestId('showcase-faq-list').locator('p').first()
+  ).toHaveText(/[a-z] · Helps you: [A-Z]/);
   await expect(page.getByTestId('home-showcase-list')).toHaveCount(0);
   // The examples above came with them, so scrolling back up moves nothing.
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
@@ -636,6 +641,23 @@ test.describe('the home page hero', () => {
     const inner = (await screen.locator('> div').boundingBox())!;
     expect(Math.abs(inner.width - outer.width)).toBeLessThan(2);
     expect(Math.abs(inner.height - outer.height)).toBeLessThan(3);
+  });
+
+  test('its page passes behind the phone’s top, not around the notch', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const notch = page.locator('[data-place="0"] [data-hero-notch]');
+    const pill = page.locator('[data-place="0"] [data-hero-notch] + span');
+    const [strip, dot] = [
+      (await notch.boundingBox())!,
+      (await pill.boundingBox())!,
+    ];
+    expect(strip.y + strip.height).toBeGreaterThan(dot.y + dot.height);
+    // The page's own colour, not a missing one (website#388).
+    expect(
+      await notch.evaluate((node) => getComputedStyle(node).backgroundImage)
+    ).toMatch(/^linear-gradient\(rgb\(/);
   });
 
   test('stays still with reduced motion', async ({ page }) => {
