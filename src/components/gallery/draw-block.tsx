@@ -68,6 +68,7 @@ import {
   RepoList,
   PackageStats,
   ContributionGraph,
+  LiveStatus,
   GitHubProfile,
   Testimonials,
   TextBlock,
@@ -200,6 +201,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'repo-list': RepoList,
   'package-stats': PackageStats,
   'contribution-graph': ContributionGraph,
+  'live-status': LiveStatus,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /**
@@ -215,6 +217,7 @@ const READ_FROM: Record<string, string> = {
   'repo-list': 'profile',
   'package-stats': 'package',
   'contribution-graph': 'profile',
+  'live-status': 'channel',
 };
 
 /** One block, or nothing for a block the gallery doesn't draw. */

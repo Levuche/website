@@ -563,6 +563,16 @@ export const GUIDES: Record<string, SectionGuide> = {
       'code',
     ],
   },
+  'live-status': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'Streamers who want visitors to know the moment to join',
+      'A page shared everywhere that points to your Twitch channel',
+    ],
+    tip: 'Paste your Twitch channel’s link and choose Check Twitch now. After you publish, your page checks again about every 15 minutes.',
+    related: ['latest-videos', 'social-card'],
+    keywords: ['twitch', 'stream', 'streamer', 'live', 'on air', 'gaming'],
+  },
   'latest-videos': {
     goals: ['grow', 'show'],
     goodFor: [
