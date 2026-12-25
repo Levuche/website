@@ -14,7 +14,8 @@ on:
   workflow_call:
   # Work branches are checked once, by their pull request.
   pull_request:
-    branches: [dev, main]
+    # The parent branch of the first selling release: its parts get every check.
+    branches: [dev, main, feature/selling-release-1]
 
 permissions:
   contents: read
