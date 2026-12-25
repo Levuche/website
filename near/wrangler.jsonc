@@ -15,8 +15,12 @@
   // without starting a Worker, which is free; without them here, every
   // script and picture would be a billed request.
   "assets": { "directory": "../.open-next/assets" },
-  // Errors only: the site's Worker logs what it is asked.
-  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // Errors only, and no query strings, as on the site's Worker.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "invocation_logs": false },
+  },
   // The site's Worker. A call to it isn't billed as a request of its own.
   "services": [{ "binding": "SITE", "service": "levuche-com" }],
   // Keys the copies, so a new deploy never answers with a page whose script
