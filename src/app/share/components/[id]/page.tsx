@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** A name, or one word of it, too long for its half at the larger size. */
+const longName = (name: string) =>
+  name.length > 16 || name.split(' ').some((word) => word.length > 12);
+
 /**
  * The 1200x630 frame a section page's share picture is photographed from:
  * the section's name, what it does and its goals on the left, the section
@@ -66,7 +70,7 @@ export default async function ShareFrame({
           </p>
           <h1
             className="m-0 leading-[1.05] font-bold"
-            style={{ fontSize: entry.name.length > 16 ? 60 : 72 }}
+            style={{ fontSize: longName(entry.name) ? 60 : 72 }}
           >
             {entry.name}
           </h1>

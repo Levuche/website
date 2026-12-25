@@ -545,6 +545,24 @@ export const GUIDES: Record<string, SectionGuide> = {
       'library',
     ],
   },
+  'contribution-graph': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Developers who write code most days and want it to show',
+      'A portfolio, next to the projects the work went into',
+    ],
+    tip: 'Paste your own GitHub profile’s link and choose Read from GitHub. After you publish, new days are added by themselves.',
+    related: ['github-profile', 'repo-list'],
+    keywords: [
+      'github',
+      'contributions',
+      'streak',
+      'activity',
+      'commits',
+      'developer',
+      'code',
+    ],
+  },
   'latest-videos': {
     goals: ['grow', 'show'],
     goodFor: [
