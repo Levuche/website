@@ -68,6 +68,7 @@ import {
   RepoList,
   PackageStats,
   ContributionGraph,
+  LiveStatus,
   GitHubProfile,
   Testimonials,
   TextBlock,
@@ -200,6 +201,7 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'repo-list': RepoList,
   'package-stats': PackageStats,
   'contribution-graph': ContributionGraph,
+  'live-status': LiveStatus,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /**
@@ -215,6 +217,7 @@ const READ_FROM: Record<string, string> = {
   'repo-list': 'profile',
   'package-stats': 'package',
   'contribution-graph': 'profile',
+  'live-status': 'channel',
 };
 
 /** One block, or nothing for a block the gallery doesn't draw. */
@@ -243,7 +246,7 @@ export function drawBlock(id: string, given: Props): ReactNode {
 }
 
 /** Sections with a mark of their own in the corner Open larger sits in. */
-const CORNER_TAKEN = new Set(['logo-tile']);
+const CORNER_TAKEN = new Set(['logo-tile', 'live-status']);
 
 const noChange = () => () => {};
 const inTheBrowser = () => true;
@@ -376,7 +379,7 @@ function Drawn({
         theme={theme}
         className={cn(
           'rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5',
-          // Room above it, so the button doesn't cover its arrow (#387).
+          // Room above it, so the button doesn't cover its arrow or badge (#387).
           CORNER_TAKEN.has(id) && 'pt-14 sm:pt-14'
         )}
       >

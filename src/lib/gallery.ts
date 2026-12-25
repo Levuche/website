@@ -810,6 +810,21 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
   {
+    id: 'live-status',
+    name: 'Live status',
+    title: 'Live on Twitch',
+    group: 'media',
+    sample: {
+      channel: 'https://www.twitch.tv/example',
+      data: {
+        live: true,
+        channel: 'Example',
+        url: 'https://www.twitch.tv/example',
+        title: 'Cooking dinner with what’s in the fridge',
+      },
+    },
+  },
+  {
     id: 'latest-videos',
     name: 'Latest videos',
     title: 'Latest YouTube videos',
