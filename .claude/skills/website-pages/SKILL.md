@@ -234,8 +234,8 @@ key). Slugs are the contract:
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
   visitors get home, pricing, blog, docs, legal pages, showcases, affiliates
-  and `/agents/tools` from the edge copy, which shows an edit from the second
-  visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
+  and `/agents/tools` from the edge copies, which show an edit from the second
+  or third visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
   than an hour behind.
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
@@ -1347,6 +1347,18 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `<NotKept />`, so the gap isn't kept. A copy is kept a week so that a failed render
   (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache` shows HIT, STALE,
   MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
+
+- In front of the site's Worker runs a small one, `levuche-com-near`
+  (`near/worker.ts`, `near/wrangler.jsonc`), in the data centre nearest each
+  visitor: the site's own runs in one place (Smart Placement), so its copies
+  were far from most visitors. It holds the static files and a second copy of
+  each page by the same rules (`src/lib/page-cache.ts`, put to work by
+  `src/lib/serve-page.ts` in both), and asks the site's over a service
+  binding for the rest. Never give it `placement`, keep its `assets` the same
+  as the site's (without them every file is a billed request), and deploy it
+  after the site. `X-Page-Cache` says NEAR-HIT, NEAR-STALE or NEAR-FALLBACK
+  when it answered. A binding, secret or route the site needs still goes in
+  the root `wrangler.jsonc`.
 
 - Plain http is sent to https by the Worker itself (`src/lib/https-redirect.ts`,
   called first in `worker.ts`): 301 for GET and HEAD, 308 for other methods,

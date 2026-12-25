@@ -1,0 +1,41 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The Worker in front of levuche.com: it runs in the data centre nearest
+  // each visitor, answers a page from the copy kept there, and asks the
+  // site's own Worker (../wrangler.jsonc) for everything else
+  // (docs/DEPLOY.md, "Page cache"). Deployed by deploy.yml, after the site.
+  // No secrets belong in this file.
+  "name": "levuche-com-near",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  // Never add "placement" here: the point is to run where the visitor is.
+  //
+  // The site's static files, from the same build. Cloudflare serves these
+  // without starting a Worker, which is free; without them here, every
+  // script and picture would be a billed request.
+  "assets": { "directory": "../.open-next/assets" },
+  // Errors only: the site's Worker logs what it is asked.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // The site's Worker. A call to it isn't billed as a request of its own.
+  "services": [{ "binding": "SITE", "service": "levuche-com" }],
+  // Keys the copies, so a new deploy never answers with a page whose script
+  // files it removed.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // A route runs before the custom domain on the same address, so the
+  // site's Worker keeps its domain and answers again if the route goes.
+  "routes": [{ "pattern": "levuche.com/*", "zone_name": "levuche.com" }],
+  "env": {
+    // dev.levuche.com, still behind the team sign-in: Cloudflare Access asks
+    // before any Worker runs. Pull request previews don't pass through here.
+    "dev": {
+      "name": "levuche-com-near-dev",
+      "workers_dev": false,
+      "services": [{ "binding": "SITE", "service": "levuche-com-dev" }],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "routes": [
+        { "pattern": "dev.levuche.com/*", "zone_name": "levuche.com" },
+      ],
+    },
+  },
+}
