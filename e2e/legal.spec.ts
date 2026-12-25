@@ -72,6 +72,19 @@ test('the Seller terms start with the downloads section', async ({ page }) => {
   expect(ids[0]).toBe('downloads');
 });
 
+test('the Seller terms open at the services section', async ({ page }) => {
+  await page.goto('/seller-terms#services');
+  const services = page.locator('#services');
+  // The section comes with Seller terms 1.3: before it's published here,
+  // there's nothing to open.
+  test.skip(
+    !standIn && (await services.count()) === 0,
+    "The services section isn't published here yet."
+  );
+  await expect(services).toHaveCount(1);
+  await expect(services).toBeVisible();
+});
+
 test('the old pack terms address goes to Buying from a creator', async ({
   request,
 }) => {

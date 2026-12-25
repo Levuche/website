@@ -9,6 +9,10 @@ effective: 2026-01-01
 
 [PLACEHOLDER section for selling downloads.]
 
+## Services
+
+[PLACEHOLDER section for selling services.]
+
 ## General
 
 [PLACEHOLDER section.]
