@@ -52,6 +52,29 @@ export type GalleryEntry = {
 
 const pic = (name: string) => `/gallery/${name}.jpg`;
 
+/** A made-up year of contributions: 52 whole weeks, busier now and then. */
+const CONTRIBUTION_DAYS = Array.from({ length: 364 }, (_, day) =>
+  day >= 352 ? 1 + (day % 5) : (day * 7) % 11 < 4 ? 0 : (day * 5) % 9
+);
+const CONTRIBUTIONS = {
+  weeks: Array.from({ length: 52 }, (_, week) =>
+    CONTRIBUTION_DAYS.slice(week * 7, week * 7 + 7)
+  ),
+  total: CONTRIBUTION_DAYS.reduce((sum, count) => sum + count, 0),
+  ...streaksOf(CONTRIBUTION_DAYS),
+};
+
+/** The streaks in a run of days, as the app counts them. */
+function streaksOf(days: number[]) {
+  let run = 0;
+  let longestStreak = 0;
+  for (const count of days) {
+    run = count > 0 ? run + 1 : 0;
+    longestStreak = Math.max(longestStreak, run);
+  }
+  return { currentStreak: run, longestStreak };
+}
+
 export const GALLERY: GalleryEntry[] = [
   {
     id: 'creator-header',
@@ -140,7 +163,7 @@ export const GALLERY: GalleryEntry[] = [
       },
     },
   },
-  // The six below are read by the app from the link, like the GitHub
+  // The seven below are read by the app from the link, like the GitHub
   // profile: "data" is what it keeps, made up here.
   {
     id: 'repo-card',
@@ -210,6 +233,17 @@ export const GALLERY: GalleryEntry[] = [
         ],
         url: 'https://www.npmjs.com/package/cup-to-gram',
       },
+    },
+  },
+  {
+    id: 'contribution-graph',
+    name: 'Contributions',
+    title: 'GitHub contributions',
+    group: 'profile',
+    sample: {
+      title: 'My year on GitHub',
+      profile: 'https://github.com/example',
+      data: CONTRIBUTIONS,
     },
   },
   {
