@@ -16,12 +16,16 @@ When you buy from a Levuche page, you buy from the creator who runs it. This pag
 
 - You get a receipt by email, with a link to your order page. You don't need an account.
 - For a download, the link to your files is on your order page and in the email. Keep the email: it's how you get back to your order.
+- For something that's posted, the creator sends it, not Levuche. Your order page shows when it ships, and the tracking if there is any. If it comes from another country, you may have to pay import duties.
+- For a call, your order page shows the time and how to join. You can cancel or move it there until the times you saw before you booked. After that, ask the creator.
 - For a service, your order page shows when the work is due, and gives you the finished work. If you paid a deposit, you agreed on the buy page that your card is kept and charged the rest, once, when the creator says your order is ready. The buy page shows both amounts before you pay.
 
 ## Refunds
 
 - Each creator sets their own refund policy and shows it on their page before you pay. Ask the creator first, using the contact details on the checkout and your order page.
 - Whatever their policy says, you can get a full refund if a file is missing, broken or clearly not what the page described. Ask within 14 days.
+- For something that's posted, you get a replacement or a full refund, shipping included, if it's damaged, faulty or not what the page described. Tell the creator within 14 days of getting it. The same goes if it doesn't arrive: tell them within 30 days of the latest arrival date they gave. If they can't send it on time, you can choose to wait or to get all your money back.
+- For a call, you get all your money back if the creator cancels it. If they don't come, come more than 15 minutes late, or the way to join doesn't work, you choose a new time or a full refund. If you don't come, the creator may keep your payment when their refund policy says so.
 - For a service, you get a full refund if the creator turns your request down. You can also get one if the work is late, you haven't agreed to a new date and you ask before it's delivered. If the finished work is missing, can't be opened or clearly isn't what the page described, ask within 14 days of delivery. The creator must fix it or refund you.
 - If the creator doesn't answer within 7 days, write to us from the [contact page](/contact) with your order email and the page's address. We don't usually refund for the creator, but we'll look into it and may pause their selling.
 - Refunds go back to the card you paid with. Banks usually show them within 5 to 10 business days. When a download is refunded, its link stops working.
@@ -34,7 +38,7 @@ When you buy from a Levuche page, you buy from the creator who runs it. This pag
 
 ## Your data
 
-The creator gets your name, your email and your order, so they can deliver it and help you. Levuche keeps them to run the order and meet tax and legal duties, as our [Privacy policy](/privacy) says. Creators may send you marketing only if you agreed to it.
+The creator gets your name, your email and your order, so they can deliver it and help you. They also get the time you booked, or your address when they send you something. Levuche keeps them to run the order and meet tax and legal duties, as our [Privacy policy](/privacy) says. Creators may send you marketing only if you agreed to it.
 
 ## Report a page
 

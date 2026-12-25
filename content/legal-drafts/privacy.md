@@ -12,6 +12,8 @@ Levuche is run by Jagodana LLC, which decides how your personal data is used and
 - **A GitHub profile on your page:** when you add a GitHub profile section, our servers read that account's public profile from GitHub: its username, name, bio, picture, follower and public repository counts, and the stars on its repositories. We keep that copy with your page and its picture with your page's pictures, so visitors' browsers don't contact GitHub. We read it again only when you choose **Read the profile again**.
 - **Sales:** what was bought, the amount, and the buyer's name and email. Stripe handles card details; we never see full card numbers.
 - **If you buy from a creator:** your name, email and order, shared with the creator who sold it.
+- **If you order something that's posted:** your delivery address, shared with the creator who sends it, and the parcel's tracking. You type the address on Stripe's payment page, and it's kept with your order.
+- **If you book a call:** the time you booked and whether you came, shared with the creator. Levuche doesn't join or record the call.
 - **If you order a service:** your answers to the creator's questions, any link you send, and the file or link the creator delivers. Only the page's owner and admins see your answers. We also keep a record that you agreed to your card being charged the rest of a deposit. Stripe keeps the card itself.
 - **Messages:** what you send through the contact form or a sign-up form.
 - **Chats:** if you start a chat with us, what you write, your email if you give it, your Levuche account ID if you're signed in, and your IP address, kept by Crisp.
@@ -49,6 +51,7 @@ We don't sell your personal data for money. To measure our own ads, levuche.com 
 
 - Account and page data: while your account is open, and up to 30 days after you close it.
 - Sales and payment records: as long as tax law requires, usually up to 7 years.
+- Delivery addresses and bookings: with the order they belong to, as part of its sales record.
 - Your answers to a creator's questions: 180 days after the work is delivered or refunded.
 - Analytics cookies: the visitor ID lasts 395 days and the visit ID 30 minutes, unless you say no or clear them.
 - Analytics in Google Analytics: up to 14 months.
