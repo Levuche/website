@@ -361,9 +361,12 @@ test('search and goals narrow the sections, and say how many fit', async ({
   await expect(goals.getByRole('button').nth(1)).toHaveText(
     /^\D+ \d+ sections$/
   );
-  // "/" from anywhere on the page goes to the search.
-  await page.keyboard.press('/');
-  await expect(search).toBeFocused();
+  // "/" from anywhere on the page goes to the search, once the page's script
+  // listens for it.
+  await expect(async () => {
+    await page.keyboard.press('/');
+    await expect(search).toBeFocused({ timeout: 500 });
+  }).toPass();
   await search.fill('youtube');
   await expect(page.getByTestId('gallery-youtube-video')).toBeVisible();
   await expect(page.getByTestId('gallery-faq-list')).toHaveCount(0);

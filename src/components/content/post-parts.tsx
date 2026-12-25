@@ -115,7 +115,10 @@ export function Byline({
         {folder ? (
           <>
             {' · '}
-            <Link href={`/blog/${folder.path}`} className="text-lv-link">
+            <Link
+              href={`/blog/${folder.path}`}
+              className="text-lv-link underline underline-offset-2"
+            >
               {folder.name}
             </Link>
           </>
