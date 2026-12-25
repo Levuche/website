@@ -456,6 +456,24 @@ body {
   }
 }
 
+/* The home hero's phones before their script has measured them
+   (hero-examples.tsx): the page inside is drawn 390px wide and shrunk to the
+   screen it sits in. tan(atan2()) turns the two lengths into the plain number
+   scale() needs; 390 * 17.5 / 9 is the screen's height at that size. */
+.lv-hero-screen {
+  container-type: inline-size;
+}
+.lv-hero-screen > div {
+  width: 390px;
+  height: 758.34px;
+  transform: scale(0.6);
+}
+@supports (transform: scale(tan(atan2(100cqw, 390px)))) {
+  .lv-hero-screen > div {
+    transform: scale(tan(atan2(100cqw, 390px)));
+  }
+}
+
 /*
  * Showcase case studies (src/components/showcases): the components sit
  * inside .lv-prose, whose own list, table and code styles would fight

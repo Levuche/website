@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { preload } from 'react-dom';
 import { XIcon } from 'lucide-react';
 import { GetStarted } from '@/components/auth-buttons';
 import { ExampleDrawn } from '@/components/examples/example-drawn';
@@ -11,6 +12,7 @@ import {
   examplePath,
 } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
+import { firstPictures } from '@/lib/examples/first-pictures';
 import { exampleImage, exampleImageAlt, exampleMeta } from '@/lib/examples/seo';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -69,6 +71,8 @@ export default async function ExampleFullScreenPage({
   if (!found) notFound();
   const { example } = found;
   const card = exampleCard(example);
+  // Asked for before the script that draws the page.
+  for (const src of firstPictures(card.blocks)) preload(src, { as: 'image' });
   const id = `${example.category}/${example.slug}`;
   return (
     <main data-testid="example-full-screen" className="min-h-dvh">

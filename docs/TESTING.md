@@ -79,6 +79,7 @@ Playwright tests in `e2e/`, run in Chromium at desktop and phone sizes:
 | `legal-versions.spec.ts` | Each legal page's text hash matches the row for its version in `content/legal-versions.json`: a text changed without a new version fails; real docs are checked once their slug is listed                                                                      |
 | `fees.spec.ts`           | The `/fees` worked examples follow the fee schedule and add up; each row equals kit's `feeSplit` for the stand-in schedule (`e2e/stand-in/fee-golden.json`)                                                                                                    |
 | `a11y.ts`                | axe check, WCAG 2.2 AA, fails on serious or critical problems                                                                                                                                                                                                  |
+| `previews.ts`            | Draws every section preview by scrolling to it, before a check of the whole page                                                                                                                                                                               |
 
 They check structure and behaviour, not copy, because the copy comes from
 Buildbase and editors change it. No test sends a real message or sign-up.
