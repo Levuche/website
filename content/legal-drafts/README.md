@@ -114,6 +114,9 @@ Under **Cookies the site needs**, add a row:
 
 > | buy_form_0 to buy_form_3 | Keeps what you typed on a creator's buy page, so it's still there if you come back from the payment page. It includes your name, your email and your answers, never your card, and is set only for that buy page | 1 hour |
 
+If buyers can sign in on a creator's page by then (Levuche/app#381), its
+cookie needs a row of its own and a mention in the first paragraph.
+
 ## After the owner approves
 
 1. Email the account holders. The Seller terms promise at least 30 days, so
