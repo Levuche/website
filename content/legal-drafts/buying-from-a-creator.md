@@ -1,6 +1,6 @@
 ---
 version: 1.3
-effective: 2027-01-28
+effective: 2026-12-26
 ---
 
 When you buy from a Levuche page, you buy from the creator who runs it. This page explains what that means for your payment, your download, refunds and your data. Levuche is run by Jagodana LLC.
