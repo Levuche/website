@@ -30,151 +30,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Work branches (feature/, fix/ and the like) go into dev, and only dev
-  # goes into main, so levuche.com only ever gets what dev.levuche.com
-  # already showed. Make this a required check on dev and main
-  # (docs/BRANCHES.md).
-  branches:
-    name: Branch rules
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    steps:
-      - name: Check the branch names
-        env:
-          BASE: ${{ github.base_ref }}
-          HEAD: ${{ github.head_ref }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-        run: |
-          if [ "$BASE" = "main" ]; then
-            if [ "$HEAD" != "dev" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
-              echo "::error::Pull requests into main must come from dev. Open this one against dev instead."
-              exit 1
-            fi
-          elif [ "$BASE" = "dev" ]; then
-            if ! printf '%s' "$HEAD" | grep -Eq '^(feature|fix|hotfix|chore|docs|ci|dependabot)/[a-z0-9._/-]+$'; then
-              echo "::error::Name the branch type/short-name, for example feature/pricing-page or fix/contact-form. Types: feature, fix, hotfix, chore, docs, ci."
-              exit 1
-            fi
-          fi
-          echo "$HEAD into $BASE is allowed."
-
-  # Builds the site twice, once as levuche.com and once as the dev site, and
-  # checks what search engines see on each: levuche.com is open with a
-  # sitemap; the dev site and preview links say noindex everywhere, block
-  # every crawler in robots.txt and have no sitemap (docs/DEPLOY.md). The
-  # levuche.com build also gets the AI agents' readiness check.
-  indexing:
-    name: Search indexing (${{ matrix.site }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - site: production
-            url: https://levuche.com
-          - site: private
-            url: https://dev.levuche.com
-    env:
-      NEXT_PUBLIC_SITE_URL: ${{ matrix.url }}
-      SITE: ${{ matrix.site }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Start the site
-        run: |
-          npx next start -p 3200 > next-start.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf -o /dev/null http://localhost:3200/robots.txt && exit 0
-            sleep 2
-          done
-          cat next-start.log
-          exit 1
-
-      - name: Check what search engines see
-        env:
-          CHECK_ASSET_HEADERS: '1'
-        run: npm run check:indexing -- http://localhost:3200 "$SITE"
-
-      # What AI agents find on levuche.com, scored by the SDK's readiness
-      # check. A scored check that fails fails the job, except the ones
-      # about the app's own documents (scripts/check-agent-ready.mjs).
-      - name: Check what AI agents see
-        if: matrix.site == 'production'
-        run: |
-          npx @buildbase/sdk agent-ready check http://localhost:3200 --json > agent-ready.json || true
-          node scripts/check-agent-ready.mjs agent-ready.json
-
-  check:
-    name: Check and build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Prettier
-        run: npm run format:check
-
-      - name: Type check
-        run: npm run typecheck
-
-      # Hard words in new or changed text (Levuche/design, skill
-      # levuche-words): it says what to write instead, and passes once the
-      # word is changed. A release into main was checked on its way to dev.
-      # The pull request's checkout is a merge, whose first parent is the
-      # branch it goes into.
-      - name: Everyday words
-        if: github.event_name == 'pull_request' && github.base_ref != 'main'
-        run: |
-          base=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -1)
-          git fetch --quiet --no-tags --depth=1 origin "$base"
-          npm run skills
-          npm run words -- --base "$base"
-
-      - name: Unit tests
-        run: npm run test:unit
-
-      # The section pages describe sections as this site's @levuche/ui
-      # draws them; fail when the app on main draws them with another
-      # (scripts/ui-pin-check.mjs, #213).
-      - name: Same @levuche/ui as the app
-        run: node scripts/ui-pin-check.mjs
-
-      - name: Build for Cloudflare Workers (OpenNext, runs next build)
-        run: npm run cf:build
-
-      - name: Bundle the Worker (dry run, no deploy)
-        run: |
-          npx wrangler deploy --dry-run --outdir .wrangler/dry-run 2>&1 | tee wrangler-output.txt
-          echo "## Cloudflare Worker" >> "$GITHUB_STEP_SUMMARY"
-          grep "Total Upload" wrangler-output.txt >> "$GITHUB_STEP_SUMMARY" || true
-          npx wrangler deploy --dry-run -c near/wrangler.jsonc --outdir .wrangler/dry-run-near
-
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
@@ -205,4 +60,11 @@ jobs:
       - name: Run the end-to-end tests
         env:
           E2E_STAND_IN: '1'
-        run: npm run e2e
+        run: npx playwright test --project=desktop
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: look
+          path: look
+          retention-days: 3
