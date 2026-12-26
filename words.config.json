@@ -1,0 +1,54 @@
+{
+  "about": "Where `npm run words` looks for hard words, and what it leaves alone. The words are in Levuche/design, skill levuche-words. Give every line a reason.",
+  "old": "list",
+  "read": ["src", "content/legal-drafts"],
+  "listOnly": ["content/legal-drafts"],
+  "skip": [
+    {
+      "path": "content/legal-drafts/README.md",
+      "why": "Notes for the owner, not a page."
+    },
+    {
+      "path": "src/app/agents/tools",
+      "why": "The page for programmers. /agents is the one for everyone."
+    },
+    {
+      "path": "src/app/ui",
+      "why": "A gallery of parts for the people who build the site."
+    },
+    {
+      "path": "src/components/web-mcp-tools.tsx",
+      "why": "AI apps read it, not people."
+    },
+    {
+      "path": "src/lib/agent-discovery.ts",
+      "why": "AI apps read it, not people."
+    },
+    { "path": "src/lib/agent-tools.ts", "why": "AI apps read it, not people." },
+    {
+      "path": "src/lib/examples/catalog.ts",
+      "why": "AI apps read it, not people."
+    },
+    { "path": "src/lib/gallery-ai.ts", "why": "AI apps read it, not people." },
+    {
+      "path": "src/lib/llms-content.ts",
+      "why": "AI apps read it, not people."
+    },
+    {
+      "path": "src/lib/page-markdown.ts",
+      "why": "AI apps read it, not people."
+    }
+  ],
+  "allow": [
+    {
+      "path": "src/lib/gallery.ts",
+      "words": ["repository", "repositories", "npm", "Markdown"],
+      "why": "The names of the sections made for programmers, and their sample words."
+    },
+    {
+      "path": "src/lib/gallery-guide.ts",
+      "words": ["repository", "repositories", "npm"],
+      "why": "The names of the sections made for programmers."
+    }
+  ]
+}

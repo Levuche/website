@@ -24,7 +24,8 @@
     "near:deploy": "wrangler deploy -c near/wrangler.jsonc",
     "near:deploy:dev": "wrangler deploy -c near/wrangler.jsonc --env dev",
     "e2e": "playwright test",
-    "skills": "node .claude/shared-skills.mjs"
+    "skills": "node .claude/shared-skills.mjs",
+    "words": "node .claude/skills/levuche-words/check.mjs"
   },
   "dependencies": {
     "@buildbase/sdk": "^1.18.0",
