@@ -134,3 +134,19 @@ test('search engines read the price and the questions (#331)', async ({
   const shown = page.getByRole('heading', { level: 2, name: 'Questions' });
   await expect(shown).toHaveCount(faq ? 1 : 0);
 });
+
+test('the price says when you get your money back, as the policy does (#392)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/pricing');
+  const card = page.locator('[data-refund-line]').locator('..');
+  await expect(card).toContainText(
+    'Get all your money back within 14 days of paying, for any reason.'
+  );
+  await expect(
+    card.getByRole('link', { name: 'Refund policy' })
+  ).toHaveAttribute('href', '/refunds');
+  const twin = await (await request.get('/pricing.md')).text();
+  expect(twin).toContain('within 14 days of paying, for any reason');
+});

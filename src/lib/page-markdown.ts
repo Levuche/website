@@ -34,6 +34,7 @@ import {
 } from '@/lib/agents-guide';
 import {
   CHECKOUT_LINE,
+  REFUND_LINE,
   FREE_TO_BUILD_LINE,
   HERO_HEADLINE,
   HERO_PLATFORM_LINE,
@@ -285,7 +286,8 @@ export async function pricingMarkdown(): Promise<string> {
       offer.grants.includes('pages') && MORE_PAGES_LINE,
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
-    offers.length > 0 && CHECKOUT_LINE,
+    offers.length > 0 &&
+      `${CHECKOUT_LINE} ${REFUND_LINE} [Refund policy](${absoluteUrl('/refunds')})`,
     extras &&
       (domainPrice
         ? 'Optional extras are added in the app after you buy.'
