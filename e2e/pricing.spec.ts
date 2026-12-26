@@ -3,10 +3,11 @@ import { test } from './fixtures';
 
 // The public pricing page shows only what makes a page live: the $9 page and
 // the site with several pages.
-// Extras for a bought page (own domain, no badge, any future add-on that
-// doesn't grant `site`) are sold in the app, never listed here (owner, 8 Dec
-// 2026). The seed in content/buildbase/billing.json has both extras, so this
-// checks they stay off, and that the card holds a long title or line at
+// Extras for a bought page (no badge, any future add-on that doesn't grant
+// `site`) are sold in the app, never listed here (owner, 8 Dec 2026). The own
+// domain is the one whose price shows, in a row under the cards (owner, 26
+// Dec 2026). The seed in content/buildbase/billing.json has both extras, so this
+// checks which one shows, and that the card holds a long title or line at
 // every width (the pricing break of 8 Dec 2026).
 for (const width of [320, 390, 820, 1100, 1440]) {
   test(`pricing shows two cards that keep their content inside at ${width}px`, async ({
@@ -54,8 +55,8 @@ test('extras stay in the app, with one quiet line on the page', async ({
 }) => {
   await page.goto('/pricing');
   const main = page.locator('main');
-  await expect(main).not.toContainText('Your own domain');
   await expect(main).not.toContainText('No Levuche badge');
+  await expect(main).not.toContainText('$99');
   // More pages for a page already paid for: sold in the app, where the price
   // is the rest, never here.
   await expect(main).not.toContainText('Levuche, more pages');
@@ -63,8 +64,25 @@ test('extras stay in the app, with one quiet line on the page', async ({
   for (const card of await main.locator('[data-slot="card"]').all())
     await expect(card).not.toContainText('$20');
   await expect(main).toContainText(
-    'Optional extras, such as your own domain, are added in the app after you buy.'
+    'Optional extras are added in the app after you buy.'
   );
+});
+
+test('the own domain has its price in a row under the cards', async ({
+  page,
+}) => {
+  await page.goto('/pricing');
+  const row = page.locator('main [data-own-domain]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText(/\$12\s*a year/);
+  // Said on the row: the domain itself is bought elsewhere.
+  await expect(row).toContainText('You buy the domain itself from a company');
+  // Not a card: a card is something to buy here.
+  await expect(
+    page.locator('main [data-slot="card"]', { hasText: 'Your own domain' })
+  ).toHaveCount(0);
+  await row.getByRole('link', { name: 'What your own domain does' }).click();
+  await expect(page).toHaveURL(/\/get-found$/);
 });
 
 test('one page and several pages are two cards, each saying what it is per', async ({
@@ -86,11 +104,11 @@ test('home still leads with the one-page price', async ({ page }) => {
   await expect(card).toContainText(/\$9\s*once per page/);
 });
 
-test('the pricing twin for agents leaves the extras out too', async ({
+test('the pricing twin for agents has the same extra and no other', async ({
   request,
 }) => {
   const text = await (await request.get('/pricing.md')).text();
-  expect(text).not.toContain('Your own domain');
+  expect(text).toContain('## Your own domain\n\n**$12** a year');
   expect(text).not.toContain('No Levuche badge');
   expect(text).toContain('Optional extras');
 });
@@ -110,7 +128,7 @@ test('search engines read the price and the questions (#331)', async ({
     // The page shows the same price.
     await expect(page.locator('main')).toContainText(`$${offer.price}`);
   }
-  // Extras are sold in the app, so they are not named here either.
+  // Extras are bought in the app, so none is an offer here.
   expect(JSON.stringify(app)).not.toContain('Your own domain');
   const faq = blocks.find((item) => item['@type'] === 'FAQPage');
   const shown = page.getByRole('heading', { level: 2, name: 'Questions' });

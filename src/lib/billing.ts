@@ -177,12 +177,13 @@ export async function getPlanGroup(): Promise<{
 }
 
 /**
- * The add-ons levuche.com shows: only those that make a page live (grant
- * `site`). Extras for a bought page (own domain, no badge, and any future
- * add-on that doesn't grant `site`) stay off the public site by default;
- * each is offered with its price on its own screen in the app (owner's
- * decision, 8 Dec 2026: extras and their prices on the public page made
- * visitors curious and could put them off the $9 page).
+ * The add-ons levuche.com shows as cards: only those that make a page live
+ * (grant `site`). Extras for a bought page (own domain, no badge, and any
+ * future add-on that doesn't grant `site`) stay off the public site by
+ * default; each is offered with its price on its own screen in the app
+ * (owner's decision, 8 Dec 2026: extras and their prices on the public page
+ * made visitors curious and could put them off the $9 page). The own domain
+ * is the one exception (`ownDomainPrice`).
  */
 export function publicOffers(addOns: IAddOn[]): Offer[] {
   return addOns
@@ -193,6 +194,20 @@ export function publicOffers(addOns: IAddOn[]): Offer[] {
 /** Whether any extra for a bought page is on sale (see publicOffers). */
 export function hasExtras(addOns: IAddOn[]): boolean {
   return addOns.some((addOn) => addOnOffer(addOn)?.extra === true);
+}
+
+/**
+ * What an own domain costs a year ("$12"), or empty when none is on sale.
+ * The one extra whose price levuche.com shows, on /pricing and /get-found
+ * (owner, 26 Dec 2026).
+ */
+export function ownDomainPrice(addOns: IAddOn[]): string {
+  for (const addOn of addOns) {
+    const offer = addOnOffer(addOn);
+    if (offer?.extra && offer.yearly && offer.grants.includes('domain'))
+      return offer.yearly;
+  }
+  return '';
 }
 
 export function addOnOffer(addOn: IAddOn): Offer | null {

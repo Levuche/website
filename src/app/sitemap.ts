@@ -37,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     '/',
     '/pricing',
+    '/get-found',
     '/affiliates',
     '/blog',
     '/docs',
