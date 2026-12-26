@@ -1024,13 +1024,12 @@ lists all six (website#293), so a new purpose gets a card there too.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
 - Footer **Status** links to the public status page (`statusUrl` in
-  `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
+  `src/lib/site.ts`, https://levuche.betteruptime.com, Better Stack; its checks
   are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
   test fetches it: it must answer 200. Link it only through `statusUrl`:
-  it is to become the page's own Better Stack address, which doesn't go
-  through our DNS, so it can be read when levuche.com's DNS fails
-  (Levuche/app#1537, a TODO until the owner gives it; the app's
-  `STATUS_URL` changes with it).
+  it is the page's own Better Stack address, which doesn't go through our
+  DNS, so it can be read when levuche.com's DNS fails (Levuche/app#1537; the
+  app's `STATUS_URL` holds the same).
 - Footer **YouTube** links to the channel (`youtubeUrl` in
   `src/lib/site.ts`, https://www.youtube.com/@levuche), which is also the
   home page Organization JSON-LD `sameAs`. Add other official profiles
