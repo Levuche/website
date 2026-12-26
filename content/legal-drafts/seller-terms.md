@@ -1,6 +1,6 @@
 ---
 version: 1.3
-effective: 2027-01-28
+effective: 2027-01-04
 ---
 
 These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). They apply when you sell from a Levuche page. You agree to them when you tick "I'm 18 or over and agree to the Seller terms and the Levuche Terms" in Start selling. The Levuche [Terms](/terms), the [Creator rules](/creator-rules) and the [Fees page](/fees) are part of these terms.
