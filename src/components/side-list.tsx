@@ -71,6 +71,20 @@ function Count({ children }: { children: number }) {
   );
 }
 
+/**
+ * Turns the site's smooth scrolling off for the jump a press is about to
+ * make. A slow scroll past sections that are drawn as they come near makes
+ * them grow on the way, and ends far from the place asked for.
+ */
+function jumpAtOnce() {
+  const root = document.documentElement;
+  const before = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  setTimeout(() => {
+    root.style.scrollBehavior = before;
+  }, 200);
+}
+
 function RowLink({
   href,
   current,
@@ -84,19 +98,36 @@ function RowLink({
   onPick?: () => void;
   children: ReactNode;
 }) {
-  // A place on this same page is current too, but it is not a page.
-  const kind = href.startsWith('#') ? 'true' : 'page';
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      aria-current={current ? kind : undefined}
-      onClick={onPick}
-      className={cn(row, current && 'bg-lv-brand-soft font-semibold')}
-    >
+  const className = cn(row, current && 'bg-lv-brand-soft font-semibold');
+  const inside = (
+    <>
       {current ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
       <span className="min-w-0 break-words">{children}</span>{' '}
       {count === undefined ? null : <Count>{count}</Count>}
+    </>
+  );
+  // A place on this same page: the browser's own jump, at once (jumpAtOnce).
+  return href.startsWith('#') ? (
+    <a
+      href={href}
+      aria-current={current ? 'true' : undefined}
+      onClick={() => {
+        jumpAtOnce();
+        onPick?.();
+      }}
+      className={className}
+    >
+      {inside}
+    </a>
+  ) : (
+    <Link
+      href={href}
+      prefetch={false}
+      aria-current={current ? 'page' : undefined}
+      onClick={onPick}
+      className={className}
+    >
+      {inside}
     </Link>
   );
 }

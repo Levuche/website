@@ -520,9 +520,8 @@ test('a card in the gallery opens the example in a preview window', async ({
   await page.goBack();
   await expect(preview).toHaveCount(0);
   await expect(page).toHaveURL(/\/examples\?category=food$/);
-  await expect(grid.getByRole('button', { name: /^Food/ })).toHaveAttribute(
-    'aria-pressed',
-    'true'
+  await expect(page.getByTestId('examples-count')).toHaveText(
+    '25 of 240 example pages'
   );
 
   // Escape closes it too, and focus goes back to the card.
@@ -649,6 +648,13 @@ test('the example pages pass the accessibility checks', async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     // Check the drawn pages too, not only the words around them.
+    // They are drawn as they come near the screen: on a phone, a category's
+    // cards start further down.
+    if (path === '/examples/beauty')
+      await page
+        .locator('[data-example-card]')
+        .first()
+        .scrollIntoViewIfNeeded();
     await expect(page.locator('[data-example-block]').first()).toBeAttached();
     await expectNoA11yViolations(page);
   }
