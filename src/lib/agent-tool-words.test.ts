@@ -50,6 +50,17 @@ test('set_design takes the heading colours and section defaults', () => {
     assert.ok(design?.input_schema.properties?.[name], name);
 });
 
+test('an argument leaves out the sentence meant for the agent', () => {
+  assert.equal(
+    argumentText('update_page', 'make_home', {
+      type: 'boolean',
+      description:
+        'true makes it the site’s Home. Only when the creator asked for it.',
+    }),
+    'true makes it the site’s Home.'
+  );
+});
+
 test('titles are in sentence case', () => {
   assert.equal(sentenceCase('Get My Profile'), 'Get my profile');
   assert.equal(sentenceCase('Publish'), 'Publish');
