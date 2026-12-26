@@ -178,15 +178,25 @@ describe('blocks', () => {
     }
   });
 
-  test('a custom domain, unless it says there is none', () => {
-    const gives = lintPost(
-      draft({ body: `${BODY}\n\nLevuche gives you a custom domain.` })
-    );
-    assert.match(messages(gives.blocks), /own domain/);
-    const none = lintPost(
-      draft({ body: `${BODY}\n\nLevuche doesn’t do custom domains.` })
-    );
-    assert.deepEqual(none.blocks, []);
+  test('an own domain may be offered, but no place in search promised', () => {
+    for (const sentence of [
+      'Levuche can show your page at your own domain.',
+      'A custom domain doesn’t rank higher on Google.',
+      'Nobody can promise you a place on the first page of Google.',
+      'Google decides which pages it lists.',
+    ]) {
+      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
+      assert.deepEqual(blocks, [], sentence);
+    }
+    for (const sentence of [
+      'Your own domain ranks higher on Google.',
+      'Rank better with a domain of your own.',
+      'We guarantee your page shows on Google.',
+      'Get to the top of Google with Levuche.',
+    ]) {
+      const { blocks } = lintPost(draft({ body: `${BODY}\n\n${sentence}` }));
+      assert.match(messages(blocks), /place in search/, sentence);
+    }
   });
 
   test('a link to a dev or local address', () => {

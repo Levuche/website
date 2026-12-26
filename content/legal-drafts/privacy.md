@@ -1,5 +1,5 @@
 ---
-version: 1.6
+version: 1.7
 effective: 2026-12-29
 ---
 
@@ -10,7 +10,8 @@ Levuche is run by Jagodana LLC, which decides how your personal data is used and
 - **Your account:** your name, email address, and when you signed in.
 - **Your page:** what you add to it, and the handle of the social account you connect.
 - **A GitHub profile on your page:** when you add a GitHub profile section, our servers read that account's public profile from GitHub: its username, name, bio, picture, follower and public repository counts, and the stars on its repositories. We keep that copy with your page and its picture with your page's pictures, so visitors' browsers don't contact GitHub. We read it again only when you choose **Read the profile again**.
-- **Sales:** what was bought, the amount, and the buyer's name and email. Stripe handles card details; we never see full card numbers.
+- **Sales:** what was bought, the amount, and the buyer's name and email. Stripe handles card details; we never see full card numbers. We also keep the buyer's country and region, with the postal code in the US and Canada, because the tax on a sale depends on them, and who sold it. A free download is kept the same way.
+- **If you sell:** your legal or business name, whether you sell as a person or as a business, and the address you give. Buyers see the name on their receipt, invoice and order, and the address on their receipt and invoice.
 - **If you buy from a creator:** your name, email and order, shared with the creator who sold it.
 - **If you order something that's posted:** your delivery address, shared with the creator who sends it, and the parcel's tracking. You type the address on Stripe's payment page, and it's kept with your order.
 - **If you book a call:** the time you booked and whether you came, shared with the creator. Levuche doesn't join or record the call.
@@ -50,7 +51,7 @@ We don't sell your personal data for money. To measure our own ads, levuche.com 
 ## How long we keep it
 
 - Account and page data: while your account is open, and up to 30 days after you close it.
-- Sales and payment records: as long as tax law requires, usually up to 7 years.
+- Sales and payment records, with the buyer's country and who sold it: as long as tax law requires, usually up to 7 years. What stays of them when a buyer's data is deleted is under Your rights below.
 - Delivery addresses and bookings: with the order they belong to, as part of its sales record.
 - Your answers to a creator's questions: 180 days after the work is delivered or refunded.
 - Analytics cookies: the visitor ID lasts 395 days and the visit ID 30 minutes, unless you say no or clear them.
@@ -65,6 +66,10 @@ We don't sell your personal data for money. To measure our own ads, levuche.com 
 ## Your rights
 
 You can ask to see, correct, export or delete your data, or object to how we use it. Write to [privacy@levuche.com](mailto:privacy@levuche.com) and we'll answer within 30 days. You can also complain to your local data protection authority.
+
+**If you bought from a creator and we delete your data,** your name, email and address go from your orders, and the files you got no longer open. The messages you sent with a tip and your answers to a creator's questions are deleted, and the emails we sent you are emptied. If your bank is still deciding about a payment, your contact details on that order go once it has.
+
+We keep the sale itself, without your name, because tax law asks for it: what was bought, the amounts, the tax, the invoice number, who sold it, and your country and region, with only the first three characters of a postal code. We also keep the record of what you agreed to when you bought, under the order's number. Stripe keeps its own record of the payment, and the creator may still have your name and email in their own mailbox or in a list they saved. Our backups are gone after 90 days.
 
 Your local law may give you more rights:
 
