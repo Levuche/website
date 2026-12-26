@@ -25,6 +25,7 @@ import {
   CHECKOUT_LINE,
   FREE_TO_BUILD_LINE,
   PAGE_INCLUDES,
+  REFUND_LINE,
   pricingHeading,
 } from '@/lib/hero-copy';
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
@@ -97,7 +98,14 @@ export default async function PricingPage() {
           offers={offers}
           maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
-          checkoutNote={CHECKOUT_LINE}
+          checkoutNote={
+            <>
+              {CHECKOUT_LINE} <span data-refund-line>{REFUND_LINE}</span>{' '}
+              <Link href="/refunds" className="text-lv-link underline">
+                Refund policy
+              </Link>
+            </>
+          }
           includes={PAGE_INCLUDES}
           footnote={
             extras &&

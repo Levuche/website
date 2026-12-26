@@ -11,7 +11,11 @@ import {
   galleryInfo,
 } from '@/lib/gallery';
 import { goalTitle, guideFor } from '@/lib/gallery-guide';
+import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
+
+/** The gallery's plain look with Levuche's own navy for its buttons (#373). */
+const HOME_THEME = galleryTheme({ ...DEFAULT_LOOK, accent: site.themeColor });
 
 /**
  * A few real sections on the home page, drawn as a creator's page shows
@@ -19,7 +23,6 @@ import { cn } from '@/lib/utils';
  * only, as in the gallery, so the page stays light on the server.
  */
 export function HomeShowcase() {
-  const theme = galleryTheme(DEFAULT_LOOK);
   const entries = HOME_SECTIONS.flatMap((id) => {
     const entry = galleryEntry(id);
     return entry ? [entry] : [];
@@ -60,7 +63,7 @@ export function HomeShowcase() {
               <BlockPreview
                 id={entry.id}
                 settings={entry.sample}
-                theme={theme}
+                theme={HOME_THEME}
                 label={`${entry.name}, an example`}
                 className="flex-1"
                 decorative
