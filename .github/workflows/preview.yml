@@ -167,8 +167,8 @@ jobs:
           E2E_BASE_URL: ${{ steps.upload.outputs.url }}
         run: npm run e2e
 
-  # The performance budget (#40): Lighthouse on the home, pricing and blog
-  # pages of the preview, three runs each. Fails when performance,
+  # The performance budget (#40): Lighthouse on the pages listed in
+  # lighthouserc.cjs, three runs each. Fails when performance,
   # accessibility or SEO drops below 90 (lighthouserc.cjs). The scores go in
   # the job summary; the reports stay on the runner, since previews are
   # private.
@@ -177,9 +177,11 @@ jobs:
     needs: preview
     if: needs.preview.outputs.url != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
-      LHCI_URL: ${{ needs.preview.outputs.url }}
+      # Not LHCI_…: Lighthouse CI would read it as its own --url and skip the
+      # pages listed in lighthouserc.cjs.
+      PREVIEW_URL: ${{ needs.preview.outputs.url }}
       CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
       CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
     steps:
@@ -191,6 +193,19 @@ jobs:
         with:
           node-version: 22
 
+      # A blog post too (#354): the newest one in the feed, as the posts in
+      # Buildbase development come and go. Without one, the rest still runs.
+      - name: Pick a blog post
+        run: |
+          auth=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            auth=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
+          post=$(curl -fsS --max-time 30 "${auth[@]}" "$PREVIEW_URL/blog/rss.xml" \
+            | grep -oE '/blog/[a-z0-9-]+/[a-z0-9-]+</link>' | head -n 1 | sed 's|</link>||' || true)
+          echo "Blog post: ${post:-none}"
+          echo "PREVIEW_POST=$post" >> "$GITHUB_ENV"
+
       - name: Run Lighthouse on the preview
         run: npx --yes @lhci/cli@0.16.1 autorun --config=./lighthouserc.cjs
 
@@ -198,5 +213,5 @@ jobs:
         if: always()
         run: |
           if [ -f .lighthouseci/reports/manifest.json ]; then
-            node scripts/lighthouse-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+            node scripts/lighthouse-summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
           fi

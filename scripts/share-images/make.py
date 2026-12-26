@@ -34,10 +34,10 @@ LAVENDER = (201, 203, 242)
 # name, eyebrow, title, description: the page's heading and description, so
 # keep them in step with the page.
 PAGES = [
-    ("pricing", "Pricing", "Pick a plan when you’re ready to sell", "Levuche plans for creators who sell packs, prompts and guides from their link in bio."),
+    ("pricing", "Pricing", "Pay once. No monthly fee.", "Build your link in bio page for free, and pay when you publish it."),
     ("blog", "Blog", "News, guides and stories from Levuche.", ""),
     ("docs", "Docs", "How to set up and run your Levuche site.", ""),
-    ("components", "Components", "Every section for your page", "See every section you can add to a Levuche page, in every look and colour."),
+    ("components", "Sections", "Link in bio sections for your page", "See every section you can add to a Levuche page, in every look and colour."),
     ("examples", "Examples", "Link in bio examples", "Example pages in 10 categories, built from the sections and themes in the Levuche editor."),
     ("examples-food", "Example pages", "Food blogger and baker link in bio templates", "For food creators, home cooks and bakers. Recipe packs, cooking classes and supper clubs."),
     ("examples-fitness", "Example pages", "Fitness and yoga link in bio templates", "For personal trainers, yoga teachers and wellness coaches. Training plans, classes and coaching clients."),
@@ -50,7 +50,7 @@ PAGES = [
     ("examples-local", "Example pages", "Small business link in bio templates", "For cafés, salons, studios, shops and small venues. Menus, bookings, opening hours and directions."),
     ("examples-travel", "Example pages", "Travel creator link in bio templates", "For travel creators, guides, vloggers and lifestyle creators. Guides, itineraries, tours and gear lists."),
     ("agents", "AI agents", "Build your page with Claude or ChatGPT", "Your AI edits the draft. You approve anything that goes live."),
-    ("affiliates", "Affiliate program", "Earn 30% of everything your people buy. For life.", "Join free, share your link, and earn on every Levuche purchase your customers make."),
+    ("affiliates", "Affiliate program", "Earn 30% of every purchase by the people you bring", "Join free, share your link, and earn on every Levuche purchase your customers make."),
     ("contact", "Contact", "Questions about Levuche, your site or your data?", "Write to us."),
     ("terms", "Legal", "Terms of service", "The terms for using Levuche, operated by Jagodana LLC."),
     ("privacy", "Legal", "Privacy policy", "How Levuche, operated by Jagodana LLC, collects and uses personal data."),

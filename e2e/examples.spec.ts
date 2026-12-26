@@ -78,6 +78,11 @@ test('the home page previews load only once they are near the screen', async ({
 
   await page.locator('#sections').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
+  // One dot before the goal, with nothing between it and the section's line
+  // (website#388).
+  await expect(
+    page.getByTestId('showcase-faq-list').locator('p').first()
+  ).toHaveText(/[a-z] · Helps you: [A-Z]/);
   await expect(page.getByTestId('home-showcase-list')).toHaveCount(0);
   // The examples above came with them, so scrolling back up moves nothing.
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
@@ -99,6 +104,27 @@ test('the row of examples does not make a phone page scroll sideways', async ({
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(375);
+});
+
+test('the arrows of the row of examples never cover a card (#373)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones swipe the row; it has no arrows there.');
+  await page.goto('/');
+  const section = page.locator('#examples');
+  await section.scrollIntoViewIfNeeded();
+  const row = section.locator('ul:has([data-example-card])');
+  await expect(row.locator('[data-example-card]')).toHaveCount(20);
+  const cards = (await row.boundingBox())!;
+  const previous = (await section
+    .getByRole('button', { name: 'Previous examples' })
+    .boundingBox())!;
+  const next = (await section
+    .getByRole('button', { name: 'Next examples' })
+    .boundingBox())!;
+  expect(previous.x + previous.width).toBeLessThanOrEqual(cards.x);
+  expect(next.x).toBeGreaterThanOrEqual(cards.x + cards.width);
 });
 
 test('the gallery filters example pages and keeps the filters in the address', async ({
@@ -476,6 +502,21 @@ test('a category page opens its examples in the preview window', async ({
   await expect(page).toHaveURL(/\/examples\/fitness$/);
 });
 
+test('an example’s first pictures load ahead of the script that draws it (#355)', async ({
+  request,
+}) => {
+  for (const path of [
+    '/examples/food/tamarind-table',
+    '/examples/food/tamarind-table/view',
+  ]) {
+    const html = await (await request.get(path)).text();
+    for (const picture of ['food-avatar', 'food-1', 'food-3'])
+      expect(html, path).toMatch(
+        new RegExp(`<link rel="preload" href="/examples/${picture}\\.webp"`)
+      );
+  }
+});
+
 test('an example has a full-screen view that search engines skip', async ({
   page,
 }) => {
@@ -601,6 +642,43 @@ test.describe('the home page hero', () => {
     await expect(
       hero.getByRole('button', { name: 'Play the examples' })
     ).toBeVisible();
+  });
+
+  test('shows its phones, at the right size, before its script runs (#365)', async ({
+    page,
+  }) => {
+    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/');
+    const place = (n: number) => page.locator(`[data-place="${n}"]`);
+    await expect(place(0)).toBeVisible();
+    await expect(place(0).locator('[data-example-block]')).toHaveCount(4);
+    for (const n of [1, -1])
+      await expect(place(n).locator('[data-example-block]')).toHaveCount(3);
+    // The page drawn inside fills the phone's screen, as it will once the
+    // script has measured it, so nothing jumps then.
+    const screen = place(0).locator('.lv-hero-screen');
+    const outer = (await screen.boundingBox())!;
+    const inner = (await screen.locator('> div').boundingBox())!;
+    expect(Math.abs(inner.width - outer.width)).toBeLessThan(2);
+    expect(Math.abs(inner.height - outer.height)).toBeLessThan(3);
+  });
+
+  test('its page passes behind the phone’s top, not around the notch', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const notch = page.locator('[data-place="0"] [data-hero-notch]');
+    const pill = page.locator('[data-place="0"] [data-hero-notch] + span');
+    const [strip, dot] = [
+      (await notch.boundingBox())!,
+      (await pill.boundingBox())!,
+    ];
+    expect(strip.y + strip.height).toBeGreaterThan(dot.y + dot.height);
+    // The page's own colour, not a missing one (website#388).
+    expect(
+      await notch.evaluate((node) => getComputedStyle(node).backgroundImage)
+    ).toMatch(/^linear-gradient\(rgb\(/);
   });
 
   test('stays still with reduced motion', async ({ page }) => {

@@ -203,7 +203,9 @@ function LogInLinkWithBuildbase({ className }: { className?: string }) {
 
 /**
  * The action's words, with every other label it can show laid invisibly in
- * the same spot, so the button is always as wide as the longest.
+ * the same spot, so the button is always as wide as the longest. Those are
+ * drawn by CSS from `data-label`, so the button's text is its own words only,
+ * not "Get startedDashboard" (website#356).
  */
 function ActionLabel({ text }: { text?: string }) {
   return (
@@ -213,10 +215,9 @@ function ActionLabel({ text }: { text?: string }) {
         <span
           key={label}
           aria-hidden
-          className="invisible col-start-1 row-start-1"
-        >
-          {label}
-        </span>
+          data-label={label}
+          className="invisible col-start-1 row-start-1 after:content-[attr(data-label)]"
+        />
       ))}
     </span>
   );

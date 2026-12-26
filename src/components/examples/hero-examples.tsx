@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ExampleCardData } from '@/lib/examples/cards';
 import { cn } from '@/lib/utils';
 import { PHONE, useScale } from './example-card';
+import { useInBrowser } from '@/components/gallery/draw-block';
 import { ExampleDrawn } from './example-drawn';
 
 /*
@@ -16,9 +17,15 @@ import { ExampleDrawn } from './example-drawn';
  * forward. It pauses while the pointer or focus is on it, while it is off
  * the screen or the tab is hidden, and when the visitor presses pause. With
  * reduced motion nothing moves by itself: the dots change the page with no
- * movement. Loaded in the browser only (HeroExamplesLazy); the examples come
- * from the server as plain data (src/lib/examples/hero.ts).
+ * movement. The examples come from the server as plain data
+ * (src/lib/examples/hero.ts), and the page's HTML already holds the fan at
+ * rest: the front phone's and its neighbours' first sections, sized with CSS
+ * alone (lv-hero-screen in globals.css), so the hero is there on first paint
+ * (website#365). The script then draws the rest and starts it moving.
  */
+
+/** Sections each phone has in the page's HTML, by its place in the fan. */
+const IN_HTML: Record<number, number> = { 0: 4, 1: 3 };
 
 const reduceQuery = '(prefers-reduced-motion: reduce)';
 
@@ -87,7 +94,7 @@ function Phone({
   onDone: () => void;
   onClick: () => void;
 }) {
-  const [screen, scale] = useScale<HTMLDivElement>();
+  const [screen, scale, measured] = useScale<HTMLDivElement>();
   const mover = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
   const done = useRef(onDone);
@@ -160,19 +167,39 @@ function Phone({
         <div
           ref={screen}
           inert
-          className="relative aspect-[9/17.5] overflow-hidden rounded-[1.95rem]"
+          className={cn(
+            'relative aspect-[9/17.5] overflow-hidden rounded-[1.95rem]',
+            !measured && 'lv-hero-screen'
+          )}
         >
+          {/* The page passes behind the phone's top, not around its notch
+              (website#388). */}
+          <span
+            data-hero-notch
+            className="absolute inset-x-0 top-0 z-[5] h-9"
+            style={{
+              background: `linear-gradient(${example.theme.colors?.bg ?? 'transparent'} 78%, transparent)`,
+            }}
+          />
           <span className="bg-lv-text absolute top-2.5 left-1/2 z-10 h-[18px] w-[30%] -translate-x-1/2 rounded-full" />
           <div
             className="absolute top-0 left-0 origin-top-left"
-            style={{
-              width: PHONE,
-              height: `${100 / scale}%`,
-              transform: `scale(${scale})`,
-            }}
+            style={
+              measured
+                ? {
+                    width: PHONE,
+                    height: `${100 / scale}%`,
+                    transform: `scale(${scale})`,
+                  }
+                : undefined
+            }
           >
             <div ref={mover} className="min-h-full">
-              <ExampleDrawn example={example} className="pt-14" />
+              <ExampleDrawn
+                example={example}
+                className="pt-14"
+                inHtml={IN_HTML[Math.abs(place)] ?? 0}
+              />
             </div>
           </div>
         </div>
@@ -184,6 +211,7 @@ function Phone({
 export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
   const router = useRouter();
   const reduce = useReducedMotion();
+  const inBrowser = useInBrowser();
   const shown = usePageShown();
   const [root, onScreen] = useOnScreen<HTMLDivElement>();
   const [active, setActive] = useState(0);
@@ -274,7 +302,10 @@ export function HeroExamples({ examples }: { examples: ExampleCardData[] }) {
               </button>
             ))}
           </div>
-          {reduce ? null : (
+          {!inBrowser ? (
+            // Keeps the pause button's place until we know it's needed.
+            <span aria-hidden className="size-7" />
+          ) : reduce ? null : (
             <button
               type="button"
               aria-label={paused ? 'Play the examples' : 'Pause the examples'}

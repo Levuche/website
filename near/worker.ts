@@ -1,0 +1,38 @@
+// The Worker in front of the site, in the data centre nearest each visitor
+// (near/wrangler.jsonc; docs/DEPLOY.md, "Page cache"). The site's own Worker
+// (../worker.ts) runs in one place, close to what it reads, and keeps a copy
+// of each page there. This one keeps a second copy near the visitor and asks
+// the site's Worker for everything else, so no page waits on a long trip
+// twice, and none is rendered more often than before.
+import { httpsRedirect } from '../src/lib/https-redirect.ts';
+import { lowercaseRedirect } from '../src/lib/lowercase-redirect.ts';
+import { canUseCache } from '../src/lib/page-cache.ts';
+import {
+  type Context,
+  deployVersion,
+  edgeCache,
+  servePage,
+} from '../src/lib/serve-page.ts';
+
+type Env = { SITE: { fetch(request: Request): Promise<Response> } };
+
+const near = {
+  async fetch(request: Request, env: Env, ctx: Context) {
+    const redirect = httpsRedirect(request) ?? lowercaseRedirect(request);
+    if (redirect) return redirect;
+    if (!canUseCache(request)) return env.SITE.fetch(request);
+    return servePage(request, {
+      cache: edgeCache(),
+      version: deployVersion(env),
+      ask: (asked) => env.SITE.fetch(asked),
+      states: {
+        fresh: 'NEAR-HIT',
+        stale: 'NEAR-STALE',
+        fallback: 'NEAR-FALLBACK',
+      },
+      ctx,
+    });
+  },
+};
+
+export default near;

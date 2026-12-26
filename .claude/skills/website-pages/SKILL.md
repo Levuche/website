@@ -36,7 +36,9 @@ Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
 The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Components, Examples, Showcases, AI agents and Pricing; a page marks
+Sections, Examples, Showcases, AI agents and Pricing. `/components` is
+"Sections" wherever a visitor reads its name, as in the editor; its address,
+and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
 website#209; every /blog page passes `blog`). Blog and Docs are
 `menuOnly`: they are in Menu below `lg` and always in the footer, never on
@@ -68,7 +70,7 @@ is signed in, the header shows **Get started**, a real link to `/dashboard`
 in the server HTML on every page, static ones (/components, examples, docs,
 blog, the 404) included, and swaps it for Dashboard if the answer is signed
 in. Both labels are as wide as the longest (`ActionLabel`: they share one
-grid cell, the other invisible), so the swap moves nothing. Log in is a real
+grid cell, the other invisible and drawn by CSS, not text), so the swap moves nothing. Log in is a real
 link the same way; signed in, an invisible, `aria-hidden` "Log in"
 (`LogInPlace`) keeps its place, so Dashboard appearing moves nothing. The nav has
 `min-h-control-md`, so the header is a button tall even with no button.
@@ -234,8 +236,8 @@ key). Slugs are the contract:
 - Content edits need no deploy. Signed-in visitors see them at once (the
   webhook clears the in-memory cache, otherwise about a minute). Signed-out
   visitors get home, pricing, blog, docs, legal pages, showcases, affiliates
-  and `/agents/tools` from the edge copy, which shows an edit from the second
-  visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
+  and `/agents/tools` from the edge copies, which show an edit from the second
+  or third visit after 5 minutes (`src/lib/page-cache.ts`); a legal page is never more
   than an hour behind.
 - Failures log a warning and leave the section out; never crash a page.
 - Lists of docs, posts, tags and authors read every page with `readAllPages`
@@ -456,6 +458,16 @@ key). Slugs are the contract:
   browser (`useInBrowser`): drawn on the server, a section's page with
   dozens of them made the preview Worker fail with Cloudflare error 1102. The index's 68
   links don't prefetch, for the same reason.
+- **A preview draws once it comes near the screen** (`useNear`,
+  `src/components/use-near.ts`; website#351): a section's page holds close to
+  a hundred. Until then its figure is an empty card with its name, as tall as
+  the first one drawn in the same `<ul>` (`--lv-preview-h`). `eager` skips the
+  wait: the page's one main preview, the pop-up, the share frame, home. The
+  hundred under "Every variation" are `EveryVersion`, memoised and a moment
+  behind the main preview (`useDeferredValue`), so typing stays quick: keep
+  what it's given stable. In e2e, `drawPreviews(page)` (`e2e/previews.ts`)
+  draws them all; call it before a layout or axe check of the whole page, or
+  scroll to the one you read.
 - The theme bar (look, light or dark, colour, cards, corners, buttons,
   hover, font) is kept in localStorage through `useSyncExternalStore`, so
   it carries from the gallery to a section's page. A custom colour goes
@@ -551,7 +563,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `src/lib/agent-tool-words.ts` (website#386): the tools only Levuche's team
   can use are left out, titles are in sentence case, the two sentences
   twenty tools repeat become an "Asks first" mark and one note above the
-  list, and `set_design` and `set_sharing` have plainer words. An argument
+  list, a sentence only the agent needs is dropped (`TO_THE_AGENT`), and
+  `set_design` and `set_sharing` have plainer words. An argument
   the app doesn't describe gets its text from `ARGUMENTS` there;
   `agent-tool-words.test.ts` fails when a tool in the saved copy has an
   argument with no text, so add a line when you refresh the copy. The app's
@@ -576,7 +589,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
   section whose own mark sits where Open larger does.
 - `galleryInfo` puts our summary over ui's where ui's only repeats the name
-  (`SUMMARIES`); drop the line when ui's says more.
+  or says less than a visitor needs (`SUMMARIES`); drop the line when ui's
+  says more.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
@@ -725,16 +739,22 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   button (needed: it moves for more than 5 seconds). With reduced motion
   nothing moves by itself and there is no pause button; the dots still
   work. Phones are `aria-hidden` with an `inert` screen, the name under
-  them is the one link. The dots are 44px buttons (`size-11`) for fingers
-  (website#388). The home sections showcase passes `decorative` to
+  them is the one link. The dots are 44px buttons (`size-11`) for fingers,
+  and a strip in the page's own colour (`data-hero-notch`) hides the page as
+  it scrolls behind the notch (website#388). The home sections showcase passes `decorative` to
   `BlockPreview`, so each drawn section is a labelled figure whose links
   and headings are hidden; its zoom pop-up is not (website#352). Text in a
-  flex row (byline, folder and filter counts, card date, title and
+  flex row (folder, filter and goal counts, card date, title and
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
-  "December 6, 20264 min read" when read as text (website#356). The
+  "Everything39" when read as text; a post's byline has " · " between its
+  parts (website#356). The
   hero `<section>` has `overflow-x-clip` because
-  the side phones reach past the column on a phone screen. Its loading
-  stand-in has the same size, so the hero doesn't move. The old
+  the side phones reach past the column on a phone screen. The server draws
+  the fan at rest into the HTML (website#365): the front phone's first four
+  sections and its neighbours' first three (`IN_HTML`), the only drawn
+  sections the Worker makes, so keep them few and free of clocks. Until the
+  script has measured the phones, CSS alone sizes the page inside
+  (`.lv-hero-screen` in `globals.css`), so nothing jumps. The old
   `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.
 - `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
   `ExamplesBrowser`, reads the filters from the address
@@ -766,6 +786,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   While the address is the example's, `ExamplesBrowser` keeps the filters
   it had (its `pathname` is no longer its own), or the grid behind would
   reset and focus couldn't return to the card.
+- An example's page and its full-screen view `preload` the pictures of its
+  first three sections (`firstPictures` in `src/lib/examples/first-pictures.ts`,
+  website#355), since the script that draws them comes later. A picture still
+  loading shows its shape in the theme's quiet colour.
 - **The full-screen view** `/examples/[category]/[slug]/view`: only the
   example, a small "Example" label with Make one like this and Leave full
   screen. `robots: noindex, follow` and the example page as canonical; not
@@ -835,7 +859,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
   category, example page and prompt, JSON and llms.txt, header link, axe on
   each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
-  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too.
+  on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too, and
+  on `/components` and two sections' pages.
   Card test ids start `example-`, never `gallery-` (the gallery e2e counts
   those).
 
@@ -965,6 +990,11 @@ stable`).
 - Cookie banner: Buildbase's `CookieBanner`, mounted by `saas-provider.tsx`
   only while `useConsentCategories()` has something to ask; coloured by the
   `.saas-os-ui` block in `globals.css`. Details in `google-analytics`.
+- `e2e/cookies.spec.ts` plays what the Cookies policy promises on the
+  preview: no analytics cookie before a yes, none after a no, a yes taken
+  back, and a cleared answer (website#516). The SDK counts nothing in an
+  automated browser, so those tests hide `navigator.webdriver` and answer
+  its address themselves; nothing reaches Buildbase.
 
 ## SEO
 
@@ -1046,7 +1076,11 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   date only where the content has a real one (website#343).
 - A post's or doc's own cover is its image in the sitemap, and its `alt` on
   the page is "Cover picture for “<title>”"; on a card it stays empty, since
-  the card's link already has the title (website#337).
+  the card's link already has the title (website#337). A cover uploaded to
+  Buildbase is served from this site at `/og/covers/<file>`
+  (`src/lib/cover-path.ts`, `coverImage`), on the page, its cards, the share
+  picture, the structured data and the sitemap; only our own uploads'
+  pictures are read, and any other https image keeps its address.
 - A section's help, `/docs/components/<id>`, gets its title ("How to add
   the <Name> section to your link in bio"), description and share image
   from the section. Buildbase's SEO title wins only when it says more than
@@ -1069,9 +1103,15 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - `/examples` and `/components` say "link in bio" in their title and H1
   (`GALLERY_TITLE` for the second), since those are the words people search
   (website#333). Home's headline is the owner's choice: leave it.
+- Words are British (docs/BLOG.md, docs/DOCS.md), so `og:locale` is `en_GB`
+  and dates are written "26 November 2026" (`en-GB`), on posts and legal
+  pages alike (website#348, #389).
 - `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
   Suspense fallback, is the same filters as plain links in the page's HTML:
   keep the two looking alike (website#341).
+- What scripts draw has a picture without them: an example's page and a
+  section's page hold their own share picture in a `<noscript>`
+  (website#450, #341).
 - Example pages have no keywords tag (website#457). An example's title is
   `<Name>: <Category> link in bio example`, the category's own capitals
   kept (website#451); "More like this" stays in its category (#454).
@@ -1080,7 +1120,11 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `security.txt` has a fixed Expires date: move it on a year before it
   passes (#360).
 - Checks: `npm run check:indexing -- <base> production|private`;
-  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9); the
+  Lighthouse on previews (performance, accessibility, SEO ≥ 0.9; its log and
+  summary show each page's scores, LCP, CLS and TBT). Until 25 Dec 2026 it
+  measured the home page only: the preview's address was in `LHCI_URL`, which
+  Lighthouse CI reads as its own `--url`, over the config's list
+  (website#354). Never name a variable `LHCI_…` there; the
   agent-ready check (below).
 
 ## What AI agents find (website#173)
@@ -1317,6 +1361,18 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   (5xx) answers with it instead (`FALLBACK`). `X-Page-Cache` shows HIT, STALE,
   MISS, FALLBACK or BYPASS (docs/DEPLOY.md, "Page cache").
 
+- In front of the site's Worker runs a small one, `levuche-com-near`
+  (`near/worker.ts`, `near/wrangler.jsonc`), in the data centre nearest each
+  visitor: the site's own runs in one place (Smart Placement), so its copies
+  were far from most visitors. It holds the static files and a second copy of
+  each page by the same rules (`src/lib/page-cache.ts`, put to work by
+  `src/lib/serve-page.ts` in both), and asks the site's over a service
+  binding for the rest. Never give it `placement`, keep its `assets` the same
+  as the site's (without them every file is a billed request), and deploy it
+  after the site. `X-Page-Cache` says NEAR-HIT, NEAR-STALE or NEAR-FALLBACK
+  when it answered. A binding, secret or route the site needs still goes in
+  the root `wrangler.jsonc`.
+
 - Plain http is sent to https by the Worker itself (`src/lib/https-redirect.ts`,
   called first in `worker.ts`): 301 for GET and HEAD, 308 for other methods,
   local addresses left on http for `wrangler dev`. Don't rely on Cloudflare's
@@ -1324,6 +1380,13 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   browser that has been here upgrade on its own, while Googlebot got 200 on
   http and Search Console filled with http copies (#585). Check it with
   Search Console's live test of an http address, or `curl -sI http://…`.
+
+- `/order` isn't a page: it is the address in every buyer's receipt, and
+  `src/lib/order-door.ts` (called in `worker.ts` right after https) sends it on
+  to `ORDER_PAGE`. Never make a page called `order`, never add a parameter to
+  it without its test, and keep query strings out of the logs in both wrangler
+  files, since the link holds the order's key (docs/DEPLOY.md, "The order
+  door").
 
 - A page address typed with capitals (`/PRICING`) goes to the lower-case
   one with a 308, in the Worker too (`src/lib/lowercase-redirect.ts`,

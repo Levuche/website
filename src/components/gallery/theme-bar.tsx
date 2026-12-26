@@ -19,6 +19,7 @@ import {
   LOOK_OPTIONS,
   type GalleryLook,
 } from './theme';
+import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string };
@@ -164,7 +165,7 @@ export function ThemeBar({
             <input
               id={colourId}
               type="color"
-              value={look.accent || '#2563eb'}
+              value={look.accent || site.themeColor}
               onChange={(event) => onChange({ accent: event.target.value })}
               className="border-lv-line-strong rounded-tile min-h-control-md w-full cursor-pointer border bg-transparent p-1"
             />

@@ -20,7 +20,7 @@ export function examplesCatalog() {
   return {
     name: 'Levuche example pages',
     about:
-      'Made-up creator pages built from the sections and themes in the Levuche editor. Each example lists its design as a set_design call and its sections, in order, as add_section calls (type and settings, without pictures). The names, words and links are made up: use the creator’s own.',
+      'Made-up creator pages built from the sections and themes in the Levuche editor. Each example lists its design as a set_design call and its sections, in order, as add_section calls (type and settings, without pictures). Where a theme’s siteTheme and design have different page backgrounds, the design has the nearest pattern set_design can draw. The names, words and links are made up: use the creator’s own.',
     mcp: MCP_URL,
     guide: absoluteUrl('/agents'),
     gallery: absoluteUrl('/examples'),

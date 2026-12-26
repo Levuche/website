@@ -8,7 +8,16 @@ import {
 } from '@levuche/ui';
 import { BracesIcon, ExternalLinkIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toaster';
 import { galleryEntry, galleryInfo, variations } from '@/lib/gallery';
@@ -26,7 +35,7 @@ import { cn } from '@/lib/utils';
 import { CopyLink, CopyText } from './copy-link';
 import { BlockPreview } from './draw-block';
 import { SettingsForm, formFields } from './settings-form';
-import { ACCENTS, galleryTheme } from './theme';
+import { ACCENTS, galleryTheme, type GalleryLook } from './theme';
 import { ThemeBar } from './theme-bar';
 import { useGalleryLook } from './use-gallery-look';
 
@@ -96,18 +105,34 @@ export function ComponentStudio({
   const entry = galleryEntry(id);
   const info = galleryInfo(id);
   const [look, change, reset] = useGalleryLook();
-  const toast = useToast();
   // Opened from a copied link: show what it carries, over the example.
   const search = useSyncExternalStore(
     noChange,
     () => window.location.search,
     () => ''
   );
-  const fromLink = entry ? linkSettings(entry.id, entry.sample, search) : null;
+  const start = useMemo<Settings>(
+    () =>
+      entry
+        ? (linkSettings(entry.id, entry.sample, search) ?? entry.sample)
+        : {},
+    [entry, search]
+  );
   const [edited, setEdited] = useState<Settings | null>(null);
-  const settings = edited ?? fromLink ?? entry?.sample ?? {};
-  const setSettings = (next: Settings) => setEdited(next);
+  const settings = edited ?? start;
+  const shownSettings = useDeferredValue(settings);
+  const shownLook = useDeferredValue(look);
   const linkId = useId();
+  const setOne = useCallback(
+    (name: string, value: unknown) =>
+      setEdited((was) => {
+        const next = { ...(was ?? start) };
+        if (value === undefined) delete next[name];
+        else next[name] = value;
+        return next;
+      }),
+    [start, setEdited]
+  );
 
   if (!entry || !info) return null;
   const theme = galleryTheme(look);
@@ -115,13 +140,6 @@ export function ComponentStudio({
   const fields = formFields(info.settings);
   const prompt = agentPrompt(id, settings);
   const call = JSON.stringify(addSectionCall(id, settings), null, 2);
-
-  const setOne = (name: string, value: unknown) => {
-    const next = { ...settings };
-    if (value === undefined) delete next[name];
-    else next[name] = value;
-    setSettings(next);
-  };
 
   return (
     <div className="flex flex-col gap-12">
@@ -141,7 +159,20 @@ export function ComponentStudio({
             settings={settings}
             theme={theme}
             label={`${entry.name}, your version`}
+            eager
           />
+          {/* The preview is drawn by scripts; without them, its share picture
+              (website#341). */}
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/og/components/${id}.png`}
+              alt={`The ${entry.name} section, drawn on a page`}
+              width={1200}
+              height={630}
+              className="rounded-card h-auto w-full"
+            />
+          </noscript>
           <CopyLink link={link} name={`your ${entry.name}`} variant="default" />
           <div
             role="group"
@@ -198,7 +229,7 @@ export function ComponentStudio({
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => setSettings(entry.sample)}
+                onClick={() => setEdited(entry.sample)}
               >
                 Back to the example
               </Button>
@@ -265,6 +296,42 @@ export function ComponentStudio({
         </div>
       </section>
 
+      <EveryVersion
+        id={id}
+        settings={shownSettings}
+        look={shownLook}
+        setOne={setOne}
+        change={change}
+      />
+    </div>
+  );
+}
+
+/**
+ * The section with each value of each setting, in every look and in every
+ * colour: close to a hundred previews. They follow `settings` and `look` a
+ * moment after the main preview does (useDeferredValue), so typing in a
+ * field never waits for them (website#351).
+ */
+const EveryVersion = memo(function EveryVersion({
+  id,
+  settings,
+  look,
+  setOne,
+  change,
+}: {
+  id: string;
+  settings: Settings;
+  look: GalleryLook;
+  setOne: (name: string, value: unknown) => void;
+  change: (change: Partial<GalleryLook>) => void;
+}) {
+  const entry = galleryEntry(id);
+  const toast = useToast();
+  if (!entry) return null;
+  const theme = galleryTheme(look);
+  return (
+    <>
       <section aria-labelledby="variations" className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h2 id="variations" className="text-title m-0">
@@ -434,9 +501,9 @@ export function ComponentStudio({
           ))}
         </ul>
       </section>
-    </div>
+    </>
   );
-}
+});
 
 /** One table of settings: name and label, kind, what it takes, needed. */
 function RowsTable({

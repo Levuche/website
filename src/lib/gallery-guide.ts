@@ -329,7 +329,7 @@ export const GUIDES: Record<string, SectionGuide> = {
   'link-embed': {
     goals: ['show'],
     goodFor: [
-      'A video or track from a listed service, played right on your page',
+      'A video or track from Vimeo, SoundCloud or Deezer, played right on your page',
       'An Apple Podcasts episode, a Twitch video, or a post from X or Threads',
       'When you’re not sure which player to pick',
     ],
@@ -544,6 +544,34 @@ export const GUIDES: Record<string, SectionGuide> = {
       'developer',
       'library',
     ],
+  },
+  'contribution-graph': {
+    goals: ['trust', 'show'],
+    goodFor: [
+      'Developers who write code most days and want it to show',
+      'A portfolio, next to the projects the work went into',
+    ],
+    tip: 'Paste your own GitHub profile’s link and choose Read from GitHub. After you publish, new days are added by themselves.',
+    related: ['github-profile', 'repo-list'],
+    keywords: [
+      'github',
+      'contributions',
+      'streak',
+      'activity',
+      'commits',
+      'developer',
+      'code',
+    ],
+  },
+  'live-status': {
+    goals: ['grow', 'show'],
+    goodFor: [
+      'Streamers who want visitors to know the moment to join',
+      'A page shared everywhere that points to your Twitch channel',
+    ],
+    tip: 'Paste your Twitch channel’s link and choose Check Twitch now. After you publish, your page checks again about every 15 minutes.',
+    related: ['latest-videos', 'social-card'],
+    keywords: ['twitch', 'stream', 'streamer', 'live', 'on air', 'gaming'],
   },
   'latest-videos': {
     goals: ['grow', 'show'],

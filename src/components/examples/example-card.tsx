@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useNear } from '@/components/use-near';
 import type { ExampleCardData } from '@/lib/examples/cards';
 import { cn } from '@/lib/utils';
 import { ExampleDrawn } from './example-drawn';
@@ -19,32 +20,13 @@ import { useExamplePreview } from './example-preview';
 /** The width the small page is drawn at before it is scaled down. */
 export const PHONE = 390;
 
-/** True once the element has come within a screen of being seen. */
-function useNear<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || near) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '600px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [near]);
-  return [ref, near] as const;
-}
-
-/** How much to shrink a 390px page to fit the box's width. */
+/**
+ * How much to shrink a 390px page to fit the box's width, and whether the
+ * box has been measured yet (before that, the first number is a guess).
+ */
 export function useScale<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [scale, setScale] = useState(0.6);
+  const [measured, setScale] = useState<number | null>(null);
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -55,7 +37,7 @@ export function useScale<T extends HTMLElement>() {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return [ref, scale] as const;
+  return [ref, measured ?? 0.6, measured !== null] as const;
 }
 
 export function ExampleCard({

@@ -36,7 +36,7 @@ function formatDate(value: unknown): string | null {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? null
-    : date.toLocaleDateString('en-US', {
+    : date.toLocaleDateString('en-GB', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

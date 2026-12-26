@@ -67,6 +67,8 @@ import {
   RepoCard,
   RepoList,
   PackageStats,
+  ContributionGraph,
+  LiveStatus,
   GitHubProfile,
   Testimonials,
   TextBlock,
@@ -94,6 +96,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react';
+import { useNear } from '@/components/use-near';
 import { cn } from '@/lib/utils';
 
 /*
@@ -197,6 +200,8 @@ const PLAIN: Record<string, ComponentType<Props>> = {
   'repo-card': RepoCard,
   'repo-list': RepoList,
   'package-stats': PackageStats,
+  'contribution-graph': ContributionGraph,
+  'live-status': LiveStatus,
 } as unknown as Record<string, ComponentType<Props>>;
 
 /**
@@ -211,6 +216,8 @@ const READ_FROM: Record<string, string> = {
   'repo-card': 'repo',
   'repo-list': 'profile',
   'package-stats': 'package',
+  'contribution-graph': 'profile',
+  'live-status': 'channel',
 };
 
 /** One block, or nothing for a block the gallery doesn't draw. */
@@ -239,7 +246,7 @@ export function drawBlock(id: string, given: Props): ReactNode {
 }
 
 /** Sections with a mark of their own in the corner Open larger sits in. */
-const CORNER_TAKEN = new Set(['logo-tile']);
+const CORNER_TAKEN = new Set(['logo-tile', 'live-status']);
 
 const noChange = () => () => {};
 const inTheBrowser = () => true;
@@ -255,6 +262,9 @@ export function useInBrowser(): boolean {
   return useSyncExternalStore(noChange, inTheBrowser, onTheServer);
 }
 
+/** How tall the first preview drawn in a list is, set on the list. */
+const PREVIEW_HEIGHT = '--lv-preview-h';
+
 type PreviewProps = {
   id: string;
   settings: Props;
@@ -269,6 +279,11 @@ type PreviewProps = {
    * label names it (website#352).
    */
   decorative?: boolean;
+  /**
+   * Draw it as soon as the page runs, not once it is near the screen: for a
+   * page's one main preview, and where the part around it already waited.
+   */
+  eager?: boolean;
 };
 
 /**
@@ -302,7 +317,14 @@ export function BlockPreview({
   );
 }
 
-/** The drawn block, in its figure. */
+/**
+ * The drawn block, in its figure. A section's page holds close to a hundred
+ * of these and the gallery one per section, so each draws only once it comes
+ * near the screen (website#351); until then the figure is an empty card with
+ * its name. It is about as tall as the first one drawn in the same list
+ * (`--lv-preview-h`, set on the <ul>), so the page hardly grows as they fill
+ * in. `data-drawn` marks the drawn ones, for the tests.
+ */
 function Drawn({
   id,
   settings,
@@ -311,12 +333,23 @@ function Drawn({
   className,
   beside,
   decorative,
+  eager = false,
 }: PreviewProps) {
   const inBrowser = useInBrowser();
+  const [figure, near] = useNear<HTMLElement>('800px');
+  const drawn = inBrowser && (eager || near);
+  useEffect(() => {
+    const list = drawn ? figure.current?.closest('ul') : null;
+    if (!list || list.style.getPropertyValue(PREVIEW_HEIGHT)) return;
+    list.style.setProperty(
+      PREVIEW_HEIGHT,
+      `${figure.current?.offsetHeight ?? 0}px`
+    );
+  }, [drawn, figure]);
   const page = (
     <PreviewMode>
       <SitePage>
-        {!inBrowser ? null : beside?.length ? (
+        {!drawn ? null : beside?.length ? (
           <div className="grid grid-cols-4 gap-2">
             {[settings, ...beside].map((one, i) => (
               <div key={i} className="min-w-0">
@@ -332,15 +365,21 @@ function Drawn({
   );
   return (
     <figure
+      ref={figure}
       aria-label={label}
       data-gallery-preview={id}
-      className={cn('m-0 min-w-0', className)}
+      data-drawn={drawn ? '' : undefined}
+      className={cn(
+        'm-0 min-w-0',
+        !drawn && 'min-h-[var(--lv-preview-h,10rem)]',
+        className
+      )}
     >
       <CreatorTheme
         theme={theme}
         className={cn(
           'rounded-card border-lv-line h-full overflow-hidden border p-4 sm:p-5',
-          // Room above it, so the button doesn't cover its arrow (#387).
+          // Room above it, so the button doesn't cover its arrow or badge (#387).
           CORNER_TAKEN.has(id) && 'pt-14 sm:pt-14'
         )}
       >
@@ -438,6 +477,7 @@ function ZoomDialog({
           <Drawn
             {...props}
             decorative={false}
+            eager
             label={`${title}, larger`}
             className={cn(
               'mx-auto w-full',

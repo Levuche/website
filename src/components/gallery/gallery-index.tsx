@@ -144,8 +144,9 @@ export function GalleryIndex() {
                   onClick={() => setGoal(null)}
                   className={cn(chip, goal === null ? chipOn : chipOff)}
                 >
-                  Everything
-                  <span className="opacity-80">{found.length}</span>
+                  {/* {' '} keeps the name and its count apart when read as
+                      text (website#356). */}
+                  Everything <span className="opacity-80">{found.length}</span>
                 </button>
               </li>
               {GOALS.map((item) => {
@@ -161,7 +162,7 @@ export function GalleryIndex() {
                       onClick={() => setGoal(on ? null : item.id)}
                       className={cn(chip, on ? chipOn : chipOff)}
                     >
-                      {item.title}
+                      {item.title}{' '}
                       <span className="opacity-80">
                         {count}
                         <span className="sr-only"> sections</span>

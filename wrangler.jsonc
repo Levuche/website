@@ -16,7 +16,18 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  "observability": { "enabled": true },
+  // Query strings stay out of the logs, and so does Cloudflare's own line for
+  // each request: a buyer's order link holds its key in the query. Issues
+  // collects the errors (docs/DEPLOY.md, section 12).
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "invocation_logs": false },
+    "issues": { "enabled": true },
+  },
+  // Where levuche.com/order sends a buyer: today's order page (docs/DEPLOY.md,
+  // "The order door"). Vars aren't inherited, so env.dev has its own.
+  "vars": { "ORDER_PAGE": "https://levuche.page/order" },
   // Smart Placement: Cloudflare may run the Worker near the Buildbase API it
   // reads on each render instead of near the visitor, and the page copy in
   // worker.ts then lives there too. Static files are still served at the
@@ -71,6 +82,7 @@
       "routes": [{ "pattern": "dev.levuche.com", "custom_domain": true }],
       "workers_dev": false,
       "preview_urls": true,
+      "vars": { "ORDER_PAGE": "https://sites-dev.levuche.com/order" },
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "ratelimits": [
         {

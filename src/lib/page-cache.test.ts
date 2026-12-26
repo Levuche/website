@@ -13,6 +13,7 @@ import {
   isWholePage,
   LEGAL_STALE_SECONDS,
   NOT_KEPT,
+  renderedAt,
   renderToKeep,
   STALE_SECONDS,
   staleSeconds,
@@ -241,6 +242,18 @@ test('isFailure is a server error, not a missing page', () => {
   assert.equal(isFailure(new Response('x', { status: 200 })), false);
 });
 
+test('a copy of a copy counts its age from the render', () => {
+  const aged = (age?: string) =>
+    renderedAt(new Response('x', { headers: age ? { age } : {} }), 100_000);
+  assert.equal(aged(), 100_000);
+  assert.equal(aged('60'), 40_000);
+  assert.equal(aged('0'), 100_000);
+  assert.equal(aged('soon'), 100_000);
+  assert.equal(aged('-5'), 100_000);
+  const copy = toStored(new Response('x', { headers: { age: '60' } }), 1);
+  assert.equal(copy.headers.get('age'), null);
+});
+
 test('the copy gives the visitor the page headers back', async () => {
   const page = new Response('<p>hi</p>', {
     headers: {
@@ -258,7 +271,7 @@ test('the copy gives the visitor the page headers back', async () => {
   assert.equal(stored.headers.get('vary'), null);
   assert.equal(stored.headers.get('x-page-cache-stored-at'), '42');
 
-  const served = fromStored(stored, 'HIT');
+  const served = fromStored(stored, 'HIT', 90_042);
   assert.equal(
     served.headers.get('cache-control'),
     'private, no-cache, no-store'
@@ -269,6 +282,7 @@ test('the copy gives the visitor the page headers back', async () => {
     "default-src 'self'"
   );
   assert.equal(served.headers.get('x-page-cache'), 'HIT');
+  assert.equal(served.headers.get('age'), '90');
   assert.equal(served.headers.get('x-page-cache-stored-at'), null);
   assert.equal(await served.text(), '<p>hi</p>');
 });

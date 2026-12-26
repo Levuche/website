@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { preload } from 'react-dom';
 import { GetStarted } from '@/components/auth-buttons';
 import { CopyPrompt } from '@/components/examples/copy-prompt';
 import { ExampleCard } from '@/components/examples/example-card';
@@ -15,6 +16,7 @@ import {
   relatedExamples,
 } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
+import { firstPictures } from '@/lib/examples/first-pictures';
 import { examplePrompt } from '@/lib/examples/prompt';
 import { exampleUses, themeWords } from '@/lib/examples/labels';
 import { layoutPath } from '@/lib/examples/layout-words';
@@ -91,6 +93,8 @@ export default async function ExampleDetailPage({
   if (!found) notFound();
   const { example, category } = found;
   const card = exampleCard(example);
+  // The preview's first pictures, asked for before the script that draws it.
+  for (const src of firstPictures(card.blocks)) preload(src, { as: 'image' });
   const theme = themeById(example.theme);
   const recipe = RECIPES[example.recipe];
   const colors = card.theme.colors ?? theme.colors;

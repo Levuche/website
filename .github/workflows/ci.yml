@@ -14,7 +14,8 @@ on:
   workflow_call:
   # Work branches are checked once, by their pull request.
   pull_request:
-    branches: [dev, main]
+    # The parent branch of the first selling release: its parts get every check.
+    branches: [dev, main, feature/selling-release-1]
 
 permissions:
   contents: read
@@ -159,6 +160,7 @@ jobs:
           npx wrangler deploy --dry-run --outdir .wrangler/dry-run 2>&1 | tee wrangler-output.txt
           echo "## Cloudflare Worker" >> "$GITHUB_STEP_SUMMARY"
           grep "Total Upload" wrangler-output.txt >> "$GITHUB_STEP_SUMMARY" || true
+          npx wrangler deploy --dry-run -c near/wrangler.jsonc --outdir .wrangler/dry-run-near
 
   e2e:
     name: End-to-end tests

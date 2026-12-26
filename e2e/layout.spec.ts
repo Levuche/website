@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { expectCleanLayout } from './layout';
+import { drawPreviews } from './previews';
 
 /**
  * Every page, at every width a person uses, drawn without broken layout:
@@ -93,6 +94,7 @@ test.describe('layout', () => {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(path, { waitUntil: 'load' });
           await expect(page.locator('main').first()).toBeVisible();
+          await drawPreviews(page);
           // Collect every page's problems, then fail once with all of them.
           await test.step(`${path} ${width}px ${scheme}`, async () => {
             try {

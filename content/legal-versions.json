@@ -130,6 +130,56 @@
       "slug": "buying-from-a-creator",
       "version": "1.2",
       "sha256": "1eb8608fefb0362b1800d4a38be8e76aefe37e91f3f4dc059f851bc4fd4efb8b"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.5",
+      "sha256": "aa5c34af6a8fb3c0011558a259a2d284286384d790e5fb6752b994637722ea1b"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.5",
+      "sha256": "3d4b2a5a2a566e06181f0d029301f855b36cb37f49860b6c665095ec1569a9ed"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.2",
+      "sha256": "dca7eece0c8a9cc9c68ebdb8ecb4a7b12ff187f8f9fc6eef09c36efaf85a1dfe"
+    },
+    {
+      "slug": "terms",
+      "version": "1.2",
+      "sha256": "41ee97663de36562913a79db74a4c0e00086905bc633cdf2ee6af0028ee420e6"
+    },
+    {
+      "slug": "fees",
+      "version": "1.1",
+      "sha256": "e7875d0df0a342142b21ccf14a03ab4e195cf147fc65b5e9d8a478c6006c59d0"
+    },
+    {
+      "slug": "refunds",
+      "version": "1.1",
+      "sha256": "02c3e3923ccf39b83637acdf262420b9f4b82389ce2f1b24b1be3456054e3afe"
+    },
+    {
+      "slug": "seller-terms",
+      "version": "1.3",
+      "sha256": "8479637db786cd6e277816ccd41e9dc9dcea9c654e62c6a47d997019dce92f40"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.3",
+      "sha256": "a38660eb67da421a2fb2fb883045743bd9129fc619e9df4c22fc08e85d1548a2"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.6",
+      "sha256": "13f5af83fefc8d476845019021fdd3d76859a281260635c4cb7a821da49b2551"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.6",
+      "sha256": "d216ed08464209f9245cef5a5c49d8e4bf135bbc3b99d5e15c7dcfb523af0bcc"
     }
   ]
 }

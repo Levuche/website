@@ -50,8 +50,9 @@ export function HomeShowcase() {
                   {goals.length ? (
                     <>
                       {' '}
+                      <span aria-hidden>·</span>{' '}
                       <span className="sr-only">Helps you: </span>
-                      <span aria-hidden>·</span> {goalTitle(goals[0])}
+                      {goalTitle(goals[0])}
                     </>
                   ) : null}
                 </p>
@@ -63,6 +64,8 @@ export function HomeShowcase() {
                 label={`${entry.name}, an example`}
                 className="flex-1"
                 decorative
+                // The whole row waited until it was near (HomeShowcaseLazy).
+                eager
               />
             </li>
           );
