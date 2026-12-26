@@ -137,11 +137,19 @@ const DEV_LINK =
  */
 const SELLING =
   /\b(sell|sells|selling|(take|taking|accept|accepting) payments?|get(ting)? paid|checkout|payouts?|(instant|digital) downloads?|newsletters?|(email|mailing) lists?|(contact|sign-?up) forms?|storefront)\b/i;
-const STRONG_SUBJECT = /\b(levuche|your (levuche )?page)\b/i;
 const SOON =
   /\b(coming soon|not (open|live|here|available) yet|(once|when) (it|selling) (opens|ships|arrives|is live))\b|n[’']t (open|live|here|available) yet\b|\b(can[’']t|cannot) (sell|take payments)\b[^.!?]*\byet\b/i;
 const NEGATION = /\b(not|never|no)\b|n[’']t\b/i;
-const CUSTOM_DOMAIN = /\b(custom|your own) domains?\b/i;
+/*
+ * Own domains are on sale, but one doesn't rank a page higher, and nobody can
+ * promise a place in Google.
+ */
+const SEARCH_PROMISE = [
+  /\bdomains?\b[^.!?]{0,80}\b(ranks?|ranking) (you |your page |it )?(higher|better)\b/i,
+  /\b(ranks?|ranking) (higher|better)\b[^.!?]{0,80}\bdomains?\b/i,
+  /\b(guarantees?|guaranteed|promises?) [^.!?]{0,60}\b(google|search results|first page)\b/i,
+  /\b(first page|top|number one|#1) (of|on|in) google\b/i,
+];
 
 const FEE_WORD = /\b(fees?|per sale|commission|cut|take rate)\b/i;
 const PERCENT = /\d+(\.\d+)?\s?%/;
@@ -686,13 +694,13 @@ export function lintPost(text) {
         );
       }
       if (
-        CUSTOM_DOMAIN.test(sentence) &&
-        STRONG_SUBJECT.test(sentence) &&
-        !NEGATION.test(sentence)
+        SEARCH_PROMISE.some((claim) => claim.test(sentence)) &&
+        !NEGATION.test(sentence) &&
+        !/\b(nobody|no one)\b/i.test(sentence)
       ) {
         block(
           part.line,
-          'Says Levuche gives your own domain: it does not, and it is not promised.'
+          `Promises a place in search: an own domain doesn't rank higher, and Google decides what it lists. "${sentence.slice(0, 90)}".`
         );
       }
       if (
