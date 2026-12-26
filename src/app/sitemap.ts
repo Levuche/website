@@ -8,6 +8,11 @@ import { exampleImage } from '@/lib/examples/seo';
 import { GALLERY } from '@/lib/gallery';
 import { sectionImage } from '@/lib/gallery-seo';
 import { legalPages } from '@/lib/legal';
+import {
+  categoryCounts,
+  categoryPath,
+  MIN_INDEXED,
+} from '@/lib/showcase-categories';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, isIndexable } from '@/lib/site';
 
@@ -71,6 +76,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(item.publishedAt ? { lastModified: item.publishedAt } : {}),
     ...(item.coverImage ? { images: [absoluteUrl(item.coverImage)] } : {}),
   }));
+  // Its categories, from the number of showcases that opens one to search.
+  const showcaseCategories: MetadataRoute.Sitemap = categoryCounts(showcases)
+    .filter((category) => category.count >= MIN_INDEXED)
+    .map((category) => ({ url: absoluteUrl(categoryPath(category.id)) }));
   // Folder pages and posts, at the paths their Buildbase folders give them.
   const folders = [
     ...allFolders(blog).map((folder) => `/blog/${folder.path}`),
@@ -103,6 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pages,
     ...sections,
     ...examples,
+    ...showcaseCategories,
     ...showcasePages,
     ...folders,
     ...entries,

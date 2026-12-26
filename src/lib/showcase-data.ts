@@ -360,27 +360,6 @@ export function orderShowcases(list: Showcase[]): Showcase[] {
   });
 }
 
-/** Every value of a word field in use, sorted, with how many carry it. */
-export function wordCounts(
-  list: Showcase[],
-  field: 'niche' | 'useCase'
-): { value: string; key: string; count: number }[] {
-  const counts = new Map<string, { value: string; count: number }>();
-  for (const item of list) {
-    const value = item[field];
-    if (!value) continue;
-    const key = filterKey(value);
-    const seen = counts.get(key);
-    counts.set(key, {
-      value: seen?.value ?? value,
-      count: (seen?.count ?? 0) + 1,
-    });
-  }
-  return [...counts.entries()]
-    .map(([key, { value, count }]) => ({ key, value, count }))
-    .sort((a, b) => a.value.localeCompare(b.value));
-}
-
 /** The entries whose words hold every word of `query` (website#467). */
 export function searchShowcases(list: Showcase[], query: string): Showcase[] {
   const words = filterKey(query).split(' ').filter(Boolean);
@@ -400,17 +379,6 @@ export function searchShowcases(list: Showcase[], query: string): Showcase[] {
     );
     return words.every((one) => hay.includes(one));
   });
-}
-
-/** Every tag in use, sorted, with how many entries carry it. */
-export function tagCounts(list: Showcase[]): { tag: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const item of list)
-    for (const tag of new Set(item.tags))
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  return [...counts.entries()]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
 /**

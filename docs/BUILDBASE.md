@@ -386,7 +386,7 @@ reads it; the fields' help text in the console says the same).
 | `cover_image`  | link   | yes      | A public asset URL (storage.googleapis.com/buildbase/...)                |
 | `screenshots`  | text   | yes      | JSON list of `{src, alt, caption, device}`; device computer/tablet/phone |
 | `tools_used`   | text   | no       | Comma separated                                                          |
-| `tags`         | text   | no       | Comma separated; the gallery's filter                                    |
+| `tags`         | text   | no       | Comma separated; one is the category's title (below)                     |
 | `body`         | text   | yes      | MDX, up to 1,000,000 characters                                          |
 | `status`       | choice | yes      | `draft` (default) or `published`; only published is shown                |
 | `published_at` | date   | no       | Gallery order, newest first                                              |
@@ -399,6 +399,13 @@ reads it; the fields' help text in the console says the same).
 - Pictures must be public assets in Buildbase's storage (or, for the e2e
   stand-in, a path on this site): any other address is dropped, so an entry
   can't pull images from other sites.
+- **Categories** (website#680): one of a story's tags is its category,
+  written as a title in `src/lib/showcase-categories.ts` ("Pets and
+  animals"); upper and lower case don't matter. The side list of
+  `/showcases` and the pages at `/showcases/category/<id>` come from it. A
+  category shows with its first story, and is offered to search engines and
+  the sitemap from its third. A story with no such tag shows in the list of
+  every showcase only. The other tags are for the search and `?tag=`.
 - Drafts: `?preview=<SHOWCASE_PREVIEW_KEY>` (a Worker secret, optional) on
   any showcases page shows drafts, marked, with noindex. On dev, previews and
   local runs `?preview=1` does too.

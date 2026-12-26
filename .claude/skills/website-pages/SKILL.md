@@ -18,7 +18,8 @@ Organization, WebSite and FAQPage JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
 `blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
-`ui/` (the website's own shadcn components, noindex, not linked),
+`showcases/`, `showcases/[slug]` and `showcases/category/[category]`
+(below), `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
@@ -170,6 +171,23 @@ row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HO
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
+
+## Showcases: a side list, not filter buttons (owner, 26 Dec 2026)
+
+`/showcases` once drew a button for every niche, use case and tag; with 19
+stories they filled the first screen, and about 1,000 are coming. The owner
+picked a side list (website#680): `ShowcaseGallery` draws both `/showcases`
+and `/showcases/category/[category]`, 24 cards to a page with the `Pager`,
+and `ShowcaseSideList` holds the categories, the open one's niches and a find
+box; below `lg` a Categories button opens it as a full-screen dialog. Never
+draw one control per niche or tag: words are found by the search. The
+categories are a fixed list in `src/lib/showcase-categories.ts`, and a
+story's is one of its tags. A niche with one story links straight to it.
+Categories are pages for search engines from three stories (`MIN_INDEXED`);
+filtered lists (`?niche=`, `?use=`, `?tag=`, `?q=`) stay noindex. The server
+still reads every story with its text for each uncached render, since the
+records API can't ask for some fields only: that has to change before there
+are several hundred.
 
 ## The home hero (owner, 11 Dec 2026)
 

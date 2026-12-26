@@ -45,6 +45,7 @@ test('isCachedPath takes the pages that are the same for everyone', () => {
     '/agents/tools',
     '/showcases',
     '/showcases/bakery-story',
+    '/showcases/category/food-and-drink',
   ]) {
     assert.equal(isCachedPath(path), true, path);
   }
@@ -62,6 +63,7 @@ test('isCachedPath takes the pages that are the same for everyone', () => {
     '/not-a-page',
     '/agents/tools.md',
     '/showcases/a/b',
+    '/showcases/category/a/b',
     '/dashboard',
   ]) {
     assert.equal(isCachedPath(path), false, path);
