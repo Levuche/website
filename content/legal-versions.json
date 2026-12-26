@@ -180,6 +180,11 @@
       "slug": "cookies",
       "version": "1.6",
       "sha256": "d216ed08464209f9245cef5a5c49d8e4bf135bbc3b99d5e15c7dcfb523af0bcc"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.7",
+      "sha256": "57611a6c83b28fadf66cf360183b8c5306413dac27fb5b1a7ee4337be0cb4322"
     }
   ]
 }

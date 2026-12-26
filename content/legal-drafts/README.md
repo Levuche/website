@@ -11,7 +11,7 @@ words added. This is draft text, not legal advice.
 | `seller-terms.md`          | 1.3     | After the app release | Sections for **Goods**, **Bookings** and **Services**, and three lines that only fitted downloads            |
 | `buying-from-a-creator.md` | 1.3     | After the app release | Parcels, calls, deposits, their refunds, and what the buyer may do with a service's work                     |
 | `privacy.md`               | 1.6     | When published        | Buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept |
-| `cookies.md`               | 1.6     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page                                    |
+| `cookies.md`               | 1.7     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie    |
 
 Their hashes are in `content/legal-versions.json`, and
 `src/lib/legal-drafts.test.ts` fails when a text here changes without its
