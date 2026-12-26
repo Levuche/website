@@ -383,13 +383,13 @@ key). Slugs are the contract:
   /refund-policy gave a 404). Add a guess there and in `e2e/legal.spec.ts`
   together. `e2e/legal.spec.ts` also loads every link in the legal menu, as
   `e2e/site.spec.ts` does for the footer.
-- Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
-  built, Levuche would be the VAT seller there. The selling legal pages and
-  any copy must say so and must not promise EU or UK sales until the owner
-  opens them.
-- India, Brazil and Mexico (tax) and Cuba, Iran and North Korea (US
-  sanctions) are blocked too (owner, 24 Dec 2026, Levuche/app#1454). Free
-  downloads still work in the first three only. Don't promise sales there.
+- Where buyers can be depends on what is sold (owner, 10, 24 and 26 Dec
+  2026; the list is `src/lib/selling/buyer-countries.ts` in Levuche/app, in
+  words in its docs/SITES.md "Where buyers can be"). Tips and free products:
+  everywhere but Cuba, Iran, North Korea, Syria, Russia, Belarus, Crimea,
+  Donetsk and Luhansk. Custom work: not the EU, India, Brazil or Mexico.
+  Downloads, paid calls and goods: not there or the UK, where Levuche would
+  be the VAT seller. Don't promise a sale that isn't open.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
