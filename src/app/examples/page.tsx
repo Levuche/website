@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ExamplesBrowser } from '@/components/examples/examples-browser';
-import { ExamplesFilterLinks } from '@/components/examples/examples-filter-links';
+import {
+  ControlsPlace,
+  ExamplesFrame,
+} from '@/components/examples/examples-frame';
+import { ExamplesGallery } from '@/components/examples/examples-gallery';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
@@ -11,6 +14,7 @@ import { layoutPath } from '@/lib/examples/layout-words';
 import { newestFirst } from '@/lib/examples/newest';
 import { RECIPE_LIST, RECIPES } from '@/lib/examples/recipes';
 import { EXAMPLES_DESCRIPTION, examplesJsonLd } from '@/lib/examples/seo';
+import { exampleGroups } from '@/lib/examples/side';
 import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = pageMetadata({
@@ -26,6 +30,7 @@ export const metadata: Metadata = pageMetadata({
  * the page's HTML names them all for search engines and AI tools.
  */
 export default function ExamplesPage() {
+  const groups = exampleGroups();
   return (
     <SiteShell current="examples">
       <JsonLd data={examplesJsonLd()} />
@@ -35,8 +40,8 @@ export default function ExamplesPage() {
           <p className="text-lv-text-2 text-lead m-0">
             {EXAMPLES.length} example link in bio pages in {CATEGORIES.length}{' '}
             categories, each built from the sections and themes you get in the
-            Levuche editor. Filter by what you make, what you want your page to
-            do, or light and dark, then open one to see how it’s put together.
+            Levuche editor. Pick what you make, what you want your page to do,
+            or light and dark, then open one to see how it’s put together.
           </p>
           <p className="text-lv-text-2 text-body m-0">
             The people and shops are made up. Every page here is one you can
@@ -49,8 +54,19 @@ export default function ExamplesPage() {
         </div>
 
         {/* The fallback is what the page's HTML holds before scripts run. */}
-        <Suspense fallback={<ExamplesFilterLinks />}>
-          <ExamplesBrowser />
+        <Suspense
+          fallback={
+            <ExamplesFrame
+              groups={groups}
+              open={null}
+              total={EXAMPLES.length}
+              controls={<ControlsPlace />}
+            >
+              <div className="min-h-[900px]" />
+            </ExamplesFrame>
+          }
+        >
+          <ExamplesGallery groups={groups} />
         </Suspense>
 
         <section

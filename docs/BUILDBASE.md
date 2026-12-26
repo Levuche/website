@@ -230,6 +230,7 @@ preview before setup still matches the boards.
 | Blog author role and bio          | Collection     | `blog-authors`              |
 | Legal and trust pages             | Content, Docs  | `legal/<page>`, below       |
 | Docs home cards and Start here    | Collection     | `docs-home`, below          |
+| Table of tools on `/blog/compare` | Collection     | `compare-tools`, below      |
 | Was this helpful? on docs         | Form           | `docs-feedback`, below      |
 | `/showcases`, `/showcases/<slug>` | Collection     | `showcases`, below          |
 | `/showcases` intro                | Rich content   | `showcases-intro`           |
@@ -356,6 +357,18 @@ Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
 - Blog tags for the how-to posts, one per section id, are made with the
   first post that needs them (#212).
 
+### Table of tools (`compare-tools` collection)
+
+One record per tool in the table on `/blog/compare`, in `order`: `name`,
+`price`, `free` (what the free plan gives, or None), `fee` (what it takes from
+a sale, before card fees), `domain`, `checked` (the day its prices were read,
+such as `25 Dec 2026`), `link` (its post, such as
+`https://levuche.com/blog/compare/levuche-vs-carrd`) and `order`. A record with
+no name, price or check date isn't shown, and with no records the page has no
+table. Other companies' names and prices stay here and in the posts, never in
+this repository, and never on the home page or `/pricing` (owner, 26 Dec 2026).
+Read a price again before you change its date.
+
 ### Showcases (`showcases` collection)
 
 Made in dev and production on 9 Dec 2026, version 1 live, no records.
@@ -373,7 +386,7 @@ reads it; the fields' help text in the console says the same).
 | `cover_image`  | link   | yes      | A public asset URL (storage.googleapis.com/buildbase/...)                |
 | `screenshots`  | text   | yes      | JSON list of `{src, alt, caption, device}`; device computer/tablet/phone |
 | `tools_used`   | text   | no       | Comma separated                                                          |
-| `tags`         | text   | no       | Comma separated; the gallery's filter                                    |
+| `tags`         | text   | no       | Comma separated; one is the category's title (below)                     |
 | `body`         | text   | yes      | MDX, up to 1,000,000 characters                                          |
 | `status`       | choice | yes      | `draft` (default) or `published`; only published is shown                |
 | `published_at` | date   | no       | Gallery order, newest first                                              |
@@ -386,6 +399,13 @@ reads it; the fields' help text in the console says the same).
 - Pictures must be public assets in Buildbase's storage (or, for the e2e
   stand-in, a path on this site): any other address is dropped, so an entry
   can't pull images from other sites.
+- **Categories** (website#680): one of a story's tags is its category,
+  written as a title in `src/lib/showcase-categories.ts` ("Pets and
+  animals"); upper and lower case don't matter. The side list of
+  `/showcases` and the pages at `/showcases/category/<id>` come from it. A
+  category shows with its first story, and is offered to search engines and
+  the sitemap from its third. A story with no such tag shows in the list of
+  every showcase only. The other tags are for the search and `?tag=`.
 - Drafts: `?preview=<SHOWCASE_PREVIEW_KEY>` (a Worker secret, optional) on
   any showcases page shows drafts, marked, with noindex. On dev, previews and
   local runs `?preview=1` does too.

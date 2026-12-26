@@ -18,10 +18,12 @@ Organization, WebSite and FAQPage JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
 `blog/author/` and `blog/author/[username]`; posts: `website-blog`),
 `docs/` and `docs/[...path]` (+ search), legal pages `(legal)/[slug]`,
-`ui/` (the website's own shadcn components, noindex, not linked),
+`showcases/`, `showcases/[slug]` and `showcases/category/[category]`
+(below), `ui/` (the website's own shadcn components, noindex, not linked),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
+`get-found/` (being found on Google and own domains, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`, to `/new?example=` for an example), `robots.txt/route.ts`, `sitemap.ts`,
@@ -86,21 +88,26 @@ instead (website#366; #529 did it first for pages with no cookie).
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
 such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
-app#590) are `Offer.extra` and are **never shown on levuche.com** (owner,
+app#590) are `Offer.extra` and are **not shown on levuche.com** (owner,
 8 Dec 2026: extras and their prices on the public page made visitors
-curious and could put them off the $9 page). `publicOffers()` in
+curious and could put them off the $9 page). **The own domain is the one
+exception** (owner, 26 Dec 2026: "Show $12 a year"): `ownDomainPrice()` in
+`billing.ts` reads its price from Buildbase for a quiet row under the cards
+on /pricing (`OwnDomainRow`, not a card), the same part of the Markdown twin
+and `/get-found` (below). With none on sale, the row goes and the old line
+comes back. Ask the owner before any other extra's price shows. `publicOffers()` in
 `src/lib/billing.ts` drops them for /pricing, home and the Markdown twins,
 so a new extra stays off by default; each is sold with its price on its own
 screen in the app. While any extra is on sale, the $9 card ends with one
-quiet line, "Optional extras, such as your own domain, are added in the app
-after you buy." (no names of other extras, no prices). The pricing card
+quiet line, "Optional extras are added in the app after you buy." (no names
+of other extras, no prices). The pricing card
 must hold any Buildbase title or line, however long (8 Dec 2026 break: a
 one-word column, an address past the card, a label past its button): cards
 are `min-w-0`, feature lines are not flex and use `overflow-wrap:
 anywhere`, card buttons wrap (`CARD_BUTTON`), several cards use an auto-fit
 grid. Write an example domain without `www.` (`yourname.com`): GFM turns
 `www.…` into a link to someone's real site. `e2e/pricing.spec.ts` checks
-one card at 320 to 1440px and that the seed's extras stay off. The pricing
+one card at 320 to 1440px, the own domain's row, and that the seed's other extras stay off. The pricing
 add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
@@ -170,6 +177,35 @@ row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HO
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
+
+## A side list, not filter buttons, wherever choices grow (owner, 26 Dec 2026)
+
+The owner wants one way to do this on every page (website#682). Choices
+that grow with the content (categories, topics, layouts, kinds of section) go in
+`SideList` (`src/components/side-list.tsx`), never in a row of buttons:
+`/showcases`, `/examples` with its category and layout pages, `/components`
+and `/blog` with its topics. The search sits on top, the list beside the
+content from `lg`, and one button opens it as a full screen on narrower
+ones. A short fixed set beside a search (a goal, light or dark) is a small
+menu (`NativeSelect`). Rows of buttons stay only for two to five choices
+that never grow, such as a tab or a theme.
+
+### Showcases
+
+`/showcases` once drew a button for every niche, use case and tag; with 19
+stories they filled the first screen, and about 1,000 are coming. The owner
+picked a side list (website#680): `ShowcaseGallery` draws both `/showcases`
+and `/showcases/category/[category]`, 24 cards to a page with the `Pager`,
+and `SideList` holds the categories, the open one's niches and a find
+box; below `lg` a Categories button opens it as a full-screen dialog. Never
+draw one control per niche or tag: words are found by the search. The
+categories are a fixed list in `src/lib/showcase-categories.ts`, and a
+story's is one of its tags. A niche with one story links straight to it.
+Categories are pages for search engines from three stories (`MIN_INDEXED`);
+filtered lists (`?niche=`, `?use=`, `?tag=`, `?q=`) stay noindex. The server
+still reads every story with its text for each uncached render, since the
+records API can't ask for some fields only: that has to change before there
+are several hundred.
 
 ## The home hero (owner, 11 Dec 2026)
 
@@ -308,11 +344,31 @@ key). Slugs are the contract:
   `## Questions`. e2e stand-in docs: `e2e/stand-in/docs.json`
   (`e2e/docs.spec.ts`).
 
+## Found on Google, and own domains (/get-found)
+
+- `/get-found` (`src/app/get-found/page.tsx`, website#683) says what every
+  page has for Google, what an own domain adds, what to know before buying one
+  and who can skip it. Every word, and the row on /pricing, is in
+  `src/lib/get-found.ts`: change them there.
+- It never promises a higher place on Google, a sure listing or a date for
+  one, and says a domain doesn't rank higher by itself. `npm run blog:lint`
+  holds posts to the same.
+- It describes what the app does (the name in results, the list of pages,
+  Your searches on Google in Settings, the two settings to copy): read it
+  against the app when one of these changes, and never release it before the
+  app has them live.
+- The two results in the hero are drawn in our own look at `yourname`
+  addresses, labelled Example. Never copy Google's page or logo, and never use
+  a real-looking handle or domain: someone may own it.
+- It's linked from the row on /pricing and the footer ("Your own domain"),
+  not the header, which has no room.
+
 ## Affiliate program page (/affiliates)
 
 - `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
 - The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$25 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
 - "Join free" goes to the app's `/affiliates` (`appUrl`, sign in or up first), which shipped in app#825. Payouts have no fixed day: the program pays a balance once it reaches the minimum, after each commission's hold, so the page says "once your balance reaches $25", never "monthly", unless the owner sets a payout schedule.
+- The owner's answers of 26 Dec 2026, said in the page's questions: Levuche's 5% fee on a creator's sales earns no commission (website#303), and the cookie banner doesn't ask about marketing only for referrals, so sales from the EEA, the UK and Switzerland often don't count (website#572).
 
 ## Legal pages, versions and fees (website#139)
 
@@ -362,7 +418,10 @@ key). Slugs are the contract:
   `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
   `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
   Stripe.", under the first card's button, website#397), each also in the
-  page's Markdown twin.
+  page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
+  on the first card under Buildbase's own lines (website#302). It promises
+  every section "today" and nothing about later ones (website#291, owner,
+  26 Dec 2026).
 - Every published showcase is for a made-up creator, so the home band is
   "How we built these sample pages", never "real pages" (website#390). Change
   it only when a real creator's page is published there, with their yes.
@@ -978,10 +1037,10 @@ stable`).
   there and to `sameAs` together.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
-  test fetches every nav link). Its link carries every tag in
+  test fetches every nav link). Its link carries the three tags in
   `BUILDBASE_BADGE_TAGS` (`utm_source=badge` and `utm_medium=built-with`
-  are BuildBase's own badge convention; plus campaign, content, term, id,
-  platform, format, tactic, `ref` and `via`), `rel="noopener"` only so the
+  are BuildBase's own badge convention, plus the campaign) and no more
+  (website#377), `rel="noopener"` only so the
   referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
   e2e test pins the tags: change both together. buildbase.app ignores the
   image's `?theme=` today (2 Dec 2026), so the one file follows the
@@ -1092,7 +1151,10 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `/docs/components` lists all of it on one page under the gallery's
   headings, not 20 a page.
 - The blog's own page and its folders have their title, description and
-  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384). A
+  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384).
+  `/blog/compare` also has a table of tools from the Buildbase collection
+  `compare-tools` (`src/lib/compare-tools.ts`), the one place outside posts
+  where other tools and their prices are named. A
   folder with none there, and page 2 and on, get a description made of the
   titles listed. Write a hub's words when you add a folder.
 - `/` and `/pricing` end with the three newest posts (`FromTheBlog`), and
@@ -1109,9 +1171,10 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - Words are British (docs/BLOG.md, docs/DOCS.md), so `og:locale` is `en_GB`
   and dates are written "26 November 2026" (`en-GB`), on posts and legal
   pages alike (website#348, #389).
-- `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
-  Suspense fallback, is the same filters as plain links in the page's HTML:
-  keep the two looking alike (website#341).
+- `/examples` and its category pages draw their search and cards with
+  scripts. The Suspense fallback is what the page's HTML holds: the side
+  list, and on a category's page every card too. Both draw `ExamplesFrame`,
+  so nothing jumps when they swap (website#341, #682).
 - What scripts draw has a picture without them: an example's page and a
   section's page hold their own share picture in a `<noscript>`
   (website#450, #341).

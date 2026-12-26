@@ -279,9 +279,7 @@ test('footer links lead to real pages', async ({ page, request }) => {
   }
 });
 
-test('footer badge links to BuildBase with every tracking tag', async ({
-  page,
-}) => {
+test('footer badge links to BuildBase with three tags', async ({ page }) => {
   await page.goto('/');
   const badge = page.locator('footer').getByTestId('buildbase-badge');
   await expect(badge).toBeVisible();
@@ -294,14 +292,6 @@ test('footer badge links to BuildBase with every tracking tag', async ({
     utm_source: 'badge',
     utm_medium: 'built-with',
     utm_campaign: 'levuche',
-    utm_content: 'website-footer',
-    utm_term: 'built-with-buildbase',
-    utm_id: 'levuche-badge',
-    utm_source_platform: 'levuche',
-    utm_creative_format: 'badge',
-    utm_marketing_tactic: 'referral',
-    ref: 'levuche',
-    via: 'levuche',
   });
 });
 
@@ -678,6 +668,7 @@ test('each page has its own share image', async ({ page, request }) => {
     '/blog': '/og/blog.png',
     '/docs': '/og/docs.png',
     '/contact': '/og/contact.png',
+    '/get-found': '/og/get-found.png',
     '/affiliates': '/og/affiliates.png',
     '/agents': '/og/agents.png',
     '/agents/tools': '/og/agents.png',

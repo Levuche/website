@@ -50,6 +50,7 @@ PAGES = [
     ("examples-local", "Example pages", "Small business link in bio templates", "For cafés, salons, studios, shops and small venues. Menus, bookings, opening hours and directions."),
     ("examples-travel", "Example pages", "Travel creator link in bio templates", "For travel creators, guides, vloggers and lifestyle creators. Guides, itineraries, tours and gear lists."),
     ("agents", "AI agents", "Build your page with Claude or ChatGPT", "Your AI edits the draft. You approve anything that goes live."),
+    ("get-found", "Your own domain", "Be found on Google under your own name", "Every Levuche page is ready for Google. Add your own domain and the address is yours too."),
     ("affiliates", "Affiliate program", "Earn 30% of every purchase by the people you bring", "Join free, share your link, and earn on every Levuche purchase your customers make."),
     ("contact", "Contact", "Questions about Levuche, your site or your data?", "Write to us."),
     ("terms", "Legal", "Terms of service", "The terms for using Levuche, operated by Jagodana LLC."),

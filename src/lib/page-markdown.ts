@@ -39,6 +39,7 @@ import {
   HERO_PLATFORM_LINE,
   HERO_PRICE_LINE,
   MORE_PAGES_LINE,
+  PAGE_INCLUDES,
   pricingHeading,
 } from '@/lib/hero-copy';
 import { oncePer } from '@/lib/page-choice';
@@ -49,6 +50,7 @@ import {
   getAddOns,
   hasExtras,
   getPlanGroup,
+  ownDomainPrice,
   planOffer,
 } from '@/lib/billing';
 import {
@@ -92,6 +94,7 @@ import {
   SECTION_HELP_WORDS,
   sectionHelpPath,
 } from '@/lib/section-help';
+import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { absoluteUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
@@ -250,7 +253,7 @@ export async function pricingMarkdown(): Promise<string> {
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
   const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
   // Only what the page shows: extras for a bought page stay in the app
-  // (publicOffers in src/lib/billing.ts).
+  // (publicOffers in src/lib/billing.ts), but for the own domain's row.
   const sold = addOns.flatMap((addOn) => {
     const offer = addOnOffer(addOn);
     return offer && !offer.extra
@@ -258,6 +261,7 @@ export async function pricingMarkdown(): Promise<string> {
       : [];
   });
   const extras = hasExtras(addOns);
+  const domainPrice = ownDomainPrice(addOns);
   const offers = [
     ...sold,
     ...planOffers.map((offer) => ({ offer, description: '' })),
@@ -272,17 +276,24 @@ export async function pricingMarkdown(): Promise<string> {
     SELLER_FEE_LINE,
     offers.length === 0 &&
       'Plans are being finalised. Get started now and pick one when you’re ready to publish.',
-    ...offers.flatMap(({ offer, description }) => [
+    ...offers.flatMap(({ offer, description }, index) => [
       `## ${line(offer.name)}`,
       offer.badge && `*${line(offer.badge)}*`,
       price(offer),
       points(description),
+      index === 0 && offer.once && points(PAGE_INCLUDES.join('\n')),
       offer.grants.includes('pages') && MORE_PAGES_LINE,
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,
     offers.length > 0 && CHECKOUT_LINE,
     extras &&
-      'Optional extras, such as your own domain, are added in the app after you buy.',
+      (domainPrice
+        ? 'Optional extras are added in the app after you buy.'
+        : 'Optional extras, such as your own domain, are added in the app after you buy.'),
+    domainPrice && `## ${OWN_DOMAIN_ROW.title}`,
+    domainPrice && `**${domainPrice}** a year`,
+    domainPrice && OWN_DOMAIN_ROW.body,
+    domainPrice && `[${OWN_DOMAIN_ROW.link}](${absoluteUrl(GET_FOUND_PATH)})`,
     rows.length > 0 && columns.length > 0 && '## Compare plans',
     rows.length > 0 &&
       columns.length > 0 &&

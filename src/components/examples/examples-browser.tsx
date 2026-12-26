@@ -2,38 +2,38 @@
 
 import { SearchIcon, XIcon } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { SideGroup } from '@/components/side-list';
 import { Button } from '@/components/ui/button';
-import { CATEGORIES, EXAMPLES } from '@/lib/examples';
-import { exampleCard, type ExampleCardData } from '@/lib/examples/cards';
-import { newestFirst } from '@/lib/examples/newest';
-import type { CategoryId } from '@/lib/examples/types';
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select';
+import type { ExampleCardData } from '@/lib/examples/cards';
+import { LAYOUTS } from '@/lib/examples/side-words';
 import { GOALS, type Goal } from '@/lib/gallery-guide';
-import { cn } from '@/lib/utils';
 import { ExampleCard } from './example-card';
 import { ExamplePreviews } from './example-preview';
+import { EXAMPLE_GRID, ExamplesFrame } from './examples-frame';
 
 /*
- * The gallery's grid at /examples: every example page, the newest first,
- * filtered by category, goal, light or dark, and words. The filters live in
- * the address (?category=food&goal=sell&style=dark&q=bread), so a view can
- * be shared and Back brings the last one back. 24 cards at a time. A card
- * opens its example in the preview window (example-preview.tsx).
+ * The examples to look through, on /examples and on each category's page:
+ * a search and two menus (goal, light or dark) over the side list and the
+ * cards. The filters live in the address (?goal=sell&style=dark&q=bread),
+ * so a view can be shared and Back brings the last one back, and the side
+ * list's links keep them. Older links to /examples?category=food still
+ * work. A card opens its example in the preview window (example-preview.tsx).
  */
-
-const PAGE = 24;
 
 type Style = 'light' | 'dark';
 
 /** The filters in the address, with anything unknown dropped. */
-function readFilters(params: URLSearchParams) {
+function readFilters(params: URLSearchParams, categories: string[]) {
   const category = params.get('category');
   const goal = params.get('goal');
   const style = params.get('style');
   return {
-    category: CATEGORIES.some((item) => item.id === category)
-      ? (category as CategoryId)
-      : null,
+    category: category && categories.includes(category) ? category : null,
     goal: GOALS.some((item) => item.id === goal) ? (goal as Goal) : null,
     style: style === 'light' || style === 'dark' ? (style as Style) : null,
     q: (params.get('q') ?? '').slice(0, 80),
@@ -53,45 +53,50 @@ function matches(card: ExampleCardData & { text: string }, filters: Filters) {
   return query.every((word) => card.text.includes(word));
 }
 
-function Pill({
-  pressed,
-  onClick,
+export function ExamplesBrowser({
+  examples,
+  groups,
+  category = null,
+  total,
+  from,
+  perPage,
+  headingLevel,
   children,
 }: {
-  pressed: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
+  /** The examples of this page, in the order they show. */
+  examples: ExampleCardData[];
+  /** The side list's. */
+  groups: SideGroup[];
+  /** The category whose page this is. */
+  category?: string | null;
+  /** Every example there is. */
+  total: number;
+  /** For the example_open goal: gallery or category. */
+  from: string;
+  /** Cards at a time. */
+  perPage: number;
+  /** Of each card's title: 3 puts an "Examples" heading above them. */
+  headingLevel: 2 | 3;
+  /** Shown above the cards until something is searched or picked. */
+  children?: ReactNode;
 }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        'text-small inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 font-semibold',
-        pressed
-          ? 'border-lv-brand bg-lv-brand text-lv-on-brand'
-          : 'border-lv-line text-lv-text hover:border-lv-link'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-export function ExamplesBrowser() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   // While an example's preview window is open the address is the example's
   // own page; keep the gallery's filters as they were until it closes.
   const [home] = useState(pathname);
-  const live = readFilters(new URLSearchParams(params.toString()));
+  const live = readFilters(
+    new URLSearchParams(params.toString()),
+    category
+      ? []
+      : groups.map((group) => group.id).filter((id) => id !== LAYOUTS)
+  );
   const [kept, setKept] = useState(live);
   const atHome = pathname === home;
   if (atHome && JSON.stringify(live) !== JSON.stringify(kept)) setKept(live);
   const filters = atHome ? live : kept;
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(perPage);
   const [query, setQuery] = useState(filters.q);
   // The address change waiting for typing to pause. Any other change of
   // filters cancels it, so it can't bring back filters from before.
@@ -100,36 +105,37 @@ export function ExamplesBrowser() {
 
   const cards = useMemo(
     () =>
-      newestFirst(EXAMPLES).map((example) => {
-        const card = exampleCard(example);
-        return {
-          ...card,
-          text: words(
-            [
-              card.name,
-              card.tagline,
-              card.categoryTitle,
-              card.layout,
-              card.themeName,
-              ...card.sections,
-            ].join(' ')
-          ),
-        };
-      }),
-    []
+      examples.map((card) => ({
+        ...card,
+        text: words(
+          [
+            card.name,
+            card.tagline,
+            card.categoryTitle,
+            card.layout,
+            card.themeName,
+            ...card.sections,
+          ].join(' ')
+        ),
+      })),
+    [examples]
   );
 
-  /** Changes the filters in the address: a new entry, so Back undoes it. */
-  const set = (change: Partial<Filters>, replace = false) => {
-    const next = { ...filters, ...change };
+  /** The filters as an address's search, empty when nothing is picked. */
+  const searchOf = (next: Filters) => {
     const search = new URLSearchParams();
     if (next.category) search.set('category', next.category);
     if (next.goal) search.set('goal', next.goal);
     if (next.style) search.set('style', next.style);
     if (next.q.trim()) search.set('q', next.q.trim());
-    const address = search.size ? `${pathname}?${search}` : pathname;
+    return search.size ? `?${search}` : '';
+  };
+
+  /** Changes the filters in the address: a new entry, so Back undoes it. */
+  const set = (change: Partial<Filters>, replace = false) => {
+    const address = `${pathname}${searchOf({ ...filters, ...change })}`;
     clearTimeout(typing.current);
-    setShown(PAGE);
+    setShown(perPage);
     if (replace) router.replace(address, { scroll: false });
     else router.push(address, { scroll: false });
   };
@@ -149,149 +155,137 @@ export function ExamplesBrowser() {
   }
 
   const found = cards.filter((card) => matches(card, filters));
-  const counts = (category: CategoryId | null) =>
-    cards.filter((card) => matches(card, { ...filters, category })).length;
-  const filtered =
-    filters.category || filters.goal || filters.style || filters.q;
+  const filtered = filters.goal || filters.style || filters.q;
+  // Another category keeps what was searched and picked.
+  const keep = searchOf({ ...filters, category: null });
+  const side = groups.map((group) =>
+    group.id === LAYOUTS ? group : { ...group, href: `${group.href}${keep}` }
+  );
   const clear = () => {
     setQuery('');
-    set({ category: null, goal: null, style: null, q: '' });
+    set({ goal: null, style: null, q: '' });
   };
 
+  const controls = (
+    <div className="flex flex-col gap-3 lg:flex-row">
+      <label className="lg:max-w-form relative block w-full">
+        <span className="sr-only">Search examples</span>
+        <SearchIcon
+          aria-hidden
+          className="text-lv-text-2 pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => type(event.target.value)}
+          placeholder="Search: bakery, yoga, booking, dark…"
+          className="bg-lv-surface border-lv-line-strong text-lv-text placeholder:text-lv-text-3 focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
+        />
+      </label>
+      <div className="grid grid-cols-2 gap-3 lg:flex lg:gap-3">
+        <div className="min-w-0 lg:w-56">
+          <NativeSelect
+            aria-label="Goal"
+            className="min-h-12 rounded-full pl-4"
+            value={filters.goal ?? ''}
+            onChange={(event) =>
+              set({ goal: (event.target.value || null) as Goal | null })
+            }
+          >
+            <NativeSelectOption value="">Any goal</NativeSelectOption>
+            {GOALS.map((goal) => (
+              <NativeSelectOption key={goal.id} value={goal.id}>
+                {goal.title}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="min-w-0 lg:w-44">
+          <NativeSelect
+            aria-label="Style"
+            className="min-h-12 rounded-full pl-4"
+            value={filters.style ?? ''}
+            onChange={(event) =>
+              set({ style: (event.target.value || null) as Style | null })
+            }
+          >
+            <NativeSelectOption value="">Light or dark</NativeSelectOption>
+            <NativeSelectOption value="light">Light</NativeSelectOption>
+            <NativeSelectOption value="dark">Dark</NativeSelectOption>
+          </NativeSelect>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <ExamplePreviews from="gallery">
-      <div className="flex flex-col gap-6" data-testid="examples-browser">
-        <div className="flex flex-col gap-4">
-          <label className="max-w-form relative block">
-            <span className="sr-only">Search examples</span>
-            <SearchIcon
-              aria-hidden
-              className="text-lv-text-2 pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => type(event.target.value)}
-              placeholder="Search: bakery, yoga, booking, dark…"
-              className="bg-lv-surface border-lv-line text-lv-text focus-visible:outline-lv-focus min-h-12 w-full rounded-full border-2 pr-4 pl-12 text-base focus-visible:outline-2"
-            />
-          </label>
-          <div
-            role="group"
-            aria-label="Category"
-            className="flex flex-wrap gap-2"
-          >
-            <Pill
-              pressed={!filters.category}
-              onClick={() => set({ category: null })}
-            >
-              All categories
-              <span className="opacity-75">{counts(null)}</span>
-            </Pill>
-            {CATEGORIES.map((category) => (
-              <Pill
-                key={category.id}
-                pressed={filters.category === category.id}
-                onClick={() =>
-                  set({
-                    category:
-                      filters.category === category.id ? null : category.id,
-                  })
-                }
-              >
-                {category.title}
-                <span className="opacity-75">{counts(category.id)}</span>
-              </Pill>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <div
-              role="group"
-              aria-label="Goal"
-              className="flex flex-wrap gap-2"
-            >
-              {GOALS.map((goal) => (
-                <Pill
-                  key={goal.id}
-                  pressed={filters.goal === goal.id}
-                  onClick={() =>
-                    set({ goal: filters.goal === goal.id ? null : goal.id })
-                  }
-                >
-                  {goal.title}
-                </Pill>
-              ))}
-            </div>
-            <div
-              role="group"
-              aria-label="Style"
-              className="flex flex-wrap gap-2"
-            >
-              {(['light', 'dark'] as const).map((style) => (
-                <Pill
-                  key={style}
-                  pressed={filters.style === style}
-                  onClick={() =>
-                    set({ style: filters.style === style ? null : style })
-                  }
-                >
-                  {style === 'light' ? 'Light' : 'Dark'}
-                </Pill>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p
-            role="status"
-            className="text-lv-text-2 text-body m-0"
-            data-testid="examples-count"
-          >
-            {found.length === cards.length
-              ? `${found.length} example pages`
-              : `${found.length} of ${cards.length} example pages`}
-          </p>
-          {filtered ? (
-            <button
-              type="button"
-              onClick={clear}
-              className="text-lv-link text-small inline-flex min-h-10 items-center gap-1 font-semibold"
-            >
-              <XIcon aria-hidden className="size-4" />
-              Clear filters
-            </button>
+    <ExamplePreviews from={from}>
+      <div data-testid="examples-browser">
+        <ExamplesFrame
+          groups={side}
+          open={category ?? filters.category}
+          allHref={`/examples${keep}`}
+          total={total}
+          controls={controls}
+        >
+          {filtered ? null : children}
+          {headingLevel === 3 ? (
+            <h2 className="text-title m-0">Examples</h2>
           ) : null}
-        </div>
-
-        {found.length ? (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
-            {found.slice(0, shown).map((card) => (
-              <li key={`${card.category}/${card.slug}`} className="min-w-0">
-                <ExampleCard
-                  example={card}
-                  headingLevel={2}
-                  className="h-full"
-                />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="bg-lv-surface-2 rounded-card flex flex-col items-start gap-3 p-6">
-            <p className="text-body m-0">No example matches all of these.</p>
-            <Button variant="outline" onClick={clear}>
-              Clear filters
-            </Button>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p
+              role="status"
+              className="text-lv-text-2 text-body m-0"
+              data-testid="examples-count"
+            >
+              {found.length === cards.length
+                ? `${found.length} example pages`
+                : `${found.length} of ${cards.length} example pages`}
+            </p>
+            {filtered ? (
+              <button
+                type="button"
+                onClick={clear}
+                className="text-lv-link text-small inline-flex min-h-10 items-center gap-1 font-semibold"
+              >
+                <XIcon aria-hidden className="size-4" />
+                Clear filters
+              </button>
+            ) : null}
           </div>
-        )}
 
-        {found.length > shown ? (
-          <div className="flex justify-center">
-            <Button variant="outline" onClick={() => setShown(shown + PAGE)}>
-              Show more ({found.length - shown} left)
-            </Button>
-          </div>
-        ) : null}
+          {found.length ? (
+            <ul className={EXAMPLE_GRID}>
+              {found.slice(0, shown).map((card) => (
+                <li key={`${card.category}/${card.slug}`} className="min-w-0">
+                  <ExampleCard
+                    example={card}
+                    headingLevel={headingLevel}
+                    className="h-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="bg-lv-surface-2 rounded-card flex flex-col items-start gap-3 p-6">
+              <p className="text-body m-0">No example matches all of these.</p>
+              <Button variant="outline" onClick={clear}>
+                Clear filters
+              </Button>
+            </div>
+          )}
+
+          {found.length > shown ? (
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                onClick={() => setShown(shown + perPage)}
+              >
+                Show more ({found.length - shown} left)
+              </Button>
+            </div>
+          ) : null}
+        </ExamplesFrame>
       </div>
     </ExamplePreviews>
   );

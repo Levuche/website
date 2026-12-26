@@ -1,17 +1,22 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { BlogSideList } from '@/components/content/blog-side-list';
+import { CompareTable } from '@/components/content/compare-table';
 import { EntryPage, folderCrumbs } from '@/components/content/entry-page';
 import { FolderPage } from '@/components/content/folder-page';
 import { SiteShell } from '@/components/site-shell';
 import { authorPath } from '@/components/content/post-parts';
 import { hubWords, listDescription } from '@/lib/blog-hubs';
+import { compareTools } from '@/lib/compare-tools';
 import {
+  CONTENT,
   authorIdsOf,
   authorsOf,
   entriesUnder,
   findFolder,
   getAuthors,
+  getCollection,
   getContentTree,
   getEntry,
   getTags,
@@ -166,6 +171,11 @@ export default async function BlogEntry({ params, searchParams }: Props) {
     entries,
     askedPage(await searchParams, `/blog/${path}`)
   );
+  // The one hub with a table of tools (website#336).
+  const tools =
+    path === 'compare' && paged.page === 1
+      ? compareTools(await getCollection(CONTENT.collections.compareTools))
+      : [];
   return (
     <SiteShell current="blog">
       <FolderPage
@@ -176,6 +186,14 @@ export default async function BlogEntry({ params, searchParams }: Props) {
         tags={allTags}
         authors={allAuthors}
         words={hubWords(path)}
+        table={<CompareTable tools={tools} />}
+        side={
+          <BlogSideList
+            folders={tree.folders}
+            current={path}
+            total={tree.all.length}
+          />
+        }
       />
     </SiteShell>
   );

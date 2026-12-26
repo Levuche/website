@@ -26,6 +26,7 @@ const DARK_WIDTHS = [390, 1280];
 const FALLBACK = [
   '/',
   '/pricing',
+  '/get-found',
   '/blog',
   '/docs',
   '/contact',

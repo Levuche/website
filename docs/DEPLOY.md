@@ -452,7 +452,7 @@ above, use 1 minute and Managed Challenge instead.
 
 ## 14. Page cache
 
-Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates` and
+Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates`, `/get-found` and
 `/agents/tools` render per request, since they read Buildbase or the app. To
 save that render, `worker.ts` (the Worker's `main`) keeps the HTML a
 signed-out visitor gets in Cloudflare's cache (`caches.default`), and a small

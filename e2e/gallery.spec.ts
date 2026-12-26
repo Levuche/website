@@ -117,8 +117,14 @@ test('only the search stays in view while the gallery scrolls (#383)', async ({
   await page.evaluate(() => window.scrollTo(0, 3000));
   await expect(page.getByLabel('Search sections')).toBeInViewport();
   await expect(
-    page.getByRole('group', { name: 'What should your page do?' })
+    page.getByLabel('What should your page do?')
   ).not.toBeInViewport();
+  // The side list stays too, under the search (website#682).
+  const bar = (await page
+    .getByRole('search', { name: 'Sections' })
+    .boundingBox())!;
+  const list = (await page.getByTestId('side-list').boundingBox())!;
+  expect(list.y).toBeGreaterThanOrEqual(bar.y + bar.height);
 });
 
 test('every section has its own page with its variations', async ({
@@ -353,14 +359,12 @@ test('search and goals narrow the sections, and say how many fit', async ({
 }) => {
   await page.goto('/components');
   const search = page.getByRole('searchbox', { name: 'Search sections' });
-  // A goal and its count stay apart when read as text (website#356).
-  const goals = page.getByRole('group', { name: 'What should your page do?' });
-  await expect(goals.getByRole('button').first()).toHaveText(
-    /^Everything \d+$/
+  // Each goal says how many sections help with it.
+  const goals = page.getByLabel('What should your page do?');
+  await expect(goals.locator('option').first()).toHaveText(
+    /^Everything \(\d+\)$/
   );
-  await expect(goals.getByRole('button').nth(1)).toHaveText(
-    /^\D+ \d+ sections$/
-  );
+  await expect(goals.locator('option').nth(1)).toHaveText(/^\D+ \(\d+\)$/);
   // "/" from anywhere on the page goes to the search, once the page's script
   // listens for it.
   await expect(async () => {
@@ -381,11 +385,38 @@ test('search and goals narrow the sections, and say how many fit', async ({
   await page.getByRole('button', { name: 'Clear the search' }).click();
   await expect(search).toHaveValue('');
   // A goal shows the sections that help with it.
-  const sell = page.getByRole('button', { name: /^Sell and get booked/ });
-  await sell.click();
-  await expect(sell).toHaveAttribute('aria-pressed', 'true');
+  await goals.selectOption('sell');
   await expect(page.getByTestId('gallery-booking-card')).toBeVisible();
   await expect(page.getByTestId('gallery-spacer')).toHaveCount(0);
+});
+
+test('the side list goes to a kind of section and finds one by name (#682)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones have the Kinds of section button.');
+  await page.goto('/components');
+  const list = page.getByTestId('side-list');
+  // It opens once the page's script runs.
+  await expect(async () => {
+    await list.getByRole('link', { name: /^Contact and places/ }).click();
+    await expect(
+      list.getByRole('list', { name: 'Sections in Contact and places' })
+    ).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page).toHaveURL(/#contact$/);
+  // Still there once the sections around it are drawn.
+  const heading = page.getByRole('heading', {
+    level: 2,
+    name: 'Contact and places',
+  });
+  await expect(
+    page.locator('#contact [data-gallery-preview]').first()
+  ).toHaveAttribute('data-drawn', '');
+  await expect(heading).toBeInViewport();
+  await list.getByRole('searchbox', { name: 'Find a section' }).fill('faq');
+  await list.getByRole('link', { name: /^FAQ/ }).click();
+  await expect(page).toHaveURL(/\/components\/faq-list$/);
 });
 
 test('a section’s page says what it’s for and hands it to an AI agent', async ({

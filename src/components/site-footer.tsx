@@ -21,6 +21,7 @@ const SITE_LINKS = [
   ['/showcases', 'Showcases'],
   ['/agents', 'AI agents'],
   ['/pricing', 'Pricing'],
+  ['/get-found', 'Your own domain'],
   ['/affiliates', 'Affiliates'],
   ['/contact', 'Contact'],
 ] as const;

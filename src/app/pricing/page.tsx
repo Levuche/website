@@ -14,6 +14,7 @@ import {
   getAddOns,
   getPlanGroup,
   hasExtras,
+  ownDomainPrice,
   planOffer,
   publicOffers,
   type Offer,
@@ -23,8 +24,10 @@ import { CONTENT, getContentTree, getFaqs } from '@/lib/content';
 import {
   CHECKOUT_LINE,
   FREE_TO_BUILD_LINE,
+  PAGE_INCLUDES,
   pricingHeading,
 } from '@/lib/hero-copy';
+import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { pageMetadata } from '@/lib/metadata';
 import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
 import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
@@ -55,6 +58,7 @@ export default async function PricingPage() {
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
   const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
   const extras = hasExtras(addOns);
+  const domainPrice = ownDomainPrice(addOns);
   const compare = rows.length > 0 && columns.length > 0;
   // Only a visitor who sent a session cookie can turn out signed in, so only
   // their header and add-on card hold places while that's checked. A hint
@@ -94,9 +98,16 @@ export default async function PricingPage() {
           maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
           checkoutNote={CHECKOUT_LINE}
+          includes={PAGE_INCLUDES}
           footnote={
             extras &&
-            'Optional extras, such as your own domain, are added in the app after you buy.'
+            // With its price right below, the domain isn't named twice.
+            (domainPrice
+              ? 'Optional extras are added in the app after you buy.'
+              : 'Optional extras, such as your own domain, are added in the app after you buy.')
+          }
+          below={
+            domainPrice && <OwnDomainRow price={domainPrice} offers={offers} />
           }
           intro={
             <div className="max-w-form flex flex-col gap-2.5">
@@ -199,5 +210,41 @@ export default async function PricingPage() {
       </div>
       <FromTheBlog posts={blog.all} className="pt-0" />
     </SiteShell>
+  );
+}
+
+/**
+ * The own domain, the one extra with its price here (owner, 26 Dec 2026):
+ * a quiet row under the cards, not a card, so the page itself stays what
+ * there is to buy.
+ */
+function OwnDomainRow({ price, offers }: { price: string; offers: Offer[] }) {
+  return (
+    <section
+      data-own-domain
+      aria-labelledby="own-domain-title"
+      className={cn(
+        'border-lv-line rounded-card flex min-w-0 flex-col gap-1.5 border p-5',
+        offers.length === 1 && 'max-w-narrow'
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="own-domain-title" className="text-body m-0 font-bold">
+          {OWN_DOMAIN_ROW.title}
+        </h2>
+        <p className="text-body m-0 whitespace-nowrap">
+          <strong className="tabular-nums">{price}</strong> a year
+        </p>
+      </div>
+      <p className="text-lv-text-2 text-small m-0 leading-relaxed">
+        {OWN_DOMAIN_ROW.body}
+      </p>
+      <Link
+        href={GET_FOUND_PATH}
+        className="text-lv-link text-small inline-flex min-h-6 items-center self-start font-semibold"
+      >
+        {OWN_DOMAIN_ROW.link}
+      </Link>
+    </section>
   );
 }

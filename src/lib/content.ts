@@ -62,6 +62,8 @@ export const CONTENT = {
     blogAuthors: 'blog-authors',
     /** The docs home's cards and Start here list (#205). */
     docsHome: 'docs-home',
+    /** The table of tools on /blog/compare (src/lib/compare-tools.ts). */
+    compareTools: 'compare-tools',
     /** The /showcases case studies (src/lib/showcases.ts). */
     showcases: 'showcases',
   },

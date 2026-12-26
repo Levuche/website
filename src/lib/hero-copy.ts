@@ -84,3 +84,18 @@ export const pricingHeading = (offers: number) =>
  */
 export const MORE_PAGES_LINE =
   'Already paid for your page? Add more pages to it in the app.';
+
+/**
+ * What the price includes, on the first card of /pricing and in its twin,
+ * after the lines Buildbase Billing gives (website#302). "Today" is the
+ * promise the owner chose (website#291): nothing here speaks of sections
+ * that come later. Facts from the pricing questions and the docs; change
+ * them together.
+ */
+export const PAGE_INCLUDES = [
+  'Every section is included today, up to 60 on a page',
+  'All six looks, in light and dark',
+  'Short links, QR codes, stats and forms',
+  'A team of up to 10 people',
+  'Online for as long as Levuche runs',
+] as const;

@@ -1,6 +1,7 @@
 /**
  * The edge copy of the pages that render per request (home, pricing, blog,
- * docs, the legal pages, showcases, affiliates and the agent tools):
+ * docs, the legal pages, showcases, affiliates, /get-found and the agent
+ * tools):
  * worker.ts keeps the HTML a signed-out visitor gets in
  * Cloudflare's cache in each data centre, so the next visitor there skips
  * the render and the Buildbase reads behind it. near/worker.ts keeps a second
@@ -77,6 +78,7 @@ const LEGAL_PATHS = new Set(legalPages.map((page) => `/${page.slug}`));
 const CACHED_PAGES = new Set([
   '/',
   '/pricing',
+  '/get-found',
   '/affiliates',
   '/agents/tools',
   '/showcases',
@@ -84,12 +86,13 @@ const CACHED_PAGES = new Set([
 ]);
 
 /**
- * Home, pricing, the legal pages and the others above, each showcase, and
+ * Home, pricing, the legal pages and the others above, each showcase and
+ * showcase category, and
  * the blog and docs pages, but not their search.
  */
 export function isCachedPath(pathname: string): boolean {
   if (CACHED_PAGES.has(pathname)) return true;
-  if (/^\/showcases\/[^/.]+$/.test(pathname)) return true;
+  if (/^\/showcases\/(?:category\/)?[^/.]+$/.test(pathname)) return true;
   const section = /^\/(blog|docs)(\/.*)?$/.exec(pathname);
   if (!section) return false;
   const rest = section[2] ?? '';
