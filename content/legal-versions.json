@@ -200,6 +200,11 @@
       "slug": "privacy",
       "version": "1.7",
       "sha256": "2b24072f41bb4c518d00841eb16445ce3513e62e4a118fe8acfbdcf17c5393d6"
+    },
+    {
+      "slug": "refunds",
+      "version": "1.2",
+      "sha256": "607c0b2efa29a5c46164f226635d9056417c1b7d8109d15a188a80663202aa28"
     }
   ]
 }
