@@ -30,12 +30,15 @@ export function PricingPlans({
   maybeSignedIn = true,
   checkoutNote,
   footnote,
+  includes = [],
 }: {
   intro: React.ReactNode;
   /** Who takes the payment, right under the first card's button. */
   checkoutNote?: React.ReactNode;
   /** A quiet line at the bottom of the first card, under its button. */
   footnote?: React.ReactNode;
+  /** More of what the price includes, under the first card's own lines. */
+  includes?: readonly string[];
   offers: Offer[];
   currency: string;
   /** The request carried a session cookie (see BuyAddOn). */
@@ -139,6 +142,15 @@ export function PricingPlans({
                     className="lv-plan-features"
                     dangerouslySetInnerHTML={{ __html: offer.featuresHtml }}
                   />
+                )}
+                {index === 0 && offer.once && includes.length > 0 && (
+                  <div className="lv-plan-features" data-includes>
+                    <ul>
+                      {includes.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {offer.addOnSlug ? (
                   <BuyAddOn

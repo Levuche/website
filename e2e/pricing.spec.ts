@@ -38,6 +38,17 @@ for (const width of [320, 390, 820, 1100, 1440]) {
   });
 }
 
+test('the first card lists what its price includes (#302)', async ({
+  page,
+}) => {
+  await page.goto('/pricing');
+  const cards = page.locator('main [data-slot="card"]');
+  const includes = cards.first().locator('[data-includes] li');
+  await expect(includes).toHaveCount(5);
+  await expect(includes.first()).toContainText('Every section is included');
+  await expect(cards.nth(1).locator('[data-includes]')).toHaveCount(0);
+});
+
 test('extras stay in the app, with one quiet line on the page', async ({
   page,
 }) => {

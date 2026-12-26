@@ -29,6 +29,15 @@ test('the affiliate page shows what each add-on earns', async ({ page }) => {
   );
 });
 
+test('the questions say what earns nothing (#303, #572)', async ({ page }) => {
+  await page.goto('/affiliates');
+  for (const question of [
+    'Do I earn on what a creator sells from their page?',
+    'Do sales from Europe count?',
+  ])
+    await expect(page.locator('main')).toContainText(question);
+});
+
 for (const width of [320, 390, 1280]) {
   test(`the affiliate page fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

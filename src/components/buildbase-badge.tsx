@@ -3,28 +3,19 @@
 import { goal } from '@/lib/goals';
 
 /**
- * Every tag the badge link carries, so BuildBase can tell a visit came from
- * levuche.com's footer. Its badge page (buildbase.app/badges) sets
- * utm_source=badge and utm_medium to the badge's name; BuildBase reads
- * `ref`, `via` and every `utm_*` part on arrival, and other tools read the
- * rest. Change a value only together with the owner: BuildBase's reports
- * are grouped by them.
+ * The tags the badge link carries, so BuildBase can tell a visit came from
+ * levuche.com. Its badge page (buildbase.app/badges) sets utm_source=badge
+ * and utm_medium to the badge's name. Three and no more: the owner cut the
+ * other eight on 26 Dec 2026 (website#377). Change a value only together
+ * with the owner: BuildBase's reports are grouped by them.
  */
 export const BUILDBASE_BADGE_TAGS = {
   utm_source: 'badge',
   utm_medium: 'built-with',
   utm_campaign: 'levuche',
-  utm_content: 'website-footer',
-  utm_term: 'built-with-buildbase',
-  utm_id: 'levuche-badge',
-  utm_source_platform: 'levuche',
-  utm_creative_format: 'badge',
-  utm_marketing_tactic: 'referral',
-  ref: 'levuche',
-  via: 'levuche',
 } as const;
 
-/** Where the badge leads: BuildBase's home page with every tag. */
+/** Where the badge leads: BuildBase's home page with its tags. */
 export const BUILDBASE_BADGE_HREF =
   'https://www.buildbase.app/?' +
   new URLSearchParams(BUILDBASE_BADGE_TAGS).toString();

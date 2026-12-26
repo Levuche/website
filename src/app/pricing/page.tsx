@@ -23,6 +23,7 @@ import { CONTENT, getContentTree, getFaqs } from '@/lib/content';
 import {
   CHECKOUT_LINE,
   FREE_TO_BUILD_LINE,
+  PAGE_INCLUDES,
   pricingHeading,
 } from '@/lib/hero-copy';
 import { pageMetadata } from '@/lib/metadata';
@@ -94,6 +95,7 @@ export default async function PricingPage() {
           maybeSignedIn={maybeSignedIn}
           currency={BILLING.currency}
           checkoutNote={CHECKOUT_LINE}
+          includes={PAGE_INCLUDES}
           footnote={
             extras &&
             'Optional extras, such as your own domain, are added in the app after you buy.'
