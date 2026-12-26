@@ -30,13 +30,14 @@ be by what is sold, once the app opens tips, free products and UK custom work
 the one in effect (`SELLER_TERMS_VERSIONS` in Levuche/app), or nobody can
 agree. Its order:
 
-1. Keep 1.4 out of this folder until the app release with 1.3 is live. Its
-   deploy keeps a copy of every version it names, and finds 1.3 here or in
-   Buildbase. With neither, it stops.
-2. Merge 1.4 here into `dev`, and only then the app's change with the 1.4
-   rows, whose deploy looks for 1.4 in the same places.
+1. Release this site with the 1.3 texts still in this folder, so they are on
+   `main`. The app's code names 1.3 and 1.4, and its deploy keeps a copy of
+   each: it finds a text in Buildbase or in this folder on `main` and `dev`,
+   and stops without one.
+2. Merge 1.4 here into `dev`. Don't release this site again before the app.
 3. Release the app.
-4. Publish both 1.4 texts, from 27 December 2026 on, and the tax guide.
+4. Publish both texts of the version in effect that day: 1.3 on 26 December
+   2026, and 1.4 from 27 December (UTC) on. The tax guide goes with 1.4.
 5. Then add the new countries to the `tip` and `service` item types in
    Buildbase. Paid tips and custom work stay closed there until this step.
 
