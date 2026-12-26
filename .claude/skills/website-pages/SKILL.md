@@ -588,9 +588,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - `beside` in `gallery.ts` draws more of the same section on its card (four
   link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
   section whose own mark sits where Open larger does.
-- `galleryInfo` puts our summary over ui's where ui's only repeats the name
-  or says less than a visitor needs (`SUMMARIES`); drop the line when ui's
-  says more.
+- A section's summary is ui's own (`galleryInfo`): when one says less than a
+  visitor needs, fix it in `@levuche/ui`, not here.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner

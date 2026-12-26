@@ -503,7 +503,7 @@ export const CATEGORY_WORDS: Record<string, CategoryWords> = {
   digital: {
     heading: 'Digital product link in bio templates',
     suits:
-      'They suit anyone who sells files: AI prompt packs, spreadsheet and planner templates, photo presets, fonts, icons, eBooks or study notes. Each one treats your bio link as a small shop with one product in the window.',
+      'They suit anyone who sells files: AI prompt packs, spreadsheet and planner templates, photo presets, fonts, icons, eBooks or study notes. The Shop front ones treat your bio link as a small shop, with one main offer first and a few more under it.',
     advice: [
       {
         title: 'Put one product in the window',
