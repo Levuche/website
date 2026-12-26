@@ -1233,23 +1233,9 @@ export function galleryEntry(id: string): GalleryEntry | undefined {
 export const sectionTitle = (entry: GalleryEntry): string =>
   entry.title ?? entry.name;
 
-/**
- * Summaries that say more than @levuche/ui's own, which for these only
- * repeats the section's name (website#382). Drop one when ui's is better.
- */
-const SUMMARIES: Record<string, string> = {
-  'newsletter-band':
-    'A box that collects visitors’ email addresses for your newsletter',
-  // "A link from a listed service": the list isn't on the page (website#441).
-  'link-embed':
-    'A player for a link from YouTube, Spotify, TikTok, Twitch and more',
-};
-
-/** The block's registry entry from @levuche/ui, with our own summary. */
+/** The block's registry entry from @levuche/ui. */
 export function galleryInfo(id: string): BlockInfo | undefined {
-  const info = BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
-  const summary = SUMMARIES[id];
-  return info && summary ? { ...info, summary } : info;
+  return BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
 }
 
 /** One way a block can look: a setting and the values to show it with. */

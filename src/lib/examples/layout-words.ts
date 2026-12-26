@@ -32,7 +32,7 @@ export const LAYOUT_WORDS: Record<string, LayoutWords> = {
     slug: 'shop-front',
     heading: 'Shop front: link in bio store templates',
     intro:
-      'A small shop with one product in the window. The offer comes first with a picture, then what buyers say, then answers to the questions that stop people from buying. It suits a pack, a course, a guide or a print collection.',
+      'A small shop with one main offer in the window. The offer comes first with a picture, then a few more things with their prices, what buyers say, and answers to the questions that stop people from buying. It suits a pack, a course, a guide or a print collection.',
     instead:
       'If you sell your time and not a product, Book me puts the session, its length and its price first.',
   },

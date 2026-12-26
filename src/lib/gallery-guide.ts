@@ -454,7 +454,7 @@ export const GUIDES: Record<string, SectionGuide> = {
       'A few products, prints or guides, each with its own link',
       'A grid of work people can open one by one',
     ],
-    tip: 'Use pictures of the same shape, so the grid lines up.',
+    tip: 'Use pictures of the same shape, so the grid lines up. Each item opens a link; to sell from your page, make it a product under Selling.',
     related: ['featured-link', 'image-grid'],
     keywords: [
       'products',
