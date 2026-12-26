@@ -9,27 +9,45 @@ import {
   XIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export interface SideNiche {
+/** A row inside a group: a niche, a layout, a section. */
+export interface SideItem {
   label: string;
   href: string;
-  count: number;
   current: boolean;
 }
 
-export interface SideCategory {
+/** A row of the list: a category, a topic, a kind of section. */
+export interface SideGroup {
   id: string;
   title: string;
   href: string;
   count: number;
-  niches: SideNiche[];
+  /** What it holds, shown while it is the open one. */
+  items: SideItem[];
 }
 
-/** Niches shown under the open category before "Show all". */
-const FIRST_NICHES = 8;
-/** Niches a search in the list shows at most. */
+/** What a page calls its groups and what is in them. */
+export interface SideWords {
+  /** The groups: the list's name and the phone button's ("Categories"). */
+  groups: string;
+  /** What a group holds ("Niches", as in "Niches in Food and drink"). */
+  items: string;
+  /** The row that shows everything ("All showcases"). */
+  all: string;
+  /** The find box ("Find a category or niche"). */
+  find: string;
+  /** When the find box finds nothing. */
+  none: string;
+}
+
+type Pick = (id: string | null) => void;
+
+/** Items shown under the open group before "Show all". */
+const FIRST_ITEMS = 8;
+/** Items a search in the list shows at most. */
 const MOST_FOUND = 40;
 
 const number = (value: number) => value.toLocaleString('en-US');
@@ -57,18 +75,23 @@ function RowLink({
   href,
   current,
   count,
+  onPick,
   children,
 }: {
   href: string;
   current: boolean;
   count?: number;
+  onPick?: () => void;
   children: ReactNode;
 }) {
+  // A place on this same page is current too, but it is not a page.
+  const kind = href.startsWith('#') ? 'true' : 'page';
   return (
     <Link
       href={href}
       prefetch={false}
-      aria-current={current ? 'page' : undefined}
+      aria-current={current ? kind : undefined}
+      onClick={onPick}
       className={cn(row, current && 'bg-lv-brand-soft font-semibold')}
     >
       {current ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
@@ -79,15 +102,17 @@ function RowLink({
 }
 
 function FindBox({
+  label,
   value,
   onChange,
 }: {
+  label: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <label className="relative block shrink-0">
-      <span className="sr-only">Find a category or niche</span>
+      <span className="sr-only">{label}</span>
       <SearchIcon
         aria-hidden
         className="text-lv-text-3 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
@@ -96,49 +121,58 @@ function FindBox({
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Find a category or niche"
+        placeholder={label}
         className="bg-lv-surface border-lv-line-strong text-lv-text placeholder:text-lv-text-3 focus-visible:outline-lv-focus min-h-control sm:text-ui w-full rounded-full border-2 pr-3 pl-10 text-base focus-visible:outline-2"
       />
     </label>
   );
 }
 
-/** What the find box finds: categories first, then niches in any of them. */
+/** What the find box finds: groups first, then items in any of them. */
 function Found({
-  categories,
+  groups,
   find,
+  none,
+  onPick,
 }: {
-  categories: SideCategory[];
+  groups: SideGroup[];
   find: string;
+  none: string;
+  onPick?: Pick;
 }) {
-  const words = plain(find).split(/\s+/);
+  const asked = plain(find).split(/\s+/);
   const has = (text: string) => {
     const hay = plain(text);
-    return words.every((word) => hay.includes(word));
+    return asked.every((word) => hay.includes(word));
   };
-  const groups = categories.filter((one) => has(one.title));
-  const niches = categories.flatMap((one) =>
-    one.niches.filter((niche) => has(niche.label))
+  const foundGroups = groups.filter((group) => has(group.title));
+  const foundItems = groups.flatMap((group) =>
+    group.items.filter((item) => has(item.label))
   );
-  if (!groups.length && !niches.length)
+  if (!foundGroups.length && !foundItems.length)
     return (
       <p role="status" className="text-ui text-lv-text-2 m-0 px-2.5 py-2">
-        No category or niche has that name yet.
+        {none}
       </p>
     );
   return (
     <ul className="m-0 flex list-none flex-col p-0">
-      {groups.map((one) => (
-        <li key={one.id}>
-          <RowLink href={one.href} current={false} count={one.count}>
-            {one.title}
+      {foundGroups.map((group) => (
+        <li key={group.id}>
+          <RowLink
+            href={group.href}
+            current={false}
+            count={group.count}
+            onPick={() => onPick?.(group.id)}
+          >
+            {group.title}
           </RowLink>
         </li>
       ))}
-      {niches.slice(0, MOST_FOUND).map((niche) => (
-        <li key={niche.href}>
-          <RowLink href={niche.href} current={niche.current}>
-            {niche.label}
+      {foundItems.slice(0, MOST_FOUND).map((item) => (
+        <li key={item.href}>
+          <RowLink href={item.href} current={item.current}>
+            {item.label}
           </RowLink>
         </li>
       ))}
@@ -146,90 +180,109 @@ function Found({
   );
 }
 
-/**
- * The side list of /showcases (from `lg`): every category with how many
- * showcases it has, and the open one's niches under it. Everything is a
- * link drawn on the server, so it works with no script and search engines
- * can follow it; a script adds the find box and "Show all". It stays beside
- * the showcases and scrolls by itself.
- *
- * On narrower screens a Categories button opens the same list as a full
- * screen (a modal <dialog>: Close or Escape leaves it): a category first,
- * then its niches. With no script, a plain list takes the button's place.
- */
-export function ShowcaseSideList({
-  categories,
-  open,
-  allHref,
-  total,
-}: {
-  categories: SideCategory[];
-  /** The category whose page this is, or that holds the chosen niche. */
+interface SideListProps {
+  groups: SideGroup[];
+  words: SideWords;
+  /** The group whose page this is, or that holds the current item. */
   open: string | null;
+  /** Where the row that shows everything leads. */
   allHref: string;
   total: number;
-}) {
+  /** Told which group a visitor picks, on a page that holds them all. */
+  onPick?: Pick;
+}
+
+/**
+ * The side list (from `lg`) of the pages whose choices grow: /showcases,
+ * /examples, /components and /blog. Every group with how many it holds, and
+ * the open one's items under it. Everything is a link drawn on the server,
+ * so it works with no script and search engines can follow it; a script
+ * adds the find box and "Show all". It stays beside the content and scrolls
+ * by itself. A page with a bar that sticks above it sets `--side-list-top`
+ * to the bar's height.
+ *
+ * On narrower screens a button opens the same list as a full screen (a
+ * modal <dialog>: Close or Escape leaves it): a group first, then its
+ * items. With no script, a plain list takes the button's place.
+ */
+export function SideList(props: SideListProps) {
+  const { groups, words, open, allHref, total, onPick } = props;
   const [find, setFind] = useState('');
-  const [everyNiche, setEveryNiche] = useState(false);
+  // The group with every item showing: another one starts short again.
+  const [every, setEvery] = useState<string | null>(null);
   const [dialog, setDialog] = useState(false);
-  const chosen = categories.find((one) => one.id === open) ?? null;
-  const onNiche = chosen?.niches.some((niche) => niche.current) ?? false;
+  const chosen = groups.find((group) => group.id === open) ?? null;
+  const onItem = chosen?.items.some((item) => item.current) ?? false;
 
   return (
     <>
       <aside
-        data-testid="showcase-side-list"
-        className="hidden w-64 shrink-0 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--lv-header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--lv-header-h)-2rem)]"
+        data-testid="side-list"
+        className="hidden w-64 shrink-0 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--lv-header-h)+var(--side-list-top,0px)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--lv-header-h)-var(--side-list-top,0px)-2rem)]"
       >
-        <FindBox value={find} onChange={setFind} />
+        <FindBox label={words.find} value={find} onChange={setFind} />
         <nav
-          aria-label="Categories"
+          aria-label={words.groups}
           className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-1"
         >
           {find.trim() ? (
-            <Found categories={categories} find={find} />
+            <Found
+              groups={groups}
+              find={find}
+              none={words.none}
+              onPick={onPick}
+            />
           ) : (
             <ul className="m-0 flex list-none flex-col p-0">
               <li>
-                <RowLink href={allHref} current={!chosen} count={total}>
-                  All showcases
+                <RowLink
+                  href={allHref}
+                  current={!chosen}
+                  count={total}
+                  onPick={() => onPick?.(null)}
+                >
+                  {words.all}
                 </RowLink>
               </li>
-              {categories.map((one) => (
-                <li key={one.id}>
+              {groups.map((group) => (
+                <li key={group.id}>
                   <RowLink
-                    href={one.href}
-                    current={one.id === open && !onNiche}
-                    count={one.count}
+                    href={group.href}
+                    current={group.id === open && !onItem}
+                    count={group.count}
+                    onPick={() => onPick?.(group.id)}
                   >
-                    {one.title}
+                    {group.title}
                   </RowLink>
-                  {one.id === open && one.niches.length ? (
+                  {group.id === open && group.items.length ? (
                     <div className="border-lv-line ml-4 border-l-2 pl-2">
                       <ul
-                        aria-label={`Niches in ${one.title}`}
+                        aria-label={`${words.items} in ${group.title}`}
                         className="m-0 flex list-none flex-col p-0"
                       >
-                        {one.niches.map((niche, i) => (
+                        {group.items.map((item, i) => (
                           <li
-                            key={niche.href}
+                            key={item.href}
                             hidden={
-                              i >= FIRST_NICHES && !everyNiche && !niche.current
+                              i >= FIRST_ITEMS &&
+                              every !== group.id &&
+                              !item.current
                             }
                           >
-                            <RowLink href={niche.href} current={niche.current}>
-                              {niche.label}
+                            <RowLink href={item.href} current={item.current}>
+                              {item.label}
                             </RowLink>
                           </li>
                         ))}
                       </ul>
-                      {one.niches.length > FIRST_NICHES && !everyNiche ? (
+                      {group.items.length > FIRST_ITEMS &&
+                      every !== group.id ? (
                         <button
                           type="button"
-                          onClick={() => setEveryNiche(true)}
+                          onClick={() => setEvery(group.id)}
                           className={cn(row, 'text-lv-link font-semibold')}
                         >
-                          Show all {number(one.niches.length)}
+                          Show all {number(group.items.length)}
                         </button>
                       ) : null}
                     </div>
@@ -244,7 +297,7 @@ export function ShowcaseSideList({
       <div className="lg:hidden">
         <button
           type="button"
-          data-testid="showcase-categories-button"
+          data-testid="side-list-button"
           aria-haspopup="dialog"
           onClick={() => setDialog(true)}
           className={cn(
@@ -256,20 +309,20 @@ export function ShowcaseSideList({
           <span className="min-w-0 break-words">
             {chosen ? (
               <>
-                <span className="sr-only">Category: </span>
+                <span className="sr-only">{words.groups}: </span>
                 {chosen.title}
               </>
             ) : (
-              'Categories'
+              words.groups
             )}
           </span>
         </button>
         <noscript>
           <ul className="text-ui m-0 mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
-            {categories.map((one) => (
-              <li key={one.id}>
-                <a href={one.href} className="text-lv-link font-semibold">
-                  {one.title}
+            {groups.map((group) => (
+              <li key={group.id}>
+                <a href={group.href} className="text-lv-link font-semibold">
+                  {group.title}
                 </a>
               </li>
             ))}
@@ -277,12 +330,8 @@ export function ShowcaseSideList({
         </noscript>
         {dialog ? (
           <PhoneList
-            categories={categories}
-            start={open}
-            allHref={allHref}
-            atAll={!chosen}
-            onNiche={onNiche}
-            total={total}
+            {...props}
+            onItem={onItem}
             onClose={() => setDialog(false)}
           />
         ) : null}
@@ -295,29 +344,25 @@ const iconButton =
   'text-lv-text-2 hover:text-lv-text hover:bg-lv-surface-2 focus-visible:outline-lv-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2';
 
 function PhoneList({
-  categories,
-  start,
+  groups,
+  words,
+  open,
   allHref,
-  atAll,
-  onNiche,
   total,
+  onPick,
+  onItem,
   onClose,
-}: {
-  categories: SideCategory[];
-  start: string | null;
-  allHref: string;
-  /** Every showcase is shown now. */
-  atAll: boolean;
-  /** A niche is chosen, rather than a whole category. */
-  onNiche: boolean;
-  total: number;
+}: SideListProps & {
+  /** An item is chosen, rather than a whole group. */
+  onItem: boolean;
   onClose: () => void;
 }) {
   const [find, setFind] = useState('');
-  const [inside, setInside] = useState(start);
+  const [inside, setInside] = useState(open);
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const top = useRef<HTMLHeadingElement>(null);
-  const shown = categories.find((one) => one.id === inside) ?? null;
+  const shown = groups.find((group) => group.id === inside) ?? null;
 
   useEffect(() => {
     const node = dialog.current;
@@ -333,7 +378,7 @@ function PhoneList({
     };
   }, []);
 
-  /** Goes into a category, or back to them all (null). */
+  /** Goes into a group, or back to them all (null). */
   const go = (id: string | null) => {
     setInside(id);
     setFind('');
@@ -344,7 +389,7 @@ function PhoneList({
   return (
     <dialog
       ref={dialog}
-      aria-labelledby="showcase-categories-title"
+      aria-labelledby={titleId}
       // Late in development, where React runs the effect twice
       // (screenshot.tsx has the same check).
       onClose={(event) => {
@@ -361,7 +406,7 @@ function PhoneList({
           {shown ? (
             <button
               type="button"
-              aria-label="Back to all categories"
+              aria-label={`Back to all ${words.groups.toLowerCase()}`}
               onClick={() => go(null)}
               className={cn(iconButton, '-ml-3')}
             >
@@ -370,11 +415,11 @@ function PhoneList({
           ) : null}
           <h2
             ref={top}
-            id="showcase-categories-title"
+            id={titleId}
             tabIndex={-1}
             className="text-h4 m-0 min-w-0 flex-1 break-words outline-none"
           >
-            {shown ? shown.title : 'Categories'}
+            {shown ? shown.title : words.groups}
           </h2>
           <button
             type="button"
@@ -385,28 +430,34 @@ function PhoneList({
             <XIcon aria-hidden className="size-5" />
           </button>
         </div>
-        <FindBox value={find} onChange={setFind} />
+        <FindBox label={words.find} value={find} onChange={setFind} />
         <nav
-          aria-label="Categories"
+          aria-label={words.groups}
           className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-6"
         >
           {find.trim() ? (
-            <Found categories={categories} find={find} />
+            <Found
+              groups={groups}
+              find={find}
+              none={words.none}
+              onPick={onPick}
+            />
           ) : shown ? (
             <ul className="m-0 flex list-none flex-col p-0">
               <li>
                 <RowLink
                   href={shown.href}
-                  current={shown.id === start && !onNiche}
+                  current={shown.id === open && !onItem}
                   count={shown.count}
+                  onPick={() => onPick?.(shown.id)}
                 >
                   All of {shown.title}
                 </RowLink>
               </li>
-              {shown.niches.map((niche) => (
-                <li key={niche.href}>
-                  <RowLink href={niche.href} current={niche.current}>
-                    {niche.label}
+              {shown.items.map((item) => (
+                <li key={item.href}>
+                  <RowLink href={item.href} current={item.current}>
+                    {item.label}
                   </RowLink>
                 </li>
               ))}
@@ -414,24 +465,41 @@ function PhoneList({
           ) : (
             <ul className="m-0 flex list-none flex-col p-0">
               <li>
-                <RowLink href={allHref} current={atAll} count={total}>
-                  All showcases
+                <RowLink
+                  href={allHref}
+                  current={!groups.some((group) => group.id === open)}
+                  count={total}
+                  onPick={() => onPick?.(null)}
+                >
+                  {words.all}
                 </RowLink>
               </li>
-              {categories.map((one) => (
-                <li key={one.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(one.id)}
-                    className={row}
-                  >
-                    <span className="min-w-0 break-words">{one.title}</span>{' '}
-                    <Count>{one.count}</Count>
-                    <ChevronRightIcon
-                      aria-hidden
-                      className="text-lv-text-3 size-4 shrink-0"
-                    />
-                  </button>
+              {groups.map((group) => (
+                <li key={group.id}>
+                  {group.items.length ? (
+                    <button
+                      type="button"
+                      onClick={() => go(group.id)}
+                      className={row}
+                    >
+                      <span className="min-w-0 break-words">{group.title}</span>{' '}
+                      <Count>{group.count}</Count>
+                      <ChevronRightIcon
+                        aria-hidden
+                        className="text-lv-text-3 size-4 shrink-0"
+                      />
+                    </button>
+                  ) : (
+                    // Nothing inside to go into: straight to its page.
+                    <RowLink
+                      href={group.href}
+                      current={group.id === open}
+                      count={group.count}
+                      onPick={() => onPick?.(group.id)}
+                    >
+                      {group.title}
+                    </RowLink>
+                  )}
                 </li>
               ))}
             </ul>

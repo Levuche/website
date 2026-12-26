@@ -7,10 +7,7 @@ import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { NotKept } from '@/components/not-kept';
 import { ShowcaseCard } from '@/components/showcases/showcase-card';
-import {
-  ShowcaseSideList,
-  type SideCategory,
-} from '@/components/showcases/side-list';
+import { SideList, type SideGroup } from '@/components/side-list';
 import { SiteShell } from '@/components/site-shell';
 import { pageHref, pageOf } from '@/lib/paging';
 import { askedPage, type SearchParams } from '@/lib/paging-route';
@@ -39,6 +36,14 @@ export function readFilters(params: SearchParams) {
 
 export const isFiltered = (params: SearchParams) =>
   Object.values(readFilters(params)).some(Boolean);
+
+const WORDS = {
+  groups: 'Categories',
+  items: 'Niches',
+  all: 'All showcases',
+  find: 'Find a category or niche',
+  none: 'No category or niche has that name yet.',
+};
 
 /**
  * The list of showcases, for /showcases and each category's page: the
@@ -97,15 +102,14 @@ export function ShowcaseGallery({
   const open =
     category?.id ??
     (filters.niche && found[0] ? (categoryOf(found[0])?.id ?? null) : null);
-  const side: SideCategory[] = counts.map((group) => ({
+  const side: SideGroup[] = counts.map((group) => ({
     id: group.id,
     title: group.title,
     count: group.count,
     href: pageHref(categoryPath(group.id), 1, keep),
     // A niche with one story leads straight to it.
-    niches: group.niches.map((niche) => ({
+    items: group.niches.map((niche) => ({
       label: niche.label,
-      count: niche.count,
       href: niche.slug
         ? pageHref(`/showcases/${niche.slug}`, 1, keep)
         : pageHref('/showcases', 1, { niche: niche.key, ...keep }),
@@ -176,10 +180,11 @@ export function ShowcaseGallery({
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-7">
           {side.length ? (
-            <ShowcaseSideList
+            <SideList
               // Another list starts closed, with an empty find box.
               key={`${open}-${filters.niche}-${filters.q}`}
-              categories={side}
+              groups={side}
+              words={WORDS}
               open={open}
               allHref={allHref}
               total={all.length}

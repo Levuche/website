@@ -68,7 +68,7 @@ test.describe('showcases', () => {
   }) => {
     test.skip(isMobile, 'Phones have the Categories button.');
     await page.goto('/showcases');
-    const list = page.getByTestId('showcase-side-list');
+    const list = page.getByTestId('side-list');
     const all = list.getByRole('link', { name: /^All showcases/ });
     await expect(all).toHaveAttribute('aria-current', 'page');
     await list.getByRole('link', { name: 'Pets and animals 12' }).click();
@@ -108,7 +108,7 @@ test.describe('showcases', () => {
   }) => {
     test.skip(isMobile, 'Phones have the Categories button.');
     await page.goto('/showcases', { waitUntil: 'networkidle' });
-    const list = page.getByTestId('showcase-side-list');
+    const list = page.getByTestId('side-list');
     const find = list.getByRole('searchbox', {
       name: 'Find a category or niche',
     });
@@ -131,8 +131,8 @@ test.describe('showcases', () => {
   test('a phone opens the categories as a full screen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/showcases', { waitUntil: 'networkidle' });
-    await expect(page.getByTestId('showcase-side-list')).toBeHidden();
-    const button = page.getByTestId('showcase-categories-button');
+    await expect(page.getByTestId('side-list')).toBeHidden();
+    const button = page.getByTestId('side-list-button');
     await button.click();
     const dialog = page.getByRole('dialog', { name: 'Categories' });
     await expect(dialog).toBeVisible();

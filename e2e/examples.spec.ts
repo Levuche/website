@@ -146,20 +146,22 @@ test('the gallery filters example pages and keeps the filters in the address', a
     '240 example pages'
   );
 
-  // Fitness has both light and dark themes.
-  await grid.getByRole('button', { name: /^Fitness/ }).click();
-  await expect(page).toHaveURL(/\?category=fitness$/);
+  // A link from before the side list still filters (website#682). Fitness
+  // has both light and dark themes.
+  await page.goto('/examples?category=fitness');
   await expect(cards).toHaveCount(22);
-  await grid.getByRole('button', { name: 'Dark', exact: true }).click();
+  await grid.getByLabel('Style').selectOption('dark');
   await expect(page).toHaveURL(/category=fitness&style=dark/);
-  const dark = await cards.count();
-  expect(dark).toBeGreaterThan(0);
-  expect(dark).toBeLessThan(20);
+  await expect(page.getByTestId('examples-count')).toHaveText(
+    /^(1?\d) of 240 example pages$/
+  );
 
   // Back undoes the last filter.
   await page.goBack();
   await expect(page).toHaveURL(/\?category=fitness$/);
   await expect(cards).toHaveCount(22);
+  await page.goto('/examples');
+  await expect(cards).toHaveCount(24);
 
   // Words search names, taglines and sections; no match offers a way out.
   await grid.getByRole('searchbox', { name: 'Search examples' }).fill('zzzz');
@@ -173,6 +175,54 @@ test('the gallery filters example pages and keeps the filters in the address', a
   // Show more pages through the rest.
   await grid.getByRole('button', { name: /^Show more/ }).click();
   await expect(cards).toHaveCount(48);
+});
+
+test('the side list leads to a category and keeps what was picked (#682)', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/examples');
+  const grid = page.getByTestId('examples-browser');
+  await grid.getByLabel('Goal').selectOption('sell');
+  await expect(page).toHaveURL(/\?goal=sell$/);
+  if (isMobile) {
+    await page.getByTestId('side-list-button').click();
+    await page
+      .getByRole('dialog', { name: 'Categories' })
+      .getByRole('link', { name: /^Food and cooking/ })
+      .click();
+  } else {
+    await page
+      .getByTestId('side-list')
+      .getByRole('link', { name: /^Food and cooking/ })
+      .click();
+  }
+  await expect(page).toHaveURL(/\/examples\/food\?goal=sell$/);
+  await expect(page.getByTestId('examples-count')).toHaveText(
+    /^\d+ of 25 example pages$/
+  );
+  // The three to open first make way for what was asked for.
+  await expect(page.locator('#best-heading')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear filters' }).first().click();
+  await expect(page).toHaveURL(/\/examples\/food$/);
+  await expect(page.locator('[data-example-card]')).toHaveCount(25);
+  await expect(page.locator('#best-heading')).toBeVisible();
+});
+
+test('a layout’s page shows the other layouts in the side list (#682)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones have the Categories button.');
+  await page.goto('/examples/layouts/shop-front');
+  const layouts = page
+    .getByTestId('side-list')
+    .getByRole('list', { name: 'Pages in Layouts' });
+  await expect(
+    layouts.getByRole('link', { name: 'Shop front' })
+  ).toHaveAttribute('aria-current', 'page');
+  await layouts.getByRole('link', { name: 'Link hub' }).click();
+  await expect(page).toHaveURL(/\/examples\/layouts\/link-hub$/);
 });
 
 test('each category has its page with its examples', async ({ page }) => {
@@ -839,8 +889,11 @@ test('the gallery’s filters are links before scripts run (#341)', async ({
   const html = await (await request.get('/examples')).text();
   for (const href of [
     '/examples/food',
-    '/examples?goal=sell',
-    '/examples?style=dark',
+    '/examples/travel',
+    '/examples/layouts/shop-front',
   ])
     expect(html).toContain(`href="${href}"`);
+  // A category's page holds every one of its examples too.
+  const food = await (await request.get('/examples/food')).text();
+  expect(food).toContain('href="/examples/food/crumb-theory"');
 });

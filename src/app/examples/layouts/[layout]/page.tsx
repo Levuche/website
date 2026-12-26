@@ -5,8 +5,9 @@ import { ExampleCard } from '@/components/examples/example-card';
 import { ExamplePreviews } from '@/components/examples/example-preview';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
+import { SideList } from '@/components/side-list';
 import { SiteShell } from '@/components/site-shell';
-import { CATEGORIES, examplesWith } from '@/lib/examples';
+import { CATEGORIES, EXAMPLES, examplesWith } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
 import {
   layoutBySlug,
@@ -16,6 +17,8 @@ import {
 import { newestFirst } from '@/lib/examples/newest';
 import { RECIPE_LIST, RECIPES } from '@/lib/examples/recipes';
 import { layoutJsonLd, layoutMeta } from '@/lib/examples/seo';
+import { exampleGroups } from '@/lib/examples/side';
+import { EXAMPLE_WORDS, LAYOUTS } from '@/lib/examples/side-words';
 import type { RecipeId } from '@/lib/examples/types';
 import { galleryEntry, galleryInfo } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/metadata';
@@ -53,7 +56,8 @@ export async function generateMetadata({
 
 /**
  * A layout's page (website#453): who it suits, why it works, its sections in
- * order, every example that uses it, by category, and the other layouts.
+ * order, every example that uses it, by category. The other layouts are in the side
+ * list.
  */
 export default async function ExampleLayoutPage({
   params,
@@ -101,99 +105,84 @@ export default async function ExampleLayoutPage({
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          <section aria-labelledby="why" className="flex flex-col gap-3">
-            <h2 id="why" className="text-title m-0">
-              Why it works
-            </h2>
-            <ul className="text-body m-0 flex flex-col gap-2 pl-5">
-              {layout.why.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p className="text-body text-lv-text-2 m-0">{words.instead}</p>
-          </section>
-          <section aria-labelledby="sections" className="flex flex-col gap-3">
-            <h2 id="sections" className="text-title m-0">
-              Its sections
-            </h2>
-            <ol className="text-body m-0 flex flex-col gap-2 pl-5">
-              {sections.map((type) => (
-                <li key={type}>
-                  <Link
-                    href={`/components/${type}`}
-                    className="text-lv-link font-semibold"
-                  >
-                    {galleryEntry(type)?.name ?? type}
-                  </Link>
-                  <span className="text-lv-text-2">
-                    : {galleryInfo(type)?.summary}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-
-        <section aria-labelledby="examples" className="flex flex-col gap-8">
-          <h2 id="examples" className="text-title m-0">
-            {all.length} example pages with this layout
-          </h2>
-          <ExamplePreviews from="layout">
-            {groups.map(({ category, examples }) => (
-              <div key={category.id} className="mb-8 flex flex-col gap-4">
-                <h3 className="text-lead m-0 font-semibold">
-                  <Link
-                    href={`/examples/${category.id}`}
-                    className="text-lv-text hover:underline"
-                  >
-                    {category.title}
-                  </Link>
-                </h3>
-                <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
-                  {examples.map((example) => (
-                    <li key={example.slug} className="min-w-0">
-                      <ExampleCard
-                        example={exampleCard(example)}
-                        headingLevel={4}
-                        className="h-full"
-                      />
-                    </li>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-7">
+          <SideList
+            groups={exampleGroups(id)}
+            words={EXAMPLE_WORDS}
+            open={LAYOUTS}
+            allHref="/examples"
+            total={EXAMPLES.length}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-10">
+            <div className="grid gap-8 md:grid-cols-2">
+              <section aria-labelledby="why" className="flex flex-col gap-3">
+                <h2 id="why" className="text-title m-0">
+                  Why it works
+                </h2>
+                <ul className="text-body m-0 flex flex-col gap-2 pl-5">
+                  {layout.why.map((line) => (
+                    <li key={line}>{line}</li>
                   ))}
                 </ul>
-              </div>
-            ))}
-          </ExamplePreviews>
-        </section>
-
-        <nav
-          aria-labelledby="other-layouts"
-          className="border-lv-line flex flex-col gap-4 border-t pt-8"
-        >
-          <h2 id="other-layouts" className="text-title m-0">
-            Other layouts
-          </h2>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {RECIPE_LIST.filter((other) => other.id !== id).map((other) => (
-              <li key={other.id}>
-                <Link
-                  href={layoutPath(other.id)}
-                  className="border-lv-line text-lv-text hover:border-lv-link text-small inline-flex min-h-10 items-center rounded-full border-2 px-4 font-semibold"
-                >
-                  {other.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/examples"
-                className="text-lv-link text-small inline-flex min-h-10 items-center px-2 font-semibold"
+                <p className="text-body text-lv-text-2 m-0">{words.instead}</p>
+              </section>
+              <section
+                aria-labelledby="sections"
+                className="flex flex-col gap-3"
               >
-                All examples
-              </Link>
-            </li>
-          </ul>
-        </nav>
+                <h2 id="sections" className="text-title m-0">
+                  Its sections
+                </h2>
+                <ol className="text-body m-0 flex flex-col gap-2 pl-5">
+                  {sections.map((type) => (
+                    <li key={type}>
+                      <Link
+                        href={`/components/${type}`}
+                        className="text-lv-link font-semibold"
+                      >
+                        {galleryEntry(type)?.name ?? type}
+                      </Link>
+                      <span className="text-lv-text-2">
+                        : {galleryInfo(type)?.summary}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            </div>
+
+            <section aria-labelledby="examples" className="flex flex-col gap-8">
+              <h2 id="examples" className="text-title m-0">
+                {all.length} example pages with this layout
+              </h2>
+              <ExamplePreviews from="layout">
+                {groups.map(({ category, examples }) => (
+                  <div key={category.id} className="mb-8 flex flex-col gap-4">
+                    <h3 className="text-lead m-0 font-semibold">
+                      <Link
+                        href={`/examples/${category.id}`}
+                        className="text-lv-text hover:underline"
+                      >
+                        {category.title}
+                      </Link>
+                    </h3>
+                    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
+                      {examples.map((example) => (
+                        <li key={example.slug} className="min-w-0">
+                          <ExampleCard
+                            example={exampleCard(example)}
+                            headingLevel={4}
+                            className="h-full"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </ExamplePreviews>
+            </section>
+          </div>
+        </div>
       </Container>
     </SiteShell>
   );

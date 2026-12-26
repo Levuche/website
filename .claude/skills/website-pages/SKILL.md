@@ -172,13 +172,25 @@ row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HO
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
 
-## Showcases: a side list, not filter buttons (owner, 26 Dec 2026)
+## A side list, not filter buttons, wherever choices grow (owner, 26 Dec 2026)
+
+The owner wants one way to do this on every page (website#682). Choices
+that grow with the content (categories, topics, layouts, kinds of section) go in
+`SideList` (`src/components/side-list.tsx`), never in a row of buttons:
+`/showcases`, `/examples` with its category and layout pages, `/components`
+and `/blog` with its topics. The search sits on top, the list beside the
+content from `lg`, and one button opens it as a full screen on narrower
+ones. A short fixed set beside a search (a goal, light or dark) is a small
+menu (`NativeSelect`). Rows of buttons stay only for two to five choices
+that never grow, such as a tab or a theme.
+
+### Showcases
 
 `/showcases` once drew a button for every niche, use case and tag; with 19
 stories they filled the first screen, and about 1,000 are coming. The owner
 picked a side list (website#680): `ShowcaseGallery` draws both `/showcases`
 and `/showcases/category/[category]`, 24 cards to a page with the `Pager`,
-and `ShowcaseSideList` holds the categories, the open one's niches and a find
+and `SideList` holds the categories, the open one's niches and a find
 box; below `lg` a Categories button opens it as a full-screen dialog. Never
 draw one control per niche or tag: words are found by the search. The
 categories are a fixed list in `src/lib/showcase-categories.ts`, and a
@@ -1134,9 +1146,10 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
 - Words are British (docs/BLOG.md, docs/DOCS.md), so `og:locale` is `en_GB`
   and dates are written "26 November 2026" (`en-GB`), on posts and legal
   pages alike (website#348, #389).
-- `/examples` draws its filters with scripts. `ExamplesFilterLinks`, the
-  Suspense fallback, is the same filters as plain links in the page's HTML:
-  keep the two looking alike (website#341).
+- `/examples` and its category pages draw their search and cards with
+  scripts. The Suspense fallback is what the page's HTML holds: the side
+  list, and on a category's page every card too. Both draw `ExamplesFrame`,
+  so nothing jumps when they swap (website#341, #682).
 - What scripts draw has a picture without them: an example's page and a
   section's page hold their own share picture in a `<noscript>`
   (website#450, #341).
