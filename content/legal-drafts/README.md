@@ -1,4 +1,4 @@
-# Legal texts for services, goods and calls, ready to publish
+# Legal texts, ready to publish
 
 The site never reads this folder. A legal page's text lives in one place, the
 Buildbase doc `legal/<slug>` (docs/BUILDBASE.md). These are the four full texts
@@ -6,12 +6,12 @@ for services (Levuche/app#348), goods (Levuche/app#349) and calls
 (Levuche/app#344), each made from the text that is live today with only the new
 words added. This is draft text, not legal advice.
 
-| File                       | Version | Goes live             | What's new                                                                                                   |
-| -------------------------- | ------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `seller-terms.md`          | 1.3     | After the app release | Sections for **Goods**, **Bookings** and **Services**, and three lines that only fitted downloads            |
-| `buying-from-a-creator.md` | 1.3     | After the app release | Parcels, calls, deposits, their refunds, and what the buyer may do with a service's work                     |
-| `privacy.md`               | 1.6     | When published        | Buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept |
-| `cookies.md`               | 1.7     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie    |
+| File                       | Version | Goes live             | What's new                                                                                                                                                                                                                                            |
+| -------------------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seller-terms.md`          | 1.3     | After the app release | Sections for **Goods**, **Bookings** and **Services**, and three lines that only fitted downloads                                                                                                                                                     |
+| `buying-from-a-creator.md` | 1.3     | After the app release | Parcels, calls, deposits, their refunds, and what the buyer may do with a service's work                                                                                                                                                              |
+| `privacy.md`               | 1.7     | Later: see below      | All of 1.6 (buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept), and what an order keeps: the buyer's country and who sold it. Also what goes and what stays when a buyer's data is deleted |
+| `cookies.md`               | 1.7     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie                                                                                                                                             |
 
 Their hashes are in `content/legal-versions.json`, and
 `src/lib/legal-drafts.test.ts` fails when a text here changes without its
@@ -57,9 +57,10 @@ A tax adviser should also say whether Levuche must collect sales tax on goods.
    and then the app with the buy page's card box and its Seller terms 1.3 row.
    The row's hash must be the one in `content/legal-versions.json`. Its day is
    26 December 2026, so 1.3 is in effect as soon as the app is live.
-3. Publish `privacy.md` and `cookies.md` once the card box is live, because
-   the privacy policy names the record it makes. Set `effective` to the day you
-   publish them.
+3. Publish `cookies.md` once the card box is live. The privacy policy names
+   the record that box makes, so 1.6 goes out then too: its text is this
+   folder's `privacy.md` as it was before 1.7. Set `effective` to the day you
+   publish them. If 1.7 is due the same day, publish 1.7 alone.
 4. Right after the app release, publish `seller-terms.md` and
    `buying-from-a-creator.md`, with `effective` set to that day. Don't publish
    the Seller terms before it: the app shows them only when their version is
@@ -67,7 +68,11 @@ A tax adviser should also say whether Levuche must collect sales tax on goods.
    never changes its hash.
 5. For each doc, replace the whole content in Buildbase, front matter
    included, in dev first and then in production.
-6. Delete this folder.
+6. Publish `privacy.md` (1.7) on the day orders start to keep the buyer's
+   country and who sold it (Levuche/app#1555), and before that starts. Not
+   earlier: until then it would say more than is kept. The other pages don't
+   change with it.
+7. Delete this folder.
 
 If buyers can sign in on a creator's page by then (Levuche/app#381), that
 cookie needs a row of its own in the cookie policy, so its text and hash

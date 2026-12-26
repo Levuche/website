@@ -185,6 +185,11 @@
       "slug": "cookies",
       "version": "1.7",
       "sha256": "57611a6c83b28fadf66cf360183b8c5306413dac27fb5b1a7ee4337be0cb4322"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.7",
+      "sha256": "2b24072f41bb4c518d00841eb16445ce3513e62e4a118fe8acfbdcf17c5393d6"
     }
   ]
 }
