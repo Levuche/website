@@ -68,7 +68,7 @@ export function CompareTable({ tools }: { tools: CompareTool[] }) {
                 {[tool.price, tool.free, tool.fee, tool.domain].map(
                   (value, i) => (
                     <td key={COLUMNS[i + 1]} className="px-4 py-3">
-                      {value || 'Not stated'}
+                      {value || 'Not checked'}
                     </td>
                   )
                 )}
@@ -79,9 +79,9 @@ export function CompareTable({ tools }: { tools: CompareTool[] }) {
         </table>
       </div>
       <p className="text-lv-text-2 text-small max-w-form m-0 leading-relaxed">
-        We make Levuche. Prices are in US dollars, read on each tool’s own site
-        on the day shown, and card fees come on top. They can change, so check
-        before you decide.
+        We make Levuche. Prices are in US dollars unless another currency is
+        shown, read on each tool’s own site on the day shown, and card fees come
+        on top. They can change, so check before you decide.
       </p>
     </section>
   );
