@@ -216,7 +216,11 @@ The brand rules are in `levuche-brand` (Levuche/design). For posts:
 Only what a visitor can do in the production app today. Selling, instant
 downloads, forms and newsletters are **live** (owner, 10 Dec 2026): never
 call them "coming soon"; the checker blocks it. A creator sells a
-"product". Custom domains are not built and not promised. Levuche's fee
+"product". An **own domain** is on sale too, as a yearly extra for one
+page: call it "your own domain", say it's bought from a registrar and
+connected in Settings, and never that it ranks a page higher, that Google
+will list a page or list it fast, or that only own domains can use Google
+Search Console. Levuche's fee
 is 5% of each sale, plus Stripe's card fee, and the 5% comes back on a
 refund (owner, 10 Dec 2026); link `/fees` for worked examples. A
 feature on the dev app is not live until it is in production; the checker
@@ -367,7 +371,8 @@ pricing and the agents pages with Markdown, and its `robots.txt` says
   something to fix.
 - **Blocks** (must fix): dashes; beta, early access and words that are not
   visitor copy; selling, downloads, forms or newsletters called coming
-  soon; a custom domain; Levuche's fee as any number but 5%; dev or local links; missing or over-long title, SEO title or SEO
+  soon; a promise about search (an own domain that ranks higher, a sure
+  place in Google); Levuche's fee as any number but 5%; dev or local links; missing or over-long title, SEO title or SEO
   description; an In short box outside 35 to 70 words; a bad slug; no
   folder or author; an h1 in the body; an image with no alt text; a
   comparison with no fair word for the other option.

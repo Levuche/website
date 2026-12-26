@@ -57,21 +57,17 @@ there is no sitemap. The dev site always shows the `dev` branch.
 Both Workers attach their domain on every deploy, so the `levuche.com` zone
 has to be active before the first deploy works.
 
-## 2. Cloudflare API token
+## 2. Cloudflare API tokens
 
-In Cloudflare, **My Profile** > **API Tokens** > **Create Token** >
-**Create Custom Token**, with:
+Each workflow uses settings made for one job in one environment, so there
+are three tokens: one for `development`, one for `production` and one for
+`preview`. In Cloudflare, choose the Levuche account, then **Manage account**
+\> **Account API tokens** > **Create token**, once for each. What each one is
+made for is with the team. Copy a token once; Cloudflare doesn't show it
+again.
 
-| Scope               | Permission             |
-| ------------------- | ---------------------- |
-| Account (Levuche's) | Workers Scripts: Edit  |
-| Account (Levuche's) | Account Settings: Read |
-| Zone: `levuche.com` | Workers Routes: Edit   |
-| Zone: `levuche.com` | DNS: Edit              |
-| Zone: `levuche.com` | Zone: Read             |
-
-Limit it to the Levuche account and the `levuche.com` zone. Copy the token
-once; Cloudflare doesn't show it again.
+A new Worker is put up once by the owner, from their own terminal. After
+that the workflows deploy it.
 
 The account id is on the account's **Workers & Pages** overview page (it isn't
 secret).
@@ -81,16 +77,16 @@ secret).
 In GitHub, `Levuche/website` > **Settings**:
 
 1. **Secrets and variables** > **Actions**:
-   - New repository secret `CLOUDFLARE_API_TOKEN`: the token from step 2.
    - New repository variable `CLOUDFLARE_ACCOUNT_ID`: the account id.
    - Optional, new repository secret `BUILDBASE_API_TOKEN`: production's
      one Buildbase API key, the same value as the `levuche-com` Worker's
      secret below, for the daily **Docs check** workflow
      (`scripts/docs-check.mjs`, #213). Without it the workflow passes and
      says it didn't check.
-2. **Environments**: create `development` and `production` (`preview` is
-   created by the first preview run; give it the same variables as
-   `development`). In each, add
+2. **Environments**: create `development` (only from `dev`), `production`
+   (only from `main`) and `preview` (give it the same variables as
+   `development`). In each, add the secret `CLOUDFLARE_API_TOKEN`: its own
+   token from step 2. Then add
    these variables (public values, not secrets). Leave any you don't have yet;
    the matching feature stays off until it's set.
 

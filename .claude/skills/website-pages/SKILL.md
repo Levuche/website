@@ -383,13 +383,13 @@ key). Slugs are the contract:
   /refund-policy gave a 404). Add a guess there and in `e2e/legal.spec.ts`
   together. `e2e/legal.spec.ts` also loads every link in the legal menu, as
   `e2e/site.spec.ts` does for the footer.
-- Selling launches with EU and UK buyers blocked (owner, 10 Dec 2026): as
-  built, Levuche would be the VAT seller there. The selling legal pages and
-  any copy must say so and must not promise EU or UK sales until the owner
-  opens them.
-- India, Brazil and Mexico (tax) and Cuba, Iran and North Korea (US
-  sanctions) are blocked too (owner, 24 Dec 2026, Levuche/app#1454). Free
-  downloads still work in the first three only. Don't promise sales there.
+- Where buyers can be depends on what is sold (owner, 10, 24 and 26 Dec
+  2026; the list is `src/lib/selling/buyer-countries.ts` in Levuche/app, in
+  words in its docs/SITES.md "Where buyers can be"). Tips and free products:
+  everywhere but Cuba, Iran, North Korea, Syria, Russia, Belarus, Crimea,
+  Donetsk and Luhansk. Custom work: not the EU, India, Brazil or Mexico.
+  Downloads, paid calls and goods: not there or the UK, where Levuche would
+  be the VAT seller. Don't promise a sale that isn't open.
 - e2e stand-ins: with `E2E_STAND_IN=1` and no token (the CI e2e job),
   `getLegalDoc` and the fee schedule read the placeholders in
   `e2e/stand-in/` (`src/lib/stand-in.ts`, Node only). Placeholders only;
@@ -588,9 +588,8 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
 - `beside` in `gallery.ts` draws more of the same section on its card (four
   link chips, #387). `CORNER_TAKEN` in `draw-block.tsx` makes room above a
   section whose own mark sits where Open larger does.
-- `galleryInfo` puts our summary over ui's where ui's only repeats the name
-  or says less than a visitor needs (`SUMMARIES`); drop the line when ui's
-  says more.
+- A section's summary is ui's own (`galleryInfo`): when one says less than a
+  visitor needs, fix it in `@levuche/ui`, not here.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
@@ -968,7 +967,11 @@ stable`).
 - Footer **Status** links to the public status page (`statusUrl` in
   `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
   are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
-  test fetches it: it must answer 200.
+  test fetches it: it must answer 200. Link it only through `statusUrl`:
+  it is to become the page's own Better Stack address, which doesn't go
+  through our DNS, so it can be read when levuche.com's DNS fails
+  (Levuche/app#1537, a TODO until the owner gives it; the app's
+  `STATUS_URL` changes with it).
 - Footer **YouTube** links to the channel (`youtubeUrl` in
   `src/lib/site.ts`, https://www.youtube.com/@levuche), which is also the
   home page Organization JSON-LD `sameAs`. Add other official profiles

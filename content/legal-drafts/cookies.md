@@ -1,9 +1,9 @@
 ---
-version: 1.6
+version: 1.7
 effective: 2026-12-29
 ---
 
-levuche.com, the Levuche app and Levuche pages use cookies that they need to work, and, if you allow it, levuche.com and the app use a few for analytics and to credit an affiliate who sent you. A few cookies also measure our own ads: in the EEA, the UK and Switzerland only if you allow marketing, and elsewhere until you say no. Levuche pages that creators publish (yourname.levuche.page) set only the page_state and buy_form cookies below, and no analytics cookies.
+levuche.com, the Levuche app and Levuche pages use cookies that they need to work, and, if you allow it, levuche.com and the app use a few for analytics and to credit an affiliate who sent you. A few cookies also measure our own ads: in the EEA, the UK and Switzerland only if you allow marketing, and elsewhere until you say no. Levuche pages that creators publish (yourname.levuche.page) set only the page_state, buy_form and levuche_buyer cookies below, and no analytics cookies.
 
 ## Cookies the site needs
 
@@ -18,6 +18,7 @@ These are always on, because sign-in and checkout don't work without them.
 | bb_consent_recorded (stored in your browser) | Stops the same cookie answer being recorded twice | Until you clear your browser's storage |
 | page_state | Remembers what you did on a creator's page, such as sending its form, so the page keeps showing you the right sections. It never holds what you typed, and is set only on that page's own address | 180 days |
 | buy_form_0 to buy_form_3 | Keeps what you typed on a creator's buy page, so it's still there if you come back from the payment page. It includes your name, your email and your answers, never your card, and is set only for that buy page | 1 hour |
+| levuche_buyer | Keeps you signed in to see what you bought on a creator's page. It's set only after you open the sign-in link we email you, holds no name or email, and works only on that page's own address | 30 days, or until you sign out |
 
 ## Analytics cookies
 

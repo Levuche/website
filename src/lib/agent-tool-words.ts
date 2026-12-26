@@ -165,7 +165,9 @@ export function argumentText(
   name: string,
   schema: JsonSchema
 ): string {
-  if (schema.description) return schema.description;
+  // Without the sentence for the agent, as in a tool's own description.
+  const own = schema.description?.replace(REPEATED[0], '').trim();
+  if (own) return own;
   const main = mainChoice(schema);
   if (main?.description) return `${main.description} null clears it.`;
   const written = ARGUMENTS[`${tool}.${name}`];

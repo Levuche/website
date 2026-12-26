@@ -1,6 +1,6 @@
 ---
-version: 1.3
-effective: 2027-01-28
+version: 1.4
+effective: 2026-12-27
 ---
 
 When you buy from a Levuche page, you buy from the creator who runs it. This page explains what that means for your payment, your download, refunds and your data. Levuche is run by Jagodana LLC.
@@ -10,7 +10,7 @@ When you buy from a Levuche page, you buy from the creator who runs it. This pag
 - The creator is the seller. Your purchase is a contract between you and them. The checkout and your order page say "Sold by" with their name, and show how to reach them. Your receipt links to your order page.
 - Levuche provides the creator's page, the checkout and the delivery of what you bought, as a service to the creator. Levuche is not a party to your purchase.
 - You pay through Stripe, on the creator's own Stripe account. Stripe handles your card details; neither Levuche nor the creator sees your full card number.
-- For now, you can't buy through Levuche if you're in the EU, the UK, India, Brazil or Mexico, and you can't buy or claim anything if you're in Cuba, Iran or North Korea. The page tells you before you pay.
+- Some things aren't sold everywhere yet. You can tip a creator and get their free products almost anywhere. Custom work isn't sold in the EU, India, Brazil or Mexico, and other paid products aren't sold there or in the UK. You can't buy or claim anything if you're in Cuba, Iran, North Korea, Syria, Russia, Belarus, Crimea, Donetsk or Luhansk. The page tells you before you pay.
 
 ## After you pay
 
@@ -27,6 +27,7 @@ When you buy from a Levuche page, you buy from the creator who runs it. This pag
 - For something that's posted, you get a replacement or a full refund, shipping included, if it's damaged, faulty or not what the page described. Tell the creator within 14 days of getting it. The same goes if it doesn't arrive: tell them within 30 days of the latest arrival date they gave. If they can't send it on time, you can choose to wait or to get all your money back.
 - For a call, you get all your money back if the creator cancels it. If they don't come, come more than 15 minutes late, or the way to join doesn't work, you choose a new time or a full refund. If you don't come, the creator may keep your payment when their refund policy says so.
 - For a service, you get a full refund if the creator turns your request down. You can also get one if the work is late, you haven't agreed to a new date and you ask before it's delivered. If the finished work is missing, can't be opened or clearly isn't what the page described, ask within 14 days of delivery. The creator must fix it or refund you.
+- If you're in the UK, you can cancel a service within 14 days of ordering. Tell the creator in any clear way. The buy page asks you to let them start at once, so you pay only for the work they've done by then, and get the rest back. Once all the work is done, you can't cancel. Your other rights stay as they are.
 - If the creator doesn't answer within 7 days, write to us from the [contact page](/contact) with your order email and the page's address. We don't usually refund for the creator, but we'll look into it and may pause their selling.
 - Refunds go back to the card you paid with. Banks usually show them within 5 to 10 business days. When a download is refunded, its link stops working.
 - Opening a dispute with your bank instead of asking the creator can slow things down. Please ask first.

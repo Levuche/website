@@ -510,7 +510,7 @@ test('an example’s first pictures load ahead of the script that draws it (#355
     '/examples/food/tamarind-table/view',
   ]) {
     const html = await (await request.get(path)).text();
-    for (const picture of ['food-avatar', 'food-1', 'food-3'])
+    for (const picture of ['food-avatar', 'food-1', 'food-2'])
       expect(html, path).toMatch(
         new RegExp(`<link rel="preload" href="/examples/${picture}\\.webp"`)
       );

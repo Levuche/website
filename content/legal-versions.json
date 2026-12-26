@@ -172,6 +172,16 @@
       "sha256": "a38660eb67da421a2fb2fb883045743bd9129fc619e9df4c22fc08e85d1548a2"
     },
     {
+      "slug": "seller-terms",
+      "version": "1.4",
+      "sha256": "22c38d689e7bf509b2261b76f250243a83c96e4903a077af3003bd399003c87e"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.4",
+      "sha256": "2a0bad8582d0ee21a7b8a8fb4ca74331fa080306edb02e50c00c8df6ca2bbbfd"
+    },
+    {
       "slug": "privacy",
       "version": "1.6",
       "sha256": "13f5af83fefc8d476845019021fdd3d76859a281260635c4cb7a821da49b2551"
@@ -180,6 +190,16 @@
       "slug": "cookies",
       "version": "1.6",
       "sha256": "d216ed08464209f9245cef5a5c49d8e4bf135bbc3b99d5e15c7dcfb523af0bcc"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.7",
+      "sha256": "57611a6c83b28fadf66cf360183b8c5306413dac27fb5b1a7ee4337be0cb4322"
+    },
+    {
+      "slug": "privacy",
+      "version": "1.7",
+      "sha256": "2b24072f41bb4c518d00841eb16445ce3513e62e4a118fe8acfbdcf17c5393d6"
     }
   ]
 }
