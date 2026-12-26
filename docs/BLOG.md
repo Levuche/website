@@ -217,8 +217,8 @@ Only what a visitor can do in the production app today. Selling, instant
 downloads, forms and newsletters are **live** (owner, 10 Dec 2026): never
 call them "coming soon"; the checker blocks it. A creator sells a
 "product". An **own domain** is on sale too, as a yearly extra for one
-page: call it "your own domain", say it's bought from a registrar and
-connected in Settings, and never that it ranks a page higher, that Google
+page: call it "your own domain", say it's bought from a company such as
+GoDaddy or Namecheap and connected in Settings, and never that it ranks a page higher, that Google
 will list a page or list it fast, or that only own domains can use Google
 Search Console. Levuche's fee
 is 5% of each sale, plus Stripe's card fee, and the 5% comes back on a

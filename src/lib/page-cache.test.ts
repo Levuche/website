@@ -42,6 +42,7 @@ test('isCachedPath takes the pages that are the same for everyone', () => {
     '/accessibility',
     '/affiliate-terms',
     '/affiliates',
+    '/get-found',
     '/agents/tools',
     '/showcases',
     '/showcases/bakery-story',

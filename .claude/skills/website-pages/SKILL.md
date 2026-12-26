@@ -22,6 +22,7 @@ Organization, WebSite and FAQPage JSON-LD),
 `components/` and `components/[id]` (the public gallery of creator page
 sections, below), `agents/` (the public guide to connecting an AI agent,
 below), `agents/tools/` (every agent tool, read from the app, below),
+`get-found/` (being found on Google and own domains, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`, to `/new?example=` for an example), `robots.txt/route.ts`, `sitemap.ts`,
@@ -86,21 +87,26 @@ instead (website#366; #529 did it first for pages with no cookie).
 
 Extras for a page already bought (an add-on that doesn't grant `site`,
 such as the yearly own domain or no badge, a `one_time` add-on of 365 days,
-app#590) are `Offer.extra` and are **never shown on levuche.com** (owner,
+app#590) are `Offer.extra` and are **not shown on levuche.com** (owner,
 8 Dec 2026: extras and their prices on the public page made visitors
-curious and could put them off the $9 page). `publicOffers()` in
+curious and could put them off the $9 page). **The own domain is the one
+exception** (owner, 26 Dec 2026: "Show $12 a year"): `ownDomainPrice()` in
+`billing.ts` reads its price from Buildbase for a quiet row under the cards
+on /pricing (`OwnDomainRow`, not a card), the same part of the Markdown twin
+and `/get-found` (below). With none on sale, the row goes and the old line
+comes back. Ask the owner before any other extra's price shows. `publicOffers()` in
 `src/lib/billing.ts` drops them for /pricing, home and the Markdown twins,
 so a new extra stays off by default; each is sold with its price on its own
 screen in the app. While any extra is on sale, the $9 card ends with one
-quiet line, "Optional extras, such as your own domain, are added in the app
-after you buy." (no names of other extras, no prices). The pricing card
+quiet line, "Optional extras are added in the app after you buy." (no names
+of other extras, no prices). The pricing card
 must hold any Buildbase title or line, however long (8 Dec 2026 break: a
 one-word column, an address past the card, a label past its button): cards
 are `min-w-0`, feature lines are not flex and use `overflow-wrap:
 anywhere`, card buttons wrap (`CARD_BUTTON`), several cards use an auto-fit
 grid. Write an example domain without `www.` (`yourname.com`): GFM turns
 `www.…` into a link to someone's real site. `e2e/pricing.spec.ts` checks
-one card at 320 to 1440px and that the seed's extras stay off. The pricing
+one card at 320 to 1440px, the own domain's row, and that the seed's other extras stay off. The pricing
 add-on card (`buy-add-on.tsx`) holds still the same way. For an
 add-on bought per page, a signed-in creator sees **For which page?** with
 every page, one page included (it says which page the purchase is for).
@@ -307,6 +313,25 @@ key). Slugs are the contract:
   and next within its folder (`pageTurn`) and FAQPage data from
   `## Questions`. e2e stand-in docs: `e2e/stand-in/docs.json`
   (`e2e/docs.spec.ts`).
+
+## Found on Google, and own domains (/get-found)
+
+- `/get-found` (`src/app/get-found/page.tsx`, website#683) says what every
+  page has for Google, what an own domain adds, what to know before buying one
+  and who can skip it. Every word, and the row on /pricing, is in
+  `src/lib/get-found.ts`: change them there.
+- It never promises a higher place on Google, a sure listing or a date for
+  one, and says a domain doesn't rank higher by itself. `npm run blog:lint`
+  holds posts to the same.
+- It describes what the app does (the name in results, the list of pages,
+  Your searches on Google in Settings, the two settings to copy): read it
+  against the app when one of these changes, and never release it before the
+  app has them live.
+- The two results in the hero are drawn in our own look at `yourname`
+  addresses, labelled Example. Never copy Google's page or logo, and never use
+  a real-looking handle or domain: someone may own it.
+- It's linked from the row on /pricing and the footer ("Your own domain"),
+  not the header, which has no room.
 
 ## Affiliate program page (/affiliates)
 
