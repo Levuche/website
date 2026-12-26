@@ -172,6 +172,16 @@
       "sha256": "a38660eb67da421a2fb2fb883045743bd9129fc619e9df4c22fc08e85d1548a2"
     },
     {
+      "slug": "seller-terms",
+      "version": "1.4",
+      "sha256": "22c38d689e7bf509b2261b76f250243a83c96e4903a077af3003bd399003c87e"
+    },
+    {
+      "slug": "buying-from-a-creator",
+      "version": "1.4",
+      "sha256": "2a0bad8582d0ee21a7b8a8fb4ca74331fa080306edb02e50c00c8df6ca2bbbfd"
+    },
+    {
       "slug": "privacy",
       "version": "1.6",
       "sha256": "13f5af83fefc8d476845019021fdd3d76859a281260635c4cb7a821da49b2551"

@@ -8,8 +8,8 @@ words added. This is draft text, not legal advice.
 
 | File                       | Version | Goes live             | What's new                                                                                                   |
 | -------------------------- | ------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `seller-terms.md`          | 1.3     | After the app release | Sections for **Goods**, **Bookings** and **Services**, and three lines that only fitted downloads            |
-| `buying-from-a-creator.md` | 1.3     | After the app release | Parcels, calls, deposits, their refunds, and what the buyer may do with a service's work                     |
+| `seller-terms.md`          | 1.4     | After the app release | All of 1.3 (**Goods**, **Bookings** and **Services**), and where buyers can be, by what is sold              |
+| `buying-from-a-creator.md` | 1.4     | After the app release | All of 1.3 (parcels, calls, deposits), where buyers can be, and cancelling a service in the UK               |
 | `privacy.md`               | 1.6     | When published        | Buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept |
 | `cookies.md`               | 1.7     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie    |
 
@@ -22,9 +22,27 @@ Affiliate programs of a creator's own aren't in here. Levuche would hold the
 affiliates' money before paying it out, and an expert has to say whether that
 needs a licence.
 
+## 1.3 or 1.4
+
+1.3 is the text in this folder at commit `c61fc5c`. 1.4 adds where buyers can
+be by what is sold, once the app opens tips, free products and UK custom work
+(the owner, 26 December 2026). Publish the version that the live app names as
+the one in effect (`SELLER_TERMS_VERSIONS` in Levuche/app), or nobody can
+agree. Its order:
+
+1. Keep 1.4 out of this folder until the app release with 1.3 is live. Its
+   deploy keeps a copy of every version it names, and finds 1.3 here or in
+   Buildbase. With neither, it stops.
+2. Merge 1.4 here into `dev`, and only then the app's change with the 1.4
+   rows, whose deploy looks for 1.4 in the same places.
+3. Release the app.
+4. Publish both 1.4 texts, from 27 December 2026 on, and the tax guide.
+5. Then add the new countries to the `tip` and `service` item types in
+   Buildbase. Paid tips and custom work stay closed there until this step.
+
 ## For the owner to decide
 
-- **The day.** Right after the app release that brings version 1.3. The
+- **The day.** Right after the app release that brings the version. The
   Seller terms promise an email at least 30 days before a change, and nobody
   sells yet, so there is nobody to email. Check that first: if a page other
   than the owner's own has agreed to them, email its account holder.

@@ -1,6 +1,6 @@
 ---
-version: 1.3
-effective: 2026-12-26
+version: 1.4
+effective: 2026-12-27
 ---
 
 These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). They apply when you sell from a Levuche page. You agree to them when you tick "I'm 18 or over and agree to the Seller terms and the Levuche Terms" in Start selling. The Levuche [Terms](/terms), the [Creator rules](/creator-rules) and the [Fees page](/fees) are part of these terms.
@@ -15,8 +15,8 @@ These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). T
 
 - You must be 18 or over and able to make a binding contract.
 - You must live in, or sell as a business based in, a country where Stripe supports your account, and not be in a country or on a list that sanctions bar.
-- For now, buyers in the EU, the UK, India, Brazil and Mexico can't buy through Levuche. If you live in the EU or the UK, you can still sell to buyers in other countries.
-- Buyers in Cuba, Iran and North Korea can't buy or claim anything through Levuche, because US sanctions cover those countries. We may add a country when sanctions change.
+- Where buyers can be depends on what you sell. Tips and free products are open almost everywhere. Custom work isn't sold in the EU, India, Brazil or Mexico yet, and other paid products aren't sold there or in the UK. Our [tax guide](/docs/guides/selling-tax) has the list, and the buy page tells a buyer before they pay. If you live in the EU or the UK, you can still sell to buyers in other countries.
+- Nobody in Cuba, Iran, North Korea, Syria, Russia, Belarus, Crimea, Donetsk or Luhansk can buy or claim anything through Levuche. US sanctions cover some of these places, and we leave out the others. We may add or open a place when that changes.
 - What you tell us and Stripe about yourself must be true and kept up to date.
 
 ## Getting paid
@@ -36,7 +36,7 @@ These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). T
 - You are responsible for working out, charging, reporting and paying every tax on your sales, including sales tax, VAT and income tax.
 - Levuche doesn't give tax advice. Our [tax guide](/docs/guides/selling-tax) explains the basics.
 - Where a law makes Levuche collect or report a tax on your sales, we will, and we'll tell you what changes.
-- We don't let buyers in the EU, the UK, India, Brazil or Mexico buy through Levuche at the moment, because the law there could make Levuche charge the tax on those sales. Free downloads still work in India, Brazil and Mexico. When we open sales in one of these places, we'll tell you before that starts who charges and pays the tax there.
+- We keep some paid products from buyers in the EU, the UK, India, Brazil and Mexico, as the tax guide lists, because the law there could make Levuche charge the tax on those sales. When we open one of these sales, we'll tell you before that starts who charges and pays the tax there.
 - Stripe may send you tax forms, such as a 1099-K in the US, for the payments it handles for you.
 
 ## Refunds and disputes
@@ -85,7 +85,7 @@ This section covers files you sell, including pay-what-you-want products and tip
 
 - Each file must open, and must be what your product describes: its contents, format and size.
 - After paying, the buyer gets a download link by email and on their order page. Keep your files in place while buyers can still download them.
-- With pay-what-you-want, the buyer chooses the price, from the minimum you set. A tip is a pay-what-you-want sale, so it counts as a sale for fees, refunds and tax.
+- With pay-what-you-want, the buyer chooses the price, from the minimum you set. A tip counts as a sale for fees and refunds, and you work out whether it's taxed where you live. Don't promise anything in return for a tip: if the buyer gets something, sell it as a product.
 - If a file is missing, broken or clearly not what you described, refund the buyer in full when they ask within 14 days.
 - When you refund a download, the buyer's access to it ends.
 
@@ -238,6 +238,7 @@ This section covers work you do for one buyer after they order, such as a portra
 
 - If you can't take a request, turn it down as soon as you can. The buyer gets back everything they paid.
 - If you're late and the buyer hasn't agreed to a new date, refund them in full when they ask before you deliver. Levuche doesn't refund late work for you.
+- If your buyer is in the UK, they can cancel within 14 days of ordering. The buy page asks them to let you start at once. If they cancel after that, keep only a fair share for the work you've done by then, and refund the rest. Once all the work is done, they can't cancel.
 - If the work is missing, can't be opened or clearly isn't what you described, fix it or refund the buyer when they ask within 14 days of delivery.
 - These rules apply even if your own refund policy gives less. They don't replace rights the buyer's local law gives them.
 
