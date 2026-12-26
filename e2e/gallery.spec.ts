@@ -397,14 +397,23 @@ test('the side list goes to a kind of section and finds one by name (#682)', asy
   test.skip(isMobile, 'Phones have the Kinds of section button.');
   await page.goto('/components');
   const list = page.getByTestId('side-list');
-  await list.getByRole('link', { name: /^Contact and places/ }).click();
+  // It opens once the page's script runs.
+  await expect(async () => {
+    await list.getByRole('link', { name: /^Contact and places/ }).click();
+    await expect(
+      list.getByRole('list', { name: 'Sections in Contact and places' })
+    ).toBeVisible({ timeout: 500 });
+  }).toPass();
   await expect(page).toHaveURL(/#contact$/);
+  // Still there once the sections around it are drawn.
+  const heading = page.getByRole('heading', {
+    level: 2,
+    name: 'Contact and places',
+  });
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Contact and places' })
-  ).toBeInViewport();
-  await expect(
-    list.getByRole('list', { name: 'Sections in Contact and places' })
-  ).toBeVisible();
+    page.locator('#contact [data-gallery-preview]').first()
+  ).toHaveAttribute('data-drawn', '');
+  await expect(heading).toBeInViewport();
   await list.getByRole('searchbox', { name: 'Find a section' }).fill('faq');
   await list.getByRole('link', { name: /^FAQ/ }).click();
   await expect(page).toHaveURL(/\/components\/faq-list$/);

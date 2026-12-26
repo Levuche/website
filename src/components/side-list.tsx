@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { holdPlace } from '@/lib/hold-place';
 import { cn } from '@/lib/utils';
 
 /** A row inside a group: a niche, a layout, a section. */
@@ -71,20 +72,6 @@ function Count({ children }: { children: number }) {
   );
 }
 
-/**
- * Turns the site's smooth scrolling off for the jump a press is about to
- * make. A slow scroll past sections that are drawn as they come near makes
- * them grow on the way, and ends far from the place asked for.
- */
-function jumpAtOnce() {
-  const root = document.documentElement;
-  const before = root.style.scrollBehavior;
-  root.style.scrollBehavior = 'auto';
-  setTimeout(() => {
-    root.style.scrollBehavior = before;
-  }, 200);
-}
-
 function RowLink({
   href,
   current,
@@ -106,13 +93,13 @@ function RowLink({
       {count === undefined ? null : <Count>{count}</Count>}
     </>
   );
-  // A place on this same page: the browser's own jump, at once (jumpAtOnce).
+  // A place on this same page: the browser's own jump, held there.
   return href.startsWith('#') ? (
     <a
       href={href}
       aria-current={current ? 'true' : undefined}
       onClick={() => {
-        jumpAtOnce();
+        holdPlace(href.slice(1));
         onPick?.();
       }}
       className={className}
