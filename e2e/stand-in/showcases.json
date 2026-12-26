@@ -13,7 +13,7 @@
         "cover_image": "/gallery/desk.jpg",
         "screenshots": "[{\"src\": \"/gallery/desk.jpg\", \"alt\": \"The page on a computer\", \"caption\": \"Computer\", \"device\": \"computer\"}]",
         "tools_used": "Claude, Levuche MCP",
-        "tags": "studio, booking",
+        "tags": "studio, booking, Business and marketing",
         "body": "{/* levuche-story: {\"niche\": \"Design studio\", \"use_case\": \"Booking page\", \"style\": \"Clean and light\", \"live_url\": \"https://sample-studio.levuche.page\", \"made_with\": [\"Profile, Links and Booking sections\", \"Prompt: make a booking page for a small design studio &amp; put the booking button first\"]} */}\n\n## What we set out to do\n\nSample Studio wanted one page for its Instagram bio: its newest work, a way to book a call, and its prices.\n\n&lt;DeviceGallery&gt;\n  &lt;Screenshot src=\"/gallery/desk.jpg\" alt=\"The finished page on a computer: a header, three projects and a booking button\" caption=\"On a computer\" device=\"computer\" /&gt;\n  &lt;Screenshot src=\"/gallery/studio.jpg\" alt=\"The same page on a tablet\" caption=\"On a tablet\" device=\"tablet\" /&gt;\n  &lt;Screenshot src=\"/gallery/forest.jpg\" alt=\"The same page on a phone, with the booking button at the top\" caption=\"On a phone\" device=\"phone\" /&gt;\n&lt;/DeviceGallery&gt;\n\n## How we made it\n\n&lt;Steps&gt;\n  &lt;Step title=\"Connect the agent\"&gt;\n    Add the Levuche MCP to Claude and sign in.\n  &lt;/Step&gt;\n  &lt;Step title=\"Describe the page\"&gt;\n    Paste the prompt below, with the brand's own words.\n  &lt;/Step&gt;\n  &lt;Step title=\"Check it on a phone\"&gt;\n    Open the draft on a phone and fix what reads badly.\n  &lt;/Step&gt;\n&lt;/Steps&gt;\n\n&lt;PromptBlock&gt;\nMake me a Levuche page for Sample Studio.\nUse the colours #24257A and #FFB627, and add a booking button first.\n&lt;/PromptBlock&gt;\n\n&lt;SettingsTable rows={[[\"Look\", \"Soft\"], [\"Corners\", \"Round\"], [\"Font\", \"Sora\"], [\"A very long setting name that has to wrap somewhere\", \"https://example.com/a/very/long/address/that/should/not/push/the/page/sideways\"]]} /&gt;\n\n&lt;Callout type=\"tip\"&gt;\n  Ask for the phone layout first: most visitors come from Instagram.\n&lt;/Callout&gt;\n\n&lt;Callout type=\"limit\" title=\"What it can't do yet\"&gt;\n  Selling isn't on yet, so the prices are a list, not a checkout.\n&lt;/Callout&gt;\n\n&lt;BeforeAfter before={{ src: \"/gallery/night.jpg\", alt: \"The page before: one long list of links\" }} after={{ src: \"/gallery/sunrise.jpg\", alt: \"The page after: sections with pictures\" }} /&gt;\n\n&lt;CodeBlock lang=\"json\"&gt;\n{\n  \"mcpServers\": {\n    \"levuche\": { \"url\": \"https://app.levuche.com/mcp\" }\n  }\n}\n&lt;/CodeBlock&gt;\n\n&lt;Callout type=\"note\"&gt;\n  Share links expire, so this story uses screenshots. [This link is left out](https://app.levuche.com/showcase/abc123), and [this one stays](https://example.com).\n&lt;/Callout&gt;\n",
         "status": "published",
         "published_at": "2026-12-05",
@@ -58,6 +58,526 @@
         "body": "## Still a draft\n\n<Screenshot src=\"/examples/beauty-1.jpg\" alt=\"A draft picture\" device=\"phone\" />\n",
         "status": "draft",
         "published_at": "",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-01",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 01: Aquarium designer",
+        "slug": "placeholder-01",
+        "summary": "A placeholder for the tests, about a aquarium designer.",
+        "brand_name": "Placeholder 01",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Aquarium designer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-30",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-02",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 02: Beekeeper",
+        "slug": "placeholder-02",
+        "summary": "A placeholder for the tests, about a beekeeper.",
+        "brand_name": "Placeholder 02",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Beekeeper\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-29",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-03",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 03: Bird trainer",
+        "slug": "placeholder-03",
+        "summary": "A placeholder for the tests, about a bird trainer.",
+        "brand_name": "Placeholder 03",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Bird trainer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-28",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-04",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 04: Cat groomer",
+        "slug": "placeholder-04",
+        "summary": "A placeholder for the tests, about a cat groomer.",
+        "brand_name": "Placeholder 04",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Cat groomer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-27",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-05",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 05: Dog groomer",
+        "slug": "placeholder-05",
+        "summary": "A placeholder for the tests, about a dog groomer.",
+        "brand_name": "Placeholder 05",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Dog groomer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-26",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-06",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 06: Dog trainer",
+        "slug": "placeholder-06",
+        "summary": "A placeholder for the tests, about a dog trainer.",
+        "brand_name": "Placeholder 06",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Dog trainer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-25",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-07",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 07: Dog walker",
+        "slug": "placeholder-07",
+        "summary": "A placeholder for the tests, about a dog walker.",
+        "brand_name": "Placeholder 07",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Dog walker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-24",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-08",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 08: Farrier",
+        "slug": "placeholder-08",
+        "summary": "A placeholder for the tests, about a farrier.",
+        "brand_name": "Placeholder 08",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Farrier\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-23",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-09",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 09: Pet sitter",
+        "slug": "placeholder-09",
+        "summary": "A placeholder for the tests, about a pet sitter.",
+        "brand_name": "Placeholder 09",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Pet sitter\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-22",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-10",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 10: Rabbit breeder",
+        "slug": "placeholder-10",
+        "summary": "A placeholder for the tests, about a rabbit breeder.",
+        "brand_name": "Placeholder 10",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Rabbit breeder\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-21",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-11",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 11: Reptile keeper",
+        "slug": "placeholder-11",
+        "summary": "A placeholder for the tests, about a reptile keeper.",
+        "brand_name": "Placeholder 11",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Reptile keeper\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-20",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-12",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 12: Dog groomer",
+        "slug": "placeholder-12",
+        "summary": "A placeholder for the tests, about a dog groomer.",
+        "brand_name": "Placeholder 12",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Pets and animals",
+        "body": "{/* levuche-story: {\"niche\": \"Dog groomer\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-19",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-13",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 13: Baker",
+        "slug": "placeholder-13",
+        "summary": "A placeholder for the tests, about a baker.",
+        "brand_name": "Placeholder 13",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Baker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-18",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-14",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 14: Barista",
+        "slug": "placeholder-14",
+        "summary": "A placeholder for the tests, about a barista.",
+        "brand_name": "Placeholder 14",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Barista\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-17",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-15",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 15: Butcher",
+        "slug": "placeholder-15",
+        "summary": "A placeholder for the tests, about a butcher.",
+        "brand_name": "Placeholder 15",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Butcher\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-16",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-16",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 16: Cheese maker",
+        "slug": "placeholder-16",
+        "summary": "A placeholder for the tests, about a cheese maker.",
+        "brand_name": "Placeholder 16",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Cheese maker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-15",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-17",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 17: Coffee roaster",
+        "slug": "placeholder-17",
+        "summary": "A placeholder for the tests, about a coffee roaster.",
+        "brand_name": "Placeholder 17",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Coffee roaster\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-14",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-18",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 18: Jam maker",
+        "slug": "placeholder-18",
+        "summary": "A placeholder for the tests, about a jam maker.",
+        "brand_name": "Placeholder 18",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Jam maker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-13",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-19",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 19: Pastry chef",
+        "slug": "placeholder-19",
+        "summary": "A placeholder for the tests, about a pastry chef.",
+        "brand_name": "Placeholder 19",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Pastry chef\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-12",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-20",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 20: Pizza maker",
+        "slug": "placeholder-20",
+        "summary": "A placeholder for the tests, about a pizza maker.",
+        "brand_name": "Placeholder 20",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Pizza maker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-11",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-21",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 21: Tea blender",
+        "slug": "placeholder-21",
+        "summary": "A placeholder for the tests, about a tea blender.",
+        "brand_name": "Placeholder 21",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Tea blender\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-10",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-22",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 22: Vegan cook",
+        "slug": "placeholder-22",
+        "summary": "A placeholder for the tests, about a vegan cook.",
+        "brand_name": "Placeholder 22",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Vegan cook\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-09",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-23",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 23: Wine educator",
+        "slug": "placeholder-23",
+        "summary": "A placeholder for the tests, about a wine educator.",
+        "brand_name": "Placeholder 23",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Wine educator\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-08",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-24",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 24: Baker",
+        "slug": "placeholder-24",
+        "summary": "A placeholder for the tests, about a baker.",
+        "brand_name": "Placeholder 24",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Food and drink",
+        "body": "{/* levuche-story: {\"niche\": \"Baker\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-07",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-25",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 25: Cellist",
+        "slug": "placeholder-25",
+        "summary": "A placeholder for the tests, about a cellist.",
+        "brand_name": "Placeholder 25",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Music",
+        "body": "{/* levuche-story: {\"niche\": \"Cellist\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-06",
+        "order": ""
+      }
+    },
+    {
+      "id": "placeholder-26",
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "data": {
+        "title": "Placeholder story 26: Piano teacher",
+        "slug": "placeholder-26",
+        "summary": "A placeholder for the tests, about a piano teacher.",
+        "brand_name": "Placeholder 26",
+        "brand_url": "https://example.com",
+        "relationship": "our-product",
+        "cover_image": "/examples/art-1.jpg",
+        "screenshots": "[]",
+        "tools_used": "",
+        "tags": "Music",
+        "body": "{/* levuche-story: {\"niche\": \"Piano teacher\", \"use_case\": \"Placeholder\"} */}\n\n## A placeholder\n\nText for the tests.\n",
+        "status": "published",
+        "published_at": "2026-11-05",
         "order": ""
       }
     }

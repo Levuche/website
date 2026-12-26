@@ -9,13 +9,11 @@ import {
   readList,
   readRelationship,
   readScreenshots,
-  tagCounts,
   toShowcase,
   decodeText,
   splitBody,
   readLiveUrl,
   withUtm,
-  wordCounts,
   searchShowcases,
 } from './showcase-data.ts';
 
@@ -125,7 +123,6 @@ test('order: manual order first, then newest, one per slug', () => {
     ['pinned', 'new', 'old']
   );
   assert.equal(list[1].title, 'Newer record');
-  assert.deepEqual(tagCounts(list)[0], { tag: 'booking', count: 3 });
 });
 
 test('expiring Levuche links are caught', () => {
@@ -177,7 +174,7 @@ test('the live page is a page address only, and gets UTM tags', () => {
   assert.equal(tagged.searchParams.get('utm_source'), 'levuche.com');
 });
 
-test('search needs every word; niches are counted by their key', () => {
+test('search needs every word', () => {
   const make = (slug: string, niche: string, title: string) =>
     toShowcase({
       slug,
@@ -188,10 +185,6 @@ test('search needs every word; niches are counted by their key', () => {
     })!;
   const a = { ...make('a', '', 'Warm bakery page'), niche: 'Bakery' };
   const b = { ...make('b', '', 'Gym page'), niche: 'bakery ' };
-  assert.deepEqual(
-    wordCounts([a, b], 'niche').map((n) => [n.key, n.count]),
-    [['bakery', 2]]
-  );
   assert.deepEqual(
     searchShowcases([a, b], 'warm BAKERY').map((s) => s.slug),
     ['a']

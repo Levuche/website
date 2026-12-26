@@ -18,6 +18,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { pageMetadata } from '@/lib/metadata';
+import { pageHref } from '@/lib/paging';
+import { categoryOf, categoryPath } from '@/lib/showcase-categories';
 import { filterKey, RELATIONSHIPS, withUtm } from '@/lib/showcase-data';
 import { getShowcase, getShowcases, previewOn } from '@/lib/showcases';
 import { absoluteUrl, site } from '@/lib/site';
@@ -90,10 +92,30 @@ export default async function ShowcasePage({
   const demo = item.relationship === 'demo-public-info';
   const brand = item.brandName || 'the brand';
   const live = withUtm(item.liveUrl, item.slug);
+  const previewKey = preview
+    ? String(Array.isArray(rawPreview) ? rawPreview[0] : rawPreview)
+    : undefined;
+  const category = categoryOf(item);
+  const filter = (param: string, value: string) =>
+    pageHref('/showcases', 1, {
+      [param]: filterKey(value),
+      preview: previewKey,
+    });
   const facts = [
-    { label: 'Niche', value: item.niche, param: 'niche' },
-    { label: 'Use case', value: item.useCase, param: 'use' },
-    { label: 'Style', value: item.style, param: '' },
+    {
+      label: 'Category',
+      value: category?.title ?? '',
+      href: category
+        ? pageHref(categoryPath(category.id), 1, { preview: previewKey })
+        : '',
+    },
+    { label: 'Niche', value: item.niche, href: filter('niche', item.niche) },
+    {
+      label: 'Use case',
+      value: item.useCase,
+      href: filter('use', item.useCase),
+    },
+    { label: 'Style', value: item.style, href: '' },
   ].filter((fact) => fact.value);
 
   return (
@@ -194,22 +216,8 @@ export default async function ShowcasePage({
                       <div key={fact.label} className="flex min-w-0 gap-1.5">
                         <dt className="text-lv-text-2">{fact.label}</dt>
                         <dd className="m-0 min-w-0 font-semibold break-words">
-                          {fact.param ? (
-                            <Link
-                              href={`/showcases?${new URLSearchParams({
-                                [fact.param]: filterKey(fact.value),
-                                ...(preview
-                                  ? {
-                                      preview: String(
-                                        Array.isArray(rawPreview)
-                                          ? rawPreview[0]
-                                          : rawPreview
-                                      ),
-                                    }
-                                  : {}),
-                              })}`}
-                              className="text-lv-link"
-                            >
+                          {fact.href ? (
+                            <Link href={fact.href} className="text-lv-link">
                               {fact.value}
                             </Link>
                           ) : (
