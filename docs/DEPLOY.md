@@ -344,13 +344,17 @@ again** and a link home. If the root layout itself fails,
 the error with `console.error`, and show Next.js's error reference so a report
 from a visitor can be matched to the log line.
 
-`wrangler.jsonc` already turns on Workers observability, so those errors and
-any 5xx responses are recorded. Alerts are set in the Cloudflare dashboard,
-once for each Worker (`levuche-com` and `levuche-com-dev`):
+`wrangler.jsonc` already turns on Workers observability and **Issues**, which
+groups uncaught exceptions, failed invocations, 5xx responses and
+`console.error` calls with an error. Issues has to stay in the file: a deploy
+turns it off when the file doesn't ask for it. The logs hold no query strings
+and no line of Cloudflare's own for each request (`redact_query_string`,
+`invocation_logs`), here and in `near/wrangler.jsonc`, because the link of a
+buyer's order has its key in the query. Alerts are set in the Cloudflare
+dashboard, once for each Worker (`levuche-com` and `levuche-com-dev`):
 
-1. **Workers & Pages** → the Worker → **Observability** → turn on **Issues**.
-   Issues groups uncaught exceptions, failed invocations, 5xx responses and
-   `console.error` calls with an error.
+1. **Workers & Pages** → the Worker → **Observability** → check that
+   **Issues** is on.
 2. In **Issues**, add an **automation** that sends new and returning issues to
    your email (or a webhook). An occurrence threshold of `1` alerts on the
    first error.
@@ -529,6 +533,47 @@ centre doesn't mean a new render.
   again at once. Then take the step out of `deploy.yml`, or the next deploy
   puts the route back. A roll back of the site needs the same version of both
   Workers: roll back the site, then `levuche-com-near`.
+
+## 15. The order door
+
+`https://levuche.com/order` is the address in every buyer's receipt. A receipt
+is kept for years, so the address never changes; where it leads may. It draws
+nothing: `src/lib/order-door.ts` answers a link with a 302 to the same path on
+`ORDER_PAGE`, with ten known parameters and nothing else of the address.
+
+| Site              | `ORDER_PAGE` (`vars` in `wrangler.jsonc`) |
+| ----------------- | ----------------------------------------- |
+| `levuche.com`     | `https://levuche.page/order`              |
+| `dev.levuche.com` | `https://sites-dev.levuche.com/order`     |
+
+It answers in `worker.ts` before the page cache and before Next.js, so a fault
+in a page doesn't stop it. No page of this site may be called `order`; a test
+says so. The deploy asks for it and turns red when it doesn't send on.
+
+**To move the order page:**
+
+1. Check that the new page opens a real test order with the same path and
+   query.
+2. At once: **Workers & Pages** > `levuche-com` > **Settings** > **Variables
+   and Secrets** > `ORDER_PAGE`. It has to be an https address ending in
+   `/order`, without a port, a name or a query; anything else is ignored and
+   `https://levuche.page/order` is used.
+3. The same day, in one pull request: `ORDER_PAGE` in `wrangler.jsonc`, the
+   address in the step "Check the order door" of `deploy.yml`, and the table
+   above. Until then the next deploy puts the old address back.
+4. Open an old receipt's link.
+
+**Never roll back to a version without it**: every receipt that names it would
+open "not found". Revert the pull request that broke something instead.
+
+**From outside** the uptime check asks
+`https://levuche.com/order?order=check&token=check`, follows it, and expects
+the order page's 404 for an order that isn't there. The owner sets it in Better
+Stack.
+
+**To check that the logs hold no key**: open
+`https://dev.levuche.com/order?order=check&token=check`, wait a minute and
+search the logs of `levuche-com-dev` and `levuche-com-near-dev` for `token=`.
 
 ## Sources
 
