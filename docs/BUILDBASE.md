@@ -230,6 +230,7 @@ preview before setup still matches the boards.
 | Blog author role and bio          | Collection     | `blog-authors`              |
 | Legal and trust pages             | Content, Docs  | `legal/<page>`, below       |
 | Docs home cards and Start here    | Collection     | `docs-home`, below          |
+| Table of tools on `/blog/compare` | Collection     | `compare-tools`, below      |
 | Was this helpful? on docs         | Form           | `docs-feedback`, below      |
 | `/showcases`, `/showcases/<slug>` | Collection     | `showcases`, below          |
 | `/showcases` intro                | Rich content   | `showcases-intro`           |
@@ -355,6 +356,18 @@ Made in dev and production on 6 Dec 2026 for the docs plan (website#217):
   out of the app is unpublished by hand.
 - Blog tags for the how-to posts, one per section id, are made with the
   first post that needs them (#212).
+
+### Table of tools (`compare-tools` collection)
+
+One record per tool in the table on `/blog/compare`, in `order`: `name`,
+`price`, `free` (what the free plan gives, or None), `fee` (what it takes from
+a sale, before card fees), `domain`, `checked` (the day its prices were read,
+such as `25 Dec 2026`), `link` (its post, such as
+`https://levuche.com/blog/compare/levuche-vs-carrd`) and `order`. A record with
+no name, price or check date isn't shown, and with no records the page has no
+table. Other companies' names and prices stay here and in the posts, never in
+this repository, and never on the home page or `/pricing` (owner, 26 Dec 2026).
+Read a price again before you change its date.
 
 ### Showcases (`showcases` collection)
 

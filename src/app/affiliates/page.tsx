@@ -23,6 +23,7 @@ import {
 import { BILLING, getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
+import { SELLER_FEE } from '@/lib/seller-fee';
 import { appUrl } from '@/lib/site';
 
 const { percent, windowDays, holdDays } = AFFILIATE;
@@ -56,6 +57,15 @@ const questions: Faq[] = (
     {
       question: 'What counts as a sale?',
       answer: `Everything a customer you brought pays Levuche: their page, and every add-on they buy later, today’s and ones we add in future. Yearly add-ons pay you again each year they renew. You earn ${percent}% of what they pay, after any discount and before tax.`,
+    },
+    {
+      question: 'Do I earn on what a creator sells from their page?',
+      answer: `No. Levuche’s ${SELLER_FEE} fee on a creator’s own sales isn’t part of the program. Your ${percent}% is on what people pay Levuche for their pages and add-ons.`,
+    },
+    {
+      question: 'Do sales from Europe count?',
+      answer:
+        'Only some. In the EEA, the UK and Switzerland, a visitor’s referral is kept only if they allow marketing cookies, and our cookie banner doesn’t always ask about those. So expect many sales from there not to count. Everywhere else, your link counts as described above.',
     },
     {
       question: 'How long do I keep a customer?',

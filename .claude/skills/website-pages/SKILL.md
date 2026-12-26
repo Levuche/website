@@ -313,6 +313,7 @@ key). Slugs are the contract:
 - `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
 - The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$25 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
 - "Join free" goes to the app's `/affiliates` (`appUrl`, sign in or up first), which shipped in app#825. Payouts have no fixed day: the program pays a balance once it reaches the minimum, after each commission's hold, so the page says "once your balance reaches $25", never "monthly", unless the owner sets a payout schedule.
+- The owner's answers of 26 Dec 2026, said in the page's questions: Levuche's 5% fee on a creator's sales earns no commission (website#303), and the cookie banner doesn't ask about marketing only for referrals, so sales from the EEA, the UK and Switzerland often don't count (website#572).
 
 ## Legal pages, versions and fees (website#139)
 
@@ -362,7 +363,10 @@ key). Slugs are the contract:
   `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
   `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
   Stripe.", under the first card's button, website#397), each also in the
-  page's Markdown twin.
+  page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
+  on the first card under Buildbase's own lines (website#302). It promises
+  every section "today" and nothing about later ones (website#291, owner,
+  26 Dec 2026).
 - Every published showcase is for a made-up creator, so the home band is
   "How we built these sample pages", never "real pages" (website#390). Change
   it only when a real creator's page is published there, with their yes.
@@ -978,10 +982,10 @@ stable`).
   there and to `sameAs` together.
 - Footer badge: `buildbase-badge.tsx`, BuildBase's hosted Built with
   BuildBase image under the ownership line, outside the Footer nav (the nav
-  test fetches every nav link). Its link carries every tag in
+  test fetches every nav link). Its link carries the three tags in
   `BUILDBASE_BADGE_TAGS` (`utm_source=badge` and `utm_medium=built-with`
-  are BuildBase's own badge convention; plus campaign, content, term, id,
-  platform, format, tactic, `ref` and `via`), `rel="noopener"` only so the
+  are BuildBase's own badge convention, plus the campaign) and no more
+  (website#377), `rel="noopener"` only so the
   referrer reaches BuildBase, and counts the `buildbase_badge` goal. The
   e2e test pins the tags: change both together. buildbase.app ignores the
   image's `?theme=` today (2 Dec 2026), so the one file follows the
@@ -1092,7 +1096,10 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   `/docs/components` lists all of it on one page under the gallery's
   headings, not 20 a page.
 - The blog's own page and its folders have their title, description and
-  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384). A
+  words in `src/lib/blog-hubs.ts`, by folder path (website#336, #384).
+  `/blog/compare` also has a table of tools from the Buildbase collection
+  `compare-tools` (`src/lib/compare-tools.ts`), the one place outside posts
+  where other tools and their prices are named. A
   folder with none there, and page 2 and on, get a description made of the
   titles listed. Write a hub's words when you add a folder.
 - `/` and `/pricing` end with the three newest posts (`FromTheBlog`), and

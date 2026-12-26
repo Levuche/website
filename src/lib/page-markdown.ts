@@ -39,6 +39,7 @@ import {
   HERO_PLATFORM_LINE,
   HERO_PRICE_LINE,
   MORE_PAGES_LINE,
+  PAGE_INCLUDES,
   pricingHeading,
 } from '@/lib/hero-copy';
 import { oncePer } from '@/lib/page-choice';
@@ -272,11 +273,12 @@ export async function pricingMarkdown(): Promise<string> {
     SELLER_FEE_LINE,
     offers.length === 0 &&
       'Plans are being finalised. Get started now and pick one when you’re ready to publish.',
-    ...offers.flatMap(({ offer, description }) => [
+    ...offers.flatMap(({ offer, description }, index) => [
       `## ${line(offer.name)}`,
       offer.badge && `*${line(offer.badge)}*`,
       price(offer),
       points(description),
+      index === 0 && offer.once && points(PAGE_INCLUDES.join('\n')),
       offer.grants.includes('pages') && MORE_PAGES_LINE,
     ]),
     `[Get started](${absoluteUrl('/dashboard')})`,

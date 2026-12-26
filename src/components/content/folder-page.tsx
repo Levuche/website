@@ -22,6 +22,7 @@ export function FolderPage({
   authors,
   words,
   groups,
+  table,
 }: {
   folder: FolderNode;
   /** This page of the folder's entries. */
@@ -35,6 +36,8 @@ export function FolderPage({
   words?: { title: string; intro: string; about: string[] } | null;
   /** This page's entries under headings, in place of one list. */
   groups?: { title: string; items: EntryLink[] }[];
+  /** Shown above the list on page 1, such as the table of tools. */
+  table?: React.ReactNode;
 }) {
   const isBlog = base === '/blog';
   const entries = paged.items;
@@ -64,6 +67,7 @@ export function FolderPage({
           }
         />
       ) : null}
+      {paged.page === 1 ? table : null}
       {groups?.map((group) => (
         <section key={group.title} className="flex flex-col gap-4">
           <h2 className="text-h3 m-0">{group.title}</h2>
