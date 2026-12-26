@@ -317,6 +317,25 @@ test.describe('the blog’s hub pages (#336, #384)', () => {
     await expectNoA11yViolations(page, 'main');
   });
 
+  test('the topics are down the side, with how many posts each holds (#682)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Phones have the Topics button.');
+    await page.goto('/blog');
+    const list = page.getByTestId('side-list');
+    await expect(
+      list.getByRole('link', { name: /^All posts/ })
+    ).toHaveAttribute('aria-current', 'page');
+    await list.getByRole('link', { name: /^Guides \d+$/ }).click();
+    await expect(page).toHaveURL(/\/blog\/guides$/);
+    await expect(list.getByRole('link', { name: /^Guides/ })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    await expectNoA11yViolations(page, 'main');
+  });
+
   test('home and pricing link the newest posts (#335)', async ({ page }) => {
     for (const path of ['/', '/pricing']) {
       await page.goto(path);

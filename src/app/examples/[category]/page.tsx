@@ -1,14 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { ExampleCard } from '@/components/examples/example-card';
 import { ExamplePreviews } from '@/components/examples/example-preview';
+import { ExamplesBrowser } from '@/components/examples/examples-browser';
+import {
+  ControlsPlace,
+  EXAMPLE_GRID,
+  ExamplesFrame,
+} from '@/components/examples/examples-frame';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import {
   CATEGORIES,
   categoryById,
+  EXAMPLES,
   exampleBySlug,
   examplePath,
   examplesIn,
@@ -19,6 +27,7 @@ import { layoutPath } from '@/lib/examples/layout-words';
 import { newestFirst } from '@/lib/examples/newest';
 import { RECIPES } from '@/lib/examples/recipes';
 import { categoryJsonLd, categoryMeta } from '@/lib/examples/seo';
+import { exampleGroups } from '@/lib/examples/side';
 import { galleryEntry } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/metadata';
 import { faqJsonLd } from '@/lib/site-seo';
@@ -53,9 +62,9 @@ const link = 'text-lv-link font-semibold';
 /**
  * A category of example pages, for people who search for a link in bio page
  * of their kind (website#447): who they're for, its examples (the newest
- * first), the three to open first, what to put on such a page, the layouts
- * they use and why each works, five questions, what to read next, and the
- * other categories. Its words are in src/lib/examples/category-words.ts.
+ * first) beside the side list of categories, the three to open first, what
+ * to put on such a page, the layouts they use and why each works, five
+ * questions and what to read next. Its words are in src/lib/examples/category-words.ts.
  */
 export default async function ExampleCategoryPage({
   params,
@@ -72,10 +81,38 @@ export default async function ExampleCategoryPage({
   });
   const faq = words ? faqJsonLd(words.faqs) : null;
   const catalog = examplesIn(category.id);
-  const examples = newestFirst(catalog);
+  const examples = newestFirst(catalog).map(exampleCard);
+  const groups = exampleGroups();
   // The layouts keep the catalog's order: the category's own come first.
   const layouts = [...new Set(catalog.map((example) => example.recipe))].map(
     (id) => RECIPES[id]
+  );
+  // Over the cards, while nothing is searched or picked.
+  const intro = (
+    <>
+      {best.length > 0 ? (
+        <section aria-labelledby="best-heading" className="flex flex-col gap-5">
+          <h2 id="best-heading" className="text-title m-0">
+            Three to open first
+          </h2>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-5 p-0">
+            {best.map(({ example, why }) => (
+              <li
+                key={example.slug}
+                className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-5"
+              >
+                <h3 className="text-lead m-0 font-semibold">
+                  <Link href={examplePath(example)} className="text-lv-link">
+                    {example.name}
+                  </Link>
+                </h3>
+                <p className="text-body text-lv-text-2 m-0">{why}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
   );
   return (
     <SiteShell current="examples">
@@ -108,52 +145,45 @@ export default async function ExampleCategoryPage({
           </p>
         </div>
 
-        {best.length > 0 ? (
-          <section
-            aria-labelledby="best-heading"
-            className="flex flex-col gap-5"
-          >
-            <h2 id="best-heading" className="text-title m-0">
-              Three to open first
-            </h2>
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
-              {best.map(({ example, why }) => (
-                <li
-                  key={example.slug}
-                  className="bg-lv-surface-2 rounded-card flex flex-col gap-2 p-5"
-                >
-                  <h3 className="text-lead m-0 font-semibold">
-                    <Link href={examplePath(example)} className="text-lv-link">
-                      {example.name}
-                    </Link>
-                  </h3>
-                  <p className="text-body text-lv-text-2 m-0">{why}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section
-          aria-labelledby="examples-heading"
-          className="flex flex-col gap-5"
+        {/* The fallback is what the page's HTML holds before scripts run:
+            every example, as cards. */}
+        <Suspense
+          fallback={
+            <ExamplesFrame
+              groups={groups}
+              open={category.id}
+              total={EXAMPLES.length}
+              controls={<ControlsPlace />}
+            >
+              {intro}
+              <h2 className="text-title m-0">Examples</h2>
+              <p className="text-lv-text-2 text-body m-0">
+                {examples.length} example pages
+              </p>
+              <ExamplePreviews from="category">
+                <ul className={EXAMPLE_GRID}>
+                  {examples.map((example) => (
+                    <li key={example.slug} className="min-w-0">
+                      <ExampleCard example={example} className="h-full" />
+                    </li>
+                  ))}
+                </ul>
+              </ExamplePreviews>
+            </ExamplesFrame>
+          }
         >
-          <h2 id="examples-heading" className="text-title m-0">
-            {examples.length} example pages
-          </h2>
-          <ExamplePreviews from="category">
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 p-0">
-              {examples.map((example) => (
-                <li key={example.slug} className="min-w-0">
-                  <ExampleCard
-                    example={exampleCard(example)}
-                    className="h-full"
-                  />
-                </li>
-              ))}
-            </ul>
-          </ExamplePreviews>
-        </section>
+          <ExamplesBrowser
+            examples={examples}
+            groups={groups}
+            category={category.id}
+            total={EXAMPLES.length}
+            from="category"
+            perPage={48}
+            headingLevel={3}
+          >
+            {intro}
+          </ExamplesBrowser>
+        </Suspense>
 
         {words ? (
           <section
@@ -261,37 +291,6 @@ export default async function ExampleCategoryPage({
             </ul>
           </section>
         ) : null}
-
-        <nav
-          aria-labelledby="other-categories"
-          className="border-lv-line flex flex-col gap-4 border-t pt-8"
-        >
-          <h2 id="other-categories" className="text-title m-0">
-            More example pages
-          </h2>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {CATEGORIES.filter((other) => other.id !== category.id).map(
-              (other) => (
-                <li key={other.id}>
-                  <Link
-                    href={`/examples/${other.id}`}
-                    className="border-lv-line text-lv-text hover:border-lv-link text-small inline-flex min-h-10 items-center rounded-full border-2 px-4 font-semibold"
-                  >
-                    {other.title}
-                  </Link>
-                </li>
-              )
-            )}
-            <li>
-              <Link
-                href="/examples"
-                className="text-lv-link text-small inline-flex min-h-10 items-center px-2 font-semibold"
-              >
-                All examples
-              </Link>
-            </li>
-          </ul>
-        </nav>
       </Container>
     </SiteShell>
   );

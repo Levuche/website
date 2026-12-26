@@ -69,8 +69,8 @@ export function EntryList({
   items: EntryLink[];
   base: '/blog' | '/docs';
   showDate: boolean;
-  /** Three across on wide screens, or one under the other. */
-  columns?: 1 | 3;
+  /** Three across on wide screens, two beside a side list, or one. */
+  columns?: 1 | 2 | 3;
   /** The level of each title in the page's outline. */
   headingLevel?: 2 | 3;
   /** The blog's tags, to show each post's own on its card. */
@@ -78,13 +78,13 @@ export function EntryList({
   /** The blog's authors, to show who wrote each post. */
   authors?: AuthorLink[];
 }) {
-  const grid = columns === 3;
+  const grid = columns > 1;
   const Title = `h${headingLevel}` as const;
   return (
     <ul
       className={
         grid
-          ? 'm-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3'
+          ? `m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 ${columns === 3 ? 'lg:grid-cols-3' : ''}`
           : 'm-0 grid list-none grid-cols-1 gap-4 p-0'
       }
     >

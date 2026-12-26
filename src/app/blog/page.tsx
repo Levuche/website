@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { RssIcon } from 'lucide-react';
-import { EntryList, FolderList } from '@/components/content/entry-list';
+import { BlogSideList } from '@/components/content/blog-side-list';
+import { EntryList } from '@/components/content/entry-list';
 import { Pager } from '@/components/content/pager';
 import { SearchBox } from '@/components/content/search-box';
 import { SiteShell } from '@/components/site-shell';
@@ -39,7 +40,7 @@ export async function generateMetadata({
 }
 
 export default async function BlogIndex({ searchParams }: Props) {
-  // Every published post, newest first, with the blog's folders above them.
+  // Every published post, newest first, with the blog's topics beside them.
   const [tree, tags, authors] = await Promise.all([
     getContentTree('blogs'),
     getTags('blogs'),
@@ -70,26 +71,29 @@ export default async function BlogIndex({ searchParams }: Props) {
           </a>
         </div>
         {items.length > 0 ? <SearchBox base="/blog" /> : null}
-        {paged.page === 1 && tree.folders.length > 0 ? (
-          <FolderList
-            folders={tree.folders}
-            base="/blog"
-            noun={{ one: 'post', many: 'posts' }}
-          />
-        ) : null}
-        {items.length > 0 ? (
-          <EntryList
-            items={items}
-            base="/blog"
-            showDate={true}
-            headingLevel={2}
-            tags={tags}
-            authors={authors}
-          />
-        ) : (
-          <p className="text-lv-text-2 m-0">No posts yet. Check back soon.</p>
-        )}
-        <Pager paged={paged} path="/blog" />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-7">
+          {tree.folders.length > 0 ? (
+            <BlogSideList folders={tree.folders} total={tree.all.length} />
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-8">
+            {items.length > 0 ? (
+              <EntryList
+                items={items}
+                base="/blog"
+                showDate={true}
+                columns={2}
+                headingLevel={2}
+                tags={tags}
+                authors={authors}
+              />
+            ) : (
+              <p className="text-lv-text-2 m-0">
+                No posts yet. Check back soon.
+              </p>
+            )}
+            <Pager paged={paged} path="/blog" />
+          </div>
+        </div>
       </div>
     </SiteShell>
   );
