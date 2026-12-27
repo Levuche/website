@@ -16,7 +16,7 @@ test('the affiliate page shows what each add-on earns', async ({ page }) => {
   expect(await rows.count()).toBeGreaterThan(0);
   for (const row of await rows.all())
     await expect(row.getByRole('cell').nth(1)).toContainText('$');
-  await expect(table).toContainText('Every add-on we launch later');
+  await expect(table).toContainText('Every extra we launch later');
   // Joining happens on the app's affiliate screen.
   await expect(page.locator('[data-affiliate-join]').first()).toHaveAttribute(
     'href',

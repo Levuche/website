@@ -67,7 +67,7 @@ export default async function BlogIndex({ searchParams }: Props) {
             className="text-lv-link text-ui inline-flex w-fit items-center gap-1.5 font-semibold"
           >
             <RssIcon aria-hidden="true" className="size-4" />
-            RSS feed
+            Follow in a news reader
           </a>
         </div>
         {items.length > 0 ? <SearchBox base="/blog" /> : null}

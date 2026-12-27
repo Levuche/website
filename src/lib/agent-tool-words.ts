@@ -62,7 +62,7 @@ export function sentenceCase(title: string): string {
 
 /** What /agents/tools says once, above the tools. */
 export const ASKS_FIRST_NOTE =
-  'A tool marked “Asks first” is for something you’ve asked your agent to do. Unless you allow that kind of step without asking, it waits for you to confirm it in Levuche. Buying always waits.';
+  'A tool marked “Asks first” is for something you’ve asked your assistant to do. Unless you allow that kind of step without asking, it waits for you to confirm it in Levuche. Buying always waits.';
 
 /** The sentences those tools all repeat for the agent. */
 const REPEATED = [

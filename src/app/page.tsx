@@ -165,7 +165,8 @@ export default async function HomePage() {
             <SectionHeading>How we built these sample pages</SectionHeading>
             <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
               Sample pages for made-up creators, built with Levuche and an AI
-              agent, with the prompts, settings and screenshots from each one.
+              assistant, with the prompts, settings and screenshots from each
+              one.
             </p>
             <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {showcases.slice(0, 3).map((item) => (

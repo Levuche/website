@@ -300,7 +300,7 @@ test('the tools page lists every tool, its arguments and an example call', async
   const response = await page.goto('/agents/tools');
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'What AI agents can do' })
+    page.getByRole('heading', { level: 1, name: 'What AI assistants can do' })
   ).toBeVisible();
   for (const tool of [
     'list_sites',
@@ -350,7 +350,9 @@ test('the tools page lists every tool, its arguments and an example call', async
     'Asks first'
   );
   await expect(
-    page.getByRole('link', { name: 'the guide to connecting your AI agent' })
+    page.getByRole('link', {
+      name: 'the guide to connecting your AI assistant',
+    })
   ).toHaveAttribute('href', '/agents');
 });
 

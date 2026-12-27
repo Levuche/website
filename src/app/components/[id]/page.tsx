@@ -92,7 +92,7 @@ export default async function ComponentPage({
               <p className="text-lv-text-2 text-body m-0">
                 Change the settings, then choose <strong>Copy link</strong> and
                 paste it into <strong>Paste a link</strong> in the Levuche
-                editor, or copy a prompt for your AI agent.
+                editor, or copy a prompt for your AI assistant.
               </p>
               {/* Its written help, read live from Buildbase (#211). */}
               <p className="text-lv-text-2 text-body m-0">

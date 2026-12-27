@@ -47,7 +47,7 @@ type Props = {
 
 // Long enough for search to show what the docs hold (website#520).
 const DESCRIPTION =
-  'Short guides to setting up and running your Levuche page: editing, your brand, publishing, short links, your own domain, stats and AI agents.';
+  'Short guides to setting up and running your Levuche page: editing, your brand, publishing, short links, your own domain, stats and AI assistants.';
 
 /**
  * A path under /docs names a page (`folder/slug`) or a folder (`folder`), as

@@ -25,10 +25,10 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMetadata({
   path: '/agents/tools',
-  title: 'What AI agents can do',
+  title: 'What AI assistants can do',
   image: '/og/agents.png',
   description:
-    'Every tool an AI agent can use on Levuche’s MCP server: what it does, what it needs and what it takes, with an example call.',
+    'Every tool an AI assistant can use on Levuche’s MCP server: what it does, what it needs and what it takes, with an example call.',
 });
 
 const p = 'text-lv-text-2 text-body m-0 leading-relaxed';
@@ -145,17 +145,17 @@ export default async function AgentToolsPage() {
     <SiteShell>
       <Container className="max-w-article flex flex-col gap-12 pt-7 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="text-title m-0">What AI agents can do</h1>
+          <h1 className="text-title m-0">What AI assistants can do</h1>
           <p className="text-lv-text-2 text-lead m-0">
-            Every tool an AI agent can use on Levuche’s MCP server, what it
-            needs and what it takes. An agent works as you, only on pages you
-            can edit, and anything beyond your draft asks you first unless you
-            allow it without asking.
+            Every tool an AI assistant can use on Levuche’s MCP server, what it
+            needs and what it takes. An assistant works as you, only on pages
+            you can edit, and anything beyond your draft asks you first unless
+            you allow it without asking.
           </p>
           <p className={p}>
             To connect one, follow{' '}
             <Link href="/agents" className="text-lv-link font-semibold">
-              the guide to connecting your AI agent
+              the guide to connecting your AI assistant
             </Link>
             . The server’s address is <code>{catalog.mcp_url}</code>.
           </p>
@@ -166,7 +166,7 @@ export default async function AgentToolsPage() {
             Permissions
           </h2>
           <p className={p}>
-            You allow these when you connect an agent. Each tool needs one.
+            You allow these when you connect an assistant. Each tool needs one.
           </p>
           <ul className="text-body m-0 flex flex-col gap-2 pl-5 leading-relaxed">
             {Object.entries(catalog.scopes).map(([scope, means]) => (
@@ -296,7 +296,7 @@ export default async function AgentToolsPage() {
               <a href="/llms.txt" className="text-lv-link font-semibold">
                 /llms.txt
               </a>{' '}
-              is a short map of this site for AI agents, and{' '}
+              is a short map of this site for AI assistants, and{' '}
               <a href="/llms-full.txt" className="text-lv-link font-semibold">
                 /llms-full.txt
               </a>{' '}
@@ -335,8 +335,8 @@ export default async function AgentToolsPage() {
             <Link href="/components" className="text-lv-link font-semibold">
               every section for your page
             </Link>
-            , and <code>get_section_catalog</code> gives them all to an agent in
-            one call.
+            , and <code>get_section_catalog</code> gives them all to an
+            assistant in one call.
           </p>
         </section>
       </Container>

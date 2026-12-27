@@ -9,7 +9,7 @@ export function CopyPrompt({ prompt, name }: { prompt: string; name: string }) {
     <CopyText
       text={prompt}
       name={`a prompt to build a page like ${name}`}
-      label="Copy prompt for your AI agent"
+      label="Copy prompt for your AI assistant"
       icon={SparklesIcon}
       copiedTitle="Prompt copied"
       copied="Paste it into an AI app connected to Levuche."

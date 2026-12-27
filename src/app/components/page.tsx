@@ -44,10 +44,10 @@ export default function ComponentsPage() {
           <p className="text-lv-text-2 text-body m-0">
             Like one? Choose <strong>Copy link</strong>, then paste it into{' '}
             <strong>Paste a link</strong> in the Levuche editor, and it’s added
-            to your page with the same settings. Your AI agent can add any of
-            them too:{' '}
+            to your page with the same settings. Your AI assistant can add any
+            of them too:{' '}
             <Link href="/agents" className="text-lv-link font-semibold">
-              connect your AI agent
+              connect your AI assistant
             </Link>
             .
           </p>

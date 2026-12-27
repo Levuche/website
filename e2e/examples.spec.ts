@@ -437,10 +437,10 @@ test('an example has its own page that says how it is made', async ({
   // The prompt can be read on the page, and names the tools to use.
   await page.getByText('Read the prompt').click();
   await expect(
-    page.getByRole('region', { name: 'The prompt for your AI agent' })
+    page.getByRole('region', { name: 'The prompt for your AI assistant' })
   ).toContainText('set_design');
   await page
-    .getByRole('button', { name: /^Copy prompt for your AI agent/ })
+    .getByRole('button', { name: /^Copy prompt for your AI assistant/ })
     .click();
   const prompt = await page.evaluate(() => navigator.clipboard.readText());
   expect(prompt).toContain('set_design');

@@ -252,15 +252,15 @@ export function ComponentStudio({
       <section aria-labelledby="for-ai" className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <h2 id="for-ai" className="text-title m-0">
-            For AI agents and developers
+            For AI assistants and developers
           </h2>
           <p className="text-lv-text-2 text-body m-0">
-            An agent connected to Levuche adds this section with the{' '}
+            An assistant connected to Levuche adds this section with the{' '}
             <code>add_section</code> tool, type <code>{id}</code>, and the
             settings below. They’re the ones <code>get_section_schema</code>{' '}
             gives, as JSON Schema. See{' '}
             <Link href="/agents" className="text-lv-link font-semibold">
-              Connect your AI agent
+              Connect your AI assistant
             </Link>
             .
           </p>
@@ -277,7 +277,7 @@ export function ComponentStudio({
               label="Copy JSON"
               icon={BracesIcon}
               copiedTitle="JSON copied"
-              copied="Your AI agent can send it to add_section as it is."
+              copied="Your AI assistant can send it to add_section as it is."
             />
           </div>
           <pre
@@ -289,7 +289,7 @@ export function ComponentStudio({
             {call}
           </pre>
           <p className="text-lv-text-2 text-small m-0">
-            The agent puts the page from <code>list_sites</code> in{' '}
+            The assistant puts the page from <code>list_sites</code> in{' '}
             <code>site_id</code>. Pictures aren’t in it: it brings them in with{' '}
             <code>upload_picture</code>.
           </p>
