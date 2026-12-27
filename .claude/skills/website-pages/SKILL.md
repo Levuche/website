@@ -650,6 +650,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   section whose own mark sits where Open larger does.
 - A section's summary is ui's own (`galleryInfo`): when one says less than a
   visitor needs, fix it in `@levuche/ui`, not here.
+- ui's words on privacy and keyboards describe all its component can do. Where
+  a page does less, `ON_A_PAGE` in `gallery.ts` has the true words: Live
+  status has no player on a page, only the button to the channel, since the
+  app doesn't pass `parents`.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
