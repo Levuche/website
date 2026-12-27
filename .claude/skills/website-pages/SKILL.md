@@ -417,8 +417,9 @@ key). Slugs are the contract:
   wherever the price is (website#301, #393). The words are in
   `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
   `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
-  Stripe.", under the first card's button, website#397), each also in the
-  page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
+  Stripe.", under the first card's button, website#397) with `REFUND_LINE`
+  and a link to /refunds after it (website#392; change it whenever the Refund
+  policy's 14 days change), each also in the page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
   on the first card under Buildbase's own lines (website#302). It promises
   every section "today" and nothing about later ones (website#291, owner,
   26 Dec 2026).
@@ -649,6 +650,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   section whose own mark sits where Open larger does.
 - A section's summary is ui's own (`galleryInfo`): when one says less than a
   visitor needs, fix it in `@levuche/ui`, not here.
+- ui's words on privacy and keyboards describe all its component can do. Where
+  a page does less, `ON_A_PAGE` in `gallery.ts` has the true words: Live
+  status has no player on a page, only the button to the channel, since the
+  app doesn't pass `parents`.
 - A choice left alone reads "Default" (`DEFAULT_LABEL`) in both the theme bar
   and the settings form (website#442).
 - Every preview (`BlockPreview`) has an **Open larger** button in its corner
@@ -801,7 +806,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and a strip in the page's own colour (`data-hero-notch`) hides the page as
   it scrolls behind the notch (website#388). The home sections showcase passes `decorative` to
   `BlockPreview`, so each drawn section is a labelled figure whose links
-  and headings are hidden; its zoom pop-up is not (website#352). Text in a
+  and headings are hidden; its zoom pop-up is not (website#352).
+  Those samples use Levuche's navy, and a row to swipe shows no scroll bar
+  there (website#373). Text in a
   flex row (folder, filter and goal counts, card date, title and
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
   "Everything39" when read as text; a post's byline has " · " between its
@@ -1024,13 +1031,12 @@ lists all six (website#293), so a new purpose gets a card there too.
 - Header must not shift when the scrollbar appears (`scrollbar-gutter:
 stable`).
 - Footer **Status** links to the public status page (`statusUrl` in
-  `src/lib/site.ts`, https://status.levuche.com, Better Stack; its checks
+  `src/lib/site.ts`, https://levuche.betteruptime.com, Better Stack; its checks
   are in the app's docs/DEPLOY.md). It is in the Footer nav, so the nav
   test fetches it: it must answer 200. Link it only through `statusUrl`:
-  it is to become the page's own Better Stack address, which doesn't go
-  through our DNS, so it can be read when levuche.com's DNS fails
-  (Levuche/app#1537, a TODO until the owner gives it; the app's
-  `STATUS_URL` changes with it).
+  it is the page's own Better Stack address, which doesn't go through our
+  DNS, so it can be read when levuche.com's DNS fails (Levuche/app#1537; the
+  app's `STATUS_URL` holds the same).
 - Footer **YouTube** links to the channel (`youtubeUrl` in
   `src/lib/site.ts`, https://www.youtube.com/@levuche), which is also the
   home page Organization JSON-LD `sameAs`. Add other official profiles

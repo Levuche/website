@@ -83,6 +83,14 @@ test('the home page previews load only once they are near the screen', async ({
   await expect(
     page.getByTestId('showcase-faq-list').locator('p').first()
   ).toHaveText(/[a-z] · Helps you: [A-Z]/);
+  // Only pictures of the sections, in Levuche's navy and with no scroll bar
+  // under the row of reviews (website#373).
+  await expect(
+    page.getByTestId('showcase-booking-card').getByText('Book a call')
+  ).toBeVisible();
+  await expect(
+    page.getByTestId('showcase-testimonials').locator('[data-items-track]')
+  ).toHaveCSS('scrollbar-width', 'none');
   await expect(page.getByTestId('home-showcase-list')).toHaveCount(0);
   // The examples above came with them, so scrolling back up moves nothing.
   await expect(page.locator('#examples [data-example-card]')).toHaveCount(20);

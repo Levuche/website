@@ -459,6 +459,19 @@ test('a section’s page says how it works with a keyboard and a screen reader, 
   );
 });
 
+test('the Live status page speaks of a link to the channel, not of a player', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/components/live-status');
+  const purpose = page.getByRole('region', { name: 'What it’s for' });
+  await expect(purpose).toContainText('nothing loads from Twitch on your page');
+  await expect(purpose).not.toContainText('player');
+  // Its Markdown twin, for AI agents, says the same.
+  const twin = await request.get('/components/live-status.md');
+  expect(await twin.text()).toContain('nothing loads from Twitch on your page');
+});
+
 test('a section’s page says how to add it, its limits and where it’s used', async ({
   page,
 }) => {

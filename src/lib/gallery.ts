@@ -1233,9 +1233,39 @@ export function galleryEntry(id: string): GalleryEntry | undefined {
 export const sectionTitle = (entry: GalleryEntry): string =>
   entry.title ?? entry.name;
 
-/** The block's registry entry from @levuche/ui. */
+/**
+ * What a section loads and how it's used on a Levuche page, where that is
+ * less than @levuche/ui's component can do. Live status can play the stream
+ * in place, but only when it's given the page's hosts (`parents`), which the
+ * app doesn't do: a page has the button to the channel and nothing from
+ * Twitch. Drop the entry if the app starts to.
+ */
+const ON_A_PAGE: Record<
+  string,
+  Partial<Pick<BlockInfo, 'privacy' | 'accessibility'>>
+> = {
+  'live-status': {
+    privacy: {
+      services: [],
+      cookies: 'none',
+      reason:
+        'Shows whether the channel is live from data Levuche fetched, so nothing loads from Twitch on your page. The button opens the channel on Twitch in a new tab.',
+    },
+    accessibility: {
+      keyboard: 'Tab reaches the channel link; Enter opens it in a new tab.',
+      screenReader:
+        'The channel as a heading, “live” or “offline” in words, the stream’s title while live, and the link.',
+    },
+  },
+};
+
+const PAGE_BLOCKS = (BLOCKS as readonly BlockInfo[]).map((block) =>
+  ON_A_PAGE[block.id] ? { ...block, ...ON_A_PAGE[block.id] } : block
+);
+
+/** The block's registry entry from @levuche/ui, as it is on a page. */
 export function galleryInfo(id: string): BlockInfo | undefined {
-  return BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
+  return PAGE_BLOCKS.find((block) => block.id === id);
 }
 
 /** One way a block can look: a setting and the values to show it with. */

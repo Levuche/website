@@ -32,13 +32,11 @@ export const appUrl = (
  * creator pages up right now. The only place its address is written (the
  * footer reads it).
  *
- * It must be the page's own address at Better Stack, which doesn't go
- * through our DNS, so it can still be read when levuche.com's DNS fails
- * (Levuche/app#1537). TODO(Levuche/app#1537): status.levuche.com is a CNAME
- * in our own DNS; put the status page's own Better Stack address here once
- * the owner gives it, and the same in the app's `STATUS_URL`.
+ * It is the page's own address at Better Stack, which doesn't go through our
+ * DNS, so it can still be read when levuche.com's DNS fails
+ * (Levuche/app#1537). The app's `STATUS_URL` holds the same.
  */
-export const statusUrl = 'https://status.levuche.com';
+export const statusUrl = 'https://levuche.betteruptime.com';
 
 /**
  * Levuche's YouTube channel (@levuche), with the Product Hunt launch video.

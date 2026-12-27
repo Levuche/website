@@ -53,6 +53,10 @@ export const FREE_TO_BUILD_LINE =
 /** Beside the price, on the card and in the twin (website#397). */
 export const CHECKOUT_LINE = 'Secure checkout by Stripe.';
 
+/** Under it: the Refund policy's rule since version 1.2 (website#392). */
+export const REFUND_LINE =
+  'Get all your money back within 14 days of paying, for any reason.';
+
 /** What Levuche is, in a sentence: the site's description and post ends. */
 export const SITE_DESCRIPTION =
   'Levuche is one page for everything you share and sell: your link in bio for Instagram, TikTok, YouTube and anywhere you post, in your brand. Sell your prompts, guides and other products from it too.';
