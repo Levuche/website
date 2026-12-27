@@ -384,7 +384,13 @@ function Drawn({
         )}
       >
         {decorative ? (
-          <div aria-hidden inert className="h-full">
+          // Nothing here can be scrolled, so a row to swipe shows no scroll
+          // bar (website#373).
+          <div
+            aria-hidden
+            inert
+            className="h-full [&_[data-items-track]]:[scrollbar-width:none]!"
+          >
             {page}
           </div>
         ) : (

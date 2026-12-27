@@ -417,8 +417,9 @@ key). Slugs are the contract:
   wherever the price is (website#301, #393). The words are in
   `src/lib/hero-copy.ts`: `HERO_PRICE_LINE` (home hero),
   `FREE_TO_BUILD_LINE` (/pricing) and `CHECKOUT_LINE` ("Secure checkout by
-  Stripe.", under the first card's button, website#397), each also in the
-  page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
+  Stripe.", under the first card's button, website#397) with `REFUND_LINE`
+  and a link to /refunds after it (website#392; change it whenever the Refund
+  policy's 14 days change), each also in the page's Markdown twin. `PAGE_INCLUDES` there is five lines the price covers,
   on the first card under Buildbase's own lines (website#302). It promises
   every section "today" and nothing about later ones (website#291, owner,
   26 Dec 2026).
@@ -801,7 +802,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and a strip in the page's own colour (`data-hero-notch`) hides the page as
   it scrolls behind the notch (website#388). The home sections showcase passes `decorative` to
   `BlockPreview`, so each drawn section is a labelled figure whose links
-  and headings are hidden; its zoom pop-up is not (website#352). Text in a
+  and headings are hidden; its zoom pop-up is not (website#352).
+  Those samples use Levuche's navy, and a row to swipe shows no scroll bar
+  there (website#373). Text in a
   flex row (folder, filter and goal counts, card date, title and
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
   "Everything39" when read as text; a post's byline has " · " between its
