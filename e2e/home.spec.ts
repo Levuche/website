@@ -139,20 +139,26 @@ test('asking for something in the sample chat changes the page', async ({
 test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A finger scrolls; phones have the arrows.');
   await page.goto('/');
+  const order = () =>
+    phone(page)
+      .locator('.pg > [data-s]')
+      .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
+  expect((await order()).slice(0, 3)).toEqual(['profile', 'list', 'product']);
   const picture = phone(page).locator('[data-s="product"] .pic');
   await picture.scrollIntoViewIfNeeded();
   const from = (await picture.boundingBox())!;
+  // The end of the list is right above it, so both are in the phone's view.
   const to = (await phone(page)
-    .locator('[data-s="profile"] .av')
+    .locator('[data-s="list"] .li')
+    .last()
     .boundingBox())!;
   await page.mouse.move(from.x + 40, from.y + 40);
   await page.mouse.down();
-  await page.mouse.move(to.x + 20, to.y + 20, { steps: 6 });
+  await page.mouse.move(to.x + 20, to.y + 10, { steps: 6 });
   await page.mouse.up();
-  await expect(phone(page).locator('.pg > [data-s]').first()).toHaveAttribute(
-    'data-s',
-    'product'
-  );
+  await expect
+    .poll(async () => (await order()).slice(0, 3))
+    .toEqual(['profile', 'product', 'list']);
 });
 
 test('the evening goes from the bio to the money', async ({ page }) => {
@@ -217,19 +223,22 @@ test('other people’s pages start another one', async ({ page, isMobile }) => {
   ).toHaveAttribute('href', '/examples');
   // On a phone only the edges of the other pages show.
   if (isMobile) return;
-  // A page beside theirs that is whole on the screen, where it is drawn.
-  const spot = await page
-    .getByRole('button', { name: /^Start from / })
-    .evaluateAll((buttons) => {
-      for (const button of buttons) {
-        const r = button.getBoundingClientRect();
-        const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
-        if (document.elementFromPoint(x, y) === button)
-          return { x, y, label: button.getAttribute('aria-label') };
-      }
-      return null;
-    });
-  expect(spot).not.toBeNull();
+  // A page beside theirs that is on the screen. They are drawn one at a
+  // time, each in a place that is held for it, so wait for the first.
+  const find = () =>
+    page
+      .getByRole('button', { name: /^Start from / })
+      .evaluateAll((buttons) => {
+        for (const button of buttons) {
+          const r = button.getBoundingClientRect();
+          const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+          if (document.elementFromPoint(x, y) === button)
+            return { x, y, label: button.getAttribute('aria-label') };
+        }
+        return null;
+      });
+  await expect.poll(find).not.toBeNull();
+  const spot = await find();
   await page.mouse.click(spot!.x, spot!.y);
   await expect(name).toHaveText(spot!.label!.replace('Start from ', ''));
 });

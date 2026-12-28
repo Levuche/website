@@ -809,7 +809,7 @@ test('the header stays at the top while the page scrolls', async ({
   // A header link to a section lands the section below the header, not
   // under it.
   if (isMobile) {
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await header.getByRole('button', { name: 'Menu' }).click();
   }
   await page
     .getByRole('navigation', { name: 'Main' })
