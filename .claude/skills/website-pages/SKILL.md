@@ -215,7 +215,7 @@ blog on home).
   an idea what is there"; he picked "One sentence" and kept the right side).
   Every choice is in one sentence (`make-it.tsx`): what you do, your name,
   what you want, the look and the layout. Its rules, each tested at 1440,
-  1280x650, 390x664 and 320x568: the page being made and Keep this page stay
+  1280x650, 920x640, 390x664 and 320x568: the page being made and Keep this page stay
   in view; a closed choice says what is picked, in words and a picture; what
   opens lies on top and pushes nothing down; every choice is one press away.
   A new choice goes into the sentence or its lists, never under them. On a
@@ -294,7 +294,9 @@ blog on home).
   1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
   never committed; the app takes no SVG. Their names go by the order of a
   niche's `art`, so add to its end. A video, a song and the buttons' links are left for
-  them to add. `KeepBar` shows only while no other Keep this page does.
+  them to add. `KeepBar` shows only while no other Keep this page does. Wide
+  windows show it in the header, where Dashboard is, and narrow ones at the
+  bottom, as one small button: a bar over the page hid words and buttons.
 - The pictures are drawings (`drawings.ts`) until there are photos.
 - Tests: `e2e/home.spec.ts`.
 

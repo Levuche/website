@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useHome } from '@/components/home/home-demo';
 import { demoStyle, type Demo } from '@/lib/home/demo';
 import { personOf } from '@/lib/home/everyone';
 import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '@/lib/home/layouts';
 import {
   addLooks,
+  headingOf,
   HEADINGS,
   lookOf,
   type Heading,
@@ -76,6 +83,7 @@ export function MakeIt({ demo }: { demo: Demo }) {
             value={demo.name}
             placeholder={name}
             maxLength={28}
+            style={{ '--long': `${wide(name)}em` } as CSSProperties}
             autoComplete="off"
             spellCheck={false}
             onChange={(event) =>
@@ -149,6 +157,10 @@ export function MakeIt({ demo }: { demo: Demo }) {
     </div>
   );
 }
+
+/** How wide the name box is, for the example name in it. */
+const wide = (name: string) =>
+  Math.min(10, Math.max(6, name.length * 0.575)).toFixed(1);
 
 /** Closes what is open on Escape, a press elsewhere, or a scroll away. */
 function useAway(
@@ -279,7 +291,7 @@ function Looks({ demo }: { demo: Demo }) {
   const { theme } = demoStyle(demo);
   return (
     <>
-      <div className="lks">
+      <div className="lkp">
         {swatch(
           'own',
           OWN,
@@ -299,7 +311,7 @@ function Looks({ demo }: { demo: Demo }) {
               yours: demo.yours ?? {
                 page: theme.background,
                 button: theme.accent,
-                heading: 'outfit',
+                heading: headingOf(theme.headingFont),
               },
             });
             setPicking(true);

@@ -15,9 +15,10 @@
   --soft: #2b2a55;
   background: var(--sky);
   color: var(--fg);
+  /* The words change while the sky does, not after it: they stay readable. */
   transition:
-    background-color 0.7s,
-    color 0.5s;
+    background-color 0.45s,
+    color 0.25s 0.1s;
 
   &[data-n='1'] {
     --sky: #f58f55;
@@ -52,7 +53,7 @@
   > div > header {
     background: var(--sky);
     border-color: transparent;
-    transition: background-color 0.7s;
+    transition: background-color 0.45s;
   }
   &[data-past] > div > header {
     background: #fff;
@@ -91,13 +92,13 @@
     line-height: 1.5;
     max-width: 54ch;
     color: var(--soft);
-    transition: color 0.5s;
+    transition: color 0.25s 0.1s;
   }
   .small {
     font-size: 14px;
     line-height: 1.5;
     color: var(--soft);
-    transition: color 0.5s;
+    transition: color 0.25s 0.1s;
   }
   .more {
     font-weight: 600;
@@ -144,7 +145,8 @@
   /* ---------- the evening ---------- */
   .story {
     display: grid;
-    grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+    /* The phone keeps its width on a small window; the words give way. */
+    grid-template-columns: minmax(0, 560px) minmax(404px, 1fr);
     column-gap: clamp(20px, 4vw, 64px);
     padding-left: max(
       var(--spacing-gutter, 16px),
@@ -178,6 +180,10 @@
     gap: 16px;
     position: relative;
     scroll-margin-top: 0;
+  }
+  /* A whole screen, or the phone would leave before these words do. */
+  .sec[data-step='6'] {
+    min-height: calc(100vh - var(--head));
   }
   .sec h2 {
     font-size: clamp(30px, 3.5vw, 50px);
@@ -247,7 +253,9 @@
     background: #fff;
     color: var(--ink);
     box-shadow: inset 0 0 0 2px var(--ink);
-    width: 9.4em;
+    /* As wide as the example name (make-it.tsx), so it stays put. */
+    width: calc(var(--long, 7em) + 32px);
+    padding-inline: 14px;
   }
   .sen input::placeholder {
     color: #5c5d7e;
@@ -325,18 +333,18 @@
       #ff5a5f
     );
   }
-  .lks {
+  .lkp {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 6px;
   }
-  .lks button {
+  .lkp button {
     display: grid;
     height: 44px;
     border-radius: 12px;
     cursor: pointer;
   }
-  .lks button[aria-pressed='true'] {
+  .lkp button[aria-pressed='true'] {
     box-shadow:
       0 0 0 2px #fff,
       0 0 0 5px var(--ink);
@@ -416,6 +424,12 @@
   }
   .lys button[aria-pressed='true'] {
     font-weight: 700;
+  }
+  .lys button[aria-pressed='true'] .thb {
+    border-radius: 9px;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 5px var(--amber);
   }
   .lys button[aria-pressed='true'] .thb > i {
     background: var(--ink);
@@ -1145,6 +1159,8 @@
     text-transform: var(--hc);
     overflow-wrap: anywhere;
     max-width: 100%;
+    /* A long word of theirs is set smaller, not cut (creator-page.tsx). */
+    zoom: var(--fit, 1);
   }
   .pg .hd p {
     font-size: 15px;
@@ -2067,6 +2083,10 @@
   .pg.wide[data-l='poster'] .nm {
     font-size: 72px;
   }
+  /* With more below it than stands beside it, it ends above the rest. */
+  .pg.wide[data-l='poster']:has(> :nth-child(6)) .hd {
+    margin-bottom: 0;
+  }
   .pg.wide[data-l='plan'] .hd {
     min-height: 420px;
   }
@@ -2383,6 +2403,15 @@
     align-items: start;
     gap: 18px;
   }
+  /* Each at its own height: a tall picture never runs into the next one. */
+  .aft .pg {
+    grid-auto-rows: max-content;
+  }
+  .aft .prod .pic {
+    width: 100%;
+    height: auto;
+    max-height: 170px;
+  }
   .aft .hd {
     grid-row: span 2;
     align-self: center;
@@ -2612,58 +2641,76 @@
     padding-bottom: 76px;
   }
 
-  /* the address and Keep this page, once the page's own is out of sight */
+  /* Keep this page, once the page's own is out of sight. On a wide window it
+     is in the header, in the place of the header's own button, so it never
+     lies on the page's words or buttons; below that it is one small button. */
   .kb {
     position: fixed;
-    left: 50%;
-    bottom: 14px;
-    z-index: 20;
-    transform: translate(-50%, 140%);
+    z-index: 31;
     visibility: hidden;
+    opacity: 0;
     transition:
-      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-      visibility 0.35s;
-    background: var(--ink);
-    color: #fff;
-    border-radius: 99px;
-    padding: 7px 7px 7px 22px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    max-width: calc(100vw - 24px);
-    box-shadow:
-      0 0 0 2px rgb(255 255 255 / 0.28),
-      0 18px 40px -14px rgb(0 0 0 / 0.55);
+      opacity 0.25s,
+      visibility 0.25s;
   }
   .kb[data-on] {
-    transform: translate(-50%, 0);
     visibility: visible;
+    opacity: 1;
   }
-  /* Beside the phone, never on it. */
+  .kb .btn {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  @media (max-width: 900px) {
+    .kb {
+      z-index: 20;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+    }
+    .kb .btn {
+      padding: 0 22px;
+      box-shadow:
+        0 0 0 2px var(--ink),
+        0 14px 30px -10px rgb(0 0 0 / 0.6);
+    }
+  }
   @media (min-width: 901px) {
     .kb {
-      left: max(
+      top: 0;
+      right: max(
         var(--spacing-gutter, 16px),
         calc((100vw - 1240px) / 2 + var(--spacing-gutter, 16px))
       );
-      transform: translateY(140%);
+      height: var(--head);
+      display: grid;
+      align-items: center;
     }
-    .kb[data-on] {
-      transform: none;
+    .kb .btn {
+      min-width: 128px;
+      padding: 0 13px;
+      font-size: 14.5px;
+      letter-spacing: -0.01em;
     }
-  }
-  .kb span {
-    font-weight: 600;
-    font-size: 15px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .kb .btn {
-    min-height: 46px;
-    padding: 0 20px;
-    font-size: 15px;
-    flex: none;
+    &:is([data-n='1'], [data-n='5'], [data-n='6'], [data-past]) .kb .btn {
+      background: var(--ink);
+      color: #fff;
+    }
+    &:is([data-n='1'], [data-n='5'], [data-n='6'], [data-past]) .kb .btn:hover {
+      background: #33358f;
+    }
+    /* Dashboard gives way to it; Log in, alone, leaves room for it. */
+    &:has(.kb[data-on])
+      > div
+      > header
+      nav
+      > span:last-child
+      > :last-child:not(:only-child) {
+      visibility: hidden;
+    }
+    > div > header nav > span:last-child > :only-child {
+      margin-right: 144px;
+    }
   }
 
   .keep {
@@ -2912,10 +2959,10 @@
       top: 6px;
       right: 6px;
     }
-    .lks button {
+    .lkp button {
       height: 38px;
     }
-    .lks :is(button, .swt) {
+    .lkp :is(button, .swt) {
       border-radius: 10px;
     }
     .lys {
@@ -2933,7 +2980,7 @@
       flex: none;
       z-index: 2;
       background: var(--sky);
-      transition: background-color 0.7s;
+      transition: background-color 0.45s;
       margin-top: 9px;
     }
     /* Drawn at one size and made smaller, so the whole phone shows. --k is

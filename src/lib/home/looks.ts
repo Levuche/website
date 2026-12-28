@@ -32,6 +32,12 @@ export const HEADINGS = {
 } as const;
 export type Heading = keyof typeof HEADINGS;
 
+/** The one a page has already, or the plain one, so its name stays as it was. */
+export const headingOf = (font: string): Heading =>
+  (Object.keys(HEADINGS) as Heading[]).find(
+    (id) => HEADINGS[id][1].split(',')[0] === font.split(',')[0]
+  ) ?? 'grotesk';
+
 /** Two colors and a typeface: all it takes to make a look. */
 export type Yours = { page: string; button: string; heading: Heading };
 

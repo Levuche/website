@@ -369,8 +369,51 @@ test('sections go on the page and come off it', async ({ page }) => {
   await expect(drawn.locator('[data-s="tips"]')).toHaveCount(0);
 });
 
+test('every section keeps to its own place on a wide page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone puts them one under another');
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Layout:/ }).click();
+  await page.getByRole('button', { name: 'Poster', exact: true }).click();
+  await page.keyboard.press('Escape');
+  const add = page.locator('#sections');
+  await add.scrollIntoViewIfNeeded();
+  await expect(add.locator('.pg')).toBeVisible();
+  for (const button of await add.getByRole('button', { pressed: false }).all())
+    await button.evaluate((el) => (el as HTMLElement).click());
+  // A link has the width of its half of the page, not a ninth of it.
+  await expect
+    .poll(async () => (await add.locator('.lk').first().boundingBox())!.width)
+    .toBeGreaterThan(200);
+  // The picture stands beside the first few, and the rest go on below it.
+  const top = (await add.locator('[data-s="profile"]').boundingBox())!;
+  const all = (await add.locator('.pg').boundingBox())!;
+  expect(top.height).toBeLessThan(all.height * 0.6);
+});
+
+test('a long name is set smaller, never cut', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Layout:/ }).click();
+  await page.getByRole('button', { name: 'Poster', exact: true }).click();
+  await page.getByLabel('Your name or brand').fill('Photographers United');
+  const name = phone(page).locator('.nm').first();
+  await expect(name).toContainText('Photographers');
+  expect(
+    await name.evaluate((el) => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      const glass = el.closest('.in')!.getBoundingClientRect();
+      const box = words.getBoundingClientRect();
+      return box.left >= glass.left && box.right <= glass.right;
+    })
+  ).toBe(true);
+});
+
 test('keeps one Keep this page on screen, and says what comes next', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/');
   const bar = page.getByTestId('keep-bar');
@@ -378,7 +421,15 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
   await own.scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
   await goTo(page, 1);
-  await expect(bar).toContainText('rise-and-crumb.levuche.page');
+  await expect(bar).toBeVisible();
+  // In the header on a wide window, so it is never on the page's own words.
+  if (!isMobile) {
+    const header = (await page.locator('header').first().boundingBox())!;
+    const button = (await bar.getByRole('link').boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(
+      header.y + header.height
+    );
+  }
   await page.locator('#pricing [data-keep]').scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
   await page.locator('#pricing [data-keep]').click();
@@ -403,6 +454,7 @@ test('everything to make a page with fits on the first screen', async ({
   const sizes = [
     [1440, 780],
     [1280, 650],
+    [920, 640],
     [390, 664],
     [320, 568],
   ] as const;
@@ -423,6 +475,10 @@ test('everything to make a page with fits on the first screen', async ({
       const stage = (await page.getByTestId('home-stage').boundingBox())!;
       const drawn = (await phone(page).boundingBox())!;
       expect(drawn.y, size).toBeGreaterThanOrEqual(stage.y - 1);
+      expect(drawn.x, size).toBeGreaterThanOrEqual(stage.x - 1);
+      expect(drawn.x + drawn.width, size).toBeLessThanOrEqual(
+        stage.x + stage.width + 1
+      );
       expect(drawn.y + drawn.height, size).toBeLessThanOrEqual(
         Math.min(height, stage.y + stage.height) + 1
       );

@@ -203,6 +203,9 @@ export type Place = {
   rows: number;
 };
 
+/** How many rows the one section beside the others stands next to. */
+const BESIDE = 4;
+
 /**
  * Where each section goes on a computer, in order: as many to a row as fit,
  * the last of each row growing to fill it, so no row has a hole.
@@ -216,24 +219,30 @@ export function placesOf(
     side && sections.length > 1 && sections.includes(side.section)
       ? side
       : undefined;
-  const columns = beside ? 6 : 10;
-  const left = beside?.at === 'start' ? 4 : 0;
+  // It stands beside the first rows only: past those, a page someone keeps
+  // adding to goes on below it, at the full ten columns.
+  const inside = (row: number) => beside !== undefined && row < BESIDE;
+  const columns = (row: number) => (inside(row) ? 6 : 10);
   const rows: { id: SectionId; w: number }[][] = [];
   let room = 0;
   for (const id of sections) {
     if (id === beside?.section) continue;
-    const w = Math.min(columns, wide[id] ?? 5);
+    const within = (row: number) =>
+      beside && !inside(row) ? 5 : Math.min(columns(row), wide[id] ?? 5);
+    let w = within(rows.length - 1);
     if (w > room) {
+      w = within(rows.length);
+      room = columns(rows.length);
       rows.push([]);
-      room = columns;
     }
     rows[rows.length - 1].push({ id, w });
     room -= w;
   }
   const places = rows.flatMap((row, at) => {
+    const left = inside(at) && beside?.at === 'start' ? 4 : 0;
     let x = left;
     return row.map(({ id, w }, i): Place => {
-      const grown = i === row.length - 1 ? left + columns - x : w;
+      const grown = i === row.length - 1 ? left + columns(at) - x : w;
       const place = { id, x, w: grown, row: at, rows: 1 };
       x += grown;
       return place;
@@ -245,7 +254,7 @@ export function placesOf(
       x: beside.at === 'start' ? 0 : 6,
       w: 4,
       row: 0,
-      rows: rows.length,
+      rows: Math.min(rows.length, BESIDE),
     });
   // In the page's own order, which is how it reads.
   return places.sort((a, b) => sections.indexOf(a.id) - sections.indexOf(b.id));

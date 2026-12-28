@@ -31,6 +31,17 @@ export function themeStyle(theme: Theme): CSSProperties {
   } as CSSProperties;
 }
 
+/**
+ * A name they typed can have a longer word than a phone has room for. It is
+ * set smaller then, down to half; the example names all fit.
+ */
+function fit(name: string): CSSProperties {
+  const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
+  return longest > 9
+    ? ({ '--fit': Math.max(0.5, 9 / longest).toFixed(2) } as CSSProperties)
+    : {};
+}
+
 export type Words = ReturnType<typeof demoWords>;
 
 /** What the phone puts in place of the plain words, to type on them. */
@@ -69,7 +80,7 @@ export function CreatorPage({
       className={wide ? 'pg wide' : 'pg'}
       data-l={demo.layout}
       data-cards={cards}
-      style={themeStyle(theme)}
+      style={{ ...themeStyle(theme), ...fit(demo.name) }}
     >
       {sections.map((id, at) => (
         <div

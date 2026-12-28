@@ -37,13 +37,13 @@ export function KeepButton({ className = 'btn' }: { className?: string }) {
 }
 
 /**
- * The address and Keep this page at the bottom of the window. It steps
+ * Keep this page in the header, or at the bottom of a narrow window. It steps
  * aside whenever the page's own Keep button is on screen, so there is one at
  * a time (owner's layout rule, 30 Nov 2026), and while the cookie question
  * is open (home.css).
  */
 export function KeepBar() {
-  const { address, root } = useHome();
+  const { root } = useHome();
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = bar.current;
@@ -62,7 +62,6 @@ export function KeepBar() {
   }, [root]);
   return (
     <div ref={bar} className="kb" inert data-testid="keep-bar">
-      <span>{address}</span>
       <KeepButton className="btn amber" />
     </div>
   );
