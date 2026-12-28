@@ -224,9 +224,12 @@ blog on home).
   down the story); a list opens as a sheet at the bottom.
 - **Search and AI assistants** (owner, 28 Dec 2026: "nothing gets broken on
   the search console"): what a visitor picks lives in the page, never in an
-  address, so 162 kinds of work with every look and layout stay one page to
-  index. Never put a pick in a query or make a link of it. Home links to
-  every examples category and to the main sections in its HTML, "link in
+  address, so 163 kinds of work with every look and layout stay one page to
+  index. Never put a pick in a query or make a link of it. The one way in is
+  from an ad: `/?for=<id>`, with `&layout=<layout>`, opens on that business
+  (`src/lib/home/arrive.ts`). It is only read, the canonical stays `/`, and
+  no page links to it. An ad may be using any id, so never rename one. Home
+  links to every examples category and to the main sections in its HTML, "link in
   bio" is in its title and first line, and the title, description, canonical
   and JSON-LD stay as they were. `/index.md` says the same in plain text
   (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
@@ -236,9 +239,9 @@ blog on home).
   beside it. The seven made-up people the page starts with, their looks and
   sections are in `src/lib/home/people.ts`, what fills the rest of their
   sections in `more.ts`. Everyone there is made up, and the page says so.
-- **Everyone else** (owner, 28 Dec 2026: "Add all 162"): 155 more kinds of
-  work are in `src/lib/home/niches/`, one short entry each, and the search
-  (`people-picker.tsx`) lists all 162 with other words for them
+- **Everyone else** (owner, 28 Dec 2026: "Add all 162", and a gym owner since):
+  156 more kinds of work are in `src/lib/home/niches/`, one short entry each, and the search
+  (`people-picker.tsx`) lists all 163 with other words for them
   (`niches/index.ts`). `niche.ts` makes an entry into a whole person;
   `everyone.ts` knows the ones a visitor has met. Their pages, drawings
   (`objects.ts`, `scene.ts`) and search load only when someone opens it, so
@@ -288,7 +291,7 @@ blog on home).
   or an event. A new person needs a font the app has (`APP_FONTS`), and their
   drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
   `public/home/pages/`. A page made from them keeps those addresses, so never
-  rename or remove one. The other 155 people's are WebP files too, about
+  rename or remove one. The other 156 people's are WebP files too, about
   1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
   never committed; the app takes no SVG. Their names go by the order of a
   niche's `art`, so add to its end. A video, a song and the buttons' links are left for

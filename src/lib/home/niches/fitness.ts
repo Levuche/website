@@ -2,6 +2,41 @@ import type { Niche } from '../niche.ts';
 
 export const fitness: Niche[] = [
   {
+    id: 'gym',
+    who: 'a gym owner',
+    page: ['Back Lot Gym', 'Small classes. Loud music. Free coffee.'],
+    style: '#18210F #26331A #F5F9E9 #C8F04A anton square flat',
+    layout: 'visit',
+    sections: 'profile list product map form',
+    art: ['kettlebell', 'dumbbell', 'stopwatch', 'shop front'],
+    sell: [
+      'Your first month',
+      'Every class, any day. Stop when you like.',
+      89,
+      'Join a class',
+    ],
+    goods: [
+      'Classes',
+      '6 AM strength|Mon to Fri|$15',
+      'Noon circuit|Tue and Thu|$12',
+      '6 PM boxing|Mon and Wed|$15',
+      'First class|Any day|Free',
+    ],
+    links: [
+      'Your first class|What to bring',
+      'Gym rules|Put your weights back',
+    ],
+    ask: 'I haven’t trained in years.|Good. Come to the noon class and go slowly.',
+    form: 'Your first class is free|Leave your email and pick a day.',
+    note: 'Nobody here is looking at you. They’re counting.',
+    place: [
+      'Behind the tire shop',
+      'Parking out back',
+      'Mon to Fri|5 AM to 9 PM',
+      'Saturday|7 AM to 2 PM',
+    ],
+  },
+  {
     id: 'yoga',
     who: 'a yoga teacher',
     page: ['Slow Mornings', 'Yoga before anyone else is up.'],
