@@ -32,8 +32,8 @@ import { whenNear } from '@/lib/when-near';
 /** Who a visitor picked, while that page is on its way. */
 export type Coming = {
   person: PersonId;
-  /** "a dog trainer": shown at once where the choice is. */
-  who: string;
+  /** "a dog trainer": shown at once where the choice is. Unknown from an ad. */
+  who?: string;
   want?: WantId;
   /** Where their page is, for someone who isn't here yet. */
   group?: GroupId;
@@ -124,6 +124,32 @@ export function HomeDemo({
     } catch {
       if (asked.current === mine) setComing({ ...mine, failed: true });
     }
+  }, []);
+  // An ad says who it's for in its address (src/lib/home/arrive.ts).
+  useEffect(() => {
+    const { search } = window.location;
+    if (!new URLSearchParams(search).has('for')) return;
+    const mine: Coming = { person: '' };
+    asked.current = mine;
+    // Unless it is here before the browser has drawn anything.
+    void painted().then(() => {
+      if (asked.current === mine) setComing(mine);
+    });
+    wakePages();
+    import('@/lib/home/arrive')
+      .then(({ arrive }) => arrive(search))
+      // The page it starts with is still a good one.
+      .catch((): DemoAction[] => [])
+      .then((actions) => {
+        // They have picked someone themselves since.
+        if (asked.current !== mine) return;
+        asked.current = null;
+        actions.forEach(change);
+        setComing(null);
+      });
+    return () => {
+      if (asked.current === mine) asked.current = null;
+    };
   }, []);
   const value = useMemo<Home>(
     () => ({

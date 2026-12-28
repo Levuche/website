@@ -92,6 +92,7 @@ study-coach|a study coach|student college exams
     label: 'Fitness and wellbeing',
     people: list(`
 coach|a personal trainer|fitness trainer gym workout strength
+gym|a gym owner|fitness studio crossfit classes membership
 yoga|a yoga teacher
 pilates|a Pilates teacher
 running|a running coach|marathon runner

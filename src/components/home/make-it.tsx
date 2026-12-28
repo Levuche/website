@@ -43,7 +43,7 @@ export function MakeIt({ demo }: { demo: Demo }) {
   const { change, coming, find } = useHome();
   const { sentence, name } = personOf(demo.person);
   // Who they picked shows at once, while the page is on its way.
-  const next = coming && !coming.failed ? coming.who : null;
+  const next = coming && !coming.failed ? (coming.who ?? null) : null;
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Opened | null>(null);
   useAway(box, open, () => setOpen(null));

@@ -43,7 +43,7 @@ export function Compare() {
           ))}
         </ul>
       </div>
-      <div className="aft" aria-hidden>
+      <div className="aft" inert aria-hidden>
         {near ? <CreatorPage demo={demo} sections={SHOWN} /> : null}
       </div>
       <input

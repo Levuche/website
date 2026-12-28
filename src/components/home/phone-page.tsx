@@ -11,7 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
-import { CreatorPage, usePagesAwake } from '@/components/home/creator-page';
+import { CreatorPage } from '@/components/home/creator-page';
 import { useGlide, useHome } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
 import { sectionLabel, type SectionId } from '@/lib/home/people';
@@ -35,11 +35,11 @@ const place = (section: string, mark: string) =>
  */
 function useTyping(
   box: RefObject<HTMLDivElement | null>,
+  ready: boolean,
   words: ReturnType<typeof demoWords>,
   onType: (field: Field, text: string) => void
 ) {
   const [held, setHeld] = useState<Partial<Record<Field, string>>>({});
-  const ready = usePagesAwake();
   // After every draw: a new layout draws the words in new places.
   useEffect(() => {
     if (!ready) return;
@@ -110,6 +110,8 @@ export function PhonePage({
   const [picked, setPicked] = useState<SectionId | null>(null);
   const [dragging, setDragging] = useState<SectionId | null>(null);
   const waiting = useRef(false);
+  // Counts, so what is newly drawn is made ready to type on.
+  const [drawn, setDrawn] = useState(0);
   const words = demoWords(demo);
   useGlide(box, demo.sections.join());
 
@@ -159,7 +161,7 @@ export function PhonePage({
     setDragging(section);
   };
 
-  const { held, on } = useTyping(box, words, (field, text) =>
+  const { held, on } = useTyping(box, drawn > 0, words, (field, text) =>
     change({ type: 'type', field, text })
   );
 
@@ -189,6 +191,7 @@ export function PhonePage({
         demo={demo}
         parts={{
           words: held,
+          onDrawn: () => setDrawn((times) => times + 1),
           over: (id) =>
             editable ? (
               <span

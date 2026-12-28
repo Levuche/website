@@ -60,7 +60,7 @@ test('search engines and AI assistants can read it and go on from it', async ({
     expect(html).toContain(`href="/examples/${id}"`);
   for (const id of ['creator-header', 'link-list', 'booking-card', 'faq-list'])
     expect(html).toContain(`href="/components/${id}"`);
-  // What a visitor picks is never an address: 162 kinds of work with every
+  // What a visitor picks is never an address: 163 kinds of work with every
   // look and layout must not become thousands of pages to index.
   const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(
     (m) => m[1]
@@ -160,7 +160,7 @@ test('a press answers at once, however slow the connection', async ({
   await expect(find).toContainText('Getting the list…');
   await expectNoA11yViolations(page);
   rest.open('in');
-  await expect(find.locator('[data-who]')).toHaveCount(162);
+  await expect(find.locator('[data-who]')).toHaveCount(163);
   await expect(phone(page)).not.toContainText('Getting your page…');
 
   // The pop-up closes on the press, and the phone says what is coming.
@@ -197,7 +197,7 @@ test('anyone can search for what they do and start from its page', async ({
   const box = find.getByRole('searchbox');
   await what.click();
   // Nobody is missing, and someone who isn't there is told what to do.
-  await expect(find.locator('[data-who]')).toHaveCount(162);
+  await expect(find.locator('[data-who]')).toHaveCount(163);
   await expectNoA11yViolations(page);
   await box.fill('astronaut');
   await expect(find).toContainText('We don’t have “astronaut” yet.');
@@ -354,7 +354,9 @@ test('the evening goes from the bio to the money', async ({ page }) => {
   await goTo(page, 2);
   await expect(screen('home')).toBeVisible();
   await page.locator('#home-price').fill('45');
-  await expect(phone(page).locator('.pr')).toHaveText('$45');
+  await expect(screen('home').locator('[data-s="product"]')).toContainText(
+    '$45'
+  );
   await goTo(page, 3);
   await expect(screen('buyer')).toContainText('$45.00');
   // Each press on the phone goes on to what comes next.

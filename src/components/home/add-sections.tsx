@@ -56,7 +56,7 @@ export function AddSections() {
           <i />
           <span>{address}</span>
         </div>
-        <div ref={box} className="wide" aria-hidden>
+        <div ref={box} className="wide" inert aria-hidden>
           {near ? <CreatorPage demo={later} wide={wide} /> : null}
         </div>
       </div>

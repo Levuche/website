@@ -4,6 +4,8 @@ import {
   lazy,
   memo,
   Suspense,
+  useCallback,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -38,6 +40,8 @@ export type Parts = {
   words?: Partial<ReturnType<typeof demoWords>>;
   /** Drawn over a section: its arrows. */
   over?: (section: SectionId) => ReactNode;
+  /** Each time the page's own script has taken over from the HTML. */
+  onDrawn?: () => void;
 };
 
 export type PageProps = {
@@ -95,7 +99,7 @@ export const usePages = () =>
     (): Pages => 'asleep'
   );
 
-/** Whether a page can be drawn again, and typed on. */
+/** Whether a page can be drawn again. */
 export const usePagesAwake = () => usePages() === 'awake';
 
 /** Turns where something is on its way, so nobody takes it for empty. */
@@ -106,22 +110,28 @@ export const Getting = () => <span className="gt" aria-hidden />;
  * it is what the app makes when a visitor keeps it.
  */
 export function CreatorPage(props: PageProps) {
-  const ready = usePagesAwake();
-  // React keeps the HTML only while it is handed the very same element.
+  // React keeps the HTML only while it is handed the very same element, so
+  // nothing changes in it until its script has taken it over. Before that,
+  // React would also miss what someone types there.
+  const [drawn, setDrawn] = useState(false);
   const [first] = useState(props);
-  const still = useMemo(
-    () => (
-      <Suspense fallback={<Getting />}>
-        <RealPage {...first} />
-      </Suspense>
-    ),
-    [first]
-  );
-  return ready ? (
-    <Suspense fallback={<Getting />}>
-      <RealPage {...props} />
-    </Suspense>
-  ) : (
-    still
-  );
+  const tell = useCallback(() => {
+    setDrawn(true);
+    first.parts?.onDrawn?.();
+  }, [first]);
+  const still = useMemo(() => page(first, tell), [first, tell]);
+  return drawn ? page(props, tell) : still;
+}
+
+const page = (props: PageProps, tell: () => void) => (
+  <Suspense fallback={<Getting />}>
+    <RealPage {...props} />
+    <Drawn tell={tell} />
+  </Suspense>
+);
+
+/** Runs once what is beside it is on the page and answers. */
+function Drawn({ tell }: { tell: () => void }) {
+  useEffect(tell, [tell]);
+  return null;
 }

@@ -474,7 +474,7 @@ export function Story({
       </section>
       {/* The page's words, for someone who can't see the phone change. */}
       <p className="sr-only" aria-live="polite">
-        {coming && !coming.failed
+        {coming?.who && !coming.failed
           ? `Getting a page for ${coming.who}…`
           : `Showing a page for ${personOf(demo.person).sentence}.`}
       </p>
@@ -518,7 +518,7 @@ function OnItsWay() {
         <>
           <Getting />
           <p>
-            {coming
+            {coming?.who
               ? `Getting a page for ${coming.who}…`
               : 'Getting your page…'}
           </p>
