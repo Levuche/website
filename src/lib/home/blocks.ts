@@ -1,7 +1,9 @@
 import type { Demo } from './demo.ts';
 import { placesOf, type LayoutId } from './layouts.ts';
-import { MORE, type More } from './more.ts';
-import { PEOPLE, type Person, type Picture, type SectionId } from './people.ts';
+import { demoStyle } from './demo.ts';
+import { isOwn, moreOf, ownAlt, personOf } from './everyone.ts';
+import type { More } from './more.ts';
+import type { Person, Picture, SectionId } from './people.ts';
 import type { DrawingName } from '@/components/home/drawings';
 
 /*
@@ -14,9 +16,16 @@ import type { DrawingName } from '@/components/home/drawings';
 type Props = Record<string, unknown>;
 export type MadeBlock = { type: string; props: Props };
 
-/** Where the drawings are kept as pictures (scripts/home-pictures.mjs). */
-export const pictureUrl = ([name, variant = 0]: Picture) =>
-  `https://levuche.com/home/pages/${name}-${variant}.webp`;
+/**
+ * Where the drawings are kept as pictures: scripts/home-pictures.mjs for the
+ * seven's, scripts/niche-pictures.mjs (each build) for everyone else's.
+ */
+export const pictureUrl = (picture: Picture) =>
+  `https://levuche.com/home/pages/${pictureFile(picture)}`;
+
+/** Its name there: a niche's start with n-, and aren't in the repo. */
+export const pictureFile = ([name, n = 0]: Picture) =>
+  `${isOwn([name]) ? 'n-' : ''}${name}-${n}.webp`;
 
 /** What each drawing shows, for someone who can't see it. */
 const SHOWS: Partial<Record<DrawingName, string>> = {
@@ -38,7 +47,7 @@ const SHOWS: Partial<Record<DrawingName, string>> = {
 };
 const shown = (picture: Picture) => ({
   src: pictureUrl(picture),
-  alt: SHOWS[picture[0]] ?? 'A drawing',
+  alt: ownAlt(picture) ?? SHOWS[picture[0] as DrawingName] ?? 'A drawing',
 });
 
 /** "36 h" as the editor keeps a number: 36, with " h" after it. */
@@ -68,7 +77,7 @@ const POPUP: MadeBlock = {
 
 /** The section each one is, without what its layout changes. */
 function plain(id: SectionId, demo: Demo, more: More): MadeBlock {
-  const person = PEOPLE[demo.person];
+  const person = personOf(demo.person);
   const { product, booking } = person;
   const words = {
     name: demo.name.trim() || person.name,
@@ -287,8 +296,8 @@ const cover = (picture: Picture) => ({
 
 /** What a layout changes in a section: the settings home.css draws. */
 function look(id: SectionId, demo: Demo): Props {
-  const person = PEOPLE[demo.person];
-  const { theme } = person;
+  const person = personOf(demo.person);
+  const { theme } = demoStyle(demo);
   const own = demo.look === 'own';
   switch (demo.layout) {
     case 'menu':
@@ -356,32 +365,114 @@ function look(id: SectionId, demo: Demo): Props {
       if (id === 'form' && own)
         return { surface: { fill: 'solid', color: theme.text, exact: true } };
       return {};
+    case 'magazine':
+      if (id === 'profile') return { avatar: undefined, nameSize: 'xl' };
+      if (id === 'product') return { tone: 'plain' };
+      if (id === 'links')
+        return { tone: 'plain', look: 'text', marker: 'none' };
+      return {};
+    case 'dates':
+      if (id === 'dates') return { tone: 'accent', size: 'lg' };
+      if (id === 'profile')
+        return { layout: 'row', align: 'start', avatarSize: 64 };
+      if (id === 'product') return { ratio: 'square', size: 'md' };
+      if (id === 'list') return { tone: 'plain' };
+      return {};
+    case 'results':
+      if (id === 'profile') return { avatar: undefined, align: 'start' };
+      if (id === 'stats') return { tone: 'band', size: 'lg' };
+      if (id === 'product')
+        return { tone: 'outline', image: undefined, ratio: undefined };
+      return {};
+    case 'path':
+      if (id === 'profile')
+        return { layout: 'row', align: 'start', avatarSize: 88 };
+      if (id === 'steps') return { tone: 'plain', size: 'lg' };
+      if (id === 'product')
+        return { tone: 'accent', image: undefined, ratio: undefined };
+      return {};
+    case 'lookbook':
+      if (id === 'profile')
+        return { avatar: undefined, nameSize: 'lg', nameCase: 'upper' };
+      if (id === 'product')
+        return { tone: 'plain', image: undefined, ratio: undefined };
+      return {};
+    case 'index':
+      if (id === 'links')
+        return { tone: 'plain', look: 'text', size: 'lg', marker: 'arrow' };
+      if (id === 'profile')
+        return { layout: 'row', align: 'start', avatarSize: 64 };
+      if (id === 'product') return { tone: 'muted', ratio: 'wide' };
+      return {};
+    case 'blocks':
+      if (id === 'profile') return { tone: 'accent', radius: 'none' };
+      if (id === 'stats') return { tone: 'band', radius: 'none' };
+      if (id === 'links') return { tone: 'muted', radius: 'none' };
+      return { radius: 'none' };
+    case 'listen':
+      if (id === 'track') return { tone: 'accent', size: 'lg' };
+      if (id === 'profile')
+        return { avatarSize: 160, avatarShape: 'rounded', align: 'center' };
+      if (id === 'product') return { ratio: 'square', size: 'md' };
+      return {};
+    case 'video':
+      if (id === 'video') return { caption: undefined };
+      if (id === 'profile')
+        return { layout: 'row', align: 'start', avatarSize: 64 };
+      if (id === 'product') return { ratio: 'square', size: 'md' };
+      return {};
+    case 'visit':
+      if (id === 'profile') return cover(person.picture);
+      if (id === 'map') return { tone: 'band', size: 'lg' };
+      if (id === 'list') return { tone: 'plain' };
+      if (id === 'product')
+        return { tone: 'outline', image: undefined, ratio: undefined };
+      return {};
+    case 'ask':
+      if (id === 'faq') return { tone: 'plain', size: 'lg' };
+      if (id === 'profile')
+        return { layout: 'row', align: 'start', avatarSize: 64 };
+      if (id === 'booking') return { tone: 'accent' };
+      if (id === 'product') return { ratio: 'square', size: 'md' };
+      return {};
   }
 }
 
+/** The layouts whose pictures are tiles of different sizes. */
+const HUNG: Partial<
+  Record<LayoutId, { columns: number; spans: readonly string[] }>
+> = {
+  wall: { columns: 3, spans: ['2x2', '1x1', '1x1', '1x1'] },
+  lookbook: { columns: 2, spans: ['1x2', '1x1', '1x1', '2x1'] },
+};
+
 /**
- * What hangs in a gallery: four pictures in the Gallery layout, two in the
- * others. What they sell is left out, since it has its own place.
+ * What hangs in a gallery: four pictures in the Gallery and Lookbook
+ * layouts, two in the others. What they sell is left out, since it has its own place.
  */
 export const galleryOf = (person: Person, more: More, layout: LayoutId) =>
-  layout === 'wall'
+  HUNG[layout]
     ? [
         ...[...person.gallery].reverse(),
         ...more.goods.items.slice(2).map((item) => item.picture),
       ].slice(0, 4)
     : person.gallery;
 
-/** The gallery's own tiles: one large picture, then three. */
-function hung(demo: Demo, more: More): MadeBlock {
-  const pictures = galleryOf(PEOPLE[demo.person], more, 'wall');
+/** A gallery's own tiles, as big as each says: the first largest. */
+function hung(
+  demo: Demo,
+  more: More,
+  { columns, spans }: { columns: number; spans: readonly string[] }
+): MadeBlock {
+  const pictures = galleryOf(personOf(demo.person), more, demo.layout);
   return {
     type: 'tile-gallery',
     props: {
-      columns: 3,
+      columns,
       tone: 'plain',
       items: pictures.map((picture, i) => ({
         ...shown(picture),
-        span: i === 0 ? '2x2' : '1x1',
+        span: spans[i],
       })),
     },
   };
@@ -389,9 +480,10 @@ function hung(demo: Demo, more: More): MadeBlock {
 
 /** Every section of the page, in order, and what its buttons open. */
 export function blocksOf(demo: Demo): MadeBlock[] {
-  const more = MORE[demo.person];
+  const more = moreOf(demo.person);
   const blocks = demo.sections.map((id): MadeBlock => {
-    if (id === 'gallery' && demo.layout === 'wall') return hung(demo, more);
+    const tiles = id === 'gallery' && HUNG[demo.layout];
+    if (tiles) return hung(demo, more, tiles);
     const block = plain(id, demo, more);
     return { ...block, props: { ...block.props, ...look(id, demo) } };
   });

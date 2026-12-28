@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
 import { useHome, useNear } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
-import { PEOPLE } from '@/lib/home/people';
+import { personOf } from '@/lib/home/everyone';
 
 /** A plain list of buttons under the visitor's page, and a line to drag. */
 export function Compare() {
@@ -31,7 +31,7 @@ export function Compare() {
           {[
             words.name,
             words.title,
-            PEOPLE[demo.person].booking.title,
+            personOf(demo.person).booking.title,
             'Instagram',
             'YouTube',
             'Newsletter',

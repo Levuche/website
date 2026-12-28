@@ -9,7 +9,8 @@ import {
 import { CreatorPage } from '@/components/home/creator-page';
 import { useGlide, useHome } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
-import { PEOPLE, sectionLabel, type SectionId } from '@/lib/home/people';
+import { personOf } from '@/lib/home/everyone';
+import { sectionLabel, type SectionId } from '@/lib/home/people';
 
 /**
  * Words on the page a visitor can type on. The browser owns the text while
@@ -181,7 +182,7 @@ export function PhonePage({
           ),
           buy: (
             <button type="button" className="b" onClick={onBuy}>
-              {PEOPLE[demo.person].product.button}
+              {personOf(demo.person).product.button}
             </button>
           ),
           over: (id) =>

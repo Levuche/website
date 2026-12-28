@@ -1,5 +1,6 @@
 import { blocksOf, placesInApp } from './blocks.ts';
 import { demoStyle, demoWords, handleFor, type Demo } from './demo.ts';
+import { isEditorLook } from './looks.ts';
 import type { Cards, Theme } from './people.ts';
 
 /*
@@ -33,7 +34,7 @@ const pixels = (size: string | undefined, or: number) =>
   Math.min(48, size ? parseInt(size, 10) : or);
 
 /** A person's colours and type, as the app saves a page's design. */
-function appTheme(theme: Theme, cards: Cards) {
+function appTheme(theme: Theme, cards: Cards, gap: number) {
   return {
     colors: {
       bg: theme.background,
@@ -48,13 +49,14 @@ function appTheme(theme: Theme, cards: Cards) {
       band: theme.text,
       onBand: theme.background,
     },
-    font: appFont(theme.bodyFont),
-    headingFont: appFont(theme.headingFont),
+    // One the visitor's own device has goes as it is written.
+    font: appFont(theme.bodyFont) ?? theme.bodyFont,
+    headingFont: appFont(theme.headingFont) ?? theme.headingFont,
     cards,
     radius: pixels(theme.radius, 16),
     buttonRadius: pixels(theme.buttonRadius, 48),
     width: 1088,
-    sectionGap: 18,
+    sectionGap: gap,
   };
 }
 
@@ -68,9 +70,9 @@ export function madePage(demo: Demo) {
     named: demo.name.trim() !== '',
     // The address the page showed them, so they get that one if it's free.
     address: handleFor(name),
-    ...(demo.look === 'own'
-      ? { theme: appTheme(theme, cards) }
-      : { look: demo.look }),
+    ...(isEditorLook(demo.look)
+      ? { look: demo.look }
+      : { theme: appTheme(theme, cards, demo.layout === 'blocks' ? 0 : 18) }),
     blocks: blocksOf(demo),
     places: placesInApp(demo),
   };

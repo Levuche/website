@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import {
+  Fragment,
   memo,
   useCallback,
   useEffect,
@@ -12,6 +13,7 @@ import {
 import { CreatorPage } from '@/components/home/creator-page';
 import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
+import { MakeIt } from '@/components/home/make-it';
 import { PhonePage } from '@/components/home/phone-page';
 import {
   BioScreen,
@@ -21,22 +23,13 @@ import {
   MoneyScreen,
 } from '@/components/home/phone-screens';
 import { HERO_HEADLINE, HERO_LINE, HERO_PRICE_LINE } from '@/lib/hero-copy';
-import {
-  demoStyle,
-  dollars,
-  saleOf,
-  startDemo,
-  type Demo,
-} from '@/lib/home/demo';
+import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
-import { LAYOUT_IDS, LAYOUTS } from '@/lib/home/layouts';
+import { personOf } from '@/lib/home/everyone';
+import type { GroupId } from '@/lib/home/niches/index';
 import {
-  LOOK_IDS,
-  LOOKS,
   PEOPLE,
   PERSON_IDS,
-  WANT_IDS,
-  WANTS,
   type PersonId,
   type WantId,
 } from '@/lib/home/people';
@@ -62,6 +55,8 @@ const STEPS: { screen: Screen; clock: string }[] = [
 
 /** Below this the phone sits above the words and not beside them. */
 const NARROW = 900;
+/** The stage on a phone is drawn at this height, then made to fit. */
+const SHOT = 548;
 
 type Spot = { step: number; card: boolean };
 
@@ -69,9 +64,18 @@ type Spot = { step: number; card: boolean };
  * The first screen and the evening after it: one phone all the way down,
  * showing the visitor's own page being made, tapped, bought and paid for.
  */
-export function Story({ examples }: { examples: number }) {
-  const { demo, change, root } = useHome();
+export function Story({
+  examples,
+  kinds,
+}: {
+  /** How many example pages there are. */
+  examples: number;
+  /** Their categories, each with a page of its own. */
+  kinds: { href: string; label: string }[];
+}) {
+  const { demo, change, root, find } = useHome();
   const story = useRef<HTMLDivElement>(null);
+  const shot = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
   const tap = useRef<HTMLSpanElement>(null);
   const [{ step, card }, setSpot] = useState<Spot>({ step: 0, card: false });
@@ -128,6 +132,23 @@ export function Story({ examples }: { examples: number }) {
     };
   }, [root]);
 
+  // A phone's screen shows the stage smaller, so the whole phone is in sight.
+  useEffect(() => {
+    const el = shot.current;
+    const stage = el?.parentElement;
+    if (!el || !stage) return;
+    const watch = new ResizeObserver(() => {
+      if (window.innerWidth > NARROW) el.style.removeProperty('--k');
+      else
+        el.style.setProperty(
+          '--k',
+          String(Math.min(1, stage.clientHeight / SHOT))
+        );
+    });
+    watch.observe(stage);
+    return () => watch.disconnect();
+  }, []);
+
   // The finger: a ring over what the buyer presses next.
   const aim = useCallback(() => {
     const ring = tap.current;
@@ -145,9 +166,11 @@ export function Story({ examples }: { examples: number }) {
     const o = box.getBoundingClientRect();
     const v = view.getBoundingClientRect();
     const r = target.getBoundingClientRect();
+    // On a phone the whole stage is drawn smaller (home.css, .shot).
+    const size = o.width / box.offsetWidth || 1;
     // Its screen may still be sliding in: measure from the screen's side.
-    ring.style.left = `${r.left - v.left + r.width / 2}px`;
-    ring.style.top = `${Math.min(o.height - 30, r.top - o.top + r.height / 2)}px`;
+    ring.style.left = `${(r.left - v.left + r.width / 2) / size}px`;
+    ring.style.top = `${Math.min(box.offsetHeight - 30, (r.top - o.top + r.height / 2) / size)}px`;
   }, [screen, step]);
 
   useEffect(() => {
@@ -164,7 +187,7 @@ export function Story({ examples }: { examples: number }) {
           ? Math.max(
               product.offsetTop - 24,
               window.innerWidth <= NARROW
-                ? product.offsetTop + product.offsetHeight + 76 - room
+                ? product.offsetTop + product.offsetHeight + 24 - room
                 : 0
             )
           : 0;
@@ -242,65 +265,11 @@ export function Story({ examples }: { examples: number }) {
   return (
     <div ref={story} className="story">
       <section className="sec s0" data-step="0">
-        <h1>{HERO_HEADLINE}</h1>
-        <p className="sub">{HERO_LINE} Start with yours:</p>
-        <Sentence demo={demo} />
-      </section>
-
-      <div className="hold">
-        <div className="stage" data-testid="home-stage">
-          <Stars />
-          <span className="sun" data-layout-ignore="The sun, cut at the edge" />
-          <span
-            className="moon"
-            data-layout-ignore="The moon, cut at the edge"
-          />
-          {drawn > LATER.length ? (
-            <Wall
-              drawn={drawn - LATER.length}
-              person={demo.person}
-              hidden={step > 0 && step < 6}
-              onPick={(person, want) =>
-                change({ type: 'person', person, want })
-              }
-            />
-          ) : null}
-          <div
-            className="ph"
-            role="group"
-            aria-label="Your page on a phone"
-            data-layout-ignore="A picture of a phone, with its page cut at the glass"
-          >
-            <div ref={glass} className="in">
-              <div
-                className="bar"
-                aria-hidden
-                style={{ background: barColor, color: barText }}
-              >
-                <span>{STEPS[step].clock}</span>
-                <span className="cell" />
-              </div>
-              {view(
-                'home',
-                <PhonePage
-                  editable={step === 0}
-                  onBuy={() => go(3)}
-                  onTouch={() => setTouched(true)}
-                />
-              )}
-              {LATER.slice(0, drawn).map((name) => view(name, later[name]))}
-              <span ref={tap} className="tap" />
-            </div>
-          </div>
-          <span className="tip" aria-hidden data-off={touched || undefined}>
-            Type on it<span>, and drag things around</span>
-          </span>
+        <div className="top">
+          <h1>{HERO_HEADLINE}</h1>
+          <p className="sub">{HERO_LINE}</p>
         </div>
-      </div>
-
-      <section className="sec s0b" data-step="0" aria-label="Your look">
-        <Looks demo={demo} />
-        <Layouts demo={demo} />
+        <MakeIt demo={demo} />
         <div className="act">
           <KeepButton />
           <a className="btn line" href="#how">
@@ -316,13 +285,70 @@ export function Story({ examples }: { examples: number }) {
         </p>
       </section>
 
+      <div className="hold">
+        <div className="stage" data-testid="home-stage">
+          <div ref={shot} className="shot">
+            <Stars />
+            <span
+              className="sun"
+              data-layout-ignore="The sun, cut at the edge"
+            />
+            <span
+              className="moon"
+              data-layout-ignore="The moon, cut at the edge"
+            />
+            {drawn > LATER.length ? (
+              <Wall
+                drawn={drawn - LATER.length}
+                person={demo.person}
+                hidden={step > 0 && step < 6}
+                onPick={(person, want) =>
+                  change({ type: 'person', person, want })
+                }
+              />
+            ) : null}
+            <div
+              className="ph"
+              role="group"
+              aria-label="Your page on a phone"
+              data-layout-ignore="A picture of a phone, with its page cut at the glass"
+            >
+              <div ref={glass} className="in">
+                <div
+                  className="bar"
+                  aria-hidden
+                  style={{ background: barColor, color: barText }}
+                >
+                  <span>{STEPS[step].clock}</span>
+                  <span className="cell" />
+                </div>
+                {view(
+                  'home',
+                  <PhonePage
+                    editable={step === 0}
+                    onBuy={() => go(3)}
+                    onTouch={() => setTouched(true)}
+                  />
+                )}
+                {LATER.slice(0, drawn).map((name) => view(name, later[name]))}
+                <span ref={tap} className="tap" />
+              </div>
+            </div>
+            <span className="tip" aria-hidden data-off={touched || undefined}>
+              Type on it, and drag things around
+            </span>
+          </div>
+        </div>
+      </div>
+
       <section className="sec" data-step="1" id="how">
         <h2>
           <time>7:40 PM</time> You put one link in your bio.
         </h2>
         <p className="lead">
-          It goes in Instagram, TikTok, YouTube, an email or a printed QR code.
-          Change the page as often as you like. The link stays the same.
+          It goes on Instagram, TikTok, YouTube, Facebook, Threads or LinkedIn,
+          in an email or on a printed QR code. Change the page as often as you
+          like. The link stays the same.
         </p>
       </section>
       <section className="sec" data-step="2">
@@ -402,127 +428,36 @@ export function Story({ examples }: { examples: number }) {
               {PEOPLE[id].label}
             </button>
           ))}
+          <button
+            type="button"
+            className="chip more"
+            aria-haspopup="dialog"
+            onClick={find}
+          >
+            Find what you do
+          </button>
         </div>
-        <p>
+        {/* One sentence, so each link has the room a finger needs. */}
+        <p className="small">
           <Link href="/examples" className="more">
             See all {examples} example pages
           </Link>
+          , or the ones for{' '}
+          {kinds.map(({ href, label }, i) => (
+            <Fragment key={href}>
+              {i === 0 ? '' : i === kinds.length - 1 ? ' or ' : ', '}
+              <Link href={href} prefetch={false} className="underline">
+                {label}
+              </Link>
+            </Fragment>
+          ))}
+          .
         </p>
       </section>
       {/* The page's words, for someone who can't see the phone change. */}
       <p className="sr-only" aria-live="polite">
-        Showing a page for {PEOPLE[demo.person].sentence}.
+        Showing a page for {personOf(demo.person).sentence}.
       </p>
-    </div>
-  );
-}
-
-/** "I'm a baker called … and I want to …": it makes the page. */
-function Sentence({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <p className="sen">
-      <label>
-        I’m{' '}
-        <select
-          aria-label="What you do"
-          value={demo.person}
-          onChange={(event) =>
-            change({ type: 'person', person: event.target.value as PersonId })
-          }
-        >
-          {PERSON_IDS.map((id) => (
-            <option key={id} value={id}>
-              {PEOPLE[id].sentence}
-            </option>
-          ))}
-        </select>
-      </label>{' '}
-      <label>
-        called{' '}
-        <input
-          aria-label="Your name or brand"
-          value={demo.name}
-          placeholder={PEOPLE[demo.person].name}
-          maxLength={28}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) =>
-            change({ type: 'type', field: 'name', text: event.target.value })
-          }
-        />
-      </label>{' '}
-      <label>
-        and I want to{' '}
-        <select
-          aria-label="What you want"
-          value={demo.want}
-          onChange={(event) =>
-            change({ type: 'want', want: event.target.value as WantId })
-          }
-        >
-          {WANT_IDS.map((id) => (
-            <option key={id} value={id}>
-              {WANTS[id].sentence}
-            </option>
-          ))}
-        </select>
-      </label>
-    </p>
-  );
-}
-
-/** Ways to put the page together, each drawn as its own little page. */
-function Layouts({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <div className="looks lay" role="group" aria-label="Layout">
-      <span aria-hidden>Layout</span>
-      {LAYOUT_IDS.map((id) => {
-        const { label, sections } = LAYOUTS[id];
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={demo.layout === id}
-            onClick={() => change({ type: 'layout', layout: id })}
-          >
-            <i aria-hidden data-l={id}>
-              {sections.slice(0, 4).map((section) => (
-                <i key={section} data-s={section} />
-              ))}
-            </i>
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Their own look, then the six in the editor. */
-function Looks({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <div className="looks" role="group" aria-label="Look">
-      <span aria-hidden>Look</span>
-      {LOOK_IDS.map((id) => {
-        const { theme } = demoStyle({ person: demo.person, look: id });
-        const label = id === 'own' ? 'Made for them' : LOOKS[id].label;
-        return (
-          <button
-            key={id}
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-pressed={demo.look === id}
-            style={{ background: theme.background }}
-            onClick={() => change({ type: 'look', look: id })}
-          >
-            <i style={{ background: theme.accent }} />
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -549,24 +484,53 @@ function Stars() {
   );
 }
 
-type Tile = { person: PersonId; want: WantId };
+type Tile = { person: PersonId; want: WantId; group?: GroupId };
 
-/** Three columns of other people's pages, going past the phone as you scroll. */
-const COLUMNS: { name: string; tiles: Tile[] }[] = (
-  [
-    ['a', 1, 1],
-    ['b', 3, 1],
-    ['c', 5, 5],
-  ] as const
-).map(([name, from, by]) => ({
-  name,
-  tiles: [0, 1, 2, 3].map((i) => ({
-    person: PERSON_IDS[(from + i * by) % PERSON_IDS.length],
-    want: WANT_IDS[(from + i * 2) % WANT_IDS.length],
-  })),
-}));
+/**
+ * Three columns of other people's pages, going past the phone. The ones with
+ * a group are from everyone else (niches/), fetched once the page is idle.
+ */
+const COLUMNS: { name: string; tiles: Tile[] }[] = [
+  {
+    name: 'a',
+    tiles: [
+      { person: 'coach', want: 'sell' },
+      { person: 'teacher', want: 'sell' },
+      { person: 'dog-trainer', want: 'sell', group: 'family' },
+      { person: 'photographer', want: 'sell', group: 'art' },
+    ],
+  },
+  {
+    name: 'b',
+    tiles: [
+      { person: 'artist', want: 'sell' },
+      { person: 'maker', want: 'sell' },
+      { person: 'salon', want: 'sell' },
+      { person: 'podcaster', want: 'sell', group: 'shows' },
+    ],
+  },
+  {
+    name: 'c',
+    tiles: [
+      { person: 'music', want: 'sell' },
+      { person: 'tailor', want: 'sell', group: 'local' },
+      { person: 'florist', want: 'sell', group: 'local' },
+      { person: 'yoga', want: 'sell', group: 'fitness' },
+    ],
+  },
+];
 
 const TILES = COLUMNS.reduce((sum, { tiles }) => sum + tiles.length, 0);
+
+/** Fetches the people in the columns who aren't on the page from the start. */
+async function fetchTiles() {
+  const { fetchPage } = await import('@/lib/home/niches/load');
+  await Promise.all(
+    COLUMNS.flatMap(({ tiles }) => tiles).map(({ person, group }) =>
+      group ? fetchPage(group, person) : null
+    )
+  );
+}
 
 const Wall = memo(function Wall({
   drawn,
@@ -580,41 +544,75 @@ const Wall = memo(function Wall({
   hidden: boolean;
   onPick: (person: PersonId, want: WantId) => void;
 }) {
-  return COLUMNS.map((column, at) => (
-    <div
-      key={column.name}
-      className={`strip ${column.name}`}
-      inert={hidden}
-      data-layout-ignore="A wall of pages that moves past, cut at the edges"
-    >
-      <div>
-        {column.tiles.map((tile, down) =>
-          // Theirs is the one in the phone.
-          tile.person === person ? null : (
-            // The page is a picture; the button lies over it. Its place is
-            // held until it's drawn, so nothing moves under a press.
-            <div key={tile.person} className="mini">
-              {down * COLUMNS.length + at < drawn ? (
-                <>
-                  <div inert aria-hidden>
-                    <MiniPage {...tile} />
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Start from ${PEOPLE[tile.person].name}`}
-                    onClick={() => onPick(tile.person, tile.want)}
-                  />
-                </>
-              ) : null}
-            </div>
-          )
-        )}
-      </div>
-    </div>
-  ));
+  const [here, setHere] = useState(false);
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    // Without them their places stay empty, and the rest go by.
+    fetchTiles().then(
+      () => setHere(true),
+      () => {}
+    );
+  }, []);
+  return (
+    <>
+      {COLUMNS.map((column, at) => (
+        <div
+          key={column.name}
+          className={`strip ${column.name}`}
+          data-still={still || undefined}
+          inert={hidden}
+          data-layout-ignore="A wall of pages that moves past, cut at the edges"
+        >
+          <div>
+            {column.tiles.map((tile, down) =>
+              // Theirs is the one in the phone.
+              tile.person === person ? null : (
+                // The page is a picture; the button lies over it. Its place is
+                // held until it's drawn, so nothing moves under a press.
+                <div key={tile.person} className="mini">
+                  {down * COLUMNS.length + at < drawn &&
+                  (here || !tile.group) ? (
+                    <>
+                      <div inert aria-hidden>
+                        <MiniPage person={tile.person} want={tile.want} />
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Start from ${personOf(tile.person).name}`}
+                        onClick={() => onPick(tile.person, tile.want)}
+                      />
+                    </>
+                  ) : null}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      ))}
+      {/* What moves by itself for more than five seconds needs a way to
+          stop it (WCAG 2.2.2). */}
+      <button
+        type="button"
+        className="ps"
+        inert={hidden}
+        aria-label={still ? 'Move the pages again' : 'Stop the moving pages'}
+        onClick={() => setStill(!still)}
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+          <path
+            d={still ? 'M4 2l10 6-10 6z' : 'M3 2h4v12H3zM9 2h4v12H9z'}
+            fill="currentColor"
+          />
+        </svg>
+      </button>
+    </>
+  );
 });
 
-const MiniPage = memo(function MiniPage({ person, want }: Tile) {
+const MiniPage = memo(function MiniPage({
+  person,
+  want,
+}: Pick<Tile, 'person' | 'want'>) {
   const demo = startDemo(person, want);
   return <CreatorPage demo={demo} sections={demo.sections.slice(0, 4)} />;
 });

@@ -144,8 +144,8 @@
   /* ---------- the evening ---------- */
   .story {
     display: grid;
-    grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
-    column-gap: clamp(20px, 4vw, 70px);
+    grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+    column-gap: clamp(20px, 4vw, 64px);
     padding-left: max(
       var(--spacing-gutter, 16px),
       calc((100vw - 1240px) / 2 + var(--spacing-gutter, 16px))
@@ -153,7 +153,7 @@
   }
   .hold {
     grid-column: 2;
-    grid-row: 1 / span 8;
+    grid-row: 1 / span 7;
   }
   .stage {
     --c: max(50%, 418px);
@@ -163,11 +163,17 @@
     height: calc(100vh - var(--head));
     overflow: clip;
   }
+  /* What is on the stage. A phone's screen draws it smaller, whole. */
+  .shot {
+    position: absolute;
+    inset: 0;
+  }
   .sec {
     grid-column: 1;
     min-width: 0;
     min-height: 80vh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 16px;
     position: relative;
@@ -183,18 +189,22 @@
     letter-spacing: -0.02em;
     margin-bottom: 0.35em;
   }
+  /* Everything a visitor makes their page with fits on this one screen. */
   .s0 {
-    min-height: 0;
-    padding-top: clamp(10px, 4.5vh, 64px);
-    align-content: end;
+    min-height: calc(100vh - var(--head));
+    gap: clamp(12px, 2.4vh, 22px);
+    padding-block: 10px;
   }
-  .s0b {
-    min-height: 42vh;
-    align-content: start;
-    padding-block: 18px 60px;
+  .s0 .top {
+    display: grid;
+    gap: 12px;
+  }
+  .s0 .act {
+    margin: 0;
+    gap: 10px 12px;
   }
   .s0 h1 {
-    font-size: clamp(35px, 3.55vw, 50px);
+    font-size: clamp(34px, min(3.55vw, 6.6vh), 50px);
     line-height: 1.06;
     letter-spacing: -0.03em;
     font-weight: 700;
@@ -205,14 +215,16 @@
     max-width: 44ch;
   }
 
-  .sen {
-    font-size: clamp(19px, 1.75vw, 24px);
-    font-weight: 600;
-    line-height: 2.05;
-    letter-spacing: -0.02em;
-    margin-top: 6px;
+  .mk {
+    position: relative;
   }
-  .sen :is(select, input) {
+  .sen {
+    font-size: clamp(19px, 1.75vw, 23px);
+    font-weight: 600;
+    line-height: 2.12;
+    letter-spacing: -0.02em;
+  }
+  .sen :is(select, input, .pick) {
     border: 0;
     border-radius: 12px;
     height: 46px;
@@ -222,7 +234,7 @@
     line-height: 1.2;
     vertical-align: middle;
   }
-  .sen select {
+  .sen :is(select, .pick) {
     appearance: none;
     background: var(--ink)
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23FFB627' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
@@ -241,101 +253,175 @@
     color: #5c5d7e;
     opacity: 1;
   }
+  .sen .pc {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .sen .pc + .w {
+    margin-left: 12px;
+  }
+  .sen .pc[aria-expanded='true'] {
+    box-shadow:
+      inset 0 0 0 3px var(--ink),
+      inset 0 0 0 5px var(--amber);
+  }
+  .pc .swt {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border-color: #fff;
+  }
+  .pc .thb {
+    width: 20px;
+    height: 28px;
+    overflow: hidden;
+  }
+  .pc .thb > i {
+    transform: scale(0.48);
+    transform-origin: 0 0;
+  }
 
-  .looks {
+  /* What a choice opens: over the headline, so nothing moves down. */
+  .pop {
+    position: absolute;
+    z-index: 20;
+    inset: auto 0 calc(100% + 10px);
+    padding: 14px 46px 14px 12px;
+    display: grid;
+    gap: 12px;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 2px var(--ink),
+      0 24px 50px -18px rgb(20 21 74 / 0.5);
+  }
+  .pop .x {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .swt {
+    display: block;
+    flex: none;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+  }
+  .swt.any {
+    background: conic-gradient(
+      #ff5a5f,
+      #ffb627,
+      #c8f04a,
+      #2ec4b6,
+      #3b82f6,
+      #a855f7,
+      #ff5a5f
+    );
+  }
+  .lks {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lks button {
+    display: grid;
+    height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .lks button[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 5px var(--ink);
+  }
+  .own {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
     align-items: center;
+    gap: 10px 16px;
     font-weight: 600;
     font-size: 15px;
   }
-  .looks button {
+  .own label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .own input {
     width: 46px;
-    height: 46px;
-    border-radius: 13px;
+    height: 44px;
+    padding: 4px;
     border: 2px solid var(--ink);
-    overflow: hidden;
-    position: relative;
+    border-radius: 12px;
+    background: #fff;
     cursor: pointer;
   }
-  .looks button i {
-    position: absolute;
-    inset: 0;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  }
-  .looks > span {
-    margin-right: 6px;
-  }
-  .looks button[aria-pressed='true'] {
-    box-shadow:
-      0 0 0 3px var(--sky),
-      0 0 0 6px var(--ink);
+  .own select {
+    height: 44px;
+    padding: 0 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
   }
   /* The layouts, each as a little page of its own. */
-  .looks.lay {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 -8px;
-    padding: 8px;
-    max-width: calc(100% + 16px);
-  }
-  .looks.lay button {
-    width: auto;
-    min-width: 58px;
-    height: auto;
-    flex: none;
-    border: 0;
-    overflow: visible;
-    font-size: 13px;
-    line-height: 1.2;
+  .lys {
     display: grid;
-    gap: 6px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px 2px;
+  }
+  .lys button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    padding: 4px 2px;
+    align-content: start;
+    gap: 3px;
+    padding: 3px 0;
+    font-size: 11px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    border-radius: 8px;
+    cursor: pointer;
   }
-  @media (width > 900px) {
-    /* All nine are in sight where there is no finger to slide the row. */
-    .looks.lay {
-      flex-wrap: wrap;
-      overflow: visible;
-      gap: 6px 0;
-    }
-    .looks.lay > span {
-      flex-basis: 100%;
-    }
-    .looks.lay button {
-      width: 11.1%;
-      min-width: 54px;
-      font-size: 12px;
-    }
-  }
-  .looks.lay button > i {
-    position: static;
-    clip-path: none;
+  .thb {
+    display: block;
+    flex: none;
     width: 42px;
     height: 58px;
-    border: 2px solid var(--ink);
-    border-radius: 9px;
-    background: #fff;
-    padding: 4px;
+  }
+  .thb > i {
     display: grid;
     gap: 3px;
     align-content: start;
+    width: 42px;
+    height: 58px;
+    padding: 4px;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    background: #fff;
     overflow: hidden;
   }
-  .looks.lay button[aria-pressed='true'] {
-    box-shadow: none;
+  .lys button:hover .thb > i {
+    background: #eef0ff;
+  }
+  .lys button[aria-pressed='true'] {
     font-weight: 700;
   }
-  .looks.lay button[aria-pressed='true'] > i {
+  .lys button[aria-pressed='true'] .thb > i {
     background: var(--ink);
     --on: #fff;
   }
   .lay i i {
-    position: static;
-    clip-path: none;
     display: block;
     border-radius: 2px;
     height: 9px;
@@ -387,6 +473,51 @@
     height: 20px;
     width: 26px;
     border-radius: 13px 13px 2px 2px;
+  }
+  .lay
+    :is([data-l='magazine'], [data-l='results'], [data-l='lookbook'])
+    i[data-s='profile'] {
+    height: 6px;
+    width: auto;
+    border-radius: 1px;
+    justify-self: stretch;
+  }
+  .lay :is([data-l='blocks'], [data-l='visit']) i[data-s='profile'] {
+    height: 18px;
+    width: auto;
+    margin: -4px -4px 0;
+    border-radius: 0;
+    justify-self: stretch;
+  }
+  .lay
+    :is([data-l='dates'], [data-l='index'], [data-l='video'], [data-l='ask'])
+    i[data-s='profile'] {
+    height: 8px;
+    width: 8px;
+    justify-self: start;
+  }
+  .lay [data-l='dates'] i[data-s='dates'],
+  .lay [data-l='path'] i[data-s='steps'],
+  .lay [data-l='index'] i[data-s='links'] {
+    height: 24px;
+  }
+  .lay [data-l='listen'] i[data-s='track'],
+  .lay [data-l='video'] i[data-s='video'],
+  .lay [data-l='visit'] i[data-s='map'],
+  .lay [data-l='ask'] i[data-s='faq'] {
+    height: 20px;
+    opacity: 1;
+  }
+  .lay [data-l='listen'] i[data-s='track'] {
+    border-radius: 10px;
+  }
+  .lay [data-l='lookbook'] i[data-s='gallery'] {
+    height: 26px;
+    margin: 0 -4px;
+    border-radius: 0;
+  }
+  .lay [data-l='blocks'] {
+    gap: 1px;
   }
   .lay
     i
@@ -442,6 +573,10 @@
     font-weight: 600;
     font-size: 15px;
     cursor: pointer;
+  }
+  .chip.more {
+    border-style: dashed;
+    text-decoration: none;
   }
   .chip[aria-pressed='true'] {
     background: var(--ink);
@@ -523,17 +658,36 @@
     display: grid;
     gap: 20px;
   }
-  /* The pages go by as the visitor scrolls, never by themselves: a page
-     that keeps moving is hard to press, and would need a pause button. */
-  @supports (animation-timeline: scroll()) {
-    .strip > div {
-      animation: lv-home-up linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 5200px;
-    }
-    .strip.b > div {
-      animation-direction: reverse;
-    }
+  /* The pages go by on their own, slowly, and wait for whoever points at
+     one, tabs to one or presses the stop button. */
+  .strip > div {
+    animation: lv-home-up 70s linear infinite alternate;
+  }
+  .strip.b > div {
+    animation-direction: alternate-reverse;
+  }
+  .shot:has(.strip:hover, .strip :focus-visible) .strip > div,
+  .strip[data-still] > div,
+  &:not([data-n='0'], [data-n='6']) .strip > div {
+    animation-play-state: paused;
+  }
+  .ps {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 8;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 0 0 2px var(--ink);
+    cursor: pointer;
+  }
+  &:not([data-n='0'], [data-n='6']) .ps {
+    visibility: hidden;
   }
   .strip.a {
     right: calc(100% - var(--c) + 202px);
@@ -2521,6 +2675,83 @@
     background: #fff;
     overflow: auto;
   }
+  /* The search for what they do: the box stays, the people scroll. */
+  .find[open] {
+    width: min(920px, calc(100vw - 32px));
+    height: min(760px, calc(100dvh - 48px));
+    max-height: none;
+    padding: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .find .top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 20px 24px 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .find h2 {
+    font-size: 28px;
+  }
+  .find .x {
+    width: 46px;
+    height: 46px;
+    font-size: 30px;
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .find input {
+    grid-column: 1 / -1;
+    height: 54px;
+    width: 100%;
+    padding: 0 18px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+  }
+  .find .top > p:not(.sr-only) {
+    grid-column: 1 / -1;
+  }
+  .find .all {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px 28px;
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+  .find h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .find section > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .find .chip[aria-busy] {
+    opacity: 0.6;
+  }
+  @media (width <= 600px) {
+    .find[open] {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+    }
+    .find .top,
+    .find .all {
+      padding-inline: 16px;
+    }
+  }
   .keep::backdrop {
     background: rgb(13 14 51 / 0.72);
   }
@@ -2572,6 +2803,8 @@
   }
   @media (max-width: 900px) {
     .story {
+      /* The stage's height: what the headline and the choices leave. */
+      --high: clamp(200px, calc(100svh - var(--head) - 292px), 52svh);
       display: flex;
       flex-direction: column;
       padding: 0;
@@ -2589,50 +2822,138 @@
       padding-top: 26px;
       gap: 12px;
       /* Under the phone, which stays above the words. */
-      scroll-margin-top: 50svh;
+      scroll-margin-top: var(--high);
     }
+    /* The headline, then the phone, then the choices and the buttons. */
     .s0 {
-      order: 0;
-      padding-top: 4px;
-      gap: 10px;
-      align-content: start;
+      display: contents;
     }
-    .sec.s0b {
-      min-height: 0;
-      padding-bottom: 70px;
+    .s0 > * {
+      margin-inline: var(--spacing-gutter, 16px);
+    }
+    .s0 .top {
+      order: 0;
+      padding-top: 2px;
+    }
+    .s0 h1 {
+      font-size: clamp(20px, 6.4vw, 34px);
+    }
+    .s0 .sub {
+      display: none;
+    }
+    .mk {
+      order: 2;
+      margin-top: 9px;
+    }
+    .s0 .act {
+      order: 2;
+      flex-wrap: nowrap;
+      gap: 9px;
+      margin: 9px var(--spacing-gutter, 16px) 0;
+    }
+    .s0 .act .btn {
+      flex: 1;
+      min-height: 48px;
+      padding-inline: 8px;
+      white-space: nowrap;
+    }
+    .s0 .small {
+      order: 2;
+      margin-block: 14px 56px;
     }
     .sub,
     .sec .lead {
       font-size: 16px;
     }
     .sen {
-      margin-top: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+      font-size: 16px;
+      line-height: 1.2;
     }
-    .sen :is(select, input) {
+    .sen p {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .sen .w {
+      display: none;
+    }
+    .sen :is(select, input, .pick) {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
       height: 44px;
-      padding-inline: 13px;
+      padding-inline: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
     }
-    .sen select {
-      padding-right: 34px;
+    .sen :is(select, .pick) {
+      padding-right: 28px;
+      background-position: right 10px center;
+    }
+    /* What opens is a sheet at the bottom, so the page stays in sight. */
+    .pop {
+      position: fixed;
+      inset: auto 0 0;
+      max-height: 42vh;
+      overflow: auto;
+      align-content: start;
+      padding: 14px 54px 18px 16px;
+      border-radius: 22px 22px 0 0;
+    }
+    .pop .x {
+      top: 6px;
+      right: 6px;
+    }
+    .lks button {
+      height: 38px;
+    }
+    .lks :is(button, .swt) {
+      border-radius: 10px;
+    }
+    .lys {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lys button {
+      flex: 0 0 62px;
+      font-size: 12px;
     }
     .stage {
       order: 1;
-      height: 50svh;
+      height: var(--high);
       flex: none;
       z-index: 2;
       background: var(--sky);
       transition: background-color 0.7s;
-      margin-top: 16px;
+      margin-top: 9px;
+    }
+    /* Drawn at one size and made smaller, so the whole phone shows. --k is
+       set from the stage's height (story.tsx); this is close until then. */
+    .shot {
+      --k: 0.58;
+      --tall: 524px;
+      inset: 0 auto auto 0;
+      width: calc(100% / var(--k));
+      height: 548px;
+      transform: scale(var(--k));
+      transform-origin: 0 0;
     }
     .ph {
-      top: 8px;
-      transform: translateX(-50%);
-      width: min(340px, 82vw);
-      height: calc(50svh + 40px);
+      width: 320px;
     }
-    .in {
-      border-radius: 30px 30px 0 0;
-      height: calc(50svh - 16px);
+    .ps {
+      width: 38px;
+      height: 38px;
+      right: calc(8px / var(--k));
+      bottom: calc(8px / var(--k));
+      scale: calc(1 / var(--k));
+      transform-origin: 100% 100%;
     }
     .sun {
       top: 8%;
@@ -2646,47 +2967,33 @@
     }
     .strip.a {
       display: block;
-      right: calc(50% + min(170px, 41vw) + 12px);
+      right: calc(50% + 176px);
     }
     .strip.b {
-      left: calc(50% + min(170px, 41vw) + 12px);
+      left: calc(50% + 176px);
     }
     .strip.c {
       display: none;
     }
     .tip {
-      top: auto;
-      bottom: 12px;
-    }
-    .tip span {
       display: none;
     }
-    /* The stage is half a phone tall: what the buyer presses must show. */
+    /* The phone is shorter here: what the buyer presses must show. */
     .buy,
     .pay {
-      padding: 10px 16px;
-      gap: 8px;
+      padding: 12px 16px;
+      gap: 9px;
     }
     .buy .h {
-      font-size: 22px;
-    }
-    .buy .big {
-      font-size: 26px;
-    }
-    .buy .pic:not(.tall) {
-      display: none;
+      font-size: 24px;
     }
     .buy .tall {
-      height: 80px;
+      height: 120px;
     }
     .buy .f,
     .pay i {
-      min-height: 38px;
-      padding-block: 6px;
-    }
-    .buy .b,
-    .pay .b {
-      min-height: 46px;
+      min-height: 40px;
+      padding-block: 7px;
     }
     .ask {
       grid-template-columns: minmax(0, 1fr);
@@ -2780,6 +3087,26 @@
       font-size: 26px;
     }
   }
+  @media (max-width: 360px) {
+    .s0 .act {
+      gap: 7px;
+    }
+    .s0 .act .btn {
+      flex: 1 1 auto;
+      padding-inline: 6px;
+      font-size: 14.5px;
+    }
+    .sen,
+    .sen :is(select, input, .pick) {
+      font-size: 15px;
+    }
+    .sen p {
+      gap: 5px;
+    }
+    .sen :is(select, input, .pick) {
+      padding-left: 9px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     &,
     *,
@@ -2793,7 +3120,7 @@
 
 @keyframes lv-home-up {
   to {
-    transform: translateY(calc(-100% + 100vh));
+    transform: translateY(min(0px, 100vh - 100%));
   }
 }
 @keyframes lv-home-ring {

@@ -1,0 +1,669 @@
+/*
+ * The eleven layouts behind "All layouts" (layouts.ts), beside the nine in
+ * home.css. Whatever one draws here is a setting its sections have in the
+ * editor (blocks.ts).
+ */
+.lv-home {
+  /* The name beside a small picture, in the layouts where it isn't first. */
+  .pg:is(
+      [data-l='dates'],
+      [data-l='index'],
+      [data-l='video'],
+      [data-l='ask'],
+      [data-l='path']
+    )
+    .hd {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    text-align: left;
+    align-items: center;
+    column-gap: 13px;
+    row-gap: 3px;
+  }
+  .pg:is(
+      [data-l='dates'],
+      [data-l='index'],
+      [data-l='video'],
+      [data-l='ask'],
+      [data-l='path']
+    )
+    .av {
+    width: 64px;
+    height: 64px;
+    grid-row: span 2;
+  }
+  .pg:is([data-l='dates'], [data-l='index'], [data-l='video'], [data-l='ask'])
+    .nm {
+    font-size: calc(var(--hs) * 0.68);
+  }
+  .pg:is(
+      [data-l='dates'],
+      [data-l='index'],
+      [data-l='video'],
+      [data-l='ask'],
+      [data-l='path'],
+      [data-l='magazine'],
+      [data-l='results'],
+      [data-l='lookbook'],
+      [data-l='visit'],
+      [data-l='blocks']
+    )
+    .so {
+    display: none;
+  }
+  /* What they sell with a small square picture beside it. */
+  .pg:is([data-l='dates'], [data-l='listen'], [data-l='video'], [data-l='ask'])
+    .prod {
+    grid-template-columns: 92px 1fr;
+    align-items: center;
+  }
+  .pg:is([data-l='dates'], [data-l='listen'], [data-l='video'], [data-l='ask'])
+    .prod
+    .pic {
+    aspect-ratio: 1;
+  }
+  .pg:is([data-l='dates'], [data-l='listen'], [data-l='video'], [data-l='ask'])
+    .prod
+    .row {
+    grid-column: 1 / -1;
+  }
+  .pg:is(
+      [data-l='dates'],
+      [data-l='listen'],
+      [data-l='video'],
+      [data-l='ask'],
+      [data-l='index'],
+      [data-l='blocks']
+    )
+    .prod
+    .pic
+    b {
+    display: none;
+  }
+  /* What they sell with no picture at all. */
+  .pg:is(
+      [data-l='results'],
+      [data-l='path'],
+      [data-l='lookbook'],
+      [data-l='visit']
+    )
+    .prod
+    .pic {
+    display: none;
+  }
+  /* A list with no card under it. */
+  .pg:is([data-l='dates'], [data-l='visit']) .ls {
+    background: none;
+    box-shadow: none;
+    padding: 2px 0;
+  }
+
+  /* Magazine: a front page, the name between two rules. */
+  .pg[data-l='magazine'] .hd {
+    border-block: 2px solid var(--tx);
+    border-radius: 0;
+    padding: 12px 0;
+    gap: 5px;
+  }
+  .pg[data-l='magazine'] .av {
+    display: none;
+  }
+  .pg[data-l='magazine'] .nm {
+    font-size: calc(var(--hs) * 1.18);
+    line-height: 0.98;
+  }
+  .pg[data-l='magazine'] .prod {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    text-align: center;
+  }
+  .pg[data-l='magazine'] .prod .pic {
+    aspect-ratio: 16/9;
+  }
+  .pg[data-l='magazine'] .prod .h {
+    font: var(--hw) 27px/1.1 var(--hf);
+    text-transform: var(--hc);
+  }
+  .pg[data-l='magazine'] .prod .row {
+    justify-content: center;
+    gap: 16px;
+  }
+  .pg[data-l='magazine'] .nt {
+    border-block: 1px solid var(--bd);
+    border-radius: 0;
+    padding: 14px 0;
+  }
+  .pg[data-l='magazine'] .nt p {
+    font: 400 21px/1.35 var(--hf);
+    text-align: center;
+  }
+  .pg[data-l='magazine'] .lks {
+    gap: 0;
+  }
+  .pg[data-l='magazine'] .lk {
+    background: none;
+    box-shadow: none;
+    border-bottom: 1px solid var(--bd);
+    border-radius: 0;
+    padding: 9px 0;
+  }
+  .pg[data-l='magazine'] :is(.lk .th, .lk::after) {
+    display: none;
+  }
+
+  /* Dates: what's next, as big as a calendar page. */
+  .pg[data-l='dates'] .dt {
+    background: var(--ac);
+    color: var(--oa);
+    box-shadow: none;
+    padding: 8px 18px;
+  }
+  .pg[data-l='dates'] .d {
+    font-size: 18px;
+    padding: 14px 0;
+  }
+  .pg[data-l='dates'] .d + .d {
+    border-top-color: color-mix(in srgb, var(--oa) 35%, transparent);
+  }
+  .pg[data-l='dates'] .d small {
+    color: inherit;
+    font-size: 14px;
+  }
+  .pg[data-l='dates'] .day {
+    width: 62px;
+    font-size: 14px;
+  }
+  .pg[data-l='dates'] .day b {
+    font-size: calc(46px * max(var(--ns), 0.75));
+    color: inherit;
+  }
+
+  /* Results: a dark band of numbers, then the proof. */
+  .pg[data-l='results'] .hd {
+    justify-items: start;
+    text-align: left;
+  }
+  .pg[data-l='results'] .av {
+    display: none;
+  }
+  .pg[data-l='results'] .nm {
+    font-size: calc(var(--hs) * 1.2);
+  }
+  .pg[data-l='results'] .st {
+    background: var(--tx);
+    color: var(--bg);
+    padding: 20px 8px;
+    border-radius: var(--r);
+  }
+  .pg[data-l='results'] .st b {
+    font-size: calc(42px * var(--ns));
+  }
+  .pg[data-l='results'] .st span {
+    color: inherit;
+  }
+  .pg[data-l='results'] .st > div + div {
+    border-left-color: color-mix(in srgb, var(--bg) 35%, transparent);
+  }
+  .pg[data-l='results'] .prod {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--tx);
+    padding: 18px;
+  }
+  .pg[data-l='results'] .prod .h {
+    font: var(--hw) 25px/1.1 var(--hf);
+    text-transform: var(--hc);
+  }
+
+  /* Path: one road down the page, a stop for each step. */
+  .pg[data-l='path'] .av {
+    width: 88px;
+    height: 88px;
+  }
+  .pg[data-l='path'] .nm {
+    font-size: calc(var(--hs) * 0.84);
+  }
+  .pg[data-l='path'] .sp {
+    background: none;
+    box-shadow: none;
+    padding: 6px 2px;
+  }
+  .pg[data-l='path'] .sp > .h {
+    font: var(--hw) 25px/1.1 var(--hf);
+    text-transform: var(--hc);
+    padding-bottom: 16px;
+  }
+  .pg[data-l='path'] .s {
+    padding: 0 0 26px 46px;
+    font-size: 18px;
+  }
+  .pg[data-l='path'] .s small {
+    font-weight: 700;
+    color: var(--ac);
+  }
+  .pg[data-l='path'] .s::before {
+    left: 0;
+    top: 2px;
+    width: 28px;
+    height: 28px;
+    box-shadow: inset 0 0 0 8px var(--ac);
+    background: var(--bg);
+  }
+  .pg[data-l='path'] .s:not(:last-child)::after {
+    left: 12px;
+    top: 14px;
+    bottom: -4px;
+    width: 4px;
+    background: var(--ac);
+  }
+  .pg[data-l='path'] .s:last-child {
+    padding-bottom: 8px;
+  }
+  .pg[data-l='path'] .prod {
+    background: var(--ac);
+    color: var(--oa);
+    padding: 18px;
+  }
+  .pg[data-l='path'] .prod p {
+    color: inherit;
+  }
+  .pg[data-l='path'] .prod .b {
+    background: var(--oa);
+    color: var(--ac);
+  }
+
+  /* Lookbook: pictures edge to edge under a small, wide name. */
+  .pg[data-l='lookbook'] .hd {
+    gap: 3px;
+    padding: 0;
+  }
+  .pg[data-l='lookbook'] .av {
+    display: none;
+  }
+  .pg[data-l='lookbook'] .nm {
+    font-size: calc(var(--hs) * 0.72);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pg[data-l='lookbook'] .gal {
+    margin-inline: -16px;
+    gap: 3px;
+    border-radius: 0;
+    grid-auto-rows: 118px;
+  }
+  .pg[data-l='lookbook'] .gal > div {
+    border-radius: 0;
+    aspect-ratio: auto;
+  }
+  .pg[data-l='lookbook'] .gal > div:first-child {
+    grid-row: span 2;
+  }
+  .pg[data-l='lookbook'] .gal > div:nth-child(4) {
+    grid-column: span 2;
+  }
+  .pg[data-l='lookbook'] .prod {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .pg[data-l='lookbook'] .prod .h {
+    font: var(--hw) 27px/1.1 var(--hf);
+    text-transform: var(--hc);
+  }
+
+  /* Index: the links are the page. */
+  .pg[data-l='index'] .lks {
+    gap: 0;
+  }
+  .pg[data-l='index'] .lk {
+    background: none;
+    box-shadow: none;
+    border-bottom: 2px solid var(--tx);
+    border-radius: 0;
+    padding: 13px 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .pg[data-l='index'] .lk .th {
+    display: none;
+  }
+  .pg[data-l='index'] .lk small {
+    padding-top: 3px;
+  }
+  .pg[data-l='index'] .lk::after {
+    width: 11px;
+    height: 11px;
+    border-width: 3px 3px 0 0;
+    border-color: var(--ac);
+    opacity: 1;
+    margin-right: 4px;
+  }
+  .pg[data-l='index'] .prod {
+    background: var(--s2);
+    box-shadow: none;
+  }
+  .pg[data-l='index'] .prod .pic {
+    aspect-ratio: 21/9;
+  }
+
+  /* Color blocks: full blocks, nothing between them. */
+  .pg[data-l='blocks'] {
+    gap: 0;
+  }
+  .pg[data-l='blocks'] > .blk {
+    border-radius: 0;
+    box-shadow: none;
+    padding: 20px 18px;
+  }
+  .pg[data-l='blocks'] .hd {
+    background: var(--ac);
+    color: var(--oa);
+    padding-block: 26px;
+  }
+  .pg[data-l='blocks'] .av {
+    width: 96px;
+    height: 96px;
+  }
+  .pg[data-l='blocks'] .hd p {
+    color: inherit;
+  }
+  .pg[data-l='blocks'] .st {
+    background: var(--tx);
+    color: var(--bg);
+    padding-inline: 8px;
+  }
+  .pg[data-l='blocks'] .st span {
+    color: inherit;
+  }
+  .pg[data-l='blocks'] .st > div + div {
+    border-left-color: color-mix(in srgb, var(--bg) 35%, transparent);
+  }
+  .pg[data-l='blocks'] .lks {
+    background: var(--s2);
+  }
+  .pg[data-l='blocks'] :is(.gal, .vid, .cmp, .nt, .shf, .qa) {
+    background: var(--sf);
+  }
+
+  /* Listen: press play first. */
+  .pg[data-l='listen'] .tk {
+    background: var(--ac);
+    color: var(--oa);
+    box-shadow: none;
+    padding: 18px;
+  }
+  .pg[data-l='listen'] .tk .pic {
+    width: 92px;
+  }
+  .pg[data-l='listen'] .now {
+    font-size: 19px;
+  }
+  .pg[data-l='listen'] .now small {
+    color: inherit;
+  }
+  .pg[data-l='listen'] .wv i {
+    background: var(--oa);
+  }
+  .pg[data-l='listen'] .pl {
+    background: var(--oa);
+    position: absolute;
+    left: 40px;
+    top: calc(50% - 24px);
+    width: 48px;
+    height: 48px;
+  }
+  .pg[data-l='listen'] .pl::after {
+    border-left-color: var(--ac);
+  }
+  .pg[data-l='listen'] .av {
+    width: 150px;
+    height: 150px;
+    border-radius: 22px;
+  }
+
+  /* Video: the film on top, whose it is under it. */
+  .pg[data-l='video'] .vid {
+    margin: -22px -16px 0;
+    border-radius: 0;
+  }
+  .pg[data-l='video'] .vid .pic {
+    border-radius: 0;
+    aspect-ratio: 16/9;
+  }
+  .pg[data-l='video'] .vid .pic::after {
+    width: 72px;
+    height: 72px;
+  }
+  .pg[data-l='video'] .vid p {
+    display: none;
+  }
+  .pg[data-l='video'] .blk.hd {
+    border-bottom: 1px solid var(--bd);
+    border-radius: 0;
+    padding-bottom: 14px;
+  }
+
+  /* Find us: where it is and when it's open. */
+  .pg[data-l='visit'] .hd {
+    margin: -22px -16px 0;
+    border-radius: 0;
+    min-height: 236px;
+    padding: 16px;
+    align-content: end;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .pg[data-l='visit'] .av {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    z-index: -1;
+  }
+  .pg[data-l='visit'] .hd::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      transparent 18%,
+      color-mix(in srgb, var(--bg) 90%, transparent) 56%,
+      var(--bg) 76%
+    );
+  }
+  .pg[data-l='visit'] .hd p {
+    color: var(--tx);
+  }
+  .pg[data-l='visit'] .mp {
+    background: var(--tx);
+    color: var(--bg);
+    box-shadow: none;
+    padding: 16px;
+  }
+  .pg[data-l='visit'] .mp .h {
+    font-size: 21px;
+  }
+  .pg[data-l='visit'] .mp p {
+    color: inherit;
+  }
+  .pg[data-l='visit'] .hrs {
+    font-size: 16px;
+    border-top-color: color-mix(in srgb, var(--bg) 35%, transparent);
+  }
+  .pg[data-l='visit'] .prod {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--tx);
+  }
+
+  /* Answers: the question people come with. */
+  .pg[data-l='ask'] .qa > div {
+    background: none;
+    padding: 2px 0;
+    font: var(--hw) 29px/1.12 var(--hf);
+    text-transform: none;
+  }
+  .pg[data-l='ask'] .qa p {
+    font: 400 18px/1.45 var(--bf);
+    color: var(--tx);
+    padding-top: 10px;
+  }
+  .pg[data-l='ask'] .bk {
+    background: var(--ac);
+    color: var(--oa);
+    box-shadow: none;
+    padding: 18px;
+  }
+  .pg[data-l='ask'] .bk :is(p, .row, .row strong) {
+    color: inherit;
+  }
+  .pg[data-l='ask'] .bk .b {
+    background: var(--oa);
+    color: var(--ac);
+  }
+
+  /* as a computer shows them */
+  .pg.wide[data-l='magazine'] .nm {
+    font-size: 92px;
+  }
+  .pg.wide[data-l='magazine'] .nt {
+    display: grid;
+    align-content: center;
+  }
+  .pg.wide[data-l='magazine'] .nt p {
+    font-size: 28px;
+  }
+  .pg.wide:is(
+      [data-l='dates'],
+      [data-l='listen'],
+      [data-l='video'],
+      [data-l='ask']
+    )
+    .prod
+    .pic {
+    aspect-ratio: 1;
+  }
+  .pg.wide[data-l='dates'] .hd,
+  .pg.wide[data-l='ask'] .hd,
+  .pg.wide[data-l='index'] .hd {
+    align-content: center;
+  }
+  .pg.wide[data-l='dates'] .day b {
+    font-size: calc(62px * max(var(--ns), 0.75));
+  }
+  .pg.wide[data-l='dates'] .day {
+    width: 84px;
+  }
+  .pg.wide[data-l='results'] .nm {
+    font-size: 76px;
+  }
+  .pg.wide[data-l='results'] .st {
+    padding: 30px;
+  }
+  .pg.wide[data-l='results'] .st b {
+    font-size: calc(84px * var(--ns));
+  }
+  .pg.wide[data-l='results'] .prod {
+    align-content: center;
+    padding: 24px;
+  }
+  .pg.wide[data-l='path'] .hd {
+    justify-items: start;
+  }
+  .pg.wide[data-l='path'] .sp {
+    padding: 10px 0 10px 24px;
+    align-content: center;
+  }
+  .pg.wide[data-l='path'] .s {
+    font-size: 21px;
+    padding-bottom: 46px;
+  }
+  .pg.wide[data-l='path'] .nm {
+    font-size: 48px;
+  }
+  .pg.wide[data-l='lookbook'] .nm {
+    font-size: 38px;
+  }
+  .pg.wide[data-l='lookbook'] .gal {
+    margin: 0 0 0 -30px;
+    grid-auto-rows: 170px;
+  }
+  .pg.wide[data-l='lookbook'] .gal > div {
+    max-height: none;
+  }
+  .pg.wide[data-l='lookbook'] .prod {
+    align-content: center;
+  }
+  .pg.wide[data-l='lookbook'] .prod .h {
+    font-size: 36px;
+  }
+  .pg.wide[data-l='index'] .lk {
+    font-size: 38px;
+    padding: 18px 0;
+  }
+  .pg.wide[data-l='index'] .lks {
+    grid-template-columns: 1fr;
+  }
+  .pg.wide[data-l='index'] .prod .pic {
+    aspect-ratio: 21/9;
+  }
+  .pg.wide[data-l='blocks'] > .blk {
+    padding: 30px;
+  }
+  .pg.wide[data-l='blocks'] .nm {
+    font-size: 52px;
+  }
+  .pg.wide[data-l='blocks'] .st b {
+    font-size: calc(70px * var(--ns));
+  }
+  .pg.wide[data-l='listen'] .tk {
+    padding: 26px;
+    gap: 24px;
+  }
+  .pg.wide[data-l='listen'] .tk .pic {
+    width: 150px;
+  }
+  .pg.wide[data-l='listen'] .pl {
+    left: 73px;
+    top: calc(50% - 28px);
+    width: 56px;
+    height: 56px;
+  }
+  .pg.wide[data-l='listen'] .now {
+    font-size: 30px;
+  }
+  .pg.wide[data-l='listen'] .wv {
+    height: 44px;
+  }
+  .pg.wide[data-l='video'] .vid {
+    margin: -30px -30px 0;
+  }
+  .pg.wide[data-l='video'] .vid .pic {
+    max-height: 380px;
+    aspect-ratio: 16/6;
+  }
+  .pg.wide[data-l='visit'] .hd {
+    margin: -30px 0 0 -30px;
+    padding: 30px;
+    min-height: 330px;
+  }
+  .pg.wide[data-l='visit'] .nm {
+    font-size: 50px;
+  }
+  .pg.wide[data-l='visit'] .mp {
+    margin-top: 0;
+    align-content: center;
+  }
+  .pg.wide[data-l='visit'] .prod {
+    align-content: center;
+  }
+  .pg.wide[data-l='ask'] .qa > div {
+    font-size: 52px;
+    max-width: 24ch;
+  }
+  .pg.wide[data-l='ask'] .qa p {
+    font-size: 21px;
+    max-width: 52ch;
+  }
+}

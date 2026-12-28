@@ -5,7 +5,7 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "dev": "next dev --turbopack",
-    "prebuild": "node scripts/write-asset-headers.mjs",
+    "prebuild": "node scripts/write-asset-headers.mjs && node scripts/niche-pictures.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -69,6 +69,7 @@
     "eslint-config-next": "^16.2.9",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "typescript": "^6",
     "wrangler": "^4.166.0"

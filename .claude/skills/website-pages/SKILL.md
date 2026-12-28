@@ -211,19 +211,53 @@ blog on home).
   `site.description` and the e2e tests. Keep "link in bio" in the line and
   the title, since people search for it, and never frame Levuche as only for
   Instagram. The headline is one fixed `h1`.
+- **The first screen** (owner, 28 Dec 2026: "the user had to scroll to get
+  an idea what is there"; he picked "One sentence" and kept the right side).
+  Every choice is in one sentence (`make-it.tsx`): what you do, your name,
+  what you want, the look and the layout. Its rules, each tested at 1440,
+  1280x650, 390x664 and 320x568: the page being made and Keep this page stay
+  in view; a closed choice says what is picked, in words and a picture; what
+  opens lies on top and pushes nothing down; every choice is one press away.
+  A new choice goes into the sentence or its lists, never under them. On a
+  phone the order is headline, phone, sentence, buttons, and the stage is
+  drawn smaller so the whole phone shows (`.shot` and `--k`, all the way
+  down the story); a list opens as a sheet at the bottom.
+- **Search and AI assistants** (owner, 28 Dec 2026: "nothing gets broken on
+  the search console"): what a visitor picks lives in the page, never in an
+  address, so 162 kinds of work with every look and layout stay one page to
+  index. Never put a pick in a query or make a link of it. Home links to
+  every examples category and to the main sections in its HTML, "link in
+  bio" is in its title and first line, and the title, description, canonical
+  and JSON-LD stay as they were. `/index.md` says the same in plain text
+  (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
-  beside it. The made-up people, looks and sections are in
-  `src/lib/home/people.ts`, what fills the rest of their sections in
-  `more.ts`. Everyone there is made up, and the page says so.
+  beside it. The seven made-up people the page starts with, their looks and
+  sections are in `src/lib/home/people.ts`, what fills the rest of their
+  sections in `more.ts`. Everyone there is made up, and the page says so.
+- **Everyone else** (owner, 28 Dec 2026: "Add all 162"): 155 more kinds of
+  work are in `src/lib/home/niches/`, one short entry each, and the search
+  (`people-picker.tsx`) lists all 162 with other words for them
+  (`niches/index.ts`). `niche.ts` makes an entry into a whole person;
+  `everyone.ts` knows the ones a visitor has met. Their pages, drawings
+  (`objects.ts`, `scene.ts`) and search load only when someone opens it, so
+  the first screen stays as fast as with seven: import none of them from a
+  file the page loads at once. `niches.test.ts` keeps each page different: no
+  two in a group open on the same layout, and no two anywhere have the same
+  layout and sections. Leave out betting and trading, and sell guides and
+  plans, never medical, tax or money advice.
+- **Looks:** the editor's six are in `people.ts`, 19 more in `more-looks.ts`
+  (the example pages' themes, copied; the test says when one has changed),
+  and `yourLook` in `looks.ts` makes one from any two colors, keeping every
+  word readable.
 - **Layouts** (`src/lib/home/layouts.ts`): the owner saw that every page was
   the same one with other pictures, and asked for a different page for each
   kind of person, which visitors can switch. A layout is what comes first,
-  which sections follow, how each is drawn (`[data-l]` in `home.css`) and
+  which sections follow, how each is drawn (`[data-l]` in `home.css` and `layouts.css`) and
   where they sit on a computer. No two people start from the same one while
-  there are layouts left, and a new one must open on sections no other opens
-  on (both tested). Draw only what the editor can make: `blocks.ts` turns
+  there are layouts left (20 now), and a new one must open on sections no
+  other opens on (both tested). Draw only what the editor can make: `blocks.ts` turns
   each section into the editor's own, with its settings, so change the CSS
   and `blocks.ts` together.
 - **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
@@ -235,10 +269,10 @@ blog on home).
   has time (`useDrawn`, one part at a time so nothing holds up a press) or they are about a screen away (`useNear`): drawing many pages on each request made the Worker
   fail (error 1102). Every link and heading is in the HTML (website#330).
 - **Scrolling:** `[data-n]` on `.lv-home` is the step on screen (0 to 6) and
-  `home.css` does the rest. The pages beside the phone go by with the scroll
-  (`animation-timeline`), never by themselves: moving for more than five
-  seconds needs a pause button (WCAG 2.2.2), and a moving page is hard to
-  press. With reduced motion every step still shows its screen.
+  `home.css` does the rest. The pages beside the phone go by on
+  their own (the owner asked for that back), so they have a stop button
+  (WCAG 2.2.2) and wait while someone points at one or tabs to one. With
+  reduced motion they stay still, and every step still shows its screen.
 - **Styles** are nested under `.lv-home` in `home.css`, so they reach no
   other page. The phone's fonts are woff2 files in `src/fonts/home`
   (`font-src 'self'`), loaded with `next/font/local`, not preloaded.
@@ -254,7 +288,10 @@ blog on home).
   or an event. A new person needs a font the app has (`APP_FONTS`), and their
   drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
   `public/home/pages/`. A page made from them keeps those addresses, so never
-  rename or remove one. A video, a song and the buttons' links are left for
+  rename or remove one. The other 155 people's are WebP files too, about
+  1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
+  never committed; the app takes no SVG. Their names go by the order of a
+  niche's `art`, so add to its end. A video, a song and the buttons' links are left for
   them to add. `KeepBar` shows only while no other Keep this page does.
 - The pictures are drawings (`drawings.ts`) until there are photos.
 - Tests: `e2e/home.spec.ts`.

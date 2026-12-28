@@ -2,7 +2,7 @@ import type { SectionId, WantId } from './people.ts';
 
 /*
  * How a page is put together. Each kind of person starts from the layout that
- * suits what they do, so no two pages on the home page share one, and a
+ * suits what they do, so no two pages on the first screen share one, and a
  * visitor can switch to any other. A layout is what comes first, which
  * sections follow, how each is drawn (home.css, `[data-l]`) and where they
  * sit on a computer. Every one is made of sections and settings the editor
@@ -18,7 +18,18 @@ export type LayoutId =
   | 'shop'
   | 'visits'
   | 'letter'
-  | 'classic';
+  | 'classic'
+  | 'magazine'
+  | 'dates'
+  | 'results'
+  | 'path'
+  | 'lookbook'
+  | 'index'
+  | 'blocks'
+  | 'listen'
+  | 'video'
+  | 'visit'
+  | 'ask';
 
 export type Layout = {
   label: string;
@@ -85,6 +96,73 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     sections: ['profile', 'product', 'links', 'video', 'faq'],
     wide: { profile: 4, product: 6, links: 5, video: 5, faq: 10 },
   },
+  // A front page: the name between two rules, one story under it.
+  magazine: {
+    label: 'Magazine',
+    sections: ['profile', 'product', 'note', 'links', 'form'],
+    wide: { profile: 10, product: 6, note: 4, links: 5, form: 5 },
+  },
+  // What's next comes first, as big as a calendar page.
+  dates: {
+    label: 'Dates',
+    sections: ['dates', 'profile', 'product', 'list', 'map'],
+    wide: { dates: 6, profile: 4, product: 5, list: 5, map: 10 },
+  },
+  // A dark band of numbers, then the proof.
+  results: {
+    label: 'Results',
+    sections: ['profile', 'stats', 'compare', 'product', 'faq'],
+    wide: { profile: 10, stats: 10, compare: 6, product: 4, faq: 10 },
+  },
+  // One road down the page, a stop for each step.
+  path: {
+    label: 'Path',
+    sections: ['profile', 'steps', 'product', 'booking', 'faq'],
+    wide: { product: 6, booking: 6, faq: 6 },
+    side: { section: 'steps', at: 'end' },
+  },
+  // Pictures edge to edge, the name set small and wide over them.
+  lookbook: {
+    label: 'Lookbook',
+    sections: ['profile', 'gallery', 'product', 'shelf', 'booking'],
+    wide: { profile: 10, gallery: 6, product: 4, shelf: 10, booking: 5 },
+  },
+  // The links are the page, in type as big as a headline.
+  index: {
+    label: 'Index',
+    sections: ['links', 'profile', 'product', 'form', 'faq'],
+    wide: { links: 10, profile: 4, product: 6, form: 5, faq: 5 },
+  },
+  // Full blocks of color, with nothing between them.
+  blocks: {
+    label: 'Color blocks',
+    sections: ['profile', 'product', 'stats', 'links', 'form'],
+    wide: { profile: 5, product: 5, stats: 10, links: 5, form: 5 },
+  },
+  // Press play first, read later.
+  listen: {
+    label: 'Listen',
+    sections: ['track', 'profile', 'product', 'dates', 'form'],
+    wide: { track: 10, profile: 4, product: 6, dates: 5, form: 5 },
+  },
+  // A channel: the film on top, whose it is under it.
+  video: {
+    label: 'Video',
+    sections: ['video', 'profile', 'product', 'links', 'form'],
+    wide: { video: 10, profile: 10, product: 5, links: 5, form: 10 },
+  },
+  // Where it is and when it's open, before anything else.
+  visit: {
+    label: 'Find us',
+    sections: ['profile', 'map', 'list', 'product', 'gallery'],
+    wide: { profile: 5, map: 5, list: 6, product: 4, gallery: 10 },
+  },
+  // It answers the question people come with.
+  ask: {
+    label: 'Answers',
+    sections: ['faq', 'profile', 'booking', 'product', 'links'],
+    wide: { faq: 10, profile: 4, booking: 6, product: 6, links: 4 },
+  },
 };
 
 export const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];
@@ -98,9 +176,16 @@ const WANTED: Record<WantId, SectionId> = {
   grow: 'form',
 };
 
-/** The sections a page starts with: the layout's, with what they want early. */
-export function startSections(layout: LayoutId, want: WantId): SectionId[] {
-  const sections = [...LAYOUTS[layout].sections];
+/**
+ * The sections a page starts with, with what they want early: the layout's,
+ * or `own`, a page's own mix.
+ */
+export function startSections(
+  layout: LayoutId,
+  want: WantId,
+  own: readonly SectionId[] = LAYOUTS[layout].sections
+): SectionId[] {
+  const sections = [...own];
   const wanted = WANTED[want];
   if (want === 'sell') return sections;
   const others = sections.filter((id) => id !== wanted);

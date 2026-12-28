@@ -83,8 +83,9 @@ test('without a look of the editor’s, their colours and type go along', () => 
 });
 
 test('the same words in another layout are other sections', () => {
+  const start = startDemo('baker', 'sell');
   const types = LAYOUT_IDS.map((layout) =>
-    sent(keepHref({ ...startDemo('baker', 'sell'), layout }))
+    sent(keepHref(changeDemo(start, { type: 'layout', layout })))
       .page.blocks.map(({ type, props }) => type + JSON.stringify(props))
       .join()
   );

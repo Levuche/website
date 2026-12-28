@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import '@/components/home/home.css';
+import '@/components/home/layouts.css';
 import { AddSections } from '@/components/home/add-sections';
 import { AskSection } from '@/components/home/ask-section';
 import { Compare } from '@/components/home/compare';
@@ -27,8 +28,8 @@ import {
   getTestimonials,
 } from '@/lib/content';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
-import { EXAMPLES } from '@/lib/examples';
-import { GALLERY } from '@/lib/gallery';
+import { CATEGORIES, EXAMPLES } from '@/lib/examples';
+import { GALLERY, galleryEntry } from '@/lib/gallery';
 import { HOME_DESCRIPTION } from '@/lib/hero-copy';
 import { SWITCHES } from '@/lib/home/people';
 import { pageMetadata } from '@/lib/metadata';
@@ -65,6 +66,28 @@ const organization = {
 // src/lib/content.ts and docs/BUILDBASE.md). A section with nothing in
 // Buildbase is left out.
 export const dynamic = 'force-dynamic';
+
+/**
+ * The sections with a link of their own, as home always had: it is the page
+ * search engines read most, so what it links to is found first.
+ */
+const SECTION_PAGES = [
+  'creator-header',
+  'link-list',
+  'booking-card',
+  'youtube-video',
+  'testimonials',
+  'faq-list',
+  'image-grid',
+  'newsletter-band',
+] as const;
+
+/** What an examples category is called in a sentence, where its id isn't it. */
+const KINDS: Record<string, string> = {
+  digital: 'digital products',
+  writers: 'podcasts and writing',
+  local: 'local businesses',
+};
 
 type Item = { title?: string; body?: string; order?: number };
 
@@ -131,7 +154,13 @@ export default async function HomePage() {
         <JsonLd data={websiteJsonLd()} />
         {faq ? <JsonLd data={faq} /> : null}
 
-        <Story examples={EXAMPLES.length} />
+        <Story
+          examples={EXAMPLES.length}
+          kinds={CATEGORIES.map(({ id }) => ({
+            href: `/examples/${id}`,
+            label: KINDS[id] ?? id,
+          }))}
+        />
 
         <div className="after">
           <section id="sections" className="bnd add">
@@ -159,9 +188,27 @@ export default async function HomePage() {
                 </dl>
               ) : null}
               <p>
+                Look closer at{' '}
+                {SECTION_PAGES.map((id) => {
+                  const entry = galleryEntry(id);
+                  return entry ? (
+                    <Fragment key={id}>
+                      <Link
+                        href={`/components/${id}`}
+                        prefetch={false}
+                        className="more"
+                      >
+                        {entry.name.toLowerCase()}
+                      </Link>
+                      ,{' '}
+                    </Fragment>
+                  ) : null;
+                })}
+                or{' '}
                 <Link href="/docs" className="more">
-                  See how to set up each one
+                  how to set up each one
                 </Link>
+                .
               </p>
             </Container>
           </section>

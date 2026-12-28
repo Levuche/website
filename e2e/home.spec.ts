@@ -39,15 +39,52 @@ test('says what Levuche is before any script runs', async ({ request }) => {
   expect(html).not.toMatch(/coming soon/i);
 });
 
+test('search engines and AI assistants can read it and go on from it', async ({
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  expect(html).toContain('link in bio');
+  // The kinds of examples and the main sections, one press from home.
+  for (const id of [
+    'food',
+    'fitness',
+    'music',
+    'art',
+    'beauty',
+    'coaching',
+    'digital',
+    'writers',
+    'local',
+    'travel',
+  ])
+    expect(html).toContain(`href="/examples/${id}"`);
+  for (const id of ['creator-header', 'link-list', 'booking-card', 'faq-list'])
+    expect(html).toContain(`href="/components/${id}"`);
+  // What a visitor picks is never an address: 162 kinds of work with every
+  // look and layout must not become thousands of pages to index.
+  const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(
+    (m) => m[1]
+  );
+  expect(
+    links.filter((href) => /[?&](made|look|layout|who)=/.test(href))
+  ).toEqual([]);
+  // The same words for assistants that ask for plain text.
+  const plain = await (await request.get('/index.md')).text();
+  expect(plain).toContain(HERO_HEADLINE);
+  expect(plain).toContain(HERO_LINE);
+});
+
 test('the sentence makes the page in the phone', async ({ page }) => {
   await page.goto('/');
   await expect(
     page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await page.getByRole('button', { name: /^What you do: / }).click();
   await page
-    .getByRole('combobox', { name: 'What you do' })
-    .selectOption({ label: 'a coach' });
+    .getByRole('dialog', { name: 'What do you do?' })
+    .getByRole('button', { name: 'Personal trainer', exact: true })
+    .click();
   await page.getByLabel('Your name or brand').fill('Ana’s Gym');
   await expect(
     phone(page).getByLabel('Name on the page', { exact: true })
@@ -57,9 +94,10 @@ test('the sentence makes the page in the phone', async ({ page }) => {
   ).toHaveText('12-week garage plan');
   await page
     .getByRole('combobox', { name: 'What you want' })
-    .selectOption({ label: 'sell and take bookings' });
+    .selectOption({ label: 'take bookings' });
   await expect(phone(page).locator('[data-s="booking"]')).toBeVisible();
   // A layout is another page made of the same words.
+  await page.getByRole('button', { name: /^Layout: / }).click();
   await page
     .getByRole('group', { name: 'Layout' })
     .getByRole('button', { name: 'Poster' })
@@ -69,11 +107,75 @@ test('the sentence makes the page in the phone', async ({ page }) => {
     phone(page).getByLabel('Name on the page', { exact: true })
   ).toHaveText('Ana’s Gym');
   // A look changes its colours.
+  await page.getByRole('button', { name: /^Look: / }).click();
   await page.getByRole('button', { name: 'Night', exact: true }).click();
   await expect(phone(page).locator('.pg')).toHaveCSS(
     'background-color',
     'rgb(11, 16, 32)'
   );
+  // A closed choice says what is picked.
+  await expect(page.getByRole('button', { name: 'Look: Night' })).toBeVisible();
+});
+
+test('anyone can search for what they do and start from its page', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const what = page.getByRole('button', { name: /^What you do: / });
+  const find = page.getByRole('dialog', { name: 'What do you do?' });
+  const box = find.getByRole('searchbox');
+  await what.click();
+  // Nobody is missing, and someone who isn't there is told what to do.
+  await expect(find.locator('[data-who]')).toHaveCount(162);
+  await expectNoA11yViolations(page);
+  await box.fill('astronaut');
+  await expect(find).toContainText('We don’t have “astronaut” yet.');
+  // Escape goes back to where they were.
+  await page.keyboard.press('Escape');
+  await expect(find).toBeHidden();
+  await expect(what).toBeFocused();
+  await what.click();
+  await box.fill('puppy');
+  await box.press('Enter');
+  await expect(find).toBeHidden();
+  await expect(what).toHaveAccessibleName('What you do: a dog trainer');
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Good Dog, Gus');
+  await expect(phone(page).locator('[data-s="steps"]')).toBeVisible();
+  // Its pictures are ones the app can fetch when the page is kept.
+  await page.locator('.s0 [data-keep]').click();
+  const href = await page
+    .getByRole('link', { name: 'Start my page' })
+    .getAttribute('href');
+  const kept = Buffer.from(href!.split('#made=')[1], 'base64url').toString();
+  const pictures = kept.match(/\/home\/pages\/n-dog-trainer-\d\.webp/g);
+  expect(pictures?.length).toBeGreaterThan(0);
+  for (const picture of new Set(pictures)) {
+    // Not page.request, which previews send to their sign-in page.
+    const answer = await request.get(picture);
+    expect(answer.ok(), picture).toBe(true);
+    expect(answer.headers()['content-type']).toBe('image/webp');
+  }
+});
+
+test('the page takes any look, and colors of their own', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Look: / }).click();
+  const looks = page.getByRole('group', { name: 'Look' });
+  await looks.getByRole('button', { name: 'Matcha' }).click();
+  const drawn = phone(page).locator('.pg');
+  await expect(drawn).toHaveCSS('background-color', 'rgb(243, 247, 239)');
+  await looks.getByRole('button', { name: 'Your colors' }).click();
+  const own = page.getByRole('group', { name: 'Your colors' });
+  await own.getByLabel('Page').fill('#102030');
+  await expect(drawn).toHaveCSS('background-color', 'rgb(16, 32, 48)');
+  await own.getByLabel('Name in').selectOption({ label: 'Tall' });
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveCSS('text-transform', 'uppercase');
+  await expectNoA11yViolations(page);
 });
 
 test('they can type on the page and move its sections', async ({ page }) => {
@@ -94,13 +196,22 @@ test('they can type on the page and move its sections', async ({ page }) => {
 });
 
 test('every layout has what the buyer presses in view', async ({ page }) => {
+  // Twenty layouts, each picked and scrolled to.
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const layouts = page.getByRole('group', { name: 'Layout' });
-  const count = await layouts.getByRole('button').count();
-  expect(count).toBe(9);
-  for (let i = 0; i < count; i++) {
-    await layouts.getByRole('button').nth(i).click();
+  const chip = page.getByRole('button', { name: /^Layout: / });
+  const layouts = page
+    .getByRole('group', { name: 'Layout' })
+    .locator('[aria-pressed]');
+  await chip.click();
+  await expect(layouts).toHaveCount(20);
+  for (let i = 0; i < 20; i++) {
+    if (i) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await chip.click();
+    }
+    await layouts.nth(i).click();
     await goTo(page, 2);
     const stage = (await page.getByTestId('home-stage').boundingBox())!;
     const button = (await phone(page)
@@ -263,7 +374,7 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
 }) => {
   await page.goto('/');
   const bar = page.getByTestId('keep-bar');
-  const own = page.locator('.s0b [data-keep]');
+  const own = page.locator('.s0 [data-keep]');
   await own.scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
   await goTo(page, 1);
@@ -284,6 +395,75 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Get started' })
   ).toHaveCount(0);
+});
+
+test('everything to make a page with fits on the first screen', async ({
+  page,
+}) => {
+  const sizes = [
+    [1440, 780],
+    [1280, 650],
+    [390, 664],
+    [320, 568],
+  ] as const;
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const size = `${width}x${height}`;
+    const low = async (it: ReturnType<Page['locator']>) => {
+      const box = (await it.boundingBox())!;
+      expect(box.y, size).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, size).toBeLessThanOrEqual(height);
+    };
+    await low(page.locator('.s0 [data-keep]'));
+    await low(page.getByLabel('Your name or brand'));
+    // The whole phone, on a phone too: not half of it. It is made to fit
+    // once the script runs.
+    await expect(async () => {
+      const stage = (await page.getByTestId('home-stage').boundingBox())!;
+      const drawn = (await phone(page).boundingBox())!;
+      expect(drawn.y, size).toBeGreaterThanOrEqual(stage.y - 1);
+      expect(drawn.y + drawn.height, size).toBeLessThanOrEqual(
+        Math.min(height, stage.y + stage.height) + 1
+      );
+    }).toPass();
+    // What opens lies on top: nothing below it moves, and it is all in view.
+    const before = await page.locator('.s0 [data-keep]').boundingBox();
+    for (const name of [/^Look: /, /^Layout: /]) {
+      await page.getByRole('button', { name }).click();
+      await low(page.locator('.pop'));
+      expect(await page.locator('.s0 [data-keep]').boundingBox()).toEqual(
+        before
+      );
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.pop')).toHaveCount(0);
+    }
+  }
+});
+
+test('the pages beside the phone move, and stop when asked', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const strip = page.locator('.strip.b > div');
+  const play = () =>
+    strip.evaluate((el) => getComputedStyle(el).animationPlayState);
+  const stop = page.getByRole('button', { name: 'Stop the moving pages' });
+  await expect(stop).toBeVisible();
+  await expect.poll(play).toBe('running');
+  await stop.click();
+  await page.mouse.move(0, 0);
+  expect(await play()).toBe('paused');
+  await page.getByRole('button', { name: 'Move the pages again' }).click();
+  await page.mouse.move(0, 0);
+  await expect.poll(play).toBe('running');
+  // They wait for whoever tabs to one.
+  await page
+    .getByRole('button', { name: /^Start from / })
+    .first()
+    .focus();
+  await page.keyboard.press('Tab');
+  await expect.poll(play).toBe('paused');
 });
 
 test('stays still with reduced motion, and still tells the story', async ({
