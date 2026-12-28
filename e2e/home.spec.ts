@@ -119,6 +119,7 @@ test('the sentence makes the page in the phone', async ({ page }) => {
 
 test('anyone can search for what they do and start from its page', async ({
   page,
+  request,
 }) => {
   await page.goto('/');
   const what = page.getByRole('button', { name: /^What you do: / });
@@ -152,7 +153,8 @@ test('anyone can search for what they do and start from its page', async ({
   const pictures = kept.match(/\/home\/pages\/n-dog-trainer-\d\.webp/g);
   expect(pictures?.length).toBeGreaterThan(0);
   for (const picture of new Set(pictures)) {
-    const answer = await page.request.get(picture);
+    // Not page.request, which previews send to their sign-in page.
+    const answer = await request.get(picture);
     expect(answer.ok(), picture).toBe(true);
     expect(answer.headers()['content-type']).toBe('image/webp');
   }
