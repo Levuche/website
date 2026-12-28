@@ -173,6 +173,10 @@
       0 0 / 300% 100% rgb(20 21 74 / 0.12);
     animation: lv-home-pass 1.4s linear infinite;
   }
+  /* Under every picture of a page, until the picture has come. */
+  .pg img {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
   .wt {
     display: grid;
     align-content: center;
@@ -1957,6 +1961,14 @@
     .sen :is(select, .pick) {
       padding-right: 28px;
       background-position: right 10px center;
+    }
+    /* What they do is as wide as its words, and the name has the rest. */
+    .sen [aria-haspopup] {
+      flex: 0 1 auto;
+      max-width: 62%;
+    }
+    .sen input {
+      min-width: 92px;
     }
     /* What opens is a sheet at the bottom, so the page stays in sight. */
     .pop {
