@@ -42,9 +42,10 @@ export type Person = {
   socials: readonly SocialIcon[];
   cards: Cards;
   /**
-   * What Start my page copies in the app: an example page of Levuche's own
-   * (its address on levuche.page), or an example from /examples where there
-   * is none yet.
+   * The example page of Levuche's own that the app copies the pictures and
+   * links from (its address on levuche.page, where it must exist), or where
+   * there is none yet, the example from /examples that a browser with no
+   * script opens.
    */
   startFrom: { showcase: string } | { example: string };
   theme: Theme;
@@ -229,7 +230,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       text2: '#3D4E80',
       accent: '#C93A20',
       onAccent: '#fff',
-      headingFont: 'var(--font-home-gabarito), system-ui, sans-serif',
+      headingFont: 'var(--font-home-outfit), system-ui, sans-serif',
       bodyFont: 'var(--font-home-dm-sans), system-ui, sans-serif',
       headingWeight: 800,
       nameSize: '42px',
@@ -334,7 +335,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['bird', 1],
     socials: ['ig', 'mail'],
     cards: 'outline',
-    startFrom: { showcase: 'example-artist' },
+    startFrom: { showcase: 'example-prints' },
     theme: {
       background: '#CFE3F1',
       surface: '#F3F9FD',
@@ -394,7 +395,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['coins'],
     socials: ['play', 'ig', 'mail'],
     cards: 'flat',
-    startFrom: { showcase: 'example-maker' },
+    startFrom: { showcase: 'example-templates' },
     theme: {
       background: '#FFFFFF',
       surface: '#EFEFEA',
@@ -449,7 +450,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['curls', 1],
     socials: ['ig', 'mail'],
     cards: 'flat',
-    startFrom: { showcase: 'example-salon' },
+    startFrom: { showcase: 'example-hair' },
     theme: {
       background: '#FFC9BD',
       surface: '#FFE9E3',

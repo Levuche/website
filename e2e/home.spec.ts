@@ -219,7 +219,10 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
   await expect(dialog).toBeVisible();
   await expect(
     dialog.getByRole('link', { name: 'Start my page' })
-  ).toHaveAttribute('href', '/dashboard?showcase=example-baker');
+  ).toHaveAttribute(
+    'href',
+    /^\/dashboard\?showcase=example-baker&made=1#made=[\w-]+$/
+  );
   await dialog.getByRole('button', { name: 'Go back' }).click();
   await expect(dialog).toBeHidden();
   // The header leaves its own Get started out.

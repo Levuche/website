@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
 import { useHome, useNear } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
-import { startsFree } from '@/lib/home/demo';
 
 /** The bars' full width: a year at the slider's end. */
 const MOST = 50;
@@ -61,11 +60,7 @@ export function StillHere({ steps }: { steps: string[] }) {
       <div>
         <KeepButton className="btn amber" />
       </div>
-      <p className="small">
-        {startsFree(demo.person)
-          ? 'You don’t need an email to start.'
-          : 'You start with a free account.'}
-      </p>
+      <p className="small">You don’t need an email to start.</p>
       <div
         className="v"
         inert

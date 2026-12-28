@@ -12,7 +12,9 @@ import { appUrl } from '@/lib/site';
  * it is dropped, and the app ignores an example it doesn't know. The home
  * page's "Start my page" adds ?showcase=example-<name>, one of Levuche's own
  * example pages (app docs/SITES.md, "Permanent showcases"): the app copies
- * it at once, with no sign-in needed first.
+ * it at once, with no sign-in needed first. `made=1` says that the page they
+ * made is after the link's `#` (src/lib/home/hand-off.ts), which the browser
+ * carries over this redirect by itself.
  */
 const EXAMPLE = /^[a-z]+\/[a-z0-9-]{1,80}$/;
 const SHOWCASE = /^example-[a-z]{1,30}$/;
@@ -29,6 +31,11 @@ export function GET(request: NextRequest) {
     to.pathname = '/new';
     to.searchParams.set('showcase', showcase);
     to.searchParams.set('quick', '1');
+  }
+  if (request.nextUrl.searchParams.get('made') === '1') {
+    to.pathname = '/new';
+    to.searchParams.set('quick', '1');
+    to.searchParams.set('made', '1');
   }
   return NextResponse.redirect(forwardReferral(request.nextUrl, to), 307);
 }

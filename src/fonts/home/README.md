@@ -9,7 +9,8 @@ own copyright line):
 | ----------------------- | ------------------- | ----------------------------------------------------- |
 | `Fraunces.woff2`        | Fraunces, 700       | The Fraunces Project Authors                          |
 | `Anton.woff2`           | Anton               | The Anton Project Authors                             |
-| `Gabarito.woff2`        | Gabarito, 800       | The Gabarito Project Authors                          |
+| `Gabarito.woff2`        | Gabarito, 800       | The Gabarito Project Authors (no longer used)         |
+| `Outfit.woff2`          | Outfit, 800         | The Outfit Project Authors                            |
 | `Syne.woff2`            | Syne, 800           | The Syne Project Authors                              |
 | `InstrumentSerif.woff2` | Instrument Serif    | The Instrument Serif Project Authors                  |
 | `SpaceGrotesk.woff2`    | Space Grotesk, 700  | The Space Grotesk Project Authors                     |

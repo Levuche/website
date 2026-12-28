@@ -5,7 +5,9 @@ import { CreatorPage } from '@/components/home/creator-page';
 import { useHome } from '@/components/home/home-demo';
 import { useReferralHref } from '@/components/referral-capture';
 import { goal } from '@/lib/goals';
-import { startHref, startsFree } from '@/lib/home/demo';
+import { startHref } from '@/lib/home/demo';
+import { keepHref } from '@/lib/home/hand-off';
+import { withReferral } from '@/lib/referral';
 
 /**
  * "Keep this page". A link to the app underneath, so it works with no
@@ -20,7 +22,11 @@ export function KeepButton({ className = 'btn' }: { className?: string }) {
       data-keep=""
       className={className}
       onClick={(event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        // In a new tab or window, the page they made goes straight along.
+        if (event.metaKey || event.ctrlKey || event.shiftKey) {
+          event.currentTarget.href = withReferral(keepHref(demo));
+          return;
+        }
         event.preventDefault();
         keep();
       }}
@@ -65,7 +71,7 @@ export function KeepBar() {
 export function KeepDialog() {
   const { demo, address, asking, stopAsking } = useHome();
   const dialog = useRef<HTMLDialogElement>(null);
-  const href = useReferralHref(startHref(demo.person));
+  const href = useReferralHref(keepHref(demo));
   useEffect(() => {
     if (asking) dialog.current?.showModal();
     else dialog.current?.close();
@@ -90,14 +96,16 @@ export function KeepDialog() {
             <h2 id="keep-title">Ready to keep it?</h2>
             <p className="adr">{address}</p>
             <p>
-              The editor opens with a page like this one. Type your name in
-              again there, then add your own pictures and links.
+              The editor opens with this page as you left it. Then add your own
+              pictures and links.
             </p>
             <p>
-              {startsFree(demo.person)
-                ? 'You don’t need an email to try it. '
-                : 'You make a free account first. '}
-              You only pay when you put it online.
+              You don’t need an email to try it. You only pay when you put it
+              online.
+            </p>
+            <p>
+              If that address is taken, you get one close to it and can change
+              it later.
             </p>
             <div className="act">
               <a

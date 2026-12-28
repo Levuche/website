@@ -82,6 +82,25 @@ test('/dashboard passes an affiliate code on to the app', async ({
   );
 });
 
+test('/dashboard says that a page made on the home page is on its way', async ({
+  request,
+}) => {
+  for (const [asked, to] of [
+    [
+      'showcase=example-baker&made=1',
+      '/new?showcase=example-baker&quick=1&made=1',
+    ],
+    ['made=1', '/new?quick=1&made=1'],
+    ['made=yes', '/'],
+  ]) {
+    const response = await request.get(`/dashboard?${asked}`, {
+      maxRedirects: 0,
+    });
+    const { pathname, search } = new URL(response.headers().location);
+    expect(pathname + search).toBe(to);
+  }
+});
+
 test('/dashboard opens a new page from an example in the app', async ({
   request,
 }) => {

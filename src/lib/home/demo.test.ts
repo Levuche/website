@@ -58,6 +58,19 @@ test('sections move, switch and land where they are dropped', () => {
 });
 
 test('every person starts from an example /dashboard lets through', () => {
+  // These are pages on levuche.page: one that isn't there copies nothing.
+  assert.deepEqual(
+    PERSON_IDS.map((id) => Object.values(PEOPLE[id].startFrom)[0]),
+    [
+      'example-baker',
+      'example-coach',
+      'coaching/maths-made-kind',
+      'example-music',
+      'example-prints',
+      'example-templates',
+      'example-hair',
+    ]
+  );
   for (const id of PERSON_IDS) {
     const query = new URL(startHref(id), 'https://levuche.com').searchParams;
     const showcase = query.get('showcase');

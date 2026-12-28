@@ -20,12 +20,12 @@ const anton = localFont({
   weight: '400',
   variable: '--font-home-anton',
 });
-const gabarito = localFont({
+const outfit = localFont({
   display: 'swap',
   preload: false,
-  src: '../fonts/home/Gabarito.woff2',
+  src: '../fonts/home/Outfit.woff2',
   weight: '800',
-  variable: '--font-home-gabarito',
+  variable: '--font-home-outfit',
 });
 const syne = localFont({
   display: 'swap',
@@ -66,7 +66,7 @@ const dmSans = localFont({
 export const homeFonts = [
   fraunces,
   anton,
-  gabarito,
+  outfit,
   syne,
   instrument,
   grotesk,

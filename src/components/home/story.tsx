@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
-import { prefersStill, useHome, useSettled } from '@/components/home/home-demo';
+import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { PhonePage } from '@/components/home/phone-page';
 import {
@@ -44,6 +44,10 @@ import {
 const SCREENS = ['bio', 'home', 'buyer', 'card', 'file', 'money'] as const;
 type Screen = (typeof SCREENS)[number];
 
+/** All but their own page, which is there from the start. */
+const LATER = ['bio', 'buyer', 'card', 'file', 'money'] as const;
+type LaterScreen = (typeof LATER)[number];
+
 /** Each step's screen and the time on the phone. Step 0 is the first screen. */
 const STEPS: { screen: Screen; clock: string }[] = [
   { screen: 'home', clock: '7:12' },
@@ -71,7 +75,7 @@ export function Story({ examples }: { examples: number }) {
   const tap = useRef<HTMLSpanElement>(null);
   const [{ step, card }, setSpot] = useState<Spot>({ step: 0, card: false });
   const [touched, setTouched] = useState(false);
-  const settled = useSettled();
+  const drawn = useDrawn(LATER.length + TILES);
   const screen: Screen = card ? 'card' : STEPS[step].screen;
   const { theme } = demoStyle(demo);
   const sale = saleOf(demo.price);
@@ -207,6 +211,24 @@ export function Story({ examples }: { examples: number }) {
     </div>
   );
 
+  const later: Record<LaterScreen, ReactNode> = {
+    bio: <BioScreen demo={demo} />,
+    buyer: (
+      <BuyerScreen
+        demo={demo}
+        onNext={() =>
+          window.scrollBy({
+            top: window.innerHeight * 0.32,
+            behavior: prefersStill() ? 'auto' : 'smooth',
+          })
+        }
+      />
+    ),
+    card: <CardScreen demo={demo} onNext={() => go(4)} />,
+    file: <FileScreen demo={demo} onNext={() => go(5)} />,
+    money: <MoneyScreen demo={demo} />,
+  };
+
   const [barColor, barText] =
     screen === 'bio'
       ? ['#fff', '#14154a']
@@ -232,8 +254,9 @@ export function Story({ examples }: { examples: number }) {
             className="moon"
             data-layout-ignore="The moon, cut at the edge"
           />
-          {settled ? (
+          {drawn > LATER.length ? (
             <Wall
+              drawn={drawn - LATER.length}
               person={demo.person}
               hidden={step > 0 && step < 6}
               onPick={(person, want) =>
@@ -264,32 +287,7 @@ export function Story({ examples }: { examples: number }) {
                   onTouch={() => setTouched(true)}
                 />
               )}
-              {settled ? (
-                <>
-                  {view('bio', <BioScreen demo={demo} />)}
-                  {view(
-                    'buyer',
-                    <BuyerScreen
-                      demo={demo}
-                      onNext={() =>
-                        window.scrollBy({
-                          top: window.innerHeight * 0.32,
-                          behavior: prefersStill() ? 'auto' : 'smooth',
-                        })
-                      }
-                    />
-                  )}
-                  {view(
-                    'card',
-                    <CardScreen demo={demo} onNext={() => go(4)} />
-                  )}
-                  {view(
-                    'file',
-                    <FileScreen demo={demo} onNext={() => go(5)} />
-                  )}
-                  {view('money', <MoneyScreen demo={demo} />)}
-                </>
-              ) : null}
+              {LATER.slice(0, drawn).map((name) => view(name, later[name]))}
               <span ref={tap} className="tap" />
             </div>
           </div>
@@ -532,16 +530,21 @@ const COLUMNS: { name: string; tiles: Tile[] }[] = (
   })),
 }));
 
+const TILES = COLUMNS.reduce((sum, { tiles }) => sum + tiles.length, 0);
+
 const Wall = memo(function Wall({
+  drawn,
   person,
   hidden,
   onPick,
 }: {
+  /** How many pages to draw so far: the top one of each column first. */
+  drawn: number;
   person: PersonId;
   hidden: boolean;
   onPick: (person: PersonId, want: WantId) => void;
 }) {
-  return COLUMNS.map((column) => (
+  return COLUMNS.map((column, at) => (
     <div
       key={column.name}
       className={`strip ${column.name}`}
@@ -549,9 +552,10 @@ const Wall = memo(function Wall({
       data-layout-ignore="A wall of pages that moves past, cut at the edges"
     >
       <div>
-        {column.tiles.map((tile) =>
+        {column.tiles.map((tile, down) =>
           // Theirs is the one in the phone.
-          tile.person === person ? null : (
+          tile.person === person ||
+          down * COLUMNS.length + at >= drawn ? null : (
             // The page is a picture; the button lies over it.
             <div key={tile.person} className="mini">
               <div inert aria-hidden>

@@ -10,8 +10,8 @@ import type {
 
 /*
  * The page a visitor makes on the home page: what it holds and how each
- * press changes it. Nothing here is kept or sent anywhere: it lives in the
- * browser until the page is closed.
+ * press changes it. It lives in the browser until the page is closed, or
+ * until they keep it (hand-off.ts).
  */
 
 export type Demo = {
@@ -112,12 +112,16 @@ export function demoStyle(demo: Pick<Demo, 'person' | 'look'>): {
   return demo.look === 'own' ? PEOPLE[demo.person] : LOOKS[demo.look];
 }
 
+/** The address a name would get. */
+export const addressFor = (name: string) =>
+  `${handleFor(name) || 'yourname'}.levuche.page`;
+
 /**
- * The address a name would get, by the app's rules: a to z, 0 to 9 and
- * single hyphens, at most 30 characters.
+ * Its first part, by the app's rules: a to z, 0 to 9 and single hyphens, at
+ * most 30 characters.
  */
-export function addressFor(name: string): string {
-  const handle = name
+export function handleFor(name: string): string {
+  return name
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -127,7 +131,6 @@ export function addressFor(name: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 30)
     .replace(/-+$/, '');
-  return `${handle || 'yourname'}.levuche.page`;
 }
 
 /**
@@ -143,15 +146,11 @@ export function saleOf(price: number) {
 
 export const dollars = (amount: number) => `$${amount.toFixed(2)}`;
 
-/** Where Start my page goes: /dashboard sends it on to the app. */
+/**
+ * Where Keep this page goes with no script: /dashboard sends it on to the
+ * app. With one, the page they made goes too (hand-off.ts).
+ */
 export function startHref(person: PersonId): string {
   const from = PEOPLE[person].startFrom;
   return `/dashboard?${new URLSearchParams(from)}`;
 }
-
-/**
- * Whether they can try it with no email: a copy of one of Levuche's own
- * example pages starts as a guest, one from /examples after signing up.
- */
-export const startsFree = (person: PersonId) =>
-  'showcase' in PEOPLE[person].startFrom;

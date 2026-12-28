@@ -82,37 +82,46 @@ export function HomeDemo({
 }
 
 /**
- * False on the server and until the page has loaded and the browser has time
- * to spare, or until the visitor scrolls, presses or types. What draws after
- * it (the other pages and their fonts, the later screens) never makes the
- * first screen wait.
+ * How many of `parts` to draw: none on the server and until the page has
+ * loaded, then one more each time the browser has time to spare. The first
+ * scroll, press or key starts it at once and draws one each frame. What waits
+ * for it (the other pages and their fonts, the later screens) never makes the
+ * first screen wait, and is never drawn in one long go that would hold up a
+ * press.
  */
-export function useSettled() {
-  const [settled, setSettled] = useState(false);
+export function useDrawn(parts: number) {
+  const [drawn, setDrawn] = useState(0);
+  const [started, setStarted] = useState<'no' | 'idle' | 'now'>('no');
   useEffect(() => {
-    if (settled) return;
+    if (started === 'now') return;
     const stop = new AbortController();
     const once = { once: true, passive: true, signal: stop.signal };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let idle: number | undefined;
-    const draw = () => setSettled(true);
-    const rest = () => {
-      // Safari has no requestIdleCallback.
-      if (typeof window.requestIdleCallback === 'function')
-        idle = window.requestIdleCallback(draw, { timeout: 2000 });
-      else timer = setTimeout(draw, 300);
-    };
-    if (document.readyState === 'complete') rest();
-    else window.addEventListener('load', rest, once);
+    if (started === 'no') {
+      const loaded = () => setStarted('idle');
+      if (document.readyState === 'complete') {
+        const soon = setTimeout(loaded);
+        stop.signal.addEventListener('abort', () => clearTimeout(soon));
+      } else window.addEventListener('load', loaded, once);
+    }
     for (const act of ['scroll', 'pointerdown', 'keydown'])
-      window.addEventListener(act, draw, once);
-    return () => {
-      stop.abort();
-      clearTimeout(timer);
-      if (idle !== undefined) window.cancelIdleCallback(idle);
-    };
-  }, [settled]);
-  return settled;
+      window.addEventListener(act, () => setStarted('now'), once);
+    return () => stop.abort();
+  }, [started]);
+  useEffect(() => {
+    if (started === 'no' || drawn >= parts) return;
+    const draw = () => setDrawn((was) => was + 1);
+    // Safari has no requestIdleCallback.
+    if (
+      started === 'idle' &&
+      typeof window.requestIdleCallback === 'function'
+    ) {
+      const idle = window.requestIdleCallback(draw, { timeout: 1000 });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = setTimeout(draw, started === 'idle' ? 60 : 0);
+    return () => clearTimeout(timer);
+  }, [started, drawn, parts]);
+  return drawn;
 }
 
 export function prefersStill() {

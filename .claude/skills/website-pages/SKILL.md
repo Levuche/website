@@ -216,7 +216,7 @@ blog on home).
 - **What the server draws:** the first phone and all the words. The other
   phone screens, the rows of pages beside it, the wide page and the
   comparison draw in the browser, once the page has loaded and the browser
-  has time (`useSettled`) or they are about a screen away (`useNear`): drawing many pages on each request made the Worker
+  has time (`useDrawn`, one part at a time so nothing holds up a press) or they are about a screen away (`useNear`): drawing many pages on each request made the Worker
   fail (error 1102). Every link and heading is in the HTML (website#330).
 - **Scrolling:** `[data-n]` on `.lv-home` is the step on screen (0 to 6) and
   `home.css` does the rest. The pages beside the phone go by with the scroll
@@ -229,11 +229,16 @@ blog on home).
 - **Money:** `saleOf` uses the same 5% and card fee as `/fees`; "you get
   about" is for a US card.
 - **Keep this page** (`data-keep`) opens a window that says what comes next,
-  then a copy of the matching page on selling.levuche.page
-  (`/dashboard?showcase=example-baker`), which needs no email. There is no
-  such page for a teacher yet, so that one opens an example and asks for a
-  sign-in. The name and look a visitor typed aren't carried over yet; the
-  window says so. `KeepBar` shows only while no other Keep this page does.
+  then opens the app with the page they made: words, price, look, sections
+  and their order (`src/lib/home/hand-off.ts`, read by the app's
+  `src/lib/home-start.ts`; change both together, and release the app first).
+  It goes after the link's `#`, so what they typed reaches no server in an
+  address: never put it in a query or an event. The app copies the pictures
+  from an example page (`startFrom.showcase`, a permanent showcase that must
+  exist on levuche.page, such as `example-prints`). A teacher has none yet,
+  so the words and colours go along and the pictures are left to add. A new
+  person needs a font the app has (`APP_FONTS`). `KeepBar` shows only while
+  no other Keep this page does.
 - The pictures are drawings (`drawings.ts`) until there are photos.
 - Tests: `e2e/home.spec.ts`.
 
