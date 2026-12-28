@@ -71,6 +71,22 @@ export function HomeDemo({
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  // An ad says who it's for in its address (src/lib/home/arrive.ts).
+  useEffect(() => {
+    const { search } = window.location;
+    if (!new URLSearchParams(search).has('for')) return;
+    let left = false;
+    import('@/lib/home/arrive')
+      .then(({ arrive }) => arrive(search))
+      .then((actions) => {
+        if (!left) actions.forEach(change);
+      })
+      // The page it starts with is still a good one.
+      .catch(() => {});
+    return () => {
+      left = true;
+    };
+  }, []);
   const value = useMemo<Home>(
     () => ({
       demo,

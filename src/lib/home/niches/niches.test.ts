@@ -30,14 +30,14 @@ const OWN: Partial<Record<SectionId, keyof Niche>> = {
 
 test('the search lists everyone once, in the words on their page', () => {
   const listed = GROUPS.flatMap(({ people }) => people);
-  assert.equal(listed.length, 162);
-  assert.equal(new Set(listed.map(({ id }) => id)).size, 162);
-  assert.equal(new Set(listed.map(({ who }) => who)).size, 162);
+  assert.equal(listed.length, 163);
+  assert.equal(new Set(listed.map(({ id }) => id)).size, 163);
+  assert.equal(new Set(listed.map(({ who }) => who)).size, 163);
   for (const { id, who } of listed) {
     assert.ok(isKnown(id), id);
     assert.equal(personOf(id).sentence, who);
   }
-  assert.equal(niches.length + PERSON_IDS.length, 162);
+  assert.equal(niches.length + PERSON_IDS.length, 163);
 });
 
 test('no two pages are put together, colored and named the same', () => {
