@@ -897,7 +897,7 @@
     cursor: grab;
   }
   &[data-n='0'] .screen .blk:hover {
-    outline: 2px dashed var(--ac);
+    outline: 2px dashed var(--site-accent);
     outline-offset: 4px;
   }
   .screen[data-dragging] {

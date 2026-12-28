@@ -407,7 +407,8 @@ test('on a small phone, what the buyer presses is in view', async ({
 test('other people’s pages start another one', async ({ page, isMobile }) => {
   await page.goto('/');
   await goTo(page, 6);
-  const name = phone(page).getByLabel('Name on the page', { exact: true });
+  // Past the first screen it is a page to look at, not to type on.
+  const name = phone(page).locator('[data-s="profile"] [data-edit="name"]');
   await page.getByRole('button', { name: 'Teacher', exact: true }).click();
   await expect(name).toHaveText('Room Twelve');
   await expect(
