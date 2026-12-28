@@ -29,6 +29,14 @@ export async function fetchPage(group: GroupId, id: string) {
   meet(niches.map(made));
 }
 
+/** Every group's file, one after another, before anyone has picked. */
+export async function fetchAhead() {
+  // The type is not in TypeScript yet, and only some browsers say.
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  if (connection?.saveData) return;
+  for (const page of Object.values(PAGES)) await page().catch(() => {});
+}
+
 /** Every niche there is: for tests and the pictures each build saves. */
 export const everyNiche = async (): Promise<readonly Niche[]> =>
   (await Promise.all(Object.values(PAGES).map((page) => page()))).flat();

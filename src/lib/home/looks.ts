@@ -10,6 +10,9 @@ import { LOOKS, type EditorLook, type Look, type LookId } from './people.ts';
 
 const others = new Map<string, Look>();
 
+/** How many more-looks.ts holds: their places are drawn before they come. */
+export const MORE_LOOK_COUNT = 19;
+
 export function addLooks(looks: Record<string, Look>) {
   for (const [id, look] of Object.entries(looks)) others.set(id, look);
 }
@@ -31,6 +34,12 @@ export const HEADINGS = {
   syne: ['Wide', 'var(--font-home-syne), system-ui, sans-serif', 800],
 } as const;
 export type Heading = keyof typeof HEADINGS;
+
+/** The one a page has already, or the plain one, so its name stays as it was. */
+export const headingOf = (font: string): Heading =>
+  (Object.keys(HEADINGS) as Heading[]).find(
+    (id) => HEADINGS[id][1].split(',')[0] === font.split(',')[0]
+  ) ?? 'grotesk';
 
 /** Two colors and a typeface: all it takes to make a look. */
 export type Yours = { page: string; button: string; heading: Heading };

@@ -117,6 +117,87 @@ test('the sentence makes the page in the phone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Look: Night' })).toBeVisible();
 });
 
+test('the phone’s page is in the HTML in its own place', async ({
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  // Not in a hidden part at the end that a script puts in place.
+  const from = html.indexOf('data-screen="home"');
+  const inPhone = html.slice(from, html.indexOf('class="tap"', from));
+  expect(inPhone).toContain('Sourdough, week one');
+  expect(inPhone).toContain('Starter in a jar');
+});
+
+// A press always shows something at once (the owner's rule, 28 Dec 2026), so
+// nobody presses again because nothing seems to happen.
+test('a press answers at once, however slow the connection', async ({
+  page,
+  request,
+}) => {
+  // What comes after the page itself waits for the test to let it in: the
+  // group the dog trainer is in on its own, then all the rest.
+  const gate = () => {
+    let open: (how: 'in' | 'lost') => void = () => {};
+    const wait = new Promise<'in' | 'lost'>((resolve) => (open = resolve));
+    return { wait, open: (how: 'in' | 'lost') => open(how) };
+  };
+  const rest = gate();
+  let group = gate();
+  const html = await (await request.get('/')).text();
+  await page.route('**/_next/static/chunks/**', async (route) => {
+    const url = route.request().url();
+    if (!html.includes(new URL(url).pathname.split('/').at(-1)!)) {
+      const script = await (await request.get(url)).text();
+      const theirs = script.includes('Good Dog, Gus');
+      if ((await (theirs ? group : rest).wait) === 'lost') return route.abort();
+    }
+    // On to the route in fixtures.ts, which signs in to a preview. The page
+    // may be closed by now.
+    await route.fallback().catch(() => {});
+  });
+  await page.goto('/');
+  const what = page.getByRole('button', { name: /^What you do: / });
+  const find = page.getByRole('dialog', { name: 'What do you do?' });
+
+  // A choice made before the pages can be drawn again.
+  await page.getByRole('button', { name: /^Layout: / }).click();
+  await page
+    .getByRole('group', { name: 'Layout' })
+    .getByRole('button', { name: 'Poster' })
+    .click();
+  await expect(phone(page)).toContainText('Getting your page…');
+  await page.keyboard.press('Escape');
+  await what.click();
+  await expect(find).toContainText('Getting the list…');
+  await expectNoA11yViolations(page);
+  rest.open('in');
+  await expect(find.locator('[data-who]')).toHaveCount(163);
+  await expect(phone(page)).not.toContainText('Getting your page…');
+
+  // The pop-up closes on the press, and the phone says what is coming.
+  await find.getByRole('button', { name: 'Dog trainer', exact: true }).click();
+  await expect(find).toBeHidden();
+  await expect(what).toHaveAccessibleName('What you do: a dog trainer');
+  await expect(phone(page)).toContainText('Getting a page for a dog trainer…');
+
+  // One that never comes says so, and comes when they try again.
+  const lost = group;
+  group = gate();
+  lost.open('lost');
+  const again = phone(page).getByRole('button', { name: 'Try again' });
+  // The browser asks once more by itself before it gives up.
+  group.open('lost');
+  await expect(again).toBeVisible();
+  await expect(what).toHaveAccessibleName('What you do: a baker');
+  group = gate();
+  group.open('in');
+  await again.click();
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Good Dog, Gus');
+  await expect(again).toBeHidden();
+});
+
 test('anyone can search for what they do and start from its page', async ({
   page,
   request,
@@ -184,7 +265,7 @@ test('they can type on the page and move its sections', async ({ page }) => {
   await title.fill('My first cake');
   const order = () =>
     phone(page)
-      .locator('.pg > [data-s]')
+      .locator('.pg [data-s]')
       .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
   expect(await order()).toEqual(['profile', 'list', 'product', 'map', 'form']);
   await phone(page).locator('[data-s="product"]').hover();
@@ -215,7 +296,7 @@ test('every layout has what the buyer presses in view', async ({ page }) => {
     await goTo(page, 2);
     const stage = (await page.getByTestId('home-stage').boundingBox())!;
     const button = (await phone(page)
-      .locator('[data-screen="home"] .prod .b')
+      .locator('[data-screen="home"] [data-s="product"] [data-part="button"]')
       .boundingBox())!;
     expect(button.y, String(i)).toBeGreaterThan(stage.y);
     expect(button.y + button.height, String(i)).toBeLessThanOrEqual(
@@ -250,17 +331,21 @@ test('asking for something in the sample chat changes the page', async ({
 test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A finger scrolls; phones have the arrows.');
   await page.goto('/');
+  // The page's own script has taken over from the HTML.
+  await expect(
+    phone(page).getByLabel('What you sell', { exact: true })
+  ).toBeVisible();
   const order = () =>
     phone(page)
-      .locator('.pg > [data-s]')
+      .locator('.pg [data-s]')
       .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
   expect((await order()).slice(0, 3)).toEqual(['profile', 'list', 'product']);
-  const picture = phone(page).locator('[data-s="product"] .pic');
+  const picture = phone(page).locator('[data-s="product"] img');
   await picture.scrollIntoViewIfNeeded();
   const from = (await picture.boundingBox())!;
   // The end of the list is right above it, so both are in the phone's view.
   const to = (await phone(page)
-    .locator('[data-s="list"] .li')
+    .locator('[data-s="list"] li')
     .last()
     .boundingBox())!;
   await page.mouse.move(from.x + 40, from.y + 40);
@@ -284,7 +369,9 @@ test('the evening goes from the bio to the money', async ({ page }) => {
   await goTo(page, 2);
   await expect(screen('home')).toBeVisible();
   await page.locator('#home-price').fill('45');
-  await expect(phone(page).locator('.pr')).toHaveText('$45');
+  await expect(screen('home').locator('[data-s="product"]')).toContainText(
+    '$45'
+  );
   await goTo(page, 3);
   await expect(screen('buyer')).toContainText('$45.00');
   // Each press on the phone goes on to what comes next.
@@ -326,7 +413,8 @@ test('on a small phone, what the buyer presses is in view', async ({
 test('other people’s pages start another one', async ({ page, isMobile }) => {
   await page.goto('/');
   await goTo(page, 6);
-  const name = phone(page).getByLabel('Name on the page', { exact: true });
+  // Past the first screen it is a page to look at, not to type on.
+  const name = phone(page).locator('[data-s="profile"] [data-edit="name"]');
   await page.getByRole('button', { name: 'Teacher', exact: true }).click();
   await expect(name).toHaveText('Room Twelve');
   await expect(
@@ -369,16 +457,75 @@ test('sections go on the page and come off it', async ({ page }) => {
   await expect(drawn.locator('[data-s="tips"]')).toHaveCount(0);
 });
 
+test('every section keeps to its own place on a wide page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone puts them one under another');
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Layout:/ }).click();
+  await page.getByRole('button', { name: 'Poster', exact: true }).click();
+  await page.keyboard.press('Escape');
+  const add = page.locator('#sections');
+  await add.scrollIntoViewIfNeeded();
+  await expect(add.locator('.pg')).toBeVisible();
+  // Each press takes a button off this list, so it is always the first.
+  const off = add.getByRole('button', { pressed: false });
+  for (let left = await off.count(); left > 0; left--) {
+    await off.first().evaluate((el) => (el as HTMLElement).click());
+    await expect(off).toHaveCount(left - 1);
+  }
+  // A link has the width of its half of the page, not a ninth of it.
+  await expect
+    .poll(
+      async () =>
+        (await add.locator('[data-s="links"] li').first().boundingBox())!.width
+    )
+    .toBeGreaterThan(200);
+  // The picture stands beside the first few, and the rest go on below it.
+  const top = (await add.locator('[data-s="profile"]').boundingBox())!;
+  const all = (await add.locator('.pg').boundingBox())!;
+  expect(top.height).toBeLessThan(all.height * 0.6);
+});
+
+test('a long name is set smaller, never cut', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Layout:/ }).click();
+  await page.getByRole('button', { name: 'Poster', exact: true }).click();
+  await page.getByLabel('Your name or brand').fill('Photographers United');
+  const name = phone(page).locator('[data-part="name"]').first();
+  await expect(name).toContainText('Photographers');
+  expect(
+    await name.evaluate((el) => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      const glass = el.closest('.in')!.getBoundingClientRect();
+      const box = words.getBoundingClientRect();
+      return box.left >= glass.left && box.right <= glass.right;
+    })
+  ).toBe(true);
+});
+
 test('keeps one Keep this page on screen, and says what comes next', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/');
   const bar = page.getByTestId('keep-bar');
   const own = page.locator('.s0 [data-keep]');
   await own.scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
-  await goTo(page, 1);
-  await expect(bar).toContainText('rise-and-crumb.levuche.page');
+  // Past their own button: at the first step it can still be in view.
+  await goTo(page, 2);
+  await expect(bar).toBeVisible();
+  // In the header on a wide window, so it is never on the page's own words.
+  if (!isMobile) {
+    const header = (await page.locator('header').first().boundingBox())!;
+    const button = (await bar.getByRole('link').boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(
+      header.y + header.height
+    );
+  }
   await page.locator('#pricing [data-keep]').scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
   await page.locator('#pricing [data-keep]').click();
@@ -403,6 +550,7 @@ test('everything to make a page with fits on the first screen', async ({
   const sizes = [
     [1440, 780],
     [1280, 650],
+    [920, 640],
     [390, 664],
     [320, 568],
   ] as const;
@@ -423,6 +571,10 @@ test('everything to make a page with fits on the first screen', async ({
       const stage = (await page.getByTestId('home-stage').boundingBox())!;
       const drawn = (await phone(page).boundingBox())!;
       expect(drawn.y, size).toBeGreaterThanOrEqual(stage.y - 1);
+      expect(drawn.x, size).toBeGreaterThanOrEqual(stage.x - 1);
+      expect(drawn.x + drawn.width, size).toBeLessThanOrEqual(
+        stage.x + stage.width + 1
+      );
       expect(drawn.y + drawn.height, size).toBeLessThanOrEqual(
         Math.min(height, stage.y + stage.height) + 1
       );
@@ -458,12 +610,42 @@ test('the pages beside the phone move, and stop when asked', async ({
   await page.mouse.move(0, 0);
   await expect.poll(play).toBe('running');
   // They wait for whoever tabs to one.
-  await page
-    .getByRole('button', { name: /^Start from / })
-    .first()
-    .focus();
+  const starts = page.getByRole('button', { name: /^Start from / });
+  await expect(starts.nth(1)).toBeAttached();
+  await starts.first().focus();
   await page.keyboard.press('Tab');
   await expect.poll(play).toBe('paused');
+});
+
+test('only draws the pages beside the phone that are in sight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const places = page.locator('.strip .mini');
+  const drawn = places.filter({ has: page.locator('.pg') });
+  await expect.poll(() => drawn.count()).toBeGreaterThan(1);
+  await page.waitForTimeout(3000);
+  // Every one in sight is there, and the others wait.
+  const [waiting, empty] = await places.evaluateAll((all) => {
+    const stage = document.querySelector('.stage')!.getBoundingClientRect();
+    const none = all.filter((el) => !el.querySelector('.pg'));
+    return [
+      none.length,
+      none.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.bottom > stage.top + 2 &&
+          r.top < stage.bottom - 2 &&
+          r.right > stage.left + 2 &&
+          r.left < stage.right - 2
+        );
+      }).length,
+    ];
+  });
+  expect(empty).toBe(0);
+  expect(waiting).toBeGreaterThan(2);
 });
 
 test('stays still with reduced motion, and still tells the story', async ({

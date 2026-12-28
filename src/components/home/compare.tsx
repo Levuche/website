@@ -2,13 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
-import { useHome, useNear } from '@/components/home/home-demo';
+import { useLaterDemo, useNear } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
 import { personOf } from '@/lib/home/everyone';
+import type { SectionId } from '@/lib/home/people';
+
+const SHOWN: SectionId[] = ['profile', 'product', 'booking'];
 
 /** A plain list of buttons under the visitor's page, and a line to drag. */
 export function Compare() {
-  const { demo } = useHome();
+  const demo = useLaterDemo();
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box);
   const range = useRef<HTMLInputElement>(null);
@@ -40,13 +43,8 @@ export function Compare() {
           ))}
         </ul>
       </div>
-      <div className="aft" aria-hidden>
-        {near ? (
-          <CreatorPage
-            demo={demo}
-            sections={['profile', 'product', 'booking']}
-          />
-        ) : null}
+      <div className="aft" inert aria-hidden>
+        {near ? <CreatorPage demo={demo} sections={SHOWN} /> : null}
       </div>
       <input
         ref={range}

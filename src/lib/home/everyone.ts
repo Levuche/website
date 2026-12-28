@@ -39,7 +39,4 @@ export const moreOf = (id: string): More => known(id).more;
 /** Whether a picture is one of a niche's own. */
 export const isOwn = ([name]: Picture) => others.has(name);
 
-/** The drawing for a niche's picture, or undefined for one in drawings.ts. */
-export const ownDrawing = ([name, n = 0]: Picture) =>
-  others.get(name)?.draw?.(n);
 export const ownAlt = ([name, n = 0]: Picture) => others.get(name)?.shows?.(n);

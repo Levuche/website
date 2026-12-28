@@ -1,14 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useHome } from '@/components/home/home-demo';
 import { demoStyle, type Demo } from '@/lib/home/demo';
 import { personOf } from '@/lib/home/everyone';
 import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '@/lib/home/layouts';
 import {
   addLooks,
+  headingOf,
   HEADINGS,
   lookOf,
+  MORE_LOOK_COUNT,
   type Heading,
   type Yours,
 } from '@/lib/home/looks';
@@ -32,8 +40,10 @@ type Opened = 'look' | 'layout';
 
 /** "I'm a baker called … and I want to …", its look and its layout. */
 export function MakeIt({ demo }: { demo: Demo }) {
-  const { change, find } = useHome();
+  const { change, coming, find } = useHome();
   const { sentence, name } = personOf(demo.person);
+  // Who they picked shows at once, while the page is on its way.
+  const next = coming && !coming.failed ? (coming.who ?? null) : null;
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Opened | null>(null);
   useAway(box, open, () => setOpen(null));
@@ -62,13 +72,14 @@ export function MakeIt({ demo }: { demo: Demo }) {
             type="button"
             className="pick"
             aria-haspopup="dialog"
+            aria-busy={next !== null || undefined}
             onClick={() => {
               setOpen(null);
               find();
             }}
           >
             <span className="sr-only">What you do: </span>
-            {sentence}
+            {next ?? sentence}
           </button>
           <span> called </span>
           <input
@@ -76,6 +87,7 @@ export function MakeIt({ demo }: { demo: Demo }) {
             value={demo.name}
             placeholder={name}
             maxLength={28}
+            style={{ '--long': `${wide(name)}em` } as CSSProperties}
             autoComplete="off"
             spellCheck={false}
             onChange={(event) =>
@@ -130,6 +142,9 @@ export function MakeIt({ demo }: { demo: Demo }) {
           role="group"
           aria-label={open === 'look' ? 'Look' : 'Layout'}
         >
+          <p className="ttl" aria-hidden>
+            {open === 'look' ? 'Look' : 'Layout'}
+          </p>
           {open === 'look' ? <Looks demo={demo} /> : <Layouts demo={demo} />}
           <button
             type="button"
@@ -149,6 +164,10 @@ export function MakeIt({ demo }: { demo: Demo }) {
     </div>
   );
 }
+
+/** How wide the name box is, for the example name in it. */
+const wide = (name: string) =>
+  Math.min(10, Math.max(6, name.length * 0.575)).toFixed(1);
 
 /** Closes what is open on Escape, a press elsewhere, or a scroll away. */
 function useAway(
@@ -219,8 +238,17 @@ const Thumb = ({ id }: { id: LayoutId }) => (
 /** Every way to put the page together. */
 function Layouts({ demo }: { demo: Demo }) {
   const { change } = useHome();
+  const box = useRef<HTMLDivElement>(null);
+  // On a phone they are in one row: it opens at the one that is picked.
+  useEffect(() => {
+    const row = box.current;
+    const picked = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && picked)
+      row.scrollLeft =
+        picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
+  }, []);
   return (
-    <div className="lys">
+    <div ref={box} className="lys">
       {LAYOUT_IDS.map((id) => (
         <button
           key={id}
@@ -279,7 +307,7 @@ function Looks({ demo }: { demo: Demo }) {
   const { theme } = demoStyle(demo);
   return (
     <>
-      <div className="lks">
+      <div className="lkp">
         {swatch(
           'own',
           OWN,
@@ -288,6 +316,12 @@ function Looks({ demo }: { demo: Demo }) {
         {[...LOOK_IDS, ...more].map((id) =>
           swatch(id, lookOf(id).label, lookOf(id).theme)
         )}
+        {more.length || slow
+          ? null
+          : Array.from({ length: MORE_LOOK_COUNT }, (_, i) => (
+              // Their places, so nothing moves under a press.
+              <span key={i} className="sh" aria-hidden />
+            ))}
         <button
           type="button"
           title={YOURS}
@@ -299,7 +333,7 @@ function Looks({ demo }: { demo: Demo }) {
               yours: demo.yours ?? {
                 page: theme.background,
                 button: theme.accent,
-                heading: 'outfit',
+                heading: headingOf(theme.headingFont),
               },
             });
             setPicking(true);

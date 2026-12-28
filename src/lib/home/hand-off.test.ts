@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { changeDemo, startDemo } from './demo.ts';
+import { blocksOf } from './blocks.ts';
 import { appFont, keepHref } from './hand-off.ts';
 import { LAYOUT_IDS } from './layouts.ts';
 import { PEOPLE, PERSON_IDS, SWITCHES } from './people.ts';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 type Sent = {
   name: string;
@@ -53,19 +54,19 @@ test('what they typed, picked and put in order goes to the app', () => {
     [
       'featured-link',
       'creator-header',
+      // Their accounts, under the name.
+      'social-icons',
       'link-list',
       'faq-list',
-      'tip-jar',
-      // What the buttons open until they have links.
-      'text-block',
+      'action-card',
     ]
   );
   const [product, profile] = page.blocks;
   assert.equal(profile.props.tagline, 'Cakes for birthdays.');
   assert.equal(product.props.title, 'My cake book');
   assert.equal(product.props.detail, PEOPLE.baker.product.body);
-  assert.deepEqual(product.props.price, { value: '$35' });
-  assert.equal(page.places.length, 5);
+  assert.deepEqual(product.props.price, { value: '$35', size: 'lg' });
+  assert.equal(page.places.length, page.blocks.length);
 });
 
 test('nothing they typed is in the part of the link a server sees', () => {
@@ -111,7 +112,7 @@ test('every page fits what the app reads, with pictures that are there', () => {
       // HOME_START_MAX and MAX_SECTIONS in the app's home-start.ts.
       assert.ok(made.length <= 24_000);
       assert.ok(page.blocks.length <= 24);
-      assert.equal(page.places.length, SWITCHES.length + 1);
+      assert.equal(page.places.length, page.blocks.length);
       for (const [, name] of JSON.stringify(page).matchAll(
         /levuche\.com\/home\/pages\/([^"]+)/g
       ))
@@ -120,4 +121,48 @@ test('every page fits what the app reads, with pictures that are there', () => {
       assert.doesNotMatch(JSON.stringify(page), /"alt":""/);
     }
   }
+});
+
+test('every link is a made-up one, which the app tells its owner to change', () => {
+  for (const layout of LAYOUT_IDS) {
+    const { page } = sent(keepHref({ ...startDemo('music', 'book'), layout }));
+    for (const [, href] of JSON.stringify(page.blocks).matchAll(
+      /"href":"([^"]+)"/g
+    ))
+      assert.match(
+        href,
+        /^(https:\/\/example\.com\/your-link|https:\/\/(instagram|youtube|tiktok)\.com\/@?example|mailto:you@example\.com)$/
+      );
+  }
+});
+
+// Read as text: Node runs no TypeScript from node_modules.
+test('the home page draws each section as the editor counts it', () => {
+  const registry = readFileSync(
+    'node_modules/@levuche/ui/src/system/registry.ts',
+    'utf8'
+  );
+  const drawn = readFileSync('src/components/home/real-page.tsx', 'utf8');
+  const kinds = new Map(
+    [...drawn.matchAll(/^  '?([a-z-]+)'?: \[\w+, '(\w+)'\],$/gm)].map(
+      ([, type, kind]) => [type, kind]
+    )
+  );
+  const sized: string[] = [];
+  for (const [type, kind] of kinds) {
+    const from = registry.indexOf(`    id: '${type}',`);
+    assert.notEqual(from, -1, type);
+    const section = registry.slice(from, registry.indexOf("\n    id: '", from));
+    assert.equal(/\n    kind: '(\w+)'/.exec(section)?.[1], kind, type);
+    if (/\n    grid: \{/.test(section)) sized.push(type);
+  }
+  assert.deepEqual(sized, ['text-block']);
+  // Every section any layout uses can be drawn.
+  for (const layout of LAYOUT_IDS)
+    for (const { type } of blocksOf({
+      ...startDemo('baker', 'sell'),
+      layout,
+      sections: ['profile', ...SWITCHES.map((one) => one.id)],
+    }))
+      assert.ok(kinds.has(type), type);
 });

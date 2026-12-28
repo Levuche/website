@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useHome } from '@/components/home/home-demo';
 import { GROUPS, type GroupId, type Listed } from '@/lib/home/niches/index';
-import { fetchPage } from '@/lib/home/niches/load';
+import { fetchAhead, fetchPage } from '@/lib/home/niches/load';
 
 const plain = (text: string) =>
   text
@@ -42,12 +42,10 @@ function found(query: string) {
 
 /** The search for what a visitor does: everyone they can start from. */
 export default function PeoplePicker() {
-  const { demo, change, stopFinding } = useHome();
+  const { demo, coming, become, stopFinding } = useHome();
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [getting, setGetting] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
   const asked = useDeferredValue(query);
   const groups = useMemo(() => found(asked), [asked]);
   const count = groups.reduce((sum, { people }) => sum + people.length, 0);
@@ -60,19 +58,13 @@ export default function PeoplePicker() {
     else dialog.current?.focus();
     // What draws their pages, ready by the time one is picked.
     import('@/lib/home/niche').catch(() => {});
+    void fetchAhead();
   }, []);
 
-  const pick = async (group: GroupId, id: string) => {
-    setFailed(false);
-    setGetting(id);
-    try {
-      await fetchPage(group, id);
-      change({ type: 'person', person: id });
-      dialog.current?.close();
-    } catch {
-      setFailed(true);
-      setGetting(null);
-    }
+  // The list closes on the press. The phone says the page is on its way.
+  const pick = (group: GroupId, { id, who }: Listed) => {
+    dialog.current?.close();
+    become({ person: id, who, group });
   };
 
   // The arrow keys go through the people; typing goes back to the box.
@@ -113,7 +105,7 @@ export default function PeoplePicker() {
         onSubmit={(event) => {
           event.preventDefault();
           const [first] = groups;
-          if (first && query.trim()) void pick(first.id, first.people[0].id);
+          if (first && query.trim()) pick(first.id, first.people[0]);
         }}
       >
         <h2 id="find-title">What do you do?</h2>
@@ -138,28 +130,26 @@ export default function PeoplePicker() {
         <p className="sr-only" role="status">
           {asked.trim() ? `${count} found` : ''}
         </p>
-        {failed ? (
-          <p role="alert">
-            That page didn’t load. Check your connection and press it again.
-          </p>
-        ) : null}
       </form>
       <div className="all">
         {groups.map((group) => (
           <section key={group.id} aria-labelledby={`find-${group.id}`}>
             <h3 id={`find-${group.id}`}>{group.label}</h3>
             <div>
-              {group.people.map(({ id, who }) => (
+              {group.people.map((one) => (
                 <button
-                  key={id}
+                  key={one.id}
                   type="button"
                   className="chip"
-                  data-who={id}
-                  aria-pressed={demo.person === id}
-                  aria-busy={getting === id || undefined}
-                  onClick={() => void pick(group.id, id)}
+                  data-who={one.id}
+                  aria-pressed={(coming ?? demo).person === one.id}
+                  // Their page is on its way before the press ends.
+                  onPointerDown={() =>
+                    void fetchPage(group.id, one.id).catch(() => {})
+                  }
+                  onClick={() => pick(group.id, one)}
                 >
-                  {label(who)}
+                  {label(one.who)}
                 </button>
               ))}
             </div>
