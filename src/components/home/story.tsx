@@ -10,11 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
-import {
-  prefersStill,
-  useHome,
-  useInBrowser,
-} from '@/components/home/home-demo';
+import { prefersStill, useHome, useSettled } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { PhonePage } from '@/components/home/phone-page';
 import {
@@ -75,7 +71,7 @@ export function Story({ examples }: { examples: number }) {
   const tap = useRef<HTMLSpanElement>(null);
   const [{ step, card }, setSpot] = useState<Spot>({ step: 0, card: false });
   const [touched, setTouched] = useState(false);
-  const inBrowser = useInBrowser();
+  const settled = useSettled();
   const screen: Screen = card ? 'card' : STEPS[step].screen;
   const { theme } = demoStyle(demo);
   const sale = saleOf(demo.price);
@@ -236,7 +232,7 @@ export function Story({ examples }: { examples: number }) {
             className="moon"
             data-layout-ignore="The moon, cut at the edge"
           />
-          {inBrowser ? (
+          {settled ? (
             <Wall
               person={demo.person}
               hidden={step > 0 && step < 6}
@@ -268,7 +264,7 @@ export function Story({ examples }: { examples: number }) {
                   onTouch={() => setTouched(true)}
                 />
               )}
-              {inBrowser ? (
+              {settled ? (
                 <>
                   {view('bio', <BioScreen demo={demo} />)}
                   {view(

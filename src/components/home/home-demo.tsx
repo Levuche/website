@@ -8,7 +8,6 @@ import {
   useReducer,
   useRef,
   useState,
-  useSyncExternalStore,
   type Dispatch,
   type ReactNode,
   type RefObject,
@@ -82,15 +81,38 @@ export function HomeDemo({
   );
 }
 
-const never = () => () => {};
-
-/** False on the server and while the page starts, then true. */
-export function useInBrowser() {
-  return useSyncExternalStore(
-    never,
-    () => true,
-    () => false
-  );
+/**
+ * False on the server and until the page has loaded and the browser has time
+ * to spare, or until the visitor scrolls, presses or types. What draws after
+ * it (the other pages and their fonts, the later screens) never makes the
+ * first screen wait.
+ */
+export function useSettled() {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (settled) return;
+    const stop = new AbortController();
+    const once = { once: true, passive: true, signal: stop.signal };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let idle: number | undefined;
+    const draw = () => setSettled(true);
+    const rest = () => {
+      // Safari has no requestIdleCallback.
+      if (typeof window.requestIdleCallback === 'function')
+        idle = window.requestIdleCallback(draw, { timeout: 2000 });
+      else timer = setTimeout(draw, 300);
+    };
+    if (document.readyState === 'complete') rest();
+    else window.addEventListener('load', rest, once);
+    for (const act of ['scroll', 'pointerdown', 'keydown'])
+      window.addEventListener(act, draw, once);
+    return () => {
+      stop.abort();
+      clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
+  }, [settled]);
+  return settled;
 }
 
 export function prefersStill() {

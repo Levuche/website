@@ -215,8 +215,8 @@ blog on home).
   `src/lib/home/people.ts`. Everyone there is made up, and the page says so.
 - **What the server draws:** the first phone and all the words. The other
   phone screens, the rows of pages beside it, the wide page and the
-  comparison draw in the browser (`useInBrowser`, and `useNear` once they are
-  about a screen away): drawing many pages on each request made the Worker
+  comparison draw in the browser, once the page has loaded and the browser
+  has time (`useSettled`) or they are about a screen away (`useNear`): drawing many pages on each request made the Worker
   fail (error 1102). Every link and heading is in the HTML (website#330).
 - **Scrolling:** `[data-n]` on `.lv-home` is the step on screen (0 to 6) and
   `home.css` does the rest. The pages beside the phone go by with the scroll
