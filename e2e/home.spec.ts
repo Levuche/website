@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
-import { EXAMPLE_CATEGORIES as CATEGORIES } from '@levuche/ui';
 import { HERO_HEADLINE, HERO_LINE } from '../src/lib/hero-copy';
 
 /*
@@ -46,7 +45,18 @@ test('search engines and AI assistants can read it and go on from it', async ({
   const html = await (await request.get('/')).text();
   expect(html).toContain('link in bio');
   // The kinds of examples and the main sections, one press from home.
-  for (const { id } of CATEGORIES)
+  for (const id of [
+    'food',
+    'fitness',
+    'music',
+    'art',
+    'beauty',
+    'coaching',
+    'digital',
+    'writers',
+    'local',
+    'travel',
+  ])
     expect(html).toContain(`href="/examples/${id}"`);
   for (const id of ['creator-header', 'link-list', 'booking-card', 'faq-list'])
     expect(html).toContain(`href="/components/${id}"`);
