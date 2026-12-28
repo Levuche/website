@@ -437,13 +437,12 @@ export function Story({
             Find what you do
           </button>
         </div>
-        <p>
+        {/* One sentence, so each link has the room a finger needs. */}
+        <p className="small">
           <Link href="/examples" className="more">
             See all {examples} example pages
           </Link>
-        </p>
-        <p className="small">
-          Or the ones for{' '}
+          , or the ones for{' '}
           {kinds.map(({ href, label }, i) => (
             <Fragment key={href}>
               {i === 0 ? '' : i === kinds.length - 1 ? ' or ' : ', '}

@@ -3087,6 +3087,26 @@
       font-size: 26px;
     }
   }
+  @media (max-width: 360px) {
+    .s0 .act {
+      gap: 7px;
+    }
+    .s0 .act .btn {
+      flex: 1 1 auto;
+      padding-inline: 6px;
+      font-size: 14.5px;
+    }
+    .sen,
+    .sen :is(select, input, .pick) {
+      font-size: 15px;
+    }
+    .sen p {
+      gap: 5px;
+    }
+    .sen :is(select, input, .pick) {
+      padding-left: 9px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     &,
     *,
