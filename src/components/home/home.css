@@ -1743,8 +1743,32 @@
     .tip span {
       display: none;
     }
-    .buy .pic {
-      height: 62px;
+    /* The stage is half a phone tall: what the buyer presses must show. */
+    .buy,
+    .pay {
+      padding: 10px 16px;
+      gap: 8px;
+    }
+    .buy .h {
+      font-size: 22px;
+    }
+    .buy .big {
+      font-size: 26px;
+    }
+    .buy .pic:not(.tall) {
+      display: none;
+    }
+    .buy .tall {
+      height: 80px;
+    }
+    .buy .f,
+    .pay i {
+      min-height: 38px;
+      padding-block: 6px;
+    }
+    .buy .b,
+    .pay .b {
+      min-height: 46px;
     }
     .hd2 {
       grid-template-columns: 1fr;

@@ -137,6 +137,28 @@ test('the evening goes from the bio to the money', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('on a small phone, what the buyer presses is in view', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const stage = (await page.getByTestId('home-stage').boundingBox())!;
+  for (const [step, name] of [
+    [3, 'Continue to payment'],
+    [4, 'Download'],
+  ] as const) {
+    await goTo(page, step);
+    const button = (await phone(page)
+      .getByRole('button', { name })
+      .boundingBox())!;
+    const now = (await page.getByTestId('home-stage').boundingBox())!;
+    expect(button.y + button.height, name).toBeLessThanOrEqual(
+      now.y + stage.height
+    );
+  }
+});
+
 test('other people’s pages start another one', async ({ page, isMobile }) => {
   await page.goto('/');
   await goTo(page, 6);
