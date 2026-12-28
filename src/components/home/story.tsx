@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
 import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
@@ -80,7 +81,7 @@ export function Story({
   const tap = useRef<HTMLSpanElement>(null);
   const [{ step, card }, setSpot] = useState<Spot>({ step: 0, card: false });
   const [touched, setTouched] = useState(false);
-  const drawn = useDrawn(LATER.length + TILES);
+  const drawn = useDrawn(LATER.length);
   const screen: Screen = card ? 'card' : STEPS[step].screen;
   const { theme } = demoStyle(demo);
   const sale = saleOf(demo.price);
@@ -297,9 +298,8 @@ export function Story({
               className="moon"
               data-layout-ignore="The moon, cut at the edge"
             />
-            {drawn > LATER.length ? (
+            {drawn === LATER.length ? (
               <Wall
-                drawn={drawn - LATER.length}
                 person={demo.person}
                 hidden={step > 0 && step < 6}
                 onPick={(person, want) =>
@@ -488,7 +488,7 @@ type Tile = { person: PersonId; want: WantId; group?: GroupId };
 
 /**
  * Three columns of other people's pages, going past the phone. The ones with
- * a group are from everyone else (niches/), fetched once the page is idle.
+ * a group are from everyone else (niches/), fetched when they come into view.
  */
 const COLUMNS: { name: string; tiles: Tile[] }[] = [
   {
@@ -520,42 +520,72 @@ const COLUMNS: { name: string; tiles: Tile[] }[] = [
   },
 ];
 
-const TILES = COLUMNS.reduce((sum, { tiles }) => sum + tiles.length, 0);
+/** When the browser has time. Safari has no requestIdleCallback. */
+const idle = () =>
+  new Promise<void>((done) => {
+    if (typeof window.requestIdleCallback === 'function')
+      window.requestIdleCallback(() => done(), { timeout: 1000 });
+    else setTimeout(done, 60);
+  });
 
-/** Fetches the people in the columns who aren't on the page from the start. */
-async function fetchTiles() {
-  const { fetchPage } = await import('@/lib/home/niches/load');
-  await Promise.all(
-    COLUMNS.flatMap(({ tiles }) => tiles).map(({ person, group }) =>
-      group ? fetchPage(group, person) : null
-    )
-  );
+/**
+ * The columns' pages that have come into view, drawn one at a time. A phone
+ * shows a few of them and a computer about seven, so the rest, and the
+ * people they are from, wait until they move into sight.
+ */
+function useSeen(box: RefObject<HTMLElement | null>, person: PersonId) {
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const line = useRef(Promise.resolve());
+  useEffect(() => {
+    if (!box.current) return;
+    let gone = false;
+    const draw = async ({ person: id, group }: Tile) => {
+      if (group) {
+        const { fetchPage } = await import('@/lib/home/niches/load');
+        await fetchPage(group, id);
+      }
+      await idle();
+      if (!gone) setSeen((was) => new Set(was).add(id));
+    };
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const tile = TILES.find(
+          ({ person: id }) => id === (target as HTMLElement).dataset.tile
+        );
+        if (!isIntersecting || !tile) continue;
+        watch.unobserve(target);
+        // One that can't be fetched keeps its place, empty.
+        line.current = line.current.then(() => draw(tile)).catch(() => {});
+      }
+    });
+    for (const place of box.current.querySelectorAll('[data-tile]'))
+      watch.observe(place);
+    return () => {
+      gone = true;
+      watch.disconnect();
+    };
+    // Theirs has no place of its own, so the places change with it.
+  }, [box, person]);
+  return seen;
 }
 
+const TILES = COLUMNS.flatMap(({ tiles }) => tiles);
+
 const Wall = memo(function Wall({
-  drawn,
   person,
   hidden,
   onPick,
 }: {
-  /** How many pages to draw so far: the top one of each column first. */
-  drawn: number;
   person: PersonId;
   hidden: boolean;
   onPick: (person: PersonId, want: WantId) => void;
 }) {
-  const [here, setHere] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useSeen(box, person);
   const [still, setStill] = useState(false);
-  useEffect(() => {
-    // Without them their places stay empty, and the rest go by.
-    fetchTiles().then(
-      () => setHere(true),
-      () => {}
-    );
-  }, []);
   return (
-    <>
-      {COLUMNS.map((column, at) => (
+    <div ref={box} className="wall">
+      {COLUMNS.map((column) => (
         <div
           key={column.name}
           className={`strip ${column.name}`}
@@ -564,14 +594,13 @@ const Wall = memo(function Wall({
           data-layout-ignore="A wall of pages that moves past, cut at the edges"
         >
           <div>
-            {column.tiles.map((tile, down) =>
+            {column.tiles.map((tile) =>
               // Theirs is the one in the phone.
               tile.person === person ? null : (
                 // The page is a picture; the button lies over it. Its place is
                 // held until it's drawn, so nothing moves under a press.
-                <div key={tile.person} className="mini">
-                  {down * COLUMNS.length + at < drawn &&
-                  (here || !tile.group) ? (
+                <div key={tile.person} className="mini" data-tile={tile.person}>
+                  {seen.has(tile.person) ? (
                     <>
                       <div inert aria-hidden>
                         <MiniPage person={tile.person} want={tile.want} />
@@ -605,7 +634,7 @@ const Wall = memo(function Wall({
           />
         </svg>
       </button>
-    </>
+    </div>
   );
 });
 

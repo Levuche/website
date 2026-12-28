@@ -646,6 +646,9 @@
   }
 
   /* the wall of other pages, at the start and at the end */
+  .wall {
+    display: contents;
+  }
   .strip {
     position: absolute;
     top: 0;

@@ -273,6 +273,8 @@ blog on home).
   their own (the owner asked for that back), so they have a stop button
   (WCAG 2.2.2) and wait while someone points at one or tabs to one. With
   reduced motion they stay still, and every step still shows its screen.
+  Only the ones in sight are fetched and drawn (`useSeen`), so a phone
+  draws a few of the twelve.
 - **Styles** are nested under `.lv-home` in `home.css`, so they reach no
   other page. The phone's fonts are woff2 files in `src/fonts/home`
   (`font-src 'self'`), loaded with `next/font/local`, not preloaded.

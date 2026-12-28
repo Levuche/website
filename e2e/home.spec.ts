@@ -458,12 +458,42 @@ test('the pages beside the phone move, and stop when asked', async ({
   await page.mouse.move(0, 0);
   await expect.poll(play).toBe('running');
   // They wait for whoever tabs to one.
-  await page
-    .getByRole('button', { name: /^Start from / })
-    .first()
-    .focus();
+  const starts = page.getByRole('button', { name: /^Start from / });
+  await expect(starts.nth(1)).toBeAttached();
+  await starts.first().focus();
   await page.keyboard.press('Tab');
   await expect.poll(play).toBe('paused');
+});
+
+test('only draws the pages beside the phone that are in sight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const places = page.locator('.strip .mini');
+  const drawn = places.filter({ has: page.locator('.pg') });
+  await expect.poll(() => drawn.count()).toBeGreaterThan(1);
+  await page.waitForTimeout(3000);
+  // Every one in sight is there, and the others wait.
+  const [waiting, empty] = await places.evaluateAll((all) => {
+    const stage = document.querySelector('.stage')!.getBoundingClientRect();
+    const none = all.filter((el) => !el.querySelector('.pg'));
+    return [
+      none.length,
+      none.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.bottom > stage.top + 2 &&
+          r.top < stage.bottom - 2 &&
+          r.right > stage.left + 2 &&
+          r.left < stage.right - 2
+        );
+      }).length,
+    ];
+  });
+  expect(empty).toBe(0);
+  expect(waiting).toBeGreaterThan(2);
 });
 
 test('stays still with reduced motion, and still tells the story', async ({
