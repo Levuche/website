@@ -220,8 +220,10 @@ export const COLUMN = (1088 + GAP) / 10;
 const BESIDE = 4;
 /** A shorter column takes more in only when this much would be empty. */
 const EMPTY = 120;
-/** Another neighbor is worth it only when this much would be. */
-const FAR = 200;
+/** What a big picture alone across the page counts as, beside that. */
+const ALONE = 500;
+/** With more sections than this, each takes the next one beside it. */
+const FEW = 9;
 /** How far the shorter column may run past the taller one. */
 const PAST = 48;
 
@@ -277,7 +279,9 @@ export function placesOf(
   const bands: Column[][] = [];
   const height = ({ ids, w }: Column) =>
     ids.reduce((sum, id) => sum + tall(id, w) + GAP, -GAP);
-  const wants = (id: SectionId) => wide[id] ?? 5;
+  // Half a page fits three things to buy in a row, which leaves the fourth
+  // on a row of its own.
+  const wants = (id: SectionId) => wide[id] ?? (id === 'shelf' ? 10 : 5);
 
   /** How much is empty under the shorter of two, less than none if it's over. */
   const gap = (short: Column, long: Column) => height(long) - height(short);
@@ -322,11 +326,17 @@ export function placesOf(
     bands.push([one, main]);
   }
 
-  /** The row that `first` starts, beside the one at `at` and what follows. */
-  const rowOf = (first: SectionId, at: number) => {
-    const rest = [...left];
-    const row: Column[] = [{ x: 0, w: wants(first), ids: [first] }];
-    let room = 10 - wants(first);
+  /** The row the first of `from` starts, beside the one at `at` after it. */
+  const rowOf = ([first, ...rest]: SectionId[], at: number) => {
+    // A small one makes room for a big one further down, to stand beside it,
+    // unless this layout is about it going all the way across.
+    const big = at > 0 && BIG.includes(rest[at]) && wants(rest[at]) <= 6;
+    const w =
+      big && STANDS.includes(first) && wide[first] !== 10
+        ? Math.min(wants(first), 10 - wants(rest[at]))
+        : wants(first);
+    const row: Column[] = [{ x: 0, w, ids: [first] }];
+    let room = 10 - w;
     const fits = (id: SectionId) =>
       wants(id) <= room ||
       (row.length === 1 && room >= 4 && YIELDS.includes(id));
@@ -336,29 +346,34 @@ export function placesOf(
       row.push({ x: 10 - room, w, ids: [id] });
       room -= w;
     }
+    // Alone, a big one asks for half the row and would get all of it.
+    let empty = row.length === 1 && room > 0 && BIG.includes(first) ? ALONE : 0;
     row[row.length - 1].w += room;
-    let empty = 0;
     if (row.length === 2) {
       const [short, long] = gap(row[0], row[1]) > 0 ? row : [row[1], row[0]];
       for (let i; (i = filler(short, long, rest)) >= 0;)
         short.ids.push(...rest.splice(i, 1));
       empty = Math.abs(gap(short, long));
     }
-    return { row, rest, empty };
+    return { row, rest, empty: empty < EMPTY ? 0 : empty };
   };
 
-  while (left.length > 0) {
-    const first = left.shift()!;
-    let best = rowOf(first, 0);
-    // Beside another of the next few, when the next one leaves a big gap.
-    for (let at = 1; at < Math.min(NEXT, left.length); at++) {
-      if (best.empty < FAR) break;
-      const other = rowOf(first, at);
-      if (other.row.length > 1 && other.empty < best.empty / 2) best = other;
+  /** The rows with the least empty space in all, in order where it can be. */
+  const rowsFrom = (from: SectionId[]): { rows: Column[][]; empty: number } => {
+    if (from.length === 0) return { rows: [], empty: 0 };
+    let best = { rows: [] as Column[][], empty: Infinity };
+    const tries = from.length > FEW ? 1 : Math.min(NEXT, from.length);
+    for (let at = 0; at < tries; at++) {
+      const { row, rest, empty } = rowOf(from, at);
+      if (at > 0 && row.length === 1) continue;
+      const next = rowsFrom(rest);
+      const all = empty + next.empty + at * 20;
+      if (all < best.empty) best = { rows: [row, ...next.rows], empty: all };
+      if (all === 0) break;
     }
-    bands.push(best.row);
-    left.splice(0, left.length, ...best.rest);
-  }
+    return best;
+  };
+  bands.push(...rowsFrom(left).rows);
 
   let y = 0;
   const places = bands.flatMap((columns) => {
