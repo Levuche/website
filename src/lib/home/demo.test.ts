@@ -95,7 +95,7 @@ test('what they want is near the top of every layout, once', () => {
     }
 });
 
-test('on a computer no two sections overlap and no row has a hole', () => {
+test('on a computer no two sections overlap or have a hole between them', () => {
   const all = ['profile' as const, ...SWITCHES.map((one) => one.id)];
   for (const layout of LAYOUT_IDS)
     for (const sections of [LAYOUTS[layout].sections, all, all.slice(0, 1)]) {
@@ -109,7 +109,6 @@ test('on a computer no two sections overlap and no row has a hole', () => {
         places.map((place) => place.id),
         sections
       );
-      const rows = Math.max(...places.map(({ y, h }) => y + h));
       const cells = new Set<string>();
       for (const { x, w, y, h } of places)
         for (let i = x; i < x + w; i++)
@@ -117,7 +116,15 @@ test('on a computer no two sections overlap and no row has a hole', () => {
             assert.ok(!cells.has(`${i},${j}`), `${layout} overlaps`);
             cells.add(`${i},${j}`);
           }
-      assert.equal(cells.size, rows * 10, `${layout} has a hole`);
+      // A column can end early, but only where a new row starts for all.
+      for (const { x, y, w } of places) {
+        const starts = !places.some((one) => one.y < y && one.y + one.h > y);
+        for (let i = x; i < x + w; i++)
+          assert.ok(
+            starts || cells.has(`${i},${y - 1}`),
+            `${layout} has a hole`
+          );
+      }
     }
 });
 

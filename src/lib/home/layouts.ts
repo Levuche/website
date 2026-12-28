@@ -252,7 +252,11 @@ type Column = { x: number; w: number; ids: SectionId[] };
 
 /** The smallest rows the editor keeps a section at (ui's BLOCK_SIZES). */
 const least = (id: SectionId) =>
-  id === 'profile' || id === 'video' || id === 'compare' ? 3 : 2;
+  id === 'profile' || id === 'video' || id === 'compare'
+    ? 3
+    : id === 'note' || id === 'faq'
+      ? 1
+      : 2;
 
 const rowsOf = (px: number) => Math.round((px + GAP) / ROW);
 
@@ -362,13 +366,25 @@ export function placesOf(
       ids.map((id) => Math.max(least(id), rowsOf(tall(id, w))))
     );
     const sum = (rows: number[]) => rows.reduce((all, one) => all + one, 0);
-    const most = Math.max(...own.map(sum));
+    const longest = Math.max(...columns.map(height));
+    // Rows left empty under a shorter column take up all the space it has
+    // left (the grid's rows are as tall as what's in them), so what stands
+    // in it stays close together. A small difference makes its last one
+    // taller, so both end on the same line. So does a color block or a
+    // picture from top to bottom, whatever the difference.
+    const open = columns.map(
+      (column) =>
+        columns.length === 2 &&
+        layout !== 'blocks' &&
+        !(side?.whole && column.ids[0] === side.section) &&
+        longest - height(column) > (column.ids.length > 1 ? ROW : EMPTY)
+    );
+    const most = Math.max(...own.map((rows, i) => sum(rows) + +open[i]));
     const top = y;
     y += most;
     return columns.flatMap(({ x, w, ids }, column) => {
       const rows = own[column];
-      // What is left over goes to all of them, not under the last.
-      for (let i = 0; sum(rows) < most; i++) rows[i % rows.length]++;
+      if (!open[column]) rows[rows.length - 1] += most - sum(rows);
       let at = top;
       return ids.map((id, i): Place => {
         const place = { id, x, w, y: at, h: rows[i] };
