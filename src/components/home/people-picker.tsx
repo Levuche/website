@@ -77,6 +77,12 @@ export default function PeoplePicker() {
 
   // The arrow keys go through the people; typing goes back to the box.
   const onKey = (event: KeyboardEvent) => {
+    // In a search box with words in it, Escape only empties the box first.
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.current?.close();
+      return;
+    }
     const down = event.key === 'ArrowDown';
     if (!down && event.key !== 'ArrowUp') return;
     event.preventDefault();

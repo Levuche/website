@@ -194,6 +194,8 @@ test('they can type on the page and move its sections', async ({ page }) => {
 });
 
 test('every layout has what the buyer presses in view', async ({ page }) => {
+  // Twenty layouts, each picked and scrolled to.
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const chip = page.getByRole('button', { name: /^Layout: / });
