@@ -1,8 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
-import { useGlide, useHome, useNear } from '@/components/home/home-demo';
+import { CreatorPage, Getting } from '@/components/home/creator-page';
+import {
+  useGlide,
+  useHome,
+  useLaterDemo,
+  useNear,
+} from '@/components/home/home-demo';
 import { ASKS, type Ask } from '@/lib/home/asks';
 import type { Demo } from '@/lib/home/demo';
 
@@ -13,10 +18,11 @@ import type { Demo } from '@/lib/home/demo';
  */
 export function AskSection() {
   const { demo, change } = useHome();
+  const later = useLaterDemo();
   const [chat, setChat] = useState<{ ask: Ask; before: Demo }[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box);
-  useGlide(box, demo.sections.join());
+  useGlide(box, later.sections.join());
   const last = chat.at(-1);
   return (
     <div className="ask">
@@ -75,7 +81,7 @@ export function AskSection() {
         data-layout-ignore="A picture of a page, cut at its frame"
       >
         <div aria-hidden inert>
-          {near ? <CreatorPage demo={demo} /> : null}
+          {near ? <CreatorPage demo={later} /> : <Getting />}
         </div>
       </div>
     </div>

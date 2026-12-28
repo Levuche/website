@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast } from './color.ts';
-import { addLooks, HEADINGS, lookOf, yourLook, type Heading } from './looks.ts';
+import {
+  addLooks,
+  HEADINGS,
+  lookOf,
+  MORE_LOOK_COUNT,
+  yourLook,
+  type Heading,
+} from './looks.ts';
 import { MORE_LOOKS } from './more-looks.ts';
 import { LOOK_IDS } from './people.ts';
 
@@ -11,6 +18,10 @@ const themes = readFileSync(
   'node_modules/@levuche/ui/src/system/examples/themes.ts',
   'utf8'
 );
+
+test('each look still on its way has its place held', () => {
+  assert.equal(Object.keys(MORE_LOOKS).length, MORE_LOOK_COUNT);
+});
 
 test('the looks behind All looks are the example pages’ own', () => {
   for (const [id, { label, cards, theme }] of Object.entries(MORE_LOOKS)) {

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { useEffect, useRef, useState } from 'react';
+import { CreatorPage, Getting } from '@/components/home/creator-page';
 import { useHome } from '@/components/home/home-demo';
 import { useReferralHref } from '@/components/referral-capture';
 import { goal } from '@/lib/goals';
@@ -37,13 +37,13 @@ export function KeepButton({ className = 'btn' }: { className?: string }) {
 }
 
 /**
- * The address and Keep this page at the bottom of the window. It steps
+ * Keep this page in the header, or at the bottom of a narrow window. It steps
  * aside whenever the page's own Keep button is on screen, so there is one at
  * a time (owner's layout rule, 30 Nov 2026), and while the cookie question
  * is open (home.css).
  */
 export function KeepBar() {
-  const { address, root } = useHome();
+  const { root } = useHome();
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = bar.current;
@@ -62,7 +62,6 @@ export function KeepBar() {
   }, [root]);
   return (
     <div ref={bar} className="kb" inert data-testid="keep-bar">
-      <span>{address}</span>
       <KeepButton className="btn amber" />
     </div>
   );
@@ -72,6 +71,13 @@ export function KeepDialog() {
   const { demo, address, asking, stopAsking } = useHome();
   const dialog = useRef<HTMLDialogElement>(null);
   const href = useReferralHref(keepHref(demo));
+  const [leaving, setLeaving] = useState(false);
+  // Back from the editor, the browser may show this page as it was left.
+  useEffect(() => {
+    const back = () => setLeaving(false);
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
   useEffect(() => {
     if (asking) dialog.current?.showModal();
     else dialog.current?.close();
@@ -111,11 +117,21 @@ export function KeepDialog() {
               <a
                 href={href}
                 className="btn"
-                onClick={() =>
-                  goal('get_started', { page: '/', example: demo.person })
-                }
+                aria-busy={leaving || undefined}
+                onClick={(event) => {
+                  goal('get_started', { page: '/', example: demo.person });
+                  // In a new tab this page stays as it is.
+                  if (!(event.metaKey || event.ctrlKey || event.shiftKey))
+                    setLeaving(true);
+                }}
               >
-                Start my page
+                {leaving ? (
+                  <>
+                    <Getting /> Opening the editor…
+                  </>
+                ) : (
+                  'Start my page'
+                )}
               </a>
               <button type="button" className="btn line" onClick={stopAsking}>
                 Go back

@@ -1,9 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import {
   createContext,
+  useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useMemo,
   useReducer,
@@ -21,12 +22,23 @@ import {
   type Demo,
   type DemoAction,
 } from '@/lib/home/demo';
+import { usePagesAwake, wakePages } from '@/components/home/creator-page';
+import { Finder, fetchPicker } from '@/components/home/finder';
+import { isKnown } from '@/lib/home/everyone';
+import type { GroupId } from '@/lib/home/niches/index';
+import type { PersonId, WantId } from '@/lib/home/people';
 import { whenNear } from '@/lib/when-near';
 
-/** Everyone else a visitor can be: fetched when they look. */
-const PeoplePicker = dynamic(() => import('@/components/home/people-picker'), {
-  ssr: false,
-});
+/** Who a visitor picked, while that page is on its way. */
+export type Coming = {
+  person: PersonId;
+  /** "a dog trainer": shown at once where the choice is. Unknown from an ad. */
+  who?: string;
+  want?: WantId;
+  /** Where their page is, for someone who isn't here yet. */
+  group?: GroupId;
+  failed?: boolean;
+};
 
 type Home = {
   demo: Demo;
@@ -34,6 +46,14 @@ type Home = {
   /** The address their page would get. */
   address: string;
   root: RefObject<HTMLDivElement | null>;
+  /**
+   * Starts from someone else's page. The choice shows at once, and the phone
+   * says the page is on its way until it is drawn.
+   */
+  become: (next: Coming) => void;
+  coming: Coming | null;
+  /** Stays with the page that is there. */
+  stay: () => void;
   /** Opens "Ready to keep it?" (keep-page.tsx). */
   keep: () => void;
   asking: boolean;
@@ -70,21 +90,65 @@ export function HomeDemo({
   );
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [coming, setComing] = useState<Coming | null>(null);
+  const asked = useRef<Coming | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const awake = usePagesAwake();
+  const started = useStarted();
+  useEffect(() => {
+    if (started !== 'no') return whenIdle(started, wakePages);
+  }, [started]);
+  // Next, the list of everyone, so it opens on the first press.
+  useEffect(() => {
+    if (awake) return whenIdle('idle', () => void fetchPicker());
+  }, [awake]);
+  const stay = useCallback(() => {
+    asked.current = null;
+    setComing(null);
+  }, []);
+  const become = useCallback(async (next: Coming) => {
+    const mine = { ...next, failed: false };
+    asked.current = mine;
+    setComing(mine);
+    try {
+      if (!isKnown(mine.person) && mine.group) {
+        const { fetchPage } = await import('@/lib/home/niches/load');
+        await fetchPage(mine.group, mine.person);
+      }
+      // Drawing a page is long work: what they pressed is on screen first.
+      await painted();
+      // They have picked someone else since.
+      if (asked.current !== mine) return;
+      change({ type: 'person', person: mine.person, want: mine.want });
+      setComing(null);
+    } catch {
+      if (asked.current === mine) setComing({ ...mine, failed: true });
+    }
+  }, []);
   // An ad says who it's for in its address (src/lib/home/arrive.ts).
   useEffect(() => {
     const { search } = window.location;
     if (!new URLSearchParams(search).has('for')) return;
-    let left = false;
+    const mine: Coming = { person: '' };
+    asked.current = mine;
+    // Unless it is here before the browser has drawn anything.
+    void painted().then(() => {
+      if (asked.current === mine) setComing(mine);
+    });
+    wakePages();
     import('@/lib/home/arrive')
       .then(({ arrive }) => arrive(search))
-      .then((actions) => {
-        if (!left) actions.forEach(change);
-      })
       // The page it starts with is still a good one.
-      .catch(() => {});
+      .catch((): DemoAction[] => [])
+      .then((actions) => {
+        // They have picked someone themselves since.
+        if (asked.current !== mine) return;
+        asked.current = null;
+        actions.forEach(change);
+        setComing(null);
+      });
     return () => {
-      left = true;
+      if (asked.current === mine) asked.current = null;
     };
   }, []);
   const value = useMemo<Home>(
@@ -93,6 +157,9 @@ export function HomeDemo({
       change,
       address: addressFor(demoWords(demo).name),
       root,
+      become,
+      coming,
+      stay,
       keep: () => setAsking(true),
       asking,
       stopAsking: () => setAsking(false),
@@ -100,28 +167,36 @@ export function HomeDemo({
       finding,
       stopFinding: () => setFinding(false),
     }),
-    [demo, asking, finding]
+    [demo, asking, finding, coming, become, stay]
   );
   return (
     <HomeContext value={value}>
       <div ref={root} data-lv="light" data-n="0" className={className}>
         {children}
-        {finding ? <PeoplePicker /> : null}
+        {finding ? <Finder /> : null}
       </div>
     </HomeContext>
   );
 }
 
+/** Once the browser has shown what was just changed. */
+const painted = () =>
+  new Promise<void>((done) => {
+    // A tab in the background draws no frames.
+    const late = setTimeout(done, 100);
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        clearTimeout(late);
+        done();
+      })
+    );
+  });
+
 /**
- * How many of `parts` to draw: none on the server and until the page has
- * loaded, then one more each time the browser has time to spare. The first
- * scroll, press or key starts it at once and draws one each frame. What waits
- * for it (the other pages and their fonts, the later screens) never makes the
- * first screen wait, and is never drawn in one long go that would hold up a
- * press.
+ * 'no' until the page has loaded, then 'idle'; 'now' from the first scroll,
+ * press or key.
  */
-export function useDrawn(parts: number) {
-  const [drawn, setDrawn] = useState(0);
+function useStarted() {
   const [started, setStarted] = useState<'no' | 'idle' | 'now'>('no');
   useEffect(() => {
     if (started === 'now') return;
@@ -138,19 +213,34 @@ export function useDrawn(parts: number) {
       window.addEventListener(act, () => setStarted('now'), once);
     return () => stop.abort();
   }, [started]);
+  return started;
+}
+
+/** Runs `act` when the browser has time to spare; at once for 'now'. */
+function whenIdle(started: 'idle' | 'now', act: () => void) {
+  // Safari has no requestIdleCallback.
+  if (started === 'idle' && typeof window.requestIdleCallback === 'function') {
+    const idle = window.requestIdleCallback(act, { timeout: 1000 });
+    return () => window.cancelIdleCallback(idle);
+  }
+  const timer = setTimeout(act, started === 'idle' ? 60 : 0);
+  return () => clearTimeout(timer);
+}
+
+/**
+ * How many of `parts` to draw: none on the server and until the page has
+ * loaded, then one more each time the browser has time to spare. The first
+ * scroll, press or key starts it at once and draws one each frame. What waits
+ * for it (the other pages and their fonts, the later screens) never makes the
+ * first screen wait, and is never drawn in one long go that would hold up a
+ * press.
+ */
+export function useDrawn(parts: number) {
+  const [drawn, setDrawn] = useState(0);
+  const started = useStarted();
   useEffect(() => {
     if (started === 'no' || drawn >= parts) return;
-    const draw = () => setDrawn((was) => was + 1);
-    // Safari has no requestIdleCallback.
-    if (
-      started === 'idle' &&
-      typeof window.requestIdleCallback === 'function'
-    ) {
-      const idle = window.requestIdleCallback(draw, { timeout: 1000 });
-      return () => window.cancelIdleCallback(idle);
-    }
-    const timer = setTimeout(draw, started === 'idle' ? 60 : 0);
-    return () => clearTimeout(timer);
+    return whenIdle(started, () => setDrawn((was) => was + 1));
   }, [started, drawn, parts]);
   return drawn;
 }
@@ -173,6 +263,12 @@ export function useNear(box: RefObject<HTMLElement | null>) {
 }
 
 /**
+ * The visitor's page for the pictures of it further down. They are drawn
+ * after the one in the phone, and never hold up a press or a letter.
+ */
+export const useLaterDemo = () => useDeferredValue(useHome().demo);
+
+/**
  * Glides a page's sections from where they were to where they are, when
  * their order or number changes. `order` is what to watch.
  */
@@ -183,7 +279,7 @@ export function useGlide(box: RefObject<HTMLElement | null>, order: string) {
   useEffect(() => {
     const page = box.current?.querySelector('.pg');
     if (!page) return;
-    const blocks = [...page.querySelectorAll<HTMLElement>(':scope > [data-s]')];
+    const blocks = [...page.querySelectorAll<HTMLElement>('[data-s]')];
     const from = page.getBoundingClientRect();
     const at = new Map(
       blocks.map((block) => {

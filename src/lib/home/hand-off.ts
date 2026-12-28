@@ -33,8 +33,11 @@ export const appFont = (stack: string): string | undefined =>
 const pixels = (size: string | undefined, or: number) =>
   Math.min(48, size ? parseInt(size, 10) : or);
 
+/** How wide the page grows on a computer. */
+export const WIDE = 1088;
+
 /** A person's colours and type, as the app saves a page's design. */
-function appTheme(theme: Theme, cards: Cards, gap: number) {
+export function appTheme(theme: Theme, cards: Cards, gap: number) {
   return {
     colors: {
       bg: theme.background,
@@ -55,10 +58,13 @@ function appTheme(theme: Theme, cards: Cards, gap: number) {
     cards,
     radius: pixels(theme.radius, 16),
     buttonRadius: pixels(theme.buttonRadius, 48),
-    width: 1088,
+    width: WIDE,
     sectionGap: gap,
   };
 }
+
+/** Color blocks touch; every other page has air between its sections. */
+export const gapOf = (demo: Demo) => (demo.layout === 'blocks' ? 0 : 16);
 
 /** The page as the app reads it. */
 export function madePage(demo: Demo) {
@@ -71,8 +77,8 @@ export function madePage(demo: Demo) {
     // The address the page showed them, so they get that one if it's free.
     address: handleFor(name),
     ...(isEditorLook(demo.look)
-      ? { look: demo.look }
-      : { theme: appTheme(theme, cards, demo.layout === 'blocks' ? 0 : 18) }),
+      ? { look: demo.look, theme: { width: WIDE, sectionGap: gapOf(demo) } }
+      : { theme: appTheme(theme, cards, gapOf(demo)) }),
     blocks: blocksOf(demo),
     places: placesInApp(demo),
   };

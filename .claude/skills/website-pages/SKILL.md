@@ -211,11 +211,25 @@ blog on home).
   `site.description` and the e2e tests. Keep "link in bio" in the line and
   the title, since people search for it, and never frame Levuche as only for
   Instagram. The headline is one fixed `h1`.
+- **Every press answers at once** (owner, 28 Dec 2026: "as soon as user
+  clicks something, the output should be there", or a loader that says so).
+  A pop-up closes on the press and not when its result has come; what was
+  picked shows in its button straight away; and where the result will be, the
+  page says what is on its way (`Getting`, `OnItsWay`, `.wt` and `.sh` in
+  `home.css`). A script that is fetched on a press always has three states:
+  on its way, here, and "didn't load" with Try again. Never use
+  `next/dynamic` for something a press opens: it shows nothing meanwhile, and
+  takes the page down if it fails. Fetch ahead (`fetchPicker`, `fetchAhead`)
+  so most people never see the wait. Long drawing starts after the press has
+  been painted (`painted` in `home-demo.tsx`), and pictures of the page
+  further down are drawn later (`useLaterDemo`). Check on a phone, a tablet
+  and a computer, with a slow connection and with none ("a press answers at
+  once" in `e2e/home.spec.ts`). This goes for every page, not only this one.
 - **The first screen** (owner, 28 Dec 2026: "the user had to scroll to get
   an idea what is there"; he picked "One sentence" and kept the right side).
   Every choice is in one sentence (`make-it.tsx`): what you do, your name,
   what you want, the look and the layout. Its rules, each tested at 1440,
-  1280x650, 390x664 and 320x568: the page being made and Keep this page stay
+  1280x650, 920x640, 390x664 and 320x568: the page being made and Keep this page stay
   in view; a closed choice says what is picked, in words and a picture; what
   opens lies on top and pushes nothing down; every choice is one press away.
   A new choice goes into the sentence or its lists, never under them. On a
@@ -257,12 +271,25 @@ blog on home).
 - **Layouts** (`src/lib/home/layouts.ts`): the owner saw that every page was
   the same one with other pictures, and asked for a different page for each
   kind of person, which visitors can switch. A layout is what comes first,
-  which sections follow, how each is drawn (`[data-l]` in `home.css` and `layouts.css`) and
+  which sections follow, the settings of each (`styled` in `blocks.ts`) and
   where they sit on a computer. No two people start from the same one while
   there are layouts left (20 now), and a new one must open on sections no
-  other opens on (both tested). Draw only what the editor can make: `blocks.ts` turns
-  each section into the editor's own, with its settings, so change the CSS
-  and `blocks.ts` together.
+  other opens on (both tested). On a computer the owner saw big empty places
+  beside tall sections, so `placesOf` stands the next short ones under one
+  another there. It goes by `tallOf` in `blocks.ts`, about how tall each
+  section is: a new kind of section, or one that got much taller, needs its
+  height there.
+- **Every page here is the editor's own sections** (`blocks.ts` says which,
+  with their settings; `real-page.tsx` draws them with `@levuche/ui`), and a
+  kept page is those very sections. The owner found a kept page that looked
+  like another one: pages here were drawings then. So never draw or style a
+  section in `home.css`, and never show what the editor can't make. Their
+  script is big, so it waits until the page has loaded or someone scrolls or
+  presses (`creator-page.tsx`); the first phone is in the HTML until then.
+  Import `real-page.tsx` nowhere else, and never the registry: it holds every
+  section's settings and all the free fonts. Everything someone would change
+  is a stand-in the app knows as one: pictures under `/home/pages/`, a sample
+  clip and song, `https://example.com/your-link`, accounts named `example`.
 - **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
   asks for something and the page changes, marked as a sample. Each one must
   be something the agent tools can do. The first screen links to it.
@@ -276,6 +303,8 @@ blog on home).
   their own (the owner asked for that back), so they have a stop button
   (WCAG 2.2.2) and wait while someone points at one or tabs to one. With
   reduced motion they stay still, and every step still shows its screen.
+  Only the ones in sight are fetched and drawn (`useSeen`), so a phone
+  draws a few of the twelve.
 - **Styles** are nested under `.lv-home` in `home.css`, so they reach no
   other page. The phone's fonts are woff2 files in `src/fonts/home`
   (`font-src 'self'`), loaded with `next/font/local`, not preloaded.
@@ -290,13 +319,17 @@ blog on home).
   what they typed reaches no server in an address: never put it in a query
   or an event. A new person needs a font the app has (`APP_FONTS`), and their
   drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
-  `public/home/pages/`. A page made from them keeps those addresses, so never
+  `public/home/pages/`. Draw letters and numbers in them as shapes, never as
+  `<text>`: the picture maker has no fonts of ours. A page made from them keeps those addresses, so never
   rename or remove one. The other 156 people's are WebP files too, about
   1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
   never committed; the app takes no SVG. Their names go by the order of a
-  niche's `art`, so add to its end. A video, a song and the buttons' links are left for
-  them to add. `KeepBar` shows only while no other Keep this page does.
-- The pictures are drawings (`drawings.ts`) until there are photos.
+  niche's `art`, so add to its end. A
+  picture's address is on this site's own host (`SITE`), so dev shows dev's. `KeepBar` shows only while no other Keep this page does. Wide
+  windows show it in the header, where Dashboard is, and narrow ones at the
+  bottom, as one small button: a bar over the page hid words and buttons.
+- The pictures are drawings (`drawings.ts`, drawn into WebP files) until
+  there are photos.
 - Tests: `e2e/home.spec.ts`.
 
 ## Levuche is live, not a beta

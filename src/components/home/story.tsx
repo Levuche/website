@@ -9,9 +9,20 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
-import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
+import {
+  CreatorPage,
+  Getting,
+  usePages,
+  wakePages,
+} from '@/components/home/creator-page';
+import {
+  prefersStill,
+  useDrawn,
+  useHome,
+  type Coming,
+} from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { MakeIt } from '@/components/home/make-it';
 import { PhonePage } from '@/components/home/phone-page';
@@ -73,14 +84,14 @@ export function Story({
   /** Their categories, each with a page of its own. */
   kinds: { href: string; label: string }[];
 }) {
-  const { demo, change, root, find } = useHome();
+  const { demo, change, root, find, become, coming } = useHome();
   const story = useRef<HTMLDivElement>(null);
   const shot = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
   const tap = useRef<HTMLSpanElement>(null);
   const [{ step, card }, setSpot] = useState<Spot>({ step: 0, card: false });
   const [touched, setTouched] = useState(false);
-  const drawn = useDrawn(LATER.length + TILES);
+  const drawn = useDrawn(LATER.length);
   const screen: Screen = card ? 'card' : STEPS[step].screen;
   const { theme } = demoStyle(demo);
   const sale = saleOf(demo.price);
@@ -157,7 +168,7 @@ export function Story({
     const view = box.querySelector<HTMLElement>(`[data-screen="${screen}"]`);
     const target =
       step === 2
-        ? view?.querySelector('.prod .b')
+        ? view?.querySelector("[data-s='product'] [data-part='button']")
         : step > 0 && step < 5
           ? view?.querySelector('[data-tap]')
           : null;
@@ -178,16 +189,23 @@ export function Story({
     const home = glass.current?.querySelector<HTMLElement>(
       '[data-screen="home"]'
     );
-    const product = home?.querySelector<HTMLElement>('.prod');
+    const product = home?.querySelector<HTMLElement>("[data-s='product']");
     if (home && STEPS[step].screen === 'home') {
       // The tap at 11:42 needs what they sell in view, button and all.
       const room = home.clientHeight;
+      const view = home.getBoundingClientRect();
+      // On a phone the whole stage is drawn smaller (home.css, .shot).
+      const size = view.width / home.offsetWidth || 1;
+      const start = product
+        ? (product.getBoundingClientRect().top - view.top) / size +
+          home.scrollTop
+        : 0;
       const top =
         step === 2 && product
           ? Math.max(
-              product.offsetTop - 24,
+              start - 24,
               window.innerWidth <= NARROW
-                ? product.offsetTop + product.offsetHeight + 24 - room
+                ? start + product.offsetHeight + 24 - room
                 : 0
             )
           : 0;
@@ -297,14 +315,11 @@ export function Story({
               className="moon"
               data-layout-ignore="The moon, cut at the edge"
             />
-            {drawn > LATER.length ? (
+            {drawn === LATER.length ? (
               <Wall
-                drawn={drawn - LATER.length}
                 person={demo.person}
                 hidden={step > 0 && step < 6}
-                onPick={(person, want) =>
-                  change({ type: 'person', person, want })
-                }
+                onPick={become}
               />
             ) : null}
             <div
@@ -332,6 +347,7 @@ export function Story({
                 )}
                 {LATER.slice(0, drawn).map((name) => view(name, later[name]))}
                 <span ref={tap} className="tap" />
+                <OnItsWay />
               </div>
             </div>
             <span className="tip" aria-hidden data-off={touched || undefined}>
@@ -422,8 +438,10 @@ export function Story({
               key={id}
               type="button"
               className="chip"
-              aria-pressed={demo.person === id}
-              onClick={() => change({ type: 'person', person: id })}
+              aria-pressed={
+                (coming?.failed ? demo : (coming ?? demo)).person === id
+              }
+              onClick={() => become({ person: id, who: PEOPLE[id].sentence })}
             >
               {PEOPLE[id].label}
             </button>
@@ -456,8 +474,56 @@ export function Story({
       </section>
       {/* The page's words, for someone who can't see the phone change. */}
       <p className="sr-only" aria-live="polite">
-        Showing a page for {personOf(demo.person).sentence}.
+        {coming?.who && !coming.failed
+          ? `Getting a page for ${coming.who}…`
+          : `Showing a page for ${personOf(demo.person).sentence}.`}
       </p>
+    </div>
+  );
+}
+
+/**
+ * Over the phone while a page is on its way there: someone else's, or what
+ * they changed before the script that draws pages had come.
+ */
+function OnItsWay() {
+  const { demo, coming, become, stay } = useHome();
+  const pages = usePages();
+  const [first] = useState(demo);
+  const waits = demo !== first && pages !== 'awake';
+  const failed = coming?.failed || (waits && pages === 'failed');
+  if (!coming && !waits) return null;
+  return (
+    <div className="wt" role={failed ? 'alert' : undefined}>
+      {failed ? (
+        <>
+          <p>That page didn’t load. Check your connection.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              wakePages();
+              if (coming) become(coming);
+            }}
+          >
+            Try again
+          </button>
+          {coming ? (
+            <button type="button" className="more" onClick={stay}>
+              Keep this one
+            </button>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Getting />
+          <p>
+            {coming?.who
+              ? `Getting a page for ${coming.who}…`
+              : 'Getting your page…'}
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -488,7 +554,7 @@ type Tile = { person: PersonId; want: WantId; group?: GroupId };
 
 /**
  * Three columns of other people's pages, going past the phone. The ones with
- * a group are from everyone else (niches/), fetched once the page is idle.
+ * a group are from everyone else (niches/), fetched when they come into view.
  */
 const COLUMNS: { name: string; tiles: Tile[] }[] = [
   {
@@ -520,42 +586,72 @@ const COLUMNS: { name: string; tiles: Tile[] }[] = [
   },
 ];
 
-const TILES = COLUMNS.reduce((sum, { tiles }) => sum + tiles.length, 0);
+/** When the browser has time. Safari has no requestIdleCallback. */
+const idle = () =>
+  new Promise<void>((done) => {
+    if (typeof window.requestIdleCallback === 'function')
+      window.requestIdleCallback(() => done(), { timeout: 1000 });
+    else setTimeout(done, 60);
+  });
 
-/** Fetches the people in the columns who aren't on the page from the start. */
-async function fetchTiles() {
-  const { fetchPage } = await import('@/lib/home/niches/load');
-  await Promise.all(
-    COLUMNS.flatMap(({ tiles }) => tiles).map(({ person, group }) =>
-      group ? fetchPage(group, person) : null
-    )
-  );
+/**
+ * The columns' pages that have come into view, drawn one at a time. A phone
+ * shows a few of them and a computer about seven, so the rest, and the
+ * people they are from, wait until they move into sight.
+ */
+function useSeen(box: RefObject<HTMLElement | null>, person: PersonId) {
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const line = useRef(Promise.resolve());
+  useEffect(() => {
+    if (!box.current) return;
+    let gone = false;
+    const draw = async ({ person: id, group }: Tile) => {
+      if (group) {
+        const { fetchPage } = await import('@/lib/home/niches/load');
+        await fetchPage(group, id);
+      }
+      await idle();
+      if (!gone) setSeen((was) => new Set(was).add(id));
+    };
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const tile = TILES.find(
+          ({ person: id }) => id === (target as HTMLElement).dataset.tile
+        );
+        if (!isIntersecting || !tile) continue;
+        watch.unobserve(target);
+        // One that can't be fetched keeps its place, empty.
+        line.current = line.current.then(() => draw(tile)).catch(() => {});
+      }
+    });
+    for (const place of box.current.querySelectorAll('[data-tile]'))
+      watch.observe(place);
+    return () => {
+      gone = true;
+      watch.disconnect();
+    };
+    // Theirs has no place of its own, so the places change with it.
+  }, [box, person]);
+  return seen;
 }
 
+const TILES = COLUMNS.flatMap(({ tiles }) => tiles);
+
 const Wall = memo(function Wall({
-  drawn,
   person,
   hidden,
   onPick,
 }: {
-  /** How many pages to draw so far: the top one of each column first. */
-  drawn: number;
   person: PersonId;
   hidden: boolean;
-  onPick: (person: PersonId, want: WantId) => void;
+  onPick: (next: Coming) => void;
 }) {
-  const [here, setHere] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useSeen(box, person);
   const [still, setStill] = useState(false);
-  useEffect(() => {
-    // Without them their places stay empty, and the rest go by.
-    fetchTiles().then(
-      () => setHere(true),
-      () => {}
-    );
-  }, []);
   return (
-    <>
-      {COLUMNS.map((column, at) => (
+    <div ref={box} className="wall">
+      {COLUMNS.map((column) => (
         <div
           key={column.name}
           className={`strip ${column.name}`}
@@ -564,14 +660,13 @@ const Wall = memo(function Wall({
           data-layout-ignore="A wall of pages that moves past, cut at the edges"
         >
           <div>
-            {column.tiles.map((tile, down) =>
+            {column.tiles.map((tile) =>
               // Theirs is the one in the phone.
               tile.person === person ? null : (
                 // The page is a picture; the button lies over it. Its place is
                 // held until it's drawn, so nothing moves under a press.
-                <div key={tile.person} className="mini">
-                  {down * COLUMNS.length + at < drawn &&
-                  (here || !tile.group) ? (
+                <div key={tile.person} className="mini" data-tile={tile.person}>
+                  {seen.has(tile.person) ? (
                     <>
                       <div inert aria-hidden>
                         <MiniPage person={tile.person} want={tile.want} />
@@ -579,7 +674,12 @@ const Wall = memo(function Wall({
                       <button
                         type="button"
                         aria-label={`Start from ${personOf(tile.person).name}`}
-                        onClick={() => onPick(tile.person, tile.want)}
+                        onClick={() =>
+                          onPick({
+                            ...tile,
+                            who: personOf(tile.person).sentence,
+                          })
+                        }
                       />
                     </>
                   ) : null}
@@ -605,7 +705,7 @@ const Wall = memo(function Wall({
           />
         </svg>
       </button>
-    </>
+    </div>
   );
 });
 

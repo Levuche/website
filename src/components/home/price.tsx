@@ -2,8 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
-import { useHome, useNear } from '@/components/home/home-demo';
+import { useHome, useLaterDemo, useNear } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
+import type { SectionId } from '@/lib/home/people';
 
 /** The bars' full width: a year at the slider's end. */
 const MOST = 50;
@@ -41,9 +42,12 @@ export function MonthlySlider({ once }: { once: number }) {
   );
 }
 
+const SHOWN: SectionId[] = ['profile', 'product'];
+
 /** The page they made, still there beside the price, with what comes next. */
 export function StillHere({ steps }: { steps: string[] }) {
-  const { demo, address } = useHome();
+  const { address } = useHome();
+  const later = useLaterDemo();
   const card = useRef<HTMLDivElement>(null);
   const near = useNear(card);
   return (
@@ -67,9 +71,7 @@ export function StillHere({ steps }: { steps: string[] }) {
         aria-hidden
         data-layout-ignore="A picture of a page"
       >
-        {near ? (
-          <CreatorPage demo={demo} sections={['profile', 'product']} />
-        ) : null}
+        {near ? <CreatorPage demo={later} sections={SHOWN} /> : null}
       </div>
     </div>
   );
