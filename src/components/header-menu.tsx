@@ -54,13 +54,8 @@ export function HeaderMenu({
     const header = root.current?.closest('header');
     if (!header || typeof ResizeObserver === 'undefined') return;
     const html = document.documentElement;
-    // Rounded up: a part of a pixel less would leave the header over the top
-    // of what an anchor scrolls to.
     const keep = () =>
-      html.style.setProperty(
-        '--lv-header-h',
-        `${Math.ceil(header.getBoundingClientRect().height)}px`
-      );
+      html.style.setProperty('--lv-header-h', `${header.offsetHeight}px`);
     keep();
     const watch = new ResizeObserver(keep);
     watch.observe(header);

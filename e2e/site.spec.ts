@@ -821,7 +821,9 @@ test('the header stays at the top while the page scrolls', async ({
     .poll(async () => {
       const section = await page.locator('#how').boundingBox();
       const bar = await header.boundingBox();
-      return section && bar ? section.y - (bar.y + bar.height) : -1;
+      // Whole pixels: a page scrolls by those, and a section can start at a
+      // part of one.
+      return section && bar ? Math.round(section.y - (bar.y + bar.height)) : -1;
     })
     .toBeGreaterThanOrEqual(0);
   // Phones show Pricing in the Menu, so the header stays one row.
