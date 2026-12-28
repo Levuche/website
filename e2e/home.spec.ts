@@ -117,15 +117,24 @@ test('the sentence makes the page in the phone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Look: Night' })).toBeVisible();
 });
 
+test('the phone’s page is in the HTML in its own place', async ({
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  // Not in a hidden part at the end that a script puts in place.
+  const from = html.indexOf('data-screen="home"');
+  const inPhone = html.slice(from, html.indexOf('class="tap"', from));
+  expect(inPhone).toContain('Sourdough, week one');
+  expect(inPhone).toContain('Starter in a jar');
+});
+
 // A press always shows something at once (the owner's rule, 28 Dec 2026), so
 // nobody presses again because nothing seems to happen.
 test('a press answers at once, however slow the connection', async ({
   page,
-  request,
 }) => {
-  const html = await (await request.get('/')).text();
-  // What comes after the page itself waits for the test to let it in: the
-  // group the dog trainer is in on its own, then all the rest.
+  // Three scripts wait for the test to let them in: what draws the pages,
+  // the list of everyone, and the group the dog trainer is in.
   const gate = () => {
     let open: (how: 'in' | 'lost') => void = () => {};
     const wait = new Promise<'in' | 'lost'>((resolve) => (open = resolve));
@@ -134,11 +143,11 @@ test('a press answers at once, however slow the connection', async ({
   const rest = gate();
   let group = gate();
   await page.route('**/_next/static/chunks/**', async (route) => {
-    const file = new URL(route.request().url()).pathname.split('/').at(-1)!;
-    if (html.includes(file)) return route.continue();
     const response = await route.fetch();
-    const theirs = (await response.text()).includes('Good Dog, Gus');
-    const how = await (theirs ? group : rest).wait;
+    const script = await response.text();
+    const theirs = script.includes('Good Dog, Gus');
+    const waits = theirs || /data-frame|a budgeting coach/.test(script);
+    const how = waits ? await (theirs ? group : rest).wait : 'in';
     // The page may be closed by now.
     await (how === 'in' ? route.fulfill({ response }) : route.abort()).catch(
       () => {}

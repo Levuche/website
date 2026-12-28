@@ -11,7 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { CreatorPage, usePagesAwake } from '@/components/home/creator-page';
 import { useGlide, useHome } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
 import { sectionLabel, type SectionId } from '@/lib/home/people';
@@ -35,22 +35,35 @@ const place = (section: string, mark: string) =>
  */
 function useTyping(
   box: RefObject<HTMLDivElement | null>,
-  ready: boolean,
+  editable: boolean,
   words: ReturnType<typeof demoWords>,
   onType: (field: Field, text: string) => void
 ) {
   const [held, setHeld] = useState<Partial<Record<Field, string>>>({});
-  // After every draw: a new layout draws the words in new places.
+  const ready = usePagesAwake();
+  // React's own pieces of the text: typing can put others in their place.
+  const own = useRef<Node[]>([]);
+  // After every draw: a new layout draws the words in new places. Once the
+  // evening has begun the page is what a buyer sees, and only that.
   useEffect(() => {
     if (!ready) return;
     for (const [, section, mark, label] of TYPED) {
       const el = box.current?.querySelector<HTMLElement>(place(section, mark));
-      if (!el || el.isContentEditable) continue;
-      el.contentEditable = 'true';
-      el.role = 'textbox';
-      el.ariaLabel = label;
-      el.tabIndex = 0;
-      el.spellcheck = false;
+      if (!el || el.isContentEditable === editable) continue;
+      if (editable) {
+        el.contentEditable = 'true';
+        el.role = 'textbox';
+        el.ariaLabel = label;
+        el.tabIndex = 0;
+        el.spellcheck = false;
+      } else
+        for (const name of [
+          'contenteditable',
+          'role',
+          'aria-label',
+          'tabindex',
+        ])
+          el.removeAttribute(name);
     }
   });
   const fieldAt = (target: EventTarget) =>
@@ -62,7 +75,9 @@ function useTyping(
     on: {
       onFocus: ({ target }: FocusEvent) => {
         const field = fieldAt(target);
-        if (field) setHeld({ [field]: words[field] });
+        if (!field) return;
+        own.current = [...target.childNodes];
+        setHeld({ [field]: words[field] });
       },
       onInput: ({ target }: FormEvent) => {
         const field = fieldAt(target);
@@ -83,7 +98,9 @@ function useTyping(
         const field = fieldAt(target);
         if (!field) return;
         // The page's own text comes back, for the page to change from.
-        target.textContent = held[field] ?? words[field];
+        const text = own.current.find((node) => node instanceof Text);
+        if (text) text.nodeValue = held[field] ?? words[field];
+        target.replaceChildren(...own.current);
         setHeld({});
       },
     },
@@ -110,8 +127,6 @@ export function PhonePage({
   const [picked, setPicked] = useState<SectionId | null>(null);
   const [dragging, setDragging] = useState<SectionId | null>(null);
   const waiting = useRef(false);
-  // Counts, so what is newly drawn is made ready to type on.
-  const [drawn, setDrawn] = useState(0);
   const words = demoWords(demo);
   useGlide(box, demo.sections.join());
 
@@ -161,7 +176,7 @@ export function PhonePage({
     setDragging(section);
   };
 
-  const { held, on } = useTyping(box, drawn > 0, words, (field, text) =>
+  const { held, on } = useTyping(box, editable, words, (field, text) =>
     change({ type: 'type', field, text })
   );
 
@@ -189,9 +204,9 @@ export function PhonePage({
         // Another person's words are in new places to type on.
         key={demo.person}
         demo={demo}
+        inHtml
         parts={{
           words: held,
-          onDrawn: () => setDrawn((times) => times + 1),
           over: (id) =>
             editable ? (
               <span

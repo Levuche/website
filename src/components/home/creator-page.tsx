@@ -3,12 +3,8 @@
 import {
   lazy,
   memo,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
   useSyncExternalStore,
+  type ComponentType,
   type CSSProperties,
   type ReactNode,
 } from 'react';
@@ -40,8 +36,6 @@ export type Parts = {
   words?: Partial<ReturnType<typeof demoWords>>;
   /** Drawn over a section: its arrows. */
   over?: (section: SectionId) => ReactNode;
-  /** Each time the page's own script has taken over from the HTML. */
-  onDrawn?: () => void;
 };
 
 export type PageProps = {
@@ -52,16 +46,14 @@ export type PageProps = {
 };
 
 /*
- * The editor's sections are a lot of script, and the page is in the HTML
- * already. So their script waits until the page has loaded and the browser
- * has time to spare, or someone scrolls, presses or types (HomeDemo calls
- * `wakePages`). Until then the HTML stays as it came.
+ * The editor's sections are a lot of script, and the page in the phone is in
+ * the HTML already. So their script waits until the page has loaded and the
+ * browser has time to spare, or someone scrolls, presses or types (HomeDemo
+ * calls `wakePages`).
  */
 type Pages = 'asleep' | 'waking' | 'awake' | 'failed';
 let pages: Pages = 'asleep';
-type Loaded = typeof import('@/components/home/real-page');
-let arrive: (loaded: Loaded) => void = () => {};
-const arrived = new Promise<Loaded>((resolve) => (arrive = resolve));
+let RealPage: ComponentType<PageProps> | null = null;
 const listeners = new Set<() => void>();
 const now = (next: Pages) => {
   pages = next;
@@ -69,9 +61,6 @@ const now = (next: Pages) => {
 };
 
 const load = () => import('@/components/home/real-page');
-const RealPage = memo(
-  lazy(typeof window === 'undefined' ? load : () => arrived)
-);
 
 /** Fetches the script that draws pages: once, or again after it failed. */
 export function wakePages() {
@@ -79,7 +68,7 @@ export function wakePages() {
   now('waking');
   load().then(
     (loaded) => {
-      arrive(loaded);
+      RealPage = memo(loaded.default);
       now('awake');
     },
     () => now('failed')
@@ -99,7 +88,7 @@ export const usePages = () =>
     (): Pages => 'asleep'
   );
 
-/** Whether a page can be drawn again. */
+/** Whether a page can be drawn again, and typed on. */
 export const usePagesAwake = () => usePages() === 'awake';
 
 /** Turns where something is on its way, so nobody takes it for empty. */
@@ -107,31 +96,34 @@ export const Getting = () => <span className="gt" aria-hidden />;
 
 /**
  * A creator's page, drawn with the editor's own sections (real-page.tsx), so
- * it is what the app makes when a visitor keeps it.
+ * it is what the app makes when a visitor keeps it. `inHtml` is for the one
+ * on the first screen, which the server draws.
  */
-export function CreatorPage(props: PageProps) {
-  // React keeps the HTML only while it is handed the very same element, so
-  // nothing changes in it until its script has taken it over. Before that,
-  // React would also miss what someone types there.
-  const [drawn, setDrawn] = useState(false);
-  const [first] = useState(props);
-  const tell = useCallback(() => {
-    setDrawn(true);
-    first.parts?.onDrawn?.();
-  }, [first]);
-  const still = useMemo(() => page(first, tell), [first, tell]);
-  return drawn ? page(props, tell) : still;
+export function CreatorPage({
+  inHtml = false,
+  ...props
+}: PageProps & { inHtml?: boolean }) {
+  const ready = usePagesAwake();
+  if (ready && RealPage) return <RealPage {...props} />;
+  return inHtml ? <InHtml {...props} /> : <Getting />;
 }
 
-const page = (props: PageProps, tell: () => void) => (
-  <Suspense fallback={<Getting />}>
-    <RealPage {...props} />
-    <Drawn tell={tell} />
-  </Suspense>
-);
-
-/** Runs once what is beside it is on the page and answers. */
-function Drawn({ tell }: { tell: () => void }) {
-  useEffect(tell, [tell]);
-  return null;
-}
+/**
+ * The server draws the page; the browser leaves that HTML as it came, since
+ * React never looks inside an element with HTML of its own. No Suspense
+ * around it: React would send it after everything else, for a script to put
+ * in its place, and the phone would start empty.
+ */
+const OnServer = typeof window === 'undefined' ? lazy(load) : null;
+const InHtml = (props: PageProps) =>
+  OnServer ? (
+    <div className="contents">
+      <OnServer {...props} />
+    </div>
+  ) : (
+    <div
+      className="contents"
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: '' }}
+    />
+  );
