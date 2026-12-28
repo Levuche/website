@@ -2,39 +2,51 @@
   "slug": "home-features",
   "title": "Home: features",
   "fields": [
-    { "slug": "title", "type": "text", "required": true },
-    { "slug": "body", "type": "text", "required": true },
-    { "slug": "order", "type": "integer", "required": true }
+    {
+      "slug": "title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "body",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "order",
+      "type": "integer",
+      "required": true
+    }
   ],
   "records": [
     {
-      "title": "Your brand, not ours",
-      "body": "Set your colours, fonts and logo once; every section follows them in light and dark.",
+      "title": "Short links that count",
+      "body": "A short link and a QR code for each post. See how many people press it, and where they came from.",
       "order": 1
     },
     {
-      "title": "Legal pages written for you",
-      "body": "Write your privacy, terms and refund pages in Levuche, or link your own.",
+      "title": "Go back any time",
+      "body": "Look at a private preview first. If you don’t like a change, go back to an earlier version in one click.",
       "order": 2
     },
     {
-      "title": "Instant downloads",
-      "body": "Sell prompts, guides and templates, and buyers get secure links the moment they pay.",
+      "title": "Answers in one place",
+      "body": "Messages, sign-ups and waiting lists from your page all come to one place.",
       "order": 3
     },
     {
-      "title": "Forms and newsletter",
-      "body": "Contact, newsletter and sign-up forms that land in one inbox.",
+      "title": "Your own policies",
+      "body": "Start your privacy, terms and refund pages from our outline, or link the ones you have.",
       "order": 4
     },
     {
-      "title": "Tracked short links",
-      "body": "A short link and QR code for every reel, with clicks by source, and Stats that show where visitors come from and what they press.",
+      "title": "Room for helpers",
+      "body": "Up to 10 people can work on your page with you.",
       "order": 5
     },
     {
-      "title": "Versions you can undo",
-      "body": "Preview a draft, publish when ready, roll back in one click.",
+      "title": "Or ask your AI assistant",
+      "body": "Claude or ChatGPT can build the page while you say what you want.",
       "order": 6
     }
   ]

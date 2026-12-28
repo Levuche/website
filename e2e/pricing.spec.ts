@@ -100,8 +100,9 @@ test('one page and several pages are two cards, each saying what it is per', asy
 
 test('home still leads with the one-page price', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#pricing [data-slot="card"]').first();
-  await expect(card).toContainText(/\$9\s*once per page/);
+  await expect(page.locator('#pricing')).toContainText(
+    /\$9\s*Once, for one page/
+  );
 });
 
 test('the pricing twin for agents has the same extra and no other', async ({

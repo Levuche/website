@@ -218,22 +218,22 @@ page. Seed text from the design boards is in `content/buildbase/`; the home
 and pricing pages show it only while `BUILDBASE_API_TOKEN` is unset, so a
 preview before setup still matches the boards.
 
-| Where on the site                 | Buildbase      | Slug or path                |
-| --------------------------------- | -------------- | --------------------------- |
-| `/blog`, `/blog/<folder>/<slug>`  | Content, Blogs | each post's folder and slug |
-| `/docs`, `/docs/<folder>/<slug>`  | Content, Docs  | each page's folder and slug |
-| Home, Live in three steps         | Collection     | `home-steps`                |
-| Home, features                    | Collection     | `home-features`             |
-| Home, What creators say           | Testimonials   | all published               |
-| Home, Questions                   | FAQ collection | `home-faq`                  |
-| Pricing, Questions                | FAQ collection | `pricing-faq`               |
-| Blog author role and bio          | Collection     | `blog-authors`              |
-| Legal and trust pages             | Content, Docs  | `legal/<page>`, below       |
-| Docs home cards and Start here    | Collection     | `docs-home`, below          |
-| Table of tools on `/blog/compare` | Collection     | `compare-tools`, below      |
-| Was this helpful? on docs         | Form           | `docs-feedback`, below      |
-| `/showcases`, `/showcases/<slug>` | Collection     | `showcases`, below          |
-| `/showcases` intro                | Rich content   | `showcases-intro`           |
+| Where on the site                  | Buildbase      | Slug or path                |
+| ---------------------------------- | -------------- | --------------------------- |
+| `/blog`, `/blog/<folder>/<slug>`   | Content, Blogs | each post's folder and slug |
+| `/docs`, `/docs/<folder>/<slug>`   | Content, Docs  | each page's folder and slug |
+| Home, the three steps by the price | Collection     | `home-steps`                |
+| Home, under the sections to press  | Collection     | `home-features`             |
+| Home, What creators say            | Testimonials   | all published               |
+| Home, Questions                    | FAQ collection | `home-faq`                  |
+| Pricing, Questions                 | FAQ collection | `pricing-faq`               |
+| Blog author role and bio           | Collection     | `blog-authors`              |
+| Legal and trust pages              | Content, Docs  | `legal/<page>`, below       |
+| Docs home cards and Start here     | Collection     | `docs-home`, below          |
+| Table of tools on `/blog/compare`  | Collection     | `compare-tools`, below      |
+| Was this helpful? on docs          | Form           | `docs-feedback`, below      |
+| `/showcases`, `/showcases/<slug>`  | Collection     | `showcases`, below          |
+| `/showcases` intro                 | Rich content   | `showcases-intro`           |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
 folder's address is its parents' slugs and its own (`/docs/guides/setup`),

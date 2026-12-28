@@ -37,7 +37,7 @@ import {
   REFUND_LINE,
   FREE_TO_BUILD_LINE,
   HERO_HEADLINE,
-  HERO_PLATFORM_LINE,
+  HERO_LINE,
   HERO_PRICE_LINE,
   MORE_PAGES_LINE,
   PAGE_INCLUDES,
@@ -212,20 +212,21 @@ export async function homeMarkdown(): Promise<string> {
   const count = steps.length === 3 ? 'three' : steps.length;
   return doc([
     `# ${HERO_HEADLINE}`,
-    HERO_PLATFORM_LINE,
+    HERO_LINE,
     HERO_PRICE_LINE,
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
     steps.length > 0 &&
       steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
-    '## Example pages you can copy',
-    `Sample pages with made-up people and shops, for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
-    features.length > 0 && '## Everything your page needs',
+    '## What a sale looks like',
+    `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE}`,
+    '## Example pages to start from',
+    `Pages with made-up people and shops, for food, fitness, music, coaching, shops and more: [example pages](${absoluteUrl('/examples')}).`,
+    '## What you can put on it',
+    `Something to sell, tips, links, videos, pictures, sign-ups and more. Each one takes your colors and type: [every section for your page](${absoluteUrl('/components')}).`,
     features.length > 0 &&
       features.map((feature) => `- ${titled(feature)}`).join('\n'),
-    '## Build your page from ready sections',
-    `Your profile, links, videos, reviews and more. Each one takes your look and colour, and you can change or copy any of them: [every section for your page](${absoluteUrl('/components')}).`,
     testimonials.length > 0 && '## What creators say',
     ...testimonials.map((item) => {
       const role = [item.position, item.company?.name]

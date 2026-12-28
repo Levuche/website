@@ -17,17 +17,16 @@ export type Current =
 /**
  * The header's links, in order. `id` marks the page a link is for.
  * `menuOnly` links never sit on the row: they are in Menu (below `lg`) and
- * in the footer. The owner moved Blog and Docs there and put AI agents on
- * the row (15 Dec 2026).
+ * in the footer. Four on the row since the home page of 28 Dec 2026, in
+ * words a new visitor knows; before it there were seven.
  */
 const LINKS: HeaderLink[] = [
-  { href: '/#how', label: 'How it works' },
-  { href: '/#features', label: 'Features' },
-  { href: '/components', label: 'Sections', id: 'components' },
+  { href: '/#how', label: 'How it sells' },
   { href: '/examples', label: 'Examples', id: 'examples' },
-  { href: '/showcases', label: 'Showcases', id: 'showcases' },
-  { href: '/agents', label: 'AI assistants', id: 'agents' },
+  { href: '/components', label: 'What you can add', id: 'components' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
+  { href: '/showcases', label: 'Showcases', id: 'showcases', menuOnly: true },
+  { href: '/agents', label: 'AI assistants', id: 'agents', menuOnly: true },
   { href: '/blog', label: 'Blog', id: 'blog', menuOnly: true },
   { href: '/docs', label: 'Docs', id: 'docs', menuOnly: true },
 ];
@@ -63,10 +62,10 @@ export function SiteHeader({
           aria-label="Main"
           className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,1.6vw,24px)] gap-y-2"
         >
-          {/* Wide screens show every link but Blog and Docs. Narrower ones
-            keep Pricing, Log in and the one action on the row, and the
-            rest in Menu. Phones keep only the action and Menu (Pricing and
-            Log in go in Menu too), so the sticky header stays one row. */}
+          {/* Wide screens show the row's four links. Narrower ones keep
+            Pricing, Log in and the one action on the row, and the rest in
+            Menu. Phones keep only the action and Menu (Pricing and Log in
+            go in Menu too), so the sticky header stays one row. */}
           {LINKS.filter((item) => !item.menuOnly).map((item) => {
             const isHere = item.id !== undefined && item.id === current;
             return (
@@ -76,14 +75,7 @@ export function SiteHeader({
                 aria-current={isHere ? 'page' : undefined}
                 className={cn(
                   link,
-                  item.id === 'pricing'
-                    ? 'max-sm:hidden'
-                    : // Eight links don't fit one row at 1024 px, so
-                      // Showcases joins the row from 1280 px (below lg it
-                      // is in Menu; between, in the footer and on home).
-                      item.id === 'showcases'
-                      ? 'max-xl:hidden'
-                      : 'max-lg:hidden',
+                  item.id === 'pricing' ? 'max-sm:hidden' : 'max-lg:hidden',
                   isHere && here
                 )}
               >
