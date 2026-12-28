@@ -190,10 +190,10 @@ export function Looks({ demo }: { demo: Demo }) {
             type="button"
             className="rest"
             title="All looks"
-            aria-label="All looks"
             onClick={all}
           >
             +{LOOKS_IN_ALL - FIRST_LOOKS}
+            <span className="sr-only"> more looks</span>
           </button>
         )}
         <button

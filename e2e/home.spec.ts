@@ -87,7 +87,7 @@ test('anyone can search for what they do and start from its page', async ({
   const box = find.getByRole('searchbox');
   await what.click();
   // Nobody is missing, and someone who isn't there is told what to do.
-  expect(await find.locator('[data-who]').count()).toBe(162);
+  await expect(find.locator('[data-who]')).toHaveCount(162);
   await expectNoA11yViolations(page);
   await box.fill('astronaut');
   await expect(find).toContainText('We don’t have “astronaut” yet.');
@@ -122,7 +122,7 @@ test('anyone can search for what they do and start from its page', async ({
 test('the page takes any look, and colors of their own', async ({ page }) => {
   await page.goto('/');
   const looks = page.getByRole('group', { name: 'Look' });
-  await looks.getByRole('button', { name: 'All looks' }).click();
+  await looks.getByRole('button', { name: '+20 more looks' }).click();
   await looks.getByRole('button', { name: 'Matcha' }).click();
   const drawn = phone(page).locator('.pg');
   await expect(drawn).toHaveCSS('background-color', 'rgb(243, 247, 239)');
