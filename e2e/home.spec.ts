@@ -133,8 +133,8 @@ test('the phone’s page is in the HTML in its own place', async ({
 test('a press answers at once, however slow the connection', async ({
   page,
 }) => {
-  // Three scripts wait for the test to let them in: what draws the pages,
-  // the list of everyone, and the group the dog trainer is in.
+  // What comes after the page itself waits for the test to let it in: the
+  // group the dog trainer is in on its own, then all the rest.
   const gate = () => {
     let open: (how: 'in' | 'lost') => void = () => {};
     const wait = new Promise<'in' | 'lost'>((resolve) => (open = resolve));
@@ -142,12 +142,18 @@ test('a press answers at once, however slow the connection', async ({
   };
   const rest = gate();
   let group = gate();
-  await page.route('**/_next/static/chunks/**', async (route) => {
+  let html = '';
+  await page.route('/', async (route) => {
     const response = await route.fetch();
-    const script = await response.text();
-    const theirs = script.includes('Good Dog, Gus');
-    const waits = theirs || /data-frame|a budgeting coach/.test(script);
-    const how = waits ? await (theirs ? group : rest).wait : 'in';
+    html = await response.text();
+    await route.fulfill({ response });
+  });
+  await page.route('**/_next/static/chunks/**', async (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').at(-1)!;
+    if (html.includes(file)) return route.continue();
+    const response = await route.fetch();
+    const theirs = (await response.text()).includes('Good Dog, Gus');
+    const how = await (theirs ? group : rest).wait;
     // The page may be closed by now.
     await (how === 'in' ? route.fulfill({ response }) : route.abort()).catch(
       () => {}
@@ -329,6 +335,10 @@ test('asking for something in the sample chat changes the page', async ({
 test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A finger scrolls; phones have the arrows.');
   await page.goto('/');
+  // The page's own script has taken over from the HTML.
+  await expect(
+    phone(page).getByLabel('What you sell', { exact: true })
+  ).toBeVisible();
   const order = () =>
     phone(page)
       .locator('.pg [data-s]')
