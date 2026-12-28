@@ -141,6 +141,65 @@
     color: inherit;
     box-shadow: inset 0 0 0 2px currentColor;
   }
+  /* Every press shows, before what it does has come. */
+  :is(.btn, .chip, .pick, .sw button, .lys button, .lkp button, .mini):active {
+    transform: scale(0.96);
+  }
+  .btn[aria-busy] {
+    gap: 10px;
+    opacity: 0.85;
+  }
+
+  /* Something is on its way: turns, or a soft band where it will be. */
+  .gt {
+    display: inline-block;
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    margin: auto;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: lv-home-turn 0.8s linear infinite;
+  }
+  .sh,
+  .mini:not(:has(.pg)) {
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.55) 50%,
+        transparent 70%
+      )
+      0 0 / 300% 100% rgb(20 21 74 / 0.12);
+    animation: lv-home-pass 1.4s linear infinite;
+  }
+  .wt {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .wt .gt {
+    margin: 0;
+    font-size: 32px;
+  }
+  .wt .btn {
+    min-height: 48px;
+  }
+  .in > .wt {
+    position: absolute;
+    inset: 38px 0 0;
+    z-index: 7;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--ink);
+    /* A page that comes at once never flashes this. */
+    animation: lv-home-come 0.15s 0.12s ease-out backwards;
+  }
 
   /* ---------- the evening ---------- */
   .story {
@@ -343,6 +402,10 @@
     height: 44px;
     border-radius: 12px;
     cursor: pointer;
+  }
+  .lkp .sh {
+    height: 44px;
+    border-radius: 12px;
   }
   .lkp button[aria-pressed='true'] {
     box-shadow:
@@ -1743,9 +1806,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .find .chip[aria-busy] {
-    opacity: 0.6;
-  }
   @media (width <= 600px) {
     .find[open] {
       width: 100vw;
@@ -1912,7 +1972,7 @@
       top: 6px;
       right: 6px;
     }
-    .lkp button {
+    .lkp :is(button, .sh) {
       height: 38px;
     }
     .lkp :is(button, .swt) {
@@ -2122,6 +2182,24 @@
 @keyframes lv-home-up {
   to {
     transform: translateY(min(0px, 100vh - 100%));
+  }
+}
+@keyframes lv-home-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes lv-home-pass {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes lv-home-come {
+  from {
+    opacity: 0;
   }
 }
 @keyframes lv-home-ring {

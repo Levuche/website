@@ -53,23 +53,33 @@ export type PageProps = {
  * has time to spare, or someone scrolls, presses or types (HomeDemo calls
  * `wakePages`). Until then the HTML stays as it came.
  */
-let awake = false;
-let wake: () => void = () => {};
-const woken = new Promise<void>((resolve) => (wake = resolve));
+type Pages = 'asleep' | 'waking' | 'awake' | 'failed';
+let pages: Pages = 'asleep';
+type Loaded = typeof import('@/components/home/real-page');
+let arrive: (loaded: Loaded) => void = () => {};
+const arrived = new Promise<Loaded>((resolve) => (arrive = resolve));
 const listeners = new Set<() => void>();
+const now = (next: Pages) => {
+  pages = next;
+  for (const tell of listeners) tell();
+};
 
 const load = () => import('@/components/home/real-page');
 const RealPage = memo(
-  lazy(typeof window === 'undefined' ? load : () => woken.then(load))
+  lazy(typeof window === 'undefined' ? load : () => arrived)
 );
 
-/** Fetches the script that draws pages, once. */
+/** Fetches the script that draws pages: once, or again after it failed. */
 export function wakePages() {
-  wake();
-  void load().then(() => {
-    awake = true;
-    for (const tell of listeners) tell();
-  });
+  if (pages === 'waking' || pages === 'awake') return;
+  now('waking');
+  load().then(
+    (loaded) => {
+      arrive(loaded);
+      now('awake');
+    },
+    () => now('failed')
+  );
 }
 
 const subscribe = (tell: () => void) => {
@@ -77,13 +87,19 @@ const subscribe = (tell: () => void) => {
   return () => listeners.delete(tell);
 };
 
-/** Whether a page can be drawn again, and typed on. */
-export const usePagesAwake = () =>
+/** How far the script that draws pages is. */
+export const usePages = () =>
   useSyncExternalStore(
     subscribe,
-    () => awake,
-    () => false
+    () => pages,
+    (): Pages => 'asleep'
   );
+
+/** Whether a page can be drawn again, and typed on. */
+export const usePagesAwake = () => usePages() === 'awake';
+
+/** Turns where something is on its way, so nobody takes it for empty. */
+export const Getting = () => <span className="gt" aria-hidden />;
 
 /**
  * A creator's page, drawn with the editor's own sections (real-page.tsx), so
@@ -95,14 +111,14 @@ export function CreatorPage(props: PageProps) {
   const [first] = useState(props);
   const still = useMemo(
     () => (
-      <Suspense fallback={null}>
+      <Suspense fallback={<Getting />}>
         <RealPage {...first} />
       </Suspense>
     ),
     [first]
   );
   return ready ? (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Getting />}>
       <RealPage {...props} />
     </Suspense>
   ) : (

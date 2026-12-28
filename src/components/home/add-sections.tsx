@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CreatorPage } from '@/components/home/creator-page';
-import { useGlide, useHome, useNear } from '@/components/home/home-demo';
+import {
+  useGlide,
+  useHome,
+  useLaterDemo,
+  useNear,
+} from '@/components/home/home-demo';
 import { SWITCHES } from '@/lib/home/people';
 
 const WIDE = '(min-width: 821px)';
@@ -16,7 +21,8 @@ export function AddSections() {
   const [wide, setWide] = useState(true);
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box);
-  useGlide(box, demo.sections.join());
+  const later = useLaterDemo();
+  useGlide(box, later.sections.join());
   useEffect(() => {
     const query = window.matchMedia(WIDE);
     const change = () => setWide(query.matches);
@@ -51,7 +57,7 @@ export function AddSections() {
           <span>{address}</span>
         </div>
         <div ref={box} className="wide" aria-hidden>
-          {near ? <CreatorPage demo={demo} wide={wide} /> : null}
+          {near ? <CreatorPage demo={later} wide={wide} /> : null}
         </div>
       </div>
     </>

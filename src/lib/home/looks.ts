@@ -10,6 +10,9 @@ import { LOOKS, type EditorLook, type Look, type LookId } from './people.ts';
 
 const others = new Map<string, Look>();
 
+/** How many more-looks.ts holds: their places are drawn before they come. */
+export const MORE_LOOK_COUNT = 19;
+
 export function addLooks(looks: Record<string, Look>) {
   for (const [id, look] of Object.entries(looks)) others.set(id, look);
 }

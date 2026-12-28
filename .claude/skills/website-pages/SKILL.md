@@ -211,6 +211,20 @@ blog on home).
   `site.description` and the e2e tests. Keep "link in bio" in the line and
   the title, since people search for it, and never frame Levuche as only for
   Instagram. The headline is one fixed `h1`.
+- **Every press answers at once** (owner, 28 Dec 2026: "as soon as user
+  clicks something, the output should be there", or a loader that says so).
+  A pop-up closes on the press and not when its result has come; what was
+  picked shows in its button straight away; and where the result will be, the
+  page says what is on its way (`Getting`, `OnItsWay`, `.wt` and `.sh` in
+  `home.css`). A script that is fetched on a press always has three states:
+  on its way, here, and "didn't load" with Try again. Never use
+  `next/dynamic` for something a press opens: it shows nothing meanwhile, and
+  takes the page down if it fails. Fetch ahead (`fetchPicker`, `fetchAhead`)
+  so most people never see the wait. Long drawing starts after the press has
+  been painted (`painted` in `home-demo.tsx`), and pictures of the page
+  further down are drawn later (`useLaterDemo`). Check on a phone, a tablet
+  and a computer, with a slow connection and with none ("a press answers at
+  once" in `e2e/home.spec.ts`). This goes for every page, not only this one.
 - **The first screen** (owner, 28 Dec 2026: "the user had to scroll to get
   an idea what is there"; he picked "One sentence" and kept the right side).
   Every choice is in one sentence (`make-it.tsx`): what you do, your name,

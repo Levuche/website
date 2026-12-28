@@ -11,8 +11,18 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
-import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
+import {
+  CreatorPage,
+  Getting,
+  usePages,
+  wakePages,
+} from '@/components/home/creator-page';
+import {
+  prefersStill,
+  useDrawn,
+  useHome,
+  type Coming,
+} from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { MakeIt } from '@/components/home/make-it';
 import { PhonePage } from '@/components/home/phone-page';
@@ -74,7 +84,7 @@ export function Story({
   /** Their categories, each with a page of its own. */
   kinds: { href: string; label: string }[];
 }) {
-  const { demo, change, root, find } = useHome();
+  const { demo, change, root, find, become, coming } = useHome();
   const story = useRef<HTMLDivElement>(null);
   const shot = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
@@ -309,9 +319,7 @@ export function Story({
               <Wall
                 person={demo.person}
                 hidden={step > 0 && step < 6}
-                onPick={(person, want) =>
-                  change({ type: 'person', person, want })
-                }
+                onPick={become}
               />
             ) : null}
             <div
@@ -339,6 +347,7 @@ export function Story({
                 )}
                 {LATER.slice(0, drawn).map((name) => view(name, later[name]))}
                 <span ref={tap} className="tap" />
+                <OnItsWay />
               </div>
             </div>
             <span className="tip" aria-hidden data-off={touched || undefined}>
@@ -429,8 +438,10 @@ export function Story({
               key={id}
               type="button"
               className="chip"
-              aria-pressed={demo.person === id}
-              onClick={() => change({ type: 'person', person: id })}
+              aria-pressed={
+                (coming?.failed ? demo : (coming ?? demo)).person === id
+              }
+              onClick={() => become({ person: id, who: PEOPLE[id].sentence })}
             >
               {PEOPLE[id].label}
             </button>
@@ -463,8 +474,56 @@ export function Story({
       </section>
       {/* The page's words, for someone who can't see the phone change. */}
       <p className="sr-only" aria-live="polite">
-        Showing a page for {personOf(demo.person).sentence}.
+        {coming && !coming.failed
+          ? `Getting a page for ${coming.who}…`
+          : `Showing a page for ${personOf(demo.person).sentence}.`}
       </p>
+    </div>
+  );
+}
+
+/**
+ * Over the phone while a page is on its way there: someone else's, or what
+ * they changed before the script that draws pages had come.
+ */
+function OnItsWay() {
+  const { demo, coming, become, stay } = useHome();
+  const pages = usePages();
+  const [first] = useState(demo);
+  const waits = demo !== first && pages !== 'awake';
+  const failed = coming?.failed || (waits && pages === 'failed');
+  if (!coming && !waits) return null;
+  return (
+    <div className="wt" role={failed ? 'alert' : undefined}>
+      {failed ? (
+        <>
+          <p>That page didn’t load. Check your connection.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              wakePages();
+              if (coming) become(coming);
+            }}
+          >
+            Try again
+          </button>
+          {coming ? (
+            <button type="button" className="more" onClick={stay}>
+              Keep this one
+            </button>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Getting />
+          <p>
+            {coming
+              ? `Getting a page for ${coming.who}…`
+              : 'Getting your page…'}
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -585,7 +644,7 @@ const Wall = memo(function Wall({
 }: {
   person: PersonId;
   hidden: boolean;
-  onPick: (person: PersonId, want: WantId) => void;
+  onPick: (next: Coming) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const seen = useSeen(box, person);
@@ -615,7 +674,12 @@ const Wall = memo(function Wall({
                       <button
                         type="button"
                         aria-label={`Start from ${personOf(tile.person).name}`}
-                        onClick={() => onPick(tile.person, tile.want)}
+                        onClick={() =>
+                          onPick({
+                            ...tile,
+                            who: personOf(tile.person).sentence,
+                          })
+                        }
                       />
                     </>
                   ) : null}

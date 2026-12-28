@@ -1,9 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import {
   createContext,
+  useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useMemo,
   useReducer,
@@ -21,13 +22,23 @@ import {
   type Demo,
   type DemoAction,
 } from '@/lib/home/demo';
-import { wakePages } from '@/components/home/creator-page';
+import { usePagesAwake, wakePages } from '@/components/home/creator-page';
+import { Finder, fetchPicker } from '@/components/home/finder';
+import { isKnown } from '@/lib/home/everyone';
+import type { GroupId } from '@/lib/home/niches/index';
+import type { PersonId, WantId } from '@/lib/home/people';
 import { whenNear } from '@/lib/when-near';
 
-/** Everyone else a visitor can be: fetched when they look. */
-const PeoplePicker = dynamic(() => import('@/components/home/people-picker'), {
-  ssr: false,
-});
+/** Who a visitor picked, while that page is on its way. */
+export type Coming = {
+  person: PersonId;
+  /** "a dog trainer": shown at once where the choice is. */
+  who: string;
+  want?: WantId;
+  /** Where their page is, for someone who isn't here yet. */
+  group?: GroupId;
+  failed?: boolean;
+};
 
 type Home = {
   demo: Demo;
@@ -35,6 +46,14 @@ type Home = {
   /** The address their page would get. */
   address: string;
   root: RefObject<HTMLDivElement | null>;
+  /**
+   * Starts from someone else's page. The choice shows at once, and the phone
+   * says the page is on its way until it is drawn.
+   */
+  become: (next: Coming) => void;
+  coming: Coming | null;
+  /** Stays with the page that is there. */
+  stay: () => void;
   /** Opens "Ready to keep it?" (keep-page.tsx). */
   keep: () => void;
   asking: boolean;
@@ -71,17 +90,50 @@ export function HomeDemo({
   );
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [coming, setComing] = useState<Coming | null>(null);
+  const asked = useRef<Coming | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const awake = usePagesAwake();
   const started = useStarted();
   useEffect(() => {
     if (started !== 'no') return whenIdle(started, wakePages);
   }, [started]);
+  // Next, the list of everyone, so it opens on the first press.
+  useEffect(() => {
+    if (awake) return whenIdle('idle', () => void fetchPicker());
+  }, [awake]);
+  const stay = useCallback(() => {
+    asked.current = null;
+    setComing(null);
+  }, []);
+  const become = useCallback(async (next: Coming) => {
+    const mine = { ...next, failed: false };
+    asked.current = mine;
+    setComing(mine);
+    try {
+      if (!isKnown(mine.person) && mine.group) {
+        const { fetchPage } = await import('@/lib/home/niches/load');
+        await fetchPage(mine.group, mine.person);
+      }
+      // Drawing a page is long work: what they pressed is on screen first.
+      await painted();
+      // They have picked someone else since.
+      if (asked.current !== mine) return;
+      change({ type: 'person', person: mine.person, want: mine.want });
+      setComing(null);
+    } catch {
+      if (asked.current === mine) setComing({ ...mine, failed: true });
+    }
+  }, []);
   const value = useMemo<Home>(
     () => ({
       demo,
       change,
       address: addressFor(demoWords(demo).name),
       root,
+      become,
+      coming,
+      stay,
       keep: () => setAsking(true),
       asking,
       stopAsking: () => setAsking(false),
@@ -89,17 +141,30 @@ export function HomeDemo({
       finding,
       stopFinding: () => setFinding(false),
     }),
-    [demo, asking, finding]
+    [demo, asking, finding, coming, become, stay]
   );
   return (
     <HomeContext value={value}>
       <div ref={root} data-lv="light" data-n="0" className={className}>
         {children}
-        {finding ? <PeoplePicker /> : null}
+        {finding ? <Finder /> : null}
       </div>
     </HomeContext>
   );
 }
+
+/** Once the browser has shown what was just changed. */
+const painted = () =>
+  new Promise<void>((done) => {
+    // A tab in the background draws no frames.
+    const late = setTimeout(done, 100);
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        clearTimeout(late);
+        done();
+      })
+    );
+  });
 
 /**
  * 'no' until the page has loaded, then 'idle'; 'now' from the first scroll,
@@ -170,6 +235,12 @@ export function useNear(box: RefObject<HTMLElement | null>) {
   }, [near, box]);
   return near;
 }
+
+/**
+ * The visitor's page for the pictures of it further down. They are drawn
+ * after the one in the phone, and never hold up a press or a letter.
+ */
+export const useLaterDemo = () => useDeferredValue(useHome().demo);
 
 /**
  * Glides a page's sections from where they were to where they are, when

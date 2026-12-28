@@ -117,6 +117,76 @@ test('the sentence makes the page in the phone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Look: Night' })).toBeVisible();
 });
 
+// A press always shows something at once (the owner's rule, 28 Dec 2026), so
+// nobody presses again because nothing seems to happen.
+test('a press answers at once, however slow the connection', async ({
+  page,
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  // What comes after the page itself waits for the test to let it in: the
+  // group the dog trainer is in on its own, then all the rest.
+  const gate = () => {
+    let open: (how: 'in' | 'lost') => void = () => {};
+    const wait = new Promise<'in' | 'lost'>((resolve) => (open = resolve));
+    return { wait, open: (how: 'in' | 'lost') => open(how) };
+  };
+  const rest = gate();
+  let group = gate();
+  await page.route('**/_next/static/chunks/**', async (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').at(-1)!;
+    if (html.includes(file)) return route.continue();
+    const response = await route.fetch();
+    const theirs = (await response.text()).includes('Good Dog, Gus');
+    const how = await (theirs ? group : rest).wait;
+    // The page may be closed by now.
+    await (how === 'in' ? route.fulfill({ response }) : route.abort()).catch(
+      () => {}
+    );
+  });
+  await page.goto('/');
+  const what = page.getByRole('button', { name: /^What you do: / });
+  const find = page.getByRole('dialog', { name: 'What do you do?' });
+
+  // A choice made before the pages can be drawn again.
+  await page.getByRole('button', { name: /^Layout: / }).click();
+  await page
+    .getByRole('group', { name: 'Layout' })
+    .getByRole('button', { name: 'Poster' })
+    .click();
+  await expect(phone(page)).toContainText('Getting your page…');
+  await page.keyboard.press('Escape');
+  await what.click();
+  await expect(find).toContainText('Getting the list…');
+  await expectNoA11yViolations(page);
+  rest.open('in');
+  await expect(find.locator('[data-who]')).toHaveCount(162);
+  await expect(phone(page)).not.toContainText('Getting your page…');
+
+  // The pop-up closes on the press, and the phone says what is coming.
+  await find.getByRole('button', { name: 'Dog trainer', exact: true }).click();
+  await expect(find).toBeHidden();
+  await expect(what).toHaveAccessibleName('What you do: a dog trainer');
+  await expect(phone(page)).toContainText('Getting a page for a dog trainer…');
+
+  // One that never comes says so, and comes when they try again.
+  const lost = group;
+  group = gate();
+  lost.open('lost');
+  const again = phone(page).getByRole('button', { name: 'Try again' });
+  // The browser asks once more by itself before it gives up.
+  group.open('lost');
+  await expect(again).toBeVisible();
+  await expect(what).toHaveAccessibleName('What you do: a baker');
+  group = gate();
+  group.open('in');
+  await again.click();
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Good Dog, Gus');
+  await expect(again).toBeHidden();
+});
+
 test('anyone can search for what they do and start from its page', async ({
   page,
   request,

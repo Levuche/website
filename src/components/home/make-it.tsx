@@ -16,6 +16,7 @@ import {
   headingOf,
   HEADINGS,
   lookOf,
+  MORE_LOOK_COUNT,
   type Heading,
   type Yours,
 } from '@/lib/home/looks';
@@ -39,8 +40,10 @@ type Opened = 'look' | 'layout';
 
 /** "I'm a baker called … and I want to …", its look and its layout. */
 export function MakeIt({ demo }: { demo: Demo }) {
-  const { change, find } = useHome();
+  const { change, coming, find } = useHome();
   const { sentence, name } = personOf(demo.person);
+  // Who they picked shows at once, while the page is on its way.
+  const next = coming && !coming.failed ? coming.who : null;
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Opened | null>(null);
   useAway(box, open, () => setOpen(null));
@@ -69,13 +72,14 @@ export function MakeIt({ demo }: { demo: Demo }) {
             type="button"
             className="pick"
             aria-haspopup="dialog"
+            aria-busy={next !== null || undefined}
             onClick={() => {
               setOpen(null);
               find();
             }}
           >
             <span className="sr-only">What you do: </span>
-            {sentence}
+            {next ?? sentence}
           </button>
           <span> called </span>
           <input
@@ -300,6 +304,12 @@ function Looks({ demo }: { demo: Demo }) {
         {[...LOOK_IDS, ...more].map((id) =>
           swatch(id, lookOf(id).label, lookOf(id).theme)
         )}
+        {more.length || slow
+          ? null
+          : Array.from({ length: MORE_LOOK_COUNT }, (_, i) => (
+              // Their places, so nothing moves under a press.
+              <span key={i} className="sh" aria-hidden />
+            ))}
         <button
           type="button"
           title={YOURS}
