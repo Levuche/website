@@ -353,6 +353,9 @@
     transform-origin: 0 0;
   }
 
+  .pop .ttl {
+    display: none;
+  }
   /* What a choice opens: over the headline, so nothing moves down. */
   .pop {
     position: absolute;
@@ -1810,6 +1813,20 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  /* One row that goes to both edges, so the one cut there says there are more. */
+  @media (width <= 600px) {
+    .lys {
+      display: flex;
+      gap: 0;
+      margin-inline: -16px;
+      padding: 4px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lys button {
+      flex: 0 0 67px;
+    }
+  }
   @media (width <= 600px) {
     .find[open] {
       width: 100vw;
@@ -1977,8 +1994,14 @@
       max-height: 42vh;
       overflow: auto;
       align-content: start;
-      padding: 14px 54px 18px 16px;
+      gap: 8px;
+      padding: 10px 16px 18px;
       border-radius: 22px 22px 0 0;
+    }
+    .pop .ttl {
+      display: block;
+      line-height: 36px;
+      font-weight: 600;
     }
     .pop .x {
       top: 6px;
@@ -1990,13 +2013,7 @@
     .lkp :is(button, .swt) {
       border-radius: 10px;
     }
-    .lys {
-      display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
     .lys button {
-      flex: 0 0 62px;
       font-size: 12px;
     }
     .stage {

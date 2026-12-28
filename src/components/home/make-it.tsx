@@ -142,6 +142,9 @@ export function MakeIt({ demo }: { demo: Demo }) {
           role="group"
           aria-label={open === 'look' ? 'Look' : 'Layout'}
         >
+          <p className="ttl" aria-hidden>
+            {open === 'look' ? 'Look' : 'Layout'}
+          </p>
           {open === 'look' ? <Looks demo={demo} /> : <Layouts demo={demo} />}
           <button
             type="button"
@@ -235,8 +238,17 @@ const Thumb = ({ id }: { id: LayoutId }) => (
 /** Every way to put the page together. */
 function Layouts({ demo }: { demo: Demo }) {
   const { change } = useHome();
+  const box = useRef<HTMLDivElement>(null);
+  // On a phone they are in one row: it opens at the one that is picked.
+  useEffect(() => {
+    const row = box.current;
+    const picked = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && picked)
+      row.scrollLeft =
+        picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
+  }, []);
   return (
-    <div className="lys">
+    <div ref={box} className="lys">
       {LAYOUT_IDS.map((id) => (
         <button
           key={id}
