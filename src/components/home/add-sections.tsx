@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { CreatorPage, Getting } from '@/components/home/creator-page';
 import {
   useGlide,
   useHome,
@@ -57,7 +57,7 @@ export function AddSections() {
           <span>{address}</span>
         </div>
         <div ref={box} className="wide" inert aria-hidden>
-          {near ? <CreatorPage demo={later} wide={wide} /> : null}
+          {near ? <CreatorPage demo={later} wide={wide} /> : <Getting />}
         </div>
       </div>
     </>

@@ -36,8 +36,11 @@ export type Layout = {
   sections: readonly SectionId[];
   /** On a computer, how many of the ten columns a section takes; 5 if none. */
   wide: Partial<Record<SectionId, number>>;
-  /** On a computer, the one section that stands beside all the others. */
-  side?: { section: SectionId; at: 'start' | 'end' };
+  /**
+   * On a computer, the one section that stands beside the others: a picture
+   * from top to bottom (`whole`), or the first of a column of its own.
+   */
+  side?: { section: SectionId; at: 'start' | 'end'; whole?: boolean };
 };
 
 export const LAYOUTS: Record<LayoutId, Layout> = {
@@ -51,20 +54,20 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
   plan: {
     label: 'Plan',
     sections: ['profile', 'stats', 'product', 'steps', 'video'],
-    wide: { profile: 5, stats: 5, product: 3, steps: 3, video: 4 },
+    wide: { profile: 10, stats: 10, product: 3, steps: 3, video: 4 },
   },
   // A classroom wall: tiles to press, and what happens on which day.
   board: {
     label: 'Board',
     sections: ['profile', 'links', 'product', 'steps', 'faq'],
-    wide: { profile: 4, links: 6, product: 6, steps: 4, faq: 10 },
+    wide: { profile: 4, links: 6, product: 5, steps: 5, faq: 10 },
   },
   // A gig poster: one picture to the edges, a song and the dates.
   poster: {
     label: 'Poster',
     sections: ['profile', 'track', 'dates', 'product', 'form'],
     wide: { track: 6, dates: 6, product: 6, form: 6 },
-    side: { section: 'profile', at: 'start' },
+    side: { section: 'profile', at: 'start', whole: true },
   },
   // A gallery: the work first, the name after it.
   wall: {
@@ -194,68 +197,186 @@ export function startSections(
   return others;
 }
 
-/** A section's place on a computer: ten columns, rows from the top. */
+/** A section's place on a computer: ten columns, and rows from the top. */
 export type Place = {
   id: SectionId;
   x: number;
   w: number;
-  row: number;
-  rows: number;
+  y: number;
+  h: number;
 };
 
-/** How many rows the one section beside the others stands next to. */
+/** About how tall a section is at `w` of the ten columns, in pixels. */
+export type Tall = (id: SectionId, w: number) => number;
+
+/** A grid row and the space under it, in the editor (ui's GRID_ROW). */
+export const ROW = 64;
+/** The space between two sections. */
+export const GAP = 16;
+/** A column and the space beside it, on a page 1088 px wide. */
+export const COLUMN = (1088 + GAP) / 10;
+
+/** How many sections can stand in the wide column beside `side`. */
 const BESIDE = 4;
+/** A shorter column takes more in only when this much would be empty. */
+const EMPTY = 120;
+/** Another neighbor is worth it only when this much would be. */
+const FAR = 200;
+/** How far the shorter column may run past the taller one. */
+const PAST = 48;
+
+/** How far down the page to look for what can stand there. */
+const NEXT = 4;
+
+/** What can stand in a narrow column under something else. */
+const STANDS: readonly SectionId[] = [
+  'product',
+  'links',
+  'form',
+  'faq',
+  'note',
+  'map',
+  'booking',
+  'tips',
+  'track',
+  'stats',
+  'steps',
+  'video',
+];
+/** What takes the whole row only when nothing can stand beside it. */
+const YIELDS: readonly SectionId[] = ['faq', 'form'];
+/** What is far too big across the whole page. */
+const BIG: readonly SectionId[] = ['video', 'compare', 'gallery', 'product'];
+
+type Column = { x: number; w: number; ids: SectionId[] };
+
+/** The smallest rows the editor keeps a section at (ui's BLOCK_SIZES). */
+const least = (id: SectionId) =>
+  id === 'profile' || id === 'video' || id === 'compare' ? 3 : 2;
+
+const rowsOf = (px: number) => Math.round((px + GAP) / ROW);
 
 /**
- * Where each section goes on a computer, in order: as many to a row as fit,
- * the last of each row growing to fill it, so no row has a hole.
+ * Where each section goes on a computer: as many to a row as fit, the last
+ * of each row growing to fill it. Where one is much taller than the one
+ * beside it, the next sections that fit stand under the shorter one, so a
+ * page has no big empty places. On a phone they are one under another, in
+ * their own order.
  */
 export function placesOf(
   layout: LayoutId,
-  sections: readonly SectionId[]
+  sections: readonly SectionId[],
+  tall: Tall
 ): Place[] {
   const { wide, side } = LAYOUTS[layout];
-  const beside =
-    side && sections.length > 1 && sections.includes(side.section)
-      ? side
-      : undefined;
-  // It stands beside the first rows only: past those, a page someone keeps
-  // adding to goes on below it, at the full ten columns.
-  const inside = (row: number) => beside !== undefined && row < BESIDE;
-  const columns = (row: number) => (inside(row) ? 6 : 10);
-  const rows: { id: SectionId; w: number }[][] = [];
-  let room = 0;
-  for (const id of sections) {
-    if (id === beside?.section) continue;
-    const within = (row: number) =>
-      beside && !inside(row) ? 5 : Math.min(columns(row), wide[id] ?? 5);
-    let w = within(rows.length - 1);
-    if (w > room) {
-      w = within(rows.length);
-      room = columns(rows.length);
-      rows.push([]);
+  const left = [...sections];
+  const bands: Column[][] = [];
+  const height = ({ ids, w }: Column) =>
+    ids.reduce((sum, id) => sum + tall(id, w) + GAP, -GAP);
+  const wants = (id: SectionId) => wide[id] ?? 5;
+
+  /** How much is empty under the shorter of two, less than none if it's over. */
+  const gap = (short: Column, long: Column) => height(long) - height(short);
+  /** Which of `from` fills the space under `short` best, or -1. */
+  const filler = (short: Column, long: Column, from: SectionId[]) => {
+    let best = -1;
+    let empty = gap(short, long);
+    if (empty < EMPTY) return best;
+    from.slice(0, NEXT).forEach((id, at) => {
+      if (!STANDS.includes(id)) return;
+      const over = gap(short, long) - GAP - tall(id, short.w);
+      // Never leaves a picture alone, as wide as the page.
+      const rest = from.filter((other) => other !== id);
+      if (over < -PAST || (rest.length === 1 && BIG.includes(rest[0]))) return;
+      if (Math.abs(over) >= empty) return;
+      best = at;
+      empty = Math.abs(over);
+    });
+    return best;
+  };
+
+  if (side && left.length > 1 && left.includes(side.section)) {
+    left.splice(left.indexOf(side.section), 1);
+    const start = side.at === 'start';
+    const one: Column = { x: start ? 0 : 6, w: 4, ids: [side.section] };
+    const main: Column = { x: start ? 4 : 0, w: 6, ids: [left.shift()!] };
+    /** Whether the main column can take the next one, with no big gap left. */
+    const grows = () => {
+      if (side.whole) return gap(one, main) < EMPTY;
+      const longer = { ...main, ids: [...main.ids, left[0]] };
+      return (
+        gap(one, longer) < EMPTY || filler(one, longer, left.slice(1)) >= 0
+      );
+    };
+    while (left.length > 0) {
+      const at = side.whole ? -1 : filler(one, main, left);
+      if (at >= 0) one.ids.push(...left.splice(at, 1));
+      else if (main.ids.length < BESIDE && grows())
+        main.ids.push(left.shift()!);
+      else break;
     }
-    rows[rows.length - 1].push({ id, w });
-    room -= w;
+    bands.push([one, main]);
   }
-  const places = rows.flatMap((row, at) => {
-    const left = inside(at) && beside?.at === 'start' ? 4 : 0;
-    let x = left;
-    return row.map(({ id, w }, i): Place => {
-      const grown = i === row.length - 1 ? left + columns(at) - x : w;
-      const place = { id, x, w: grown, row: at, rows: 1 };
-      x += grown;
-      return place;
+
+  /** The row that `first` starts, beside the one at `at` and what follows. */
+  const rowOf = (first: SectionId, at: number) => {
+    const rest = [...left];
+    const row: Column[] = [{ x: 0, w: wants(first), ids: [first] }];
+    let room = 10 - wants(first);
+    const fits = (id: SectionId) =>
+      wants(id) <= room ||
+      (row.length === 1 && room >= 4 && YIELDS.includes(id));
+    for (let i = at; i < rest.length && fits(rest[i]); i = 0) {
+      const [id] = rest.splice(i, 1);
+      const w = Math.min(room, wants(id));
+      row.push({ x: 10 - room, w, ids: [id] });
+      room -= w;
+    }
+    row[row.length - 1].w += room;
+    let empty = 0;
+    if (row.length === 2) {
+      const [short, long] = gap(row[0], row[1]) > 0 ? row : [row[1], row[0]];
+      for (let i; (i = filler(short, long, rest)) >= 0;)
+        short.ids.push(...rest.splice(i, 1));
+      empty = Math.abs(gap(short, long));
+    }
+    return { row, rest, empty };
+  };
+
+  while (left.length > 0) {
+    const first = left.shift()!;
+    let best = rowOf(first, 0);
+    // Beside another of the next few, when the next one leaves a big gap.
+    for (let at = 1; at < Math.min(NEXT, left.length); at++) {
+      if (best.empty < FAR) break;
+      const other = rowOf(first, at);
+      if (other.row.length > 1 && other.empty < best.empty / 2) best = other;
+    }
+    bands.push(best.row);
+    left.splice(0, left.length, ...best.rest);
+  }
+
+  let y = 0;
+  const places = bands.flatMap((columns) => {
+    const own = columns.map(({ ids, w }) =>
+      ids.map((id) => Math.max(least(id), rowsOf(tall(id, w))))
+    );
+    const sum = (rows: number[]) => rows.reduce((all, one) => all + one, 0);
+    const most = Math.max(...own.map(sum));
+    const top = y;
+    y += most;
+    return columns.flatMap(({ x, w, ids }, column) => {
+      const rows = own[column];
+      // What is left over goes to all of them, not under the last.
+      for (let i = 0; sum(rows) < most; i++) rows[i % rows.length]++;
+      let at = top;
+      return ids.map((id, i): Place => {
+        const place = { id, x, w, y: at, h: rows[i] };
+        at += rows[i];
+        return place;
+      });
     });
   });
-  if (beside)
-    places.push({
-      id: beside.section,
-      x: beside.at === 'start' ? 0 : 6,
-      w: 4,
-      row: 0,
-      rows: Math.min(rows.length, BESIDE),
-    });
-  // In the page's own order, which is how it reads.
+  // In the page's own order, which is how it reads on a phone.
   return places.sort((a, b) => sections.indexOf(a.id) - sections.indexOf(b.id));
 }

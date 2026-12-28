@@ -9,7 +9,16 @@ import {
   startDemo,
 } from './demo.ts';
 import { ASKS, askFor } from './asks.ts';
-import { LAYOUT_IDS, LAYOUTS, placesOf, startSections } from './layouts.ts';
+import { piecesOf, placesInApp, tallIn, tallOf } from './blocks.ts';
+import {
+  GAP,
+  LAYOUT_IDS,
+  LAYOUTS,
+  placesOf,
+  ROW,
+  startSections,
+  type LayoutId,
+} from './layouts.ts';
 import { PEOPLE, PERSON_IDS, SWITCHES, WANT_IDS } from './people.ts';
 
 test('a $20 sale leaves about $18.12', () => {
@@ -90,21 +99,61 @@ test('on a computer no two sections overlap and no row has a hole', () => {
   const all = ['profile' as const, ...SWITCHES.map((one) => one.id)];
   for (const layout of LAYOUT_IDS)
     for (const sections of [LAYOUTS[layout].sections, all, all.slice(0, 1)]) {
-      const places = placesOf(layout, sections);
+      const demo = {
+        ...startDemo('baker', 'sell'),
+        layout,
+        sections: [...sections],
+      };
+      const places = placesOf(layout, sections, tallIn(piecesOf(demo)));
       assert.deepEqual(
         places.map((place) => place.id),
         sections
       );
-      const rows = Math.max(...places.map(({ row, rows }) => row + rows));
+      const rows = Math.max(...places.map(({ y, h }) => y + h));
       const cells = new Set<string>();
-      for (const { x, w, row, rows } of places)
+      for (const { x, w, y, h } of places)
         for (let i = x; i < x + w; i++)
-          for (let j = row; j < row + rows; j++) {
+          for (let j = y; j < y + h; j++) {
             assert.ok(!cells.has(`${i},${j}`), `${layout} overlaps`);
             cells.add(`${i},${j}`);
           }
       assert.equal(cells.size, rows * 10, `${layout} has a hole`);
     }
+});
+
+test('on a computer short sections stand under one another beside a tall one', () => {
+  const at = (layout: LayoutId) => {
+    const demo = { ...startDemo('baker', 'sell'), layout };
+    const sections = [...LAYOUTS[layout].sections];
+    return Object.fromEntries(
+      placesOf(layout, sections, tallIn(piecesOf({ ...demo, sections }))).map(
+        (place) => [place.id, place]
+      )
+    );
+  };
+  const { product, note, links } = at('magazine');
+  assert.ok(product.x === 0 && note.x === 6 && links.x === 6);
+  assert.equal(note.y, product.y);
+  assert.equal(links.y, note.y + note.h);
+  // Nothing stands under a picture that goes from top to bottom.
+  const { profile, ...others } = at('poster');
+  assert.ok(Object.values(others).every(({ x, y }) => x > 0 || y >= profile.h));
+});
+
+test('their accounts are right under their name on a computer', () => {
+  for (const layout of ['classic', 'visits', 'listen'] as const) {
+    const demo = changeDemo(startDemo('baker', 'sell'), {
+      type: 'layout',
+      layout,
+    });
+    const pieces = piecesOf(demo);
+    const under = pieces.findIndex((piece) => piece.under);
+    const places = placesInApp(demo);
+    const name = places[under - 1];
+    assert.equal(places[under].y, name.y + name.h);
+    // No taller than the name needs, or there would be a gap between them.
+    assert.ok((name.h - 1) * ROW < tallOf(pieces[under - 1], name.w) + GAP);
+  }
 });
 
 test('each thing to ask for changes the page, and can be undone', () => {

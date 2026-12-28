@@ -113,26 +113,30 @@ export function MakeIt({ demo }: { demo: Demo }) {
           <span className="w">.</span>
         </p>
         <p>
-          <span className="w" aria-hidden>
-            Look{' '}
+          <span className="duo">
+            <span className="w" aria-hidden>
+              Look{' '}
+            </span>
+            {choice(
+              'look',
+              demo.look === 'own'
+                ? OWN
+                : demo.look === 'yours'
+                  ? YOURS
+                  : lookOf(demo.look).label,
+              <Swatch theme={theme} />
+            )}
+          </span>{' '}
+          <span className="duo">
+            <span className="w" aria-hidden>
+              Layout{' '}
+            </span>
+            {choice(
+              'layout',
+              LAYOUTS[demo.layout].label,
+              <Thumb id={demo.layout} />
+            )}
           </span>
-          {choice(
-            'look',
-            demo.look === 'own'
-              ? OWN
-              : demo.look === 'yours'
-                ? YOURS
-                : lookOf(demo.look).label,
-            <Swatch theme={theme} />
-          )}
-          <span className="w" aria-hidden>
-            Layout{' '}
-          </span>
-          {choice(
-            'layout',
-            LAYOUTS[demo.layout].label,
-            <Thumb id={demo.layout} />
-          )}
         </p>
       </div>
       {open ? (
@@ -167,7 +171,7 @@ export function MakeIt({ demo }: { demo: Demo }) {
 
 /** How wide the name box is, for the example name in it. */
 const wide = (name: string) =>
-  Math.min(10, Math.max(6, name.length * 0.575)).toFixed(1);
+  Math.min(11, Math.max(6, name.length * 0.6)).toFixed(1);
 
 /** Closes what is open on Escape, a press elsewhere, or a scroll away. */
 function useAway(

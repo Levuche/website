@@ -1,6 +1,13 @@
 import type { SocialIcon } from '@/components/home/drawings';
 import { light } from './color.ts';
-import { placesOf, type LayoutId } from './layouts.ts';
+import {
+  COLUMN,
+  GAP,
+  placesOf,
+  ROW,
+  type LayoutId,
+  type Tall,
+} from './layouts.ts';
 import { demoStyle, demoWords, type Demo } from './demo.ts';
 import { isOwn, moreOf, ownAlt, personOf } from './everyone.ts';
 import type { More } from './more.ts';
@@ -501,6 +508,7 @@ function styled(
     case 'board':
       if (id === 'profile') return beside(drawn, 72, { tone: 'band' });
       if (id === 'links') return tiles(drawn);
+      if (id === 'product') return shown(drawn, { ratio: 'wide' });
       if (id === 'steps') return { tone: 'muted' };
       return;
     case 'poster':
@@ -753,14 +761,86 @@ export function piecesOf(
 export const blocksOf = (demo: Demo): MadeBlock[] =>
   piecesOf(demo).map(({ type, props }) => ({ type, props }));
 
-/** About how many rows of the app's grid a section takes on a computer. */
-const TALL: Partial<Record<SectionId, number>> = {
-  profile: 6,
-  product: 8,
-  video: 6,
-  gallery: 6,
-  compare: 6,
+/** How many lines tall each picture's shape is, for its width. */
+const SHAPES: Record<string, number> = { square: 1, wide: 9 / 21 };
+const VIDEO = 9 / 16;
+
+/**
+ * About how tall a piece is on a computer, `w` columns wide: enough to know
+ * what fits beside what. The page itself is as tall as its words need.
+ */
+export function tallOf({ type, props }: Piece, w: number): number {
+  const across = w * COLUMN - GAP;
+  const items = Array.isArray(props.items) ? (props.items as Props[]) : [];
+  switch (type) {
+    case 'creator-header': {
+      const picture = Number(props.avatarSize ?? 96);
+      const card = props.tone && props.tone !== 'plain' ? 28 : 0;
+      return (props.layout === 'row' ? picture : picture + 92) + card;
+    }
+    case 'featured-link':
+      return across * (SHAPES[String(props.ratio)] ?? VIDEO) + 172;
+    case 'video-tile':
+      return across * VIDEO + (props.caption ? 28 : 0);
+    case 'before-after':
+      return across * VIDEO + 32;
+    case 'image-grid':
+      return (across - GAP) / 2;
+    case 'tile-gallery': {
+      const columns = Number(props.columns);
+      const rows = columns === 2 ? 3 : items.some(big) ? 2 : 1;
+      return (across / columns) * rows;
+    }
+    case 'collection': {
+      const title = props.title ? 40 : 0;
+      if (props.itemLayout === 'stack')
+        return (
+          title + items.length * (items.some((one) => one.actions) ? 128 : 80)
+        );
+      const columns = Math.min(
+        Number(props.perComputer ?? 4),
+        Math.max(1, Math.floor(across / 150))
+      );
+      const picture = across / columns - 30;
+      const shape = props.ratio === 'video' ? VIDEO : 1;
+      return (
+        title + Math.ceil(items.length / columns) * (picture * shape + 100)
+      );
+    }
+    case 'link-list':
+      return (props.links as unknown[]).length * 84;
+    case 'timeline':
+      return 50 + items.length * 65;
+    case 'text-block':
+      return Math.ceil((String(props.text).length * 9.5) / across) * 29;
+    default:
+      return KNOWN[type] ?? 180;
+  }
+}
+
+/** Whether a gallery's tile is two of its rows tall. */
+const big = (item: Props) => /x2$/.test(String(item.span));
+
+/** The sections as tall as they are however wide. */
+const KNOWN: Record<string, number> = {
+  'action-card': 180,
+  'audio-player': 112,
+  'booking-card': 171,
+  'event-list': 282,
+  'faq-list': 90,
+  'map-card': 203,
+  'newsletter-band': 135,
+  'social-icons': 48,
+  'stats-row': 97,
 };
+
+/** About how tall each section of a page is, with what goes under it. */
+export const tallIn =
+  (pieces: readonly Piece[]): Tall =>
+  (id, w) =>
+    pieces
+      .filter(({ section }) => section === id)
+      .reduce((sum, piece) => sum + tallOf(piece, w) + GAP, -GAP);
 
 /**
  * Where each piece sits on a computer, in order, on the app's grid of ten
@@ -770,28 +850,22 @@ export function placesInApp(
   demo: Demo,
   sections: readonly SectionId[] = demo.sections
 ) {
-  const places = placesOf(demo.layout, sections);
-  const height = new Map<number, number>();
-  for (const { id, row, rows } of places)
-    if (rows === 1)
-      height.set(row, Math.max(height.get(row) ?? 0, TALL[id] ?? 5));
-  const top = (row: number) => {
-    let y = 0;
-    for (let i = 0; i < row; i++) y += height.get(i) ?? 5;
-    return y;
-  };
   const pieces = piecesOf(demo, sections);
-  return pieces.map(({ section, under }, at) => {
-    const { x, w, row, rows } = places.find(({ id }) => id === section)!;
-    const y = top(row);
-    const h = top(row + rows) - y;
+  const places = placesOf(demo.layout, sections, tallIn(pieces));
+  return pieces.map((piece, at) => {
+    const { x, w, y, h } = places.find(({ id }) => id === piece.section)!;
     // A name across the top sits in the middle, no wider than one can be.
-    if (section === 'profile' && w === 10 && MIDDLE.includes(demo.layout))
+    if (piece.section === 'profile' && w === 10 && MIDDLE.includes(demo.layout))
       return { x: 3, w: 4, y, h };
     // The accounts go right under the name, or under its whole picture.
-    const name =
-      demo.layout === 'poster' ? h - 1 : Math.ceil(h / (rows > 1 ? 3 : 2));
-    if (under) return { x, w, y: y + name, h: 1 };
-    return { x, w, y, h: pieces[at + 1]?.under ? name : h };
+    const name = (above: Piece) =>
+      demo.layout === 'poster'
+        ? h - 1
+        : Math.min(h - 1, Math.ceil((tallOf(above, w) + GAP) / ROW));
+    if (piece.under) {
+      const down = name(pieces[at - 1]);
+      return { x, w, y: y + down, h: 1 };
+    }
+    return { x, w, y, h: pieces[at + 1]?.under ? name(piece) : h };
   });
 }

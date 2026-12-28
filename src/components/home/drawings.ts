@@ -15,6 +15,26 @@ export const seeded = (seed: number) => {
 };
 const rnd = seeded;
 
+/** Block letters, 20 by 34. Shapes, since the kept pictures have no fonts. */
+const LETTERS: Record<string, string> = {
+  2: 'M3 3H17V17H3V31H17',
+  3: 'M3 3H17V31H3M6 17H17',
+  4: 'M3 3V19H17M17 3V31',
+  5: 'M17 3H3V16H17V31H3',
+  L: 'M3 3V31H17',
+  B: 'M3 3V31H13L17 27V21L13 17L17 13V7L13 3ZM3 17H13',
+};
+/** A word in them, centered on `x`, its top at `y`. */
+const word = (text: string, x: number, y: number, fill: string, size = 1) =>
+  `<g transform="translate(${x - (text.length * 25 - 5) * (size / 2)} ${y}) scale(${size})" fill="none" stroke="${fill}" stroke-width="6.5">${[
+    ...text,
+  ]
+    .map(
+      (one, i) =>
+        `<path d="${LETTERS[one]}" transform="translate(${i * 25} 0)"/>`
+    )
+    .join('')}</g>`;
+
 export const DRAWINGS = {
   loaf(id: string, v = 0) {
     const i = `l${id}`,
@@ -45,12 +65,13 @@ export const DRAWINGS = {
     const n = [45, 35, 25][v] || 45,
       i = `p${id}`;
     return svg(
-      `<defs><radialGradient id="${i}" cx=".35" cy=".3" r=".9"><stop stop-color="#3B4A41"/><stop offset="1" stop-color="#0A120E"/></radialGradient></defs><rect width="400" height="250" fill="#C8F04A"/><path d="M0 190H400V250H0Z" fill="#9CC229"/><ellipse cx="296" cy="206" rx="118" ry="16" fill="#5E7A12" opacity=".6"/><rect x="0" y="108" width="400" height="16" fill="#E9EEE9"/><rect x="0" y="118" width="400" height="6" fill="#9FAAA2"/><circle cx="296" cy="116" r="104" fill="url(#${i})"/><circle cx="296" cy="116" r="84" fill="none" stroke="#C8F04A" stroke-width="5"/><circle cx="296" cy="116" r="30" fill="#E9EEE9"/><circle cx="296" cy="116" r="11" fill="#0A120E"/><g fill="#fff" style="font-family:var(--font-home-anton),Impact,sans-serif" font-size="34" text-anchor="middle"><text x="296" y="72">${n}</text><text x="296" y="188">LB</text></g>`
+      `<defs><radialGradient id="${i}" cx=".35" cy=".3" r=".9"><stop stop-color="#3B4A41"/><stop offset="1" stop-color="#0A120E"/></radialGradient></defs><rect width="400" height="250" fill="#C8F04A"/><path d="M0 190H400V250H0Z" fill="#9CC229"/><ellipse cx="296" cy="206" rx="118" ry="16" fill="#5E7A12" opacity=".6"/><rect x="0" y="108" width="400" height="16" fill="#E9EEE9"/><rect x="0" y="118" width="400" height="6" fill="#9FAAA2"/><circle cx="296" cy="116" r="104" fill="url(#${i})"/><circle cx="296" cy="116" r="84" fill="none" stroke="#C8F04A" stroke-width="5"/><circle cx="296" cy="116" r="30" fill="#E9EEE9"/><circle cx="296" cy="116" r="11" fill="#0A120E"/>${word(String(n), 296, 45, '#fff', 0.85)}${word('LB', 296, 160, '#fff', 0.85)}`
     );
   },
   bell() {
     return svg(
-      '<rect width="400" height="250" fill="#16271E"/><path d="M0 200H400V250H0Z" fill="#0C1812"/><path d="M152 98q-8-72 48-72t48 72" fill="none" stroke="#C8F04A" stroke-width="22"/><circle cx="200" cy="152" r="66" fill="#C8F04A"/><path d="M158 120q14-22 40-24" stroke="#F1FFC4" stroke-width="7" fill="none" stroke-linecap="round"/><text x="200" y="168" text-anchor="middle" style="font-family:var(--font-home-anton),Impact,sans-serif" font-size="44" fill="#0e1a14">24</text>'
+      '<rect width="400" height="250" fill="#16271E"/><path d="M0 200H400V250H0Z" fill="#0C1812"/><path d="M152 98q-8-72 48-72t48 72" fill="none" stroke="#C8F04A" stroke-width="22"/><circle cx="200" cy="152" r="66" fill="#C8F04A"/><path d="M158 120q14-22 40-24" stroke="#F1FFC4" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        word('24', 200, 132, '#0e1a14', 1.25)
     );
   },
   tram(id: string, v = 0) {
