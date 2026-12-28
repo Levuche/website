@@ -132,6 +132,7 @@ test('the phone’s page is in the HTML in its own place', async ({
 // nobody presses again because nothing seems to happen.
 test('a press answers at once, however slow the connection', async ({
   page,
+  request,
 }) => {
   // What comes after the page itself waits for the test to let it in: the
   // group the dog trainer is in on its own, then all the rest.
@@ -142,22 +143,17 @@ test('a press answers at once, however slow the connection', async ({
   };
   const rest = gate();
   let group = gate();
-  let html = '';
-  await page.route('/', async (route) => {
-    const response = await route.fetch();
-    html = await response.text();
-    await route.fulfill({ response });
-  });
+  const html = await (await request.get('/')).text();
   await page.route('**/_next/static/chunks/**', async (route) => {
-    const file = new URL(route.request().url()).pathname.split('/').at(-1)!;
-    if (html.includes(file)) return route.continue();
-    const response = await route.fetch();
-    const theirs = (await response.text()).includes('Good Dog, Gus');
-    const how = await (theirs ? group : rest).wait;
-    // The page may be closed by now.
-    await (how === 'in' ? route.fulfill({ response }) : route.abort()).catch(
-      () => {}
-    );
+    const url = route.request().url();
+    if (!html.includes(new URL(url).pathname.split('/').at(-1)!)) {
+      const script = await (await request.get(url)).text();
+      const theirs = script.includes('Good Dog, Gus');
+      if ((await (theirs ? group : rest).wait) === 'lost') return route.abort();
+    }
+    // On to the route in fixtures.ts, which signs in to a preview. The page
+    // may be closed by now.
+    await route.fallback().catch(() => {});
   });
   await page.goto('/');
   const what = page.getByRole('button', { name: /^What you do: / });
