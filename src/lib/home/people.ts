@@ -630,11 +630,11 @@ export const LOOK_IDS = Object.keys(LOOKS) as EditorLook[];
 
 /** "I want to …". layouts.ts says what each brings near the top. */
 export const WANTS: Record<WantId, { sentence: string }> = {
-  sell: { sentence: 'sell something I made' },
-  book: { sentence: 'sell and take bookings' },
-  show: { sentence: 'show my work and sell it' },
-  links: { sentence: 'put everything in one place' },
-  grow: { sentence: 'sell and build an email list' },
+  sell: { sentence: 'sell something' },
+  book: { sentence: 'take bookings' },
+  show: { sentence: 'show my work' },
+  links: { sentence: 'share my links' },
+  grow: { sentence: 'grow my email list' },
 };
 
 export const WANT_IDS = Object.keys(WANTS) as WantId[];

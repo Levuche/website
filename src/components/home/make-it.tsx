@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useHome } from '@/components/home/home-demo';
 import { demoStyle, type Demo } from '@/lib/home/demo';
 import { personOf } from '@/lib/home/everyone';
@@ -22,146 +22,248 @@ import {
 } from '@/lib/home/people';
 
 /*
- * What a visitor makes their page with on the first screen: the sentence,
- * the looks and the layouts.
+ * What a visitor makes their page with on the first screen: one sentence
+ * that holds every choice. Its rules (the owner's, 28 Dec 2026) are in the
+ * website-pages skill: the page stays in view, a closed choice says what is
+ * picked, and what opens lies on top and never pushes anything down.
  */
 
-/** "I'm a baker called … and I want to …": it makes the page. */
-export function Sentence({ demo }: { demo: Demo }) {
+type Opened = 'look' | 'layout';
+
+/** "I'm a baker called … and I want to …", its look and its layout. */
+export function MakeIt({ demo }: { demo: Demo }) {
   const { change, find } = useHome();
   const { sentence, name } = personOf(demo.person);
-  return (
-    <p className="sen">
-      <span>
-        I’m{' '}
-        <button
-          type="button"
-          className="pick"
-          aria-haspopup="dialog"
-          onClick={find}
-        >
-          <span className="sr-only">What you do: </span>
-          {sentence}
-        </button>
-      </span>{' '}
-      <label>
-        called{' '}
-        <input
-          aria-label="Your name or brand"
-          value={demo.name}
-          placeholder={name}
-          maxLength={28}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) =>
-            change({ type: 'type', field: 'name', text: event.target.value })
-          }
-        />
-      </label>{' '}
-      <label>
-        and I want to{' '}
-        <select
-          aria-label="What you want"
-          value={demo.want}
-          onChange={(event) =>
-            change({ type: 'want', want: event.target.value as WantId })
-          }
-        >
-          {WANT_IDS.map((id) => (
-            <option key={id} value={id}>
-              {WANTS[id].sentence}
-            </option>
-          ))}
-        </select>
-      </label>
-    </p>
-  );
-}
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<Opened | null>(null);
+  useAway(box, open, () => setOpen(null));
+  const { theme } = demoStyle(demo);
 
-/** How many layouts the row shows before "All layouts". */
-const FIRST = 8;
-
-/** Ways to put the page together, each drawn as its own little page. */
-export function Layouts({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  const [all, setAll] = useState(false);
-  // Their own is first. One picked from the rest stays in sight.
-  const theirs = personOf(demo.person).layout;
-  const ids = [theirs, ...LAYOUT_IDS.filter((id) => id !== theirs)];
-  const shown = all
-    ? ids
-    : ids.filter((id, at) => at < FIRST || id === demo.layout);
-  return (
-    <div
-      className="looks lay"
-      role="group"
-      aria-label="Layout"
-      data-all={all || undefined}
+  const choice = (id: Opened, label: string, picture: ReactNode) => (
+    <button
+      type="button"
+      className="pick pc"
+      aria-expanded={open === id}
+      aria-controls={open === id ? 'home-choices' : undefined}
+      aria-label={`${id === 'look' ? 'Look' : 'Layout'}: ${label}`}
+      onClick={() => setOpen(open === id ? null : id)}
     >
-      <span aria-hidden>Layout</span>
-      {shown.map((id) => (
-        <LayoutButton
-          key={id}
-          id={id}
-          on={demo.layout === id}
-          onPick={() => change({ type: 'layout', layout: id })}
-        />
-      ))}
-      {all ? null : (
-        <button type="button" className="rest" onClick={() => setAll(true)}>
-          <i aria-hidden>{LAYOUT_IDS.length}</i>
-          All layouts
-        </button>
-      )}
+      {picture}
+      <span>{label}</span>
+    </button>
+  );
+
+  return (
+    <div ref={box} className="mk">
+      <div className="sen">
+        <p>
+          <span>I’m </span>
+          <button
+            type="button"
+            className="pick"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(null);
+              find();
+            }}
+          >
+            <span className="sr-only">What you do: </span>
+            {sentence}
+          </button>
+          <span> called </span>
+          <input
+            aria-label="Your name or brand"
+            value={demo.name}
+            placeholder={name}
+            maxLength={28}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) =>
+              change({ type: 'type', field: 'name', text: event.target.value })
+            }
+          />
+        </p>
+        <p>
+          <span>and I want to </span>
+          <select
+            aria-label="What you want"
+            value={demo.want}
+            onChange={(event) =>
+              change({ type: 'want', want: event.target.value as WantId })
+            }
+          >
+            {WANT_IDS.map((id) => (
+              <option key={id} value={id}>
+                {WANTS[id].sentence}
+              </option>
+            ))}
+          </select>
+          <span className="w">.</span>
+        </p>
+        <p>
+          <span className="w" aria-hidden>
+            Look{' '}
+          </span>
+          {choice(
+            'look',
+            demo.look === 'own'
+              ? OWN
+              : demo.look === 'yours'
+                ? YOURS
+                : lookOf(demo.look).label,
+            <Swatch theme={theme} />
+          )}
+          <span className="w" aria-hidden>
+            Layout{' '}
+          </span>
+          {choice(
+            'layout',
+            LAYOUTS[demo.layout].label,
+            <Thumb id={demo.layout} />
+          )}
+        </p>
+      </div>
+      {open ? (
+        <div
+          id="home-choices"
+          className="pop"
+          role="group"
+          aria-label={open === 'look' ? 'Look' : 'Layout'}
+        >
+          {open === 'look' ? <Looks demo={demo} /> : <Layouts demo={demo} />}
+          <button
+            type="button"
+            className="x"
+            aria-label="Close"
+            onClick={() => {
+              box.current
+                ?.querySelector<HTMLElement>('[aria-expanded="true"]')
+                ?.focus();
+              setOpen(null);
+            }}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function LayoutButton({
-  id,
-  on,
-  onPick,
-}: {
-  id: LayoutId;
-  on: boolean;
-  onPick: () => void;
-}) {
-  const { label, sections } = LAYOUTS[id];
+/** Closes what is open on Escape, a press elsewhere, or a scroll away. */
+function useAway(
+  box: React.RefObject<HTMLElement | null>,
+  open: Opened | null,
+  close: () => void
+) {
+  const latest = useRef(close);
+  useEffect(() => {
+    latest.current = close;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const from = window.scrollY;
+    const stop = new AbortController();
+    const { signal } = stop;
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape') return;
+        box.current
+          ?.querySelector<HTMLElement>('[aria-expanded="true"]')
+          ?.focus();
+        latest.current();
+      },
+      { signal }
+    );
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!box.current?.contains(event.target as Node)) latest.current();
+      },
+      { signal }
+    );
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (Math.abs(window.scrollY - from) > 120) latest.current();
+      },
+      { signal, passive: true }
+    );
+    return () => stop.abort();
+  }, [box, open]);
+}
+
+/** A look as its page color and its button color. */
+const Swatch = ({ theme }: { theme: Theme }) => (
+  <i
+    className="swt"
+    aria-hidden
+    style={{
+      background: `linear-gradient(135deg, ${theme.background} 50%, ${theme.accent} 50%)`,
+    }}
+  />
+);
+
+/** A layout as a little page of its own. */
+const Thumb = ({ id }: { id: LayoutId }) => (
+  <span className="lay thb" aria-hidden>
+    <i data-l={id}>
+      {LAYOUTS[id].sections.slice(0, 4).map((section) => (
+        <i key={section} data-s={section} />
+      ))}
+    </i>
+  </span>
+);
+
+/** Every way to put the page together. */
+function Layouts({ demo }: { demo: Demo }) {
+  const { change } = useHome();
   return (
-    <button type="button" aria-pressed={on} onClick={onPick}>
-      <i aria-hidden data-l={id}>
-        {sections.slice(0, 4).map((section) => (
-          <i key={section} data-s={section} />
-        ))}
-      </i>
-      {label}
-    </button>
+    <div className="lys">
+      {LAYOUT_IDS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={demo.layout === id}
+          onClick={() => change({ type: 'layout', layout: id })}
+        >
+          <Thumb id={id} />
+          {LAYOUTS[id].label}
+        </button>
+      ))}
+    </div>
   );
 }
 
-/** How many looks the row shows after theirs, and how many there are. */
-const FIRST_LOOKS = 5;
-export const LOOKS_IN_ALL = 25;
+const OWN = 'Original';
+const YOURS = 'Your colors';
 
 /** Their own look, the editor's, all the others, and the visitor's own. */
-export function Looks({ demo }: { demo: Demo }) {
+function Looks({ demo }: { demo: Demo }) {
   const { change } = useHome();
   const [more, setMore] = useState<LookId[]>([]);
   const [slow, setSlow] = useState(false);
-  const theirs = demoStyle({ person: demo.person, look: 'own', yours: null });
-  const all = async () => {
-    try {
-      const { MORE_LOOKS } = await import('@/lib/home/more-looks');
-      addLooks(MORE_LOOKS);
-      setSlow(false);
-      setMore(Object.keys(MORE_LOOKS));
-    } catch {
-      setSlow(true);
-    }
-  };
-  const shown = more.length
-    ? [...LOOK_IDS, ...more]
-    : LOOK_IDS.filter((id, at) => at < FIRST_LOOKS || id === demo.look);
+  const [picking, setPicking] = useState(demo.look === 'yours');
+  // The looks past the first ones come when someone opens this.
+  useEffect(() => {
+    let gone = false;
+    import('@/lib/home/more-looks').then(
+      ({ MORE_LOOKS }) => {
+        addLooks(MORE_LOOKS);
+        if (!gone) setMore(Object.keys(MORE_LOOKS));
+      },
+      () => {
+        if (!gone) setSlow(true);
+      }
+    );
+    return () => {
+      gone = true;
+    };
+  }, []);
+  if (picking && demo.yours)
+    return <YourColors yours={demo.yours} onBack={() => setPicking(false)} />;
+
   const swatch = (id: LookId, label: string, theme: Theme) => (
     <button
       key={id}
@@ -169,69 +271,63 @@ export function Looks({ demo }: { demo: Demo }) {
       title={label}
       aria-label={label}
       aria-pressed={demo.look === id}
-      style={{ background: theme.background }}
       onClick={() => change({ type: 'look', look: id })}
     >
-      <i style={{ background: theme.accent }} />
+      <Swatch theme={theme} />
     </button>
   );
-  const custom = demo.look === 'yours';
+  const { theme } = demoStyle(demo);
   return (
     <>
-      <div className="looks" role="group" aria-label="Look">
-        <span aria-hidden>Look</span>
-        {swatch('own', 'Made for them', theirs.theme)}
-        {shown.map((id) => {
-          const { label, theme } = lookOf(id);
-          return swatch(id, label, theme);
-        })}
-        {more.length ? null : (
-          <button
-            type="button"
-            className="rest"
-            title="All looks"
-            onClick={all}
-          >
-            +{LOOKS_IN_ALL - FIRST_LOOKS}
-            <span className="sr-only"> more looks</span>
-          </button>
+      <div className="lks">
+        {swatch(
+          'own',
+          OWN,
+          demoStyle({ person: demo.person, look: 'own', yours: null }).theme
+        )}
+        {[...LOOK_IDS, ...more].map((id) =>
+          swatch(id, lookOf(id).label, lookOf(id).theme)
         )}
         <button
           type="button"
-          className="any"
-          title="Your colors"
-          aria-label="Your colors"
-          aria-pressed={custom}
-          onClick={() =>
+          title={YOURS}
+          aria-label={YOURS}
+          aria-pressed={demo.look === 'yours'}
+          onClick={() => {
             change({
               type: 'yours',
               yours: demo.yours ?? {
-                page: demoStyle(demo).theme.background,
-                button: demoStyle(demo).theme.accent,
+                page: theme.background,
+                button: theme.accent,
                 heading: 'outfit',
               },
-            })
-          }
-        />
+            });
+            setPicking(true);
+          }}
+        >
+          <i className="swt any" aria-hidden />
+        </button>
       </div>
       {slow ? (
         <p className="small" role="status">
-          The other looks didn’t load. Check your connection and press All looks
-          again.
+          The other looks didn’t load. Check your connection, then close this
+          and open it again.
         </p>
       ) : null}
-      {custom && demo.yours ? <YourColors yours={demo.yours} /> : null}
     </>
   );
 }
 
 /** Two colors and a typeface. Words stay readable whatever they pick. */
-function YourColors({ yours }: { yours: Yours }) {
+function YourColors({ yours, onBack }: { yours: Yours; onBack: () => void }) {
   const { change } = useHome();
   const set = (part: Partial<Yours>) =>
     change({ type: 'yours', yours: { ...yours, ...part } });
   return (
-    <div className="own" role="group" aria-label="Your colors">
+    <div className="own" role="group" aria-label={YOURS}>
+      <button type="button" className="chip" onClick={onBack}>
+        All looks
+      </button>
       <label>
         <input
           type="color"
