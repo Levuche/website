@@ -385,14 +385,18 @@
   .strip > div {
     display: grid;
     gap: 20px;
-    animation: lv-home-up 70s linear infinite alternate;
   }
-  .strip.b > div {
-    animation-direction: alternate-reverse;
-  }
-  .stage:hover .strip > div,
-  .strip:focus-within > div {
-    animation-play-state: paused;
+  /* The pages go by as the visitor scrolls, never by themselves: a page
+     that keeps moving is hard to press, and would need a pause button. */
+  @supports (animation-timeline: scroll()) {
+    .strip > div {
+      animation: lv-home-up linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 5200px;
+    }
+    .strip.b > div {
+      animation-direction: reverse;
+    }
   }
   .strip.a {
     right: calc(100% - var(--c) + 202px);
@@ -408,14 +412,21 @@
     visibility: hidden;
   }
   .mini {
-    display: block;
+    position: relative;
     width: 206px;
     height: 344px;
     border-radius: 16px;
     overflow: hidden;
-    text-align: left;
-    cursor: pointer;
     transition: transform 0.2s;
+  }
+  .mini > button {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+  .mini > button:focus-visible {
+    outline-offset: -5px;
   }
   .mini:hover {
     transform: scale(1.03);
@@ -425,7 +436,6 @@
     min-height: 640px;
     transform: scale(0.5421);
     transform-origin: 0 0;
-    pointer-events: none;
   }
 
   /* the one phone */
@@ -518,6 +528,7 @@
   .screen [contenteditable] {
     display: inline-block;
     min-width: 1em;
+    min-height: 24px;
     border-radius: 6px;
     cursor: text;
     outline: none;

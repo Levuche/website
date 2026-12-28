@@ -760,7 +760,7 @@ test('the header stays at the top while the page scrolls', async ({
   isMobile,
 }) => {
   await page.goto('/');
-  const header = page.locator('body > div > header').first();
+  const header = page.getByRole('banner');
   await page.evaluate(() => window.scrollTo(0, 2000));
   await expect
     .poll(async () => (await header.boundingBox())?.y)

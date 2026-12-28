@@ -231,8 +231,11 @@ export function Story({ examples }: { examples: number }) {
       <div className="hold">
         <div className="stage" data-testid="home-stage">
           <Stars />
-          <span className="sun" />
-          <span className="moon" />
+          <span className="sun" data-layout-ignore="The sun, cut at the edge" />
+          <span
+            className="moon"
+            data-layout-ignore="The moon, cut at the edge"
+          />
           {inBrowser ? (
             <Wall
               person={demo.person}
@@ -381,7 +384,11 @@ export function Story({ examples }: { examples: number }) {
         <p className="lead">
           Press a page beside yours to start from that one, or pick what you do.
         </p>
-        <div className="chips" role="group" aria-label="What you do">
+        <div
+          className="chips"
+          role="group"
+          aria-label="Whose page to start from"
+        >
           {PERSON_IDS.map((id) => (
             <button
               key={id}
@@ -514,7 +521,7 @@ function Stars() {
 
 type Tile = { person: PersonId; want: WantId };
 
-/** Three columns of other people's pages, moving past the phone. */
+/** Three columns of other people's pages, going past the phone as you scroll. */
 const COLUMNS: { name: string; tiles: Tile[] }[] = (
   [
     ['a', 1, 1],
@@ -549,15 +556,17 @@ const Wall = memo(function Wall({
         {column.tiles.map((tile) =>
           // Theirs is the one in the phone.
           tile.person === person ? null : (
-            <button
-              key={tile.person}
-              type="button"
-              className="mini"
-              aria-label={`Start from ${PEOPLE[tile.person].name}`}
-              onClick={() => onPick(tile.person, tile.want)}
-            >
-              <MiniPage {...tile} />
-            </button>
+            // The page is a picture; the button lies over it.
+            <div key={tile.person} className="mini">
+              <div inert aria-hidden>
+                <MiniPage {...tile} />
+              </div>
+              <button
+                type="button"
+                aria-label={`Start from ${PEOPLE[tile.person].name}`}
+                onClick={() => onPick(tile.person, tile.want)}
+              />
+            </div>
           )
         )}
       </div>

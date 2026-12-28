@@ -219,8 +219,10 @@ blog on home).
   about a screen away): drawing many pages on each request made the Worker
   fail (error 1102). Every link and heading is in the HTML (website#330).
 - **Scrolling:** `[data-n]` on `.lv-home` is the step on screen (0 to 6) and
-  `home.css` does the rest. With reduced motion nothing moves by itself and
-  every step still shows its screen.
+  `home.css` does the rest. The pages beside the phone go by with the scroll
+  (`animation-timeline`), never by themselves: moving for more than five
+  seconds needs a pause button (WCAG 2.2.2), and a moving page is hard to
+  press. With reduced motion every step still shows its screen.
 - **Styles** are nested under `.lv-home` in `home.css`, so they reach no
   other page. The phone's fonts are woff2 files in `src/fonts/home`
   (`font-src 'self'`), loaded with `next/font/local`, not preloaded.

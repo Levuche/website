@@ -44,16 +44,18 @@ test('the sentence makes the page in the phone', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await page.getByLabel('What you do').selectOption({ label: 'a coach' });
-  await page.getByLabel('Your name or brand').fill('Ana’s Gym');
-  await expect(phone(page).getByLabel('Name on the page')).toHaveText(
-    'Ana’s Gym'
-  );
-  await expect(phone(page).getByLabel('What you sell')).toHaveText(
-    '12-week garage plan'
-  );
   await page
-    .getByLabel('What you want')
+    .getByRole('combobox', { name: 'What you do' })
+    .selectOption({ label: 'a coach' });
+  await page.getByLabel('Your name or brand').fill('Ana’s Gym');
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Ana’s Gym');
+  await expect(
+    phone(page).getByLabel('What you sell', { exact: true })
+  ).toHaveText('12-week garage plan');
+  await page
+    .getByRole('combobox', { name: 'What you want' })
     .selectOption({ label: 'sell and take bookings' });
   await expect(phone(page).locator('[data-s="booking"]')).toBeVisible();
   // A look changes its colours.
@@ -66,7 +68,7 @@ test('the sentence makes the page in the phone', async ({ page }) => {
 
 test('they can type on the page and move its sections', async ({ page }) => {
   await page.goto('/');
-  const title = phone(page).getByLabel('What you sell');
+  const title = phone(page).getByLabel('What you sell', { exact: true });
   await title.fill('My first cake');
   const order = () =>
     phone(page)
@@ -107,6 +109,8 @@ test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
 });
 
 test('the evening goes from the bio to the money', async ({ page }) => {
+  // Without the slides, so each press lands on a screen that has arrived.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const screen = (name: string) =>
     phone(page).locator(`[data-screen="${name}"]`);
@@ -133,23 +137,32 @@ test('the evening goes from the bio to the money', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('other people’s pages start another one', async ({ page }) => {
+test('other people’s pages start another one', async ({ page, isMobile }) => {
   await page.goto('/');
   await goTo(page, 6);
+  const name = phone(page).getByLabel('Name on the page', { exact: true });
   await page.getByRole('button', { name: 'Teacher', exact: true }).click();
-  await expect(phone(page).getByLabel('Name on the page')).toHaveText(
-    'Room Twelve'
-  );
-  await page
-    .getByRole('button', { name: /^Start from / })
-    .first()
-    .click();
-  await expect(phone(page).getByLabel('Name on the page')).not.toHaveText(
-    'Room Twelve'
-  );
+  await expect(name).toHaveText('Room Twelve');
   await expect(
     page.getByRole('link', { name: /^See all \d+ example pages$/ })
   ).toHaveAttribute('href', '/examples');
+  // On a phone only the edges of the other pages show.
+  if (isMobile) return;
+  // A page beside theirs that is whole on the screen, where it is drawn.
+  const spot = await page
+    .getByRole('button', { name: /^Start from / })
+    .evaluateAll((buttons) => {
+      for (const button of buttons) {
+        const r = button.getBoundingClientRect();
+        const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+        if (document.elementFromPoint(x, y) === button)
+          return { x, y, label: button.getAttribute('aria-label') };
+      }
+      return null;
+    });
+  expect(spot).not.toBeNull();
+  await page.mouse.click(spot!.x, spot!.y);
+  await expect(name).toHaveText(spot!.label!.replace('Start from ', ''));
 });
 
 test('sections go on the page and come off it', async ({ page }) => {
