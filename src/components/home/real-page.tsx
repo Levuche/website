@@ -145,7 +145,9 @@ export default function RealPage({
       className="pg"
       data-l={demo.layout}
     >
-      <PreviewMode>
+      {/* Another person's page starts afresh, so no picture of the last one
+          stays up while its own is on the way. */}
+      <PreviewMode key={demo.person}>
         <SiteGrid
           as="div"
           data-frame=""

@@ -6,7 +6,7 @@ import { contrast } from '../color.ts';
 import { startDemo } from '../demo.ts';
 import { isKnown, meet, moreOf, personOf } from '../everyone.ts';
 import { keepHref } from '../hand-off.ts';
-import { LAYOUTS, placesOf } from '../layouts.ts';
+import { LAYOUTS } from '../layouts.ts';
 import { made, PICTURE_COUNT, type Niche } from '../niche.ts';
 import { PERSON_IDS, SWITCHES, type SectionId } from '../people.ts';
 import { GROUPS } from './index.ts';
@@ -84,7 +84,6 @@ test('each page opens as its layout does, with something to sell', () => {
       const own = OWN[one];
       assert.ok(!own || own in niche, `${id} shows ${one} and doesn't say it`);
     }
-    placesOf(layout, list);
   });
 });
 

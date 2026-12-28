@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { CreatorPage, Getting } from '@/components/home/creator-page';
 import { useLaterDemo, useNear } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
 import { personOf } from '@/lib/home/everyone';
@@ -44,7 +44,7 @@ export function Compare() {
         </ul>
       </div>
       <div className="aft" inert aria-hidden>
-        {near ? <CreatorPage demo={demo} sections={SHOWN} /> : null}
+        {near ? <CreatorPage demo={demo} sections={SHOWN} /> : <Getting />}
       </div>
       <input
         ref={range}

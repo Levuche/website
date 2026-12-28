@@ -274,7 +274,11 @@ blog on home).
   which sections follow, the settings of each (`styled` in `blocks.ts`) and
   where they sit on a computer. No two people start from the same one while
   there are layouts left (20 now), and a new one must open on sections no
-  other opens on (both tested).
+  other opens on (both tested). On a computer the owner saw big empty places
+  beside tall sections, so `placesOf` stands the next short ones under one
+  another there. It goes by `tallOf` in `blocks.ts`, about how tall each
+  section is: a new kind of section, or one that got much taller, needs its
+  height there.
 - **Every page here is the editor's own sections** (`blocks.ts` says which,
   with their settings; `real-page.tsx` draws them with `@levuche/ui`), and a
   kept page is those very sections. The owner found a kept page that looked
@@ -315,7 +319,8 @@ blog on home).
   what they typed reaches no server in an address: never put it in a query
   or an event. A new person needs a font the app has (`APP_FONTS`), and their
   drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
-  `public/home/pages/`. A page made from them keeps those addresses, so never
+  `public/home/pages/`. Draw letters and numbers in them as shapes, never as
+  `<text>`: the picture maker has no fonts of ours. A page made from them keeps those addresses, so never
   rename or remove one. The other 156 people's are WebP files too, about
   1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
   never committed; the app takes no SVG. Their names go by the order of a

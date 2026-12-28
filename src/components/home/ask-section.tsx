@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { CreatorPage, Getting } from '@/components/home/creator-page';
 import {
   useGlide,
   useHome,
@@ -81,7 +81,7 @@ export function AskSection() {
         data-layout-ignore="A picture of a page, cut at its frame"
       >
         <div aria-hidden inert>
-          {near ? <CreatorPage demo={later} /> : null}
+          {near ? <CreatorPage demo={later} /> : <Getting />}
         </div>
       </div>
     </div>
