@@ -264,6 +264,9 @@
     inset: 0;
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
+  .looks > span {
+    margin-right: 6px;
+  }
   .looks button[aria-pressed='true'] {
     box-shadow:
       0 0 0 3px var(--sky),
@@ -1549,6 +1552,19 @@
   .kb[data-on] {
     transform: translate(-50%, 0);
     visibility: visible;
+  }
+  /* Beside the phone, never on it. */
+  @media (min-width: 901px) {
+    .kb {
+      left: max(
+        var(--spacing-gutter, 16px),
+        calc((100vw - 1240px) / 2 + var(--spacing-gutter, 16px))
+      );
+      transform: translateY(140%);
+    }
+    .kb[data-on] {
+      transform: none;
+    }
   }
   .kb span {
     font-weight: 600;

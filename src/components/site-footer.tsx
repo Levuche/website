@@ -4,6 +4,7 @@ import { ChatButton } from '@/components/chat-button';
 import { BuildbaseBadge } from '@/components/buildbase-badge';
 import { CookieSettings } from '@/components/cookie-settings';
 import { site, statusUrl, youtubeUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 /**
  * A footer link: at least 24 px tall, so it's a target a finger or a
@@ -60,8 +61,8 @@ function Group({
   children?: ReactNode;
 }) {
   return (
-    <div className={wide ? 'max-md:col-span-2' : undefined}>
-      <p className="text-lv-text m-0 mb-2 font-bold">{title}</p>
+    <div className={cn('flex flex-col gap-3', wide && 'max-md:col-span-2')}>
+      <p className="text-lv-text m-0 font-bold">{title}</p>
       <ul
         className={
           wide

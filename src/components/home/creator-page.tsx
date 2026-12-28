@@ -44,19 +44,21 @@ export type Parts = {
   over?: (section: SectionId) => ReactNode;
 };
 
-const WIDE_FILL = { 1: 'f6', 2: 'f4' } as const;
+const WIDE_FILL = ['', 'f6', 'f4'];
 
 /**
- * On a wide page two or three small sections share a row. The last one
- * grows to fill what is left of it.
+ * On a wide page the profile fills two rows at the left, with something to
+ * sell, or up to four small sections, beside it. Below that, three small
+ * sections share a row. The last one grows to fill what is left of its row.
  */
 function fills(sections: SectionId[]): Partial<Record<SectionId, string>> {
   const small = sections.filter((id) => id !== 'profile' && id !== 'product');
   const last = small.at(-1);
-  // Something to sell takes the space of two beside itself.
-  const left = (small.length + (sections.includes('product') ? 2 : 0)) % 3;
-  if (!last || (left !== 1 && left !== 2)) return {};
-  return { [last]: WIDE_FILL[left] };
+  if (!last) return {};
+  if (sections.includes('product'))
+    return { [last]: WIDE_FILL[small.length % 3] };
+  if (small.length < 4) return small.length === 2 ? {} : { [last]: 'f4' };
+  return { [last]: WIDE_FILL[(small.length - 4) % 3] };
 }
 
 /**
