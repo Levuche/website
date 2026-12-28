@@ -156,7 +156,7 @@ export default async function ExampleDetailPage({
               <p className="text-body text-lv-text-2 m-0">
                 Your new page opens as a copy of this one, its sample words and
                 pictures included, for you to change to your own. Or take its
-                theme only. Or copy a prompt and your AI agent builds it for
+                theme only. Or copy a prompt and your AI assistant builds it for
                 you. Building is free, and you pay when you publish.
               </p>
               <div className="flex flex-wrap items-center gap-3">
@@ -169,7 +169,7 @@ export default async function ExampleDetailPage({
                 </summary>
                 <pre
                   tabIndex={0}
-                  aria-label="The prompt for your AI agent"
+                  aria-label="The prompt for your AI assistant"
                   role="region"
                   className="bg-lv-surface border-lv-line text-small m-0 mt-2 max-h-80 overflow-auto rounded-lg border p-4 [overflow-wrap:anywhere] whitespace-pre-wrap"
                 >
@@ -179,7 +179,7 @@ export default async function ExampleDetailPage({
               <p className="text-small text-lv-text-2 m-0">
                 Not connected yet?{' '}
                 <Link href="/agents" className="text-lv-link font-semibold">
-                  Connect your AI agent
+                  Connect your AI assistant
                 </Link>
                 .
               </p>

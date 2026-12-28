@@ -19,7 +19,7 @@ const SITE_LINKS = [
   ['/components', 'Sections'],
   ['/examples', 'Examples'],
   ['/showcases', 'Showcases'],
-  ['/agents', 'AI agents'],
+  ['/agents', 'AI assistants'],
   ['/pricing', 'Pricing'],
   ['/get-found', 'Your own domain'],
   ['/affiliates', 'Affiliates'],
@@ -39,7 +39,7 @@ const LEGAL_LINKS = [
   ['/affiliate-terms', 'Affiliate terms'],
   ['/copyright', 'Copyright'],
   ['/security', 'Security'],
-  ['/subprocessors', 'Subprocessors'],
+  ['/subprocessors', 'Companies we use'],
   ['/accessibility', 'Accessibility'],
 ] as const;
 

@@ -26,7 +26,7 @@ const LINKS: HeaderLink[] = [
   { href: '/components', label: 'Sections', id: 'components' },
   { href: '/examples', label: 'Examples', id: 'examples' },
   { href: '/showcases', label: 'Showcases', id: 'showcases' },
-  { href: '/agents', label: 'AI agents', id: 'agents' },
+  { href: '/agents', label: 'AI assistants', id: 'agents' },
   { href: '/pricing', label: 'Pricing', id: 'pricing' },
   { href: '/blog', label: 'Blog', id: 'blog', menuOnly: true },
   { href: '/docs', label: 'Docs', id: 'docs', menuOnly: true },

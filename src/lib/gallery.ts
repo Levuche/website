@@ -248,7 +248,7 @@ export const GALLERY: GalleryEntry[] = [
   },
   {
     id: 'tech-stack',
-    name: 'Tech stack',
+    name: 'Tools I use',
     group: 'profile',
     sample: {
       title: 'What I build with',

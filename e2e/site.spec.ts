@@ -722,10 +722,9 @@ test('the blog has an RSS feed, linked from every page', async ({
     ).toHaveAttribute('href', /\/blog\/rss\.xml$/);
   }
   await page.goto('/blog');
-  await expect(page.getByRole('link', { name: 'RSS feed' })).toHaveAttribute(
-    'href',
-    '/blog/rss.xml'
-  );
+  await expect(
+    page.getByRole('link', { name: 'Follow in a news reader' })
+  ).toHaveAttribute('href', '/blog/rss.xml');
 });
 
 test.describe('blog and docs search', () => {
@@ -794,7 +793,7 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'AI agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'AI assistants' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Docs' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
@@ -834,7 +833,7 @@ test('the header links AI agents and Log in, and keeps Blog and Docs in the foot
       nav.getByRole('link', { name: 'Docs', exact: true })
     ).toHaveCount(0);
   }
-  await expect(nav.getByRole('link', { name: 'AI agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'AI assistants' })).toBeVisible();
   const logIn = nav.getByRole('link', { name: 'Log in' });
   await expect(logIn).toBeVisible();
   await expect(logIn).toHaveAttribute('href', '/dashboard');
@@ -886,7 +885,7 @@ test.describe('keyboard and touch (app#1241)', () => {
     await page.goto('/examples/music/amber-reverb');
     // Tailwind 4's outline-none keeps the style "none" in a variable, so a
     // ring with a width and a colour but no style never draws.
-    for (const words of ['Start from', 'Copy prompt for your AI agent']) {
+    for (const words of ['Start from', 'Copy prompt for your AI assistant']) {
       const button = page.locator('a, button', { hasText: words });
       await expect(button.first()).toBeVisible();
       let reached = false;

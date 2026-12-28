@@ -83,7 +83,7 @@ export function HomeShowcase() {
           See all {GALLERY.length} sections
         </Link>
         <Link href="/agents" className="text-lv-link font-semibold">
-          Or have your AI agent build your page
+          Or have your AI assistant build your page
         </Link>
       </div>
     </div>

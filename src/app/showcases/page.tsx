@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 type Props = { searchParams: Promise<SearchParams> };
 
 const DESCRIPTION =
-  'Sample Levuche pages we built with the Levuche MCP and an AI agent, each with a case study of how we made it.';
+  'Sample Levuche pages we built with Levuche and an AI assistant, each with a case study of how we made it.';
 
 export async function generateMetadata({
   searchParams,
