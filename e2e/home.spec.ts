@@ -45,9 +45,11 @@ test('the sentence makes the page in the phone', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await page.getByRole('button', { name: /^What you do: / }).click();
   await page
-    .getByRole('combobox', { name: 'What you do' })
-    .selectOption({ label: 'a coach' });
+    .getByRole('dialog', { name: 'What do you do?' })
+    .getByRole('button', { name: 'Personal trainer', exact: true })
+    .click();
   await page.getByLabel('Your name or brand').fill('Ana’s Gym');
   await expect(
     phone(page).getByLabel('Name on the page', { exact: true })
@@ -76,6 +78,65 @@ test('the sentence makes the page in the phone', async ({ page }) => {
   );
 });
 
+test('anyone can search for what they do and start from its page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const what = page.getByRole('button', { name: /^What you do: / });
+  const find = page.getByRole('dialog', { name: 'What do you do?' });
+  const box = find.getByRole('searchbox');
+  await what.click();
+  // Nobody is missing, and someone who isn't there is told what to do.
+  expect(await find.locator('[data-who]').count()).toBe(162);
+  await expectNoA11yViolations(page);
+  await box.fill('astronaut');
+  await expect(find).toContainText('We don’t have “astronaut” yet.');
+  // Escape goes back to where they were.
+  await page.keyboard.press('Escape');
+  await expect(find).toBeHidden();
+  await expect(what).toBeFocused();
+  await what.click();
+  await box.fill('puppy');
+  await box.press('Enter');
+  await expect(find).toBeHidden();
+  await expect(what).toHaveAccessibleName('What you do: a dog trainer');
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Good Dog, Gus');
+  await expect(phone(page).locator('[data-s="steps"]')).toBeVisible();
+  // Its pictures are ones the app can fetch when the page is kept.
+  await page.locator('.s0b [data-keep]').click();
+  const href = await page
+    .getByRole('link', { name: 'Start my page' })
+    .getAttribute('href');
+  const kept = Buffer.from(href!.split('#made=')[1], 'base64url').toString();
+  const pictures = kept.match(/\/home\/pages\/n-dog-trainer-\d\.webp/g);
+  expect(pictures?.length).toBeGreaterThan(0);
+  for (const picture of new Set(pictures)) {
+    const answer = await page.request.get(picture);
+    expect(answer.ok(), picture).toBe(true);
+    expect(answer.headers()['content-type']).toBe('image/webp');
+  }
+});
+
+test('the page takes any look, and colors of their own', async ({ page }) => {
+  await page.goto('/');
+  const looks = page.getByRole('group', { name: 'Look' });
+  await looks.getByRole('button', { name: 'All looks' }).click();
+  await looks.getByRole('button', { name: 'Matcha' }).click();
+  const drawn = phone(page).locator('.pg');
+  await expect(drawn).toHaveCSS('background-color', 'rgb(243, 247, 239)');
+  await looks.getByRole('button', { name: 'Your colors' }).click();
+  const own = page.getByRole('group', { name: 'Your colors' });
+  await own.getByLabel('Page').fill('#102030');
+  await expect(drawn).toHaveCSS('background-color', 'rgb(16, 32, 48)');
+  await own.getByLabel('Name in').selectOption({ label: 'Tall' });
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveCSS('text-transform', 'uppercase');
+  await expectNoA11yViolations(page);
+});
+
 test('they can type on the page and move its sections', async ({ page }) => {
   await page.goto('/');
   const title = phone(page).getByLabel('What you sell', { exact: true });
@@ -97,8 +158,9 @@ test('every layout has what the buyer presses in view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const layouts = page.getByRole('group', { name: 'Layout' });
+  await layouts.getByRole('button', { name: 'All layouts' }).click();
   const count = await layouts.getByRole('button').count();
-  expect(count).toBe(9);
+  expect(count).toBe(20);
   for (let i = 0; i < count; i++) {
     await layouts.getByRole('button').nth(i).click();
     await goTo(page, 2);

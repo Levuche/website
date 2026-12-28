@@ -8,7 +8,7 @@ import {
   saleOf,
   type Demo,
 } from '@/lib/home/demo';
-import { PEOPLE } from '@/lib/home/people';
+import { personOf } from '@/lib/home/everyone';
 
 /*
  * What the phone shows through the evening, besides the page itself: the
@@ -18,7 +18,7 @@ import { PEOPLE } from '@/lib/home/people';
 
 /** An app's profile with the page's address in the bio. */
 export function BioScreen({ demo }: { demo: Demo }) {
-  const person = PEOPLE[demo.person];
+  const person = personOf(demo.person);
   const words = demoWords(demo);
   const address = addressFor(words.name);
   const [first, second] = person.gallery;
@@ -67,7 +67,7 @@ export function BuyerScreen({ demo, onNext }: ScreenProps) {
   return (
     <div className="buy" style={themeStyle(demoStyle(demo).theme)}>
       <div className="pic">
-        <Drawing picture={PEOPLE[demo.person].product.picture} />
+        <Drawing picture={personOf(demo.person).product.picture} />
       </div>
       <p className="h">{words.title}</p>
       <span className="by">Sold by {words.name}</span>
@@ -111,7 +111,7 @@ export function FileScreen({ demo, onNext }: ScreenProps) {
         It’s ready. We also sent the link to sam@example.com.
       </span>
       <div className="pic tall">
-        <Drawing picture={PEOPLE[demo.person].product.picture} />
+        <Drawing picture={personOf(demo.person).product.picture} />
       </div>
       <b>{demoWords(demo).title}</b>
       <button type="button" className="b" data-tap="" onClick={onNext}>

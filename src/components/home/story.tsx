@@ -12,6 +12,7 @@ import {
 import { CreatorPage } from '@/components/home/creator-page';
 import { prefersStill, useDrawn, useHome } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
+import { Layouts, Looks, Sentence } from '@/components/home/make-it';
 import { PhonePage } from '@/components/home/phone-page';
 import {
   BioScreen,
@@ -21,22 +22,13 @@ import {
   MoneyScreen,
 } from '@/components/home/phone-screens';
 import { HERO_HEADLINE, HERO_LINE, HERO_PRICE_LINE } from '@/lib/hero-copy';
-import {
-  demoStyle,
-  dollars,
-  saleOf,
-  startDemo,
-  type Demo,
-} from '@/lib/home/demo';
+import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
-import { LAYOUT_IDS, LAYOUTS } from '@/lib/home/layouts';
+import { personOf } from '@/lib/home/everyone';
 import {
-  LOOK_IDS,
-  LOOKS,
   PEOPLE,
   PERSON_IDS,
   WANT_IDS,
-  WANTS,
   type PersonId,
   type WantId,
 } from '@/lib/home/people';
@@ -70,7 +62,7 @@ type Spot = { step: number; card: boolean };
  * showing the visitor's own page being made, tapped, bought and paid for.
  */
 export function Story({ examples }: { examples: number }) {
-  const { demo, change, root } = useHome();
+  const { demo, change, root, find } = useHome();
   const story = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
   const tap = useRef<HTMLSpanElement>(null);
@@ -402,6 +394,14 @@ export function Story({ examples }: { examples: number }) {
               {PEOPLE[id].label}
             </button>
           ))}
+          <button
+            type="button"
+            className="chip more"
+            aria-haspopup="dialog"
+            onClick={find}
+          >
+            Find what you do
+          </button>
         </div>
         <p>
           <Link href="/examples" className="more">
@@ -411,118 +411,8 @@ export function Story({ examples }: { examples: number }) {
       </section>
       {/* The page's words, for someone who can't see the phone change. */}
       <p className="sr-only" aria-live="polite">
-        Showing a page for {PEOPLE[demo.person].sentence}.
+        Showing a page for {personOf(demo.person).sentence}.
       </p>
-    </div>
-  );
-}
-
-/** "I'm a baker called … and I want to …": it makes the page. */
-function Sentence({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <p className="sen">
-      <label>
-        I’m{' '}
-        <select
-          aria-label="What you do"
-          value={demo.person}
-          onChange={(event) =>
-            change({ type: 'person', person: event.target.value as PersonId })
-          }
-        >
-          {PERSON_IDS.map((id) => (
-            <option key={id} value={id}>
-              {PEOPLE[id].sentence}
-            </option>
-          ))}
-        </select>
-      </label>{' '}
-      <label>
-        called{' '}
-        <input
-          aria-label="Your name or brand"
-          value={demo.name}
-          placeholder={PEOPLE[demo.person].name}
-          maxLength={28}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) =>
-            change({ type: 'type', field: 'name', text: event.target.value })
-          }
-        />
-      </label>{' '}
-      <label>
-        and I want to{' '}
-        <select
-          aria-label="What you want"
-          value={demo.want}
-          onChange={(event) =>
-            change({ type: 'want', want: event.target.value as WantId })
-          }
-        >
-          {WANT_IDS.map((id) => (
-            <option key={id} value={id}>
-              {WANTS[id].sentence}
-            </option>
-          ))}
-        </select>
-      </label>
-    </p>
-  );
-}
-
-/** Ways to put the page together, each drawn as its own little page. */
-function Layouts({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <div className="looks lay" role="group" aria-label="Layout">
-      <span aria-hidden>Layout</span>
-      {LAYOUT_IDS.map((id) => {
-        const { label, sections } = LAYOUTS[id];
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={demo.layout === id}
-            onClick={() => change({ type: 'layout', layout: id })}
-          >
-            <i aria-hidden data-l={id}>
-              {sections.slice(0, 4).map((section) => (
-                <i key={section} data-s={section} />
-              ))}
-            </i>
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Their own look, then the six in the editor. */
-function Looks({ demo }: { demo: Demo }) {
-  const { change } = useHome();
-  return (
-    <div className="looks" role="group" aria-label="Look">
-      <span aria-hidden>Look</span>
-      {LOOK_IDS.map((id) => {
-        const { theme } = demoStyle({ person: demo.person, look: id });
-        const label = id === 'own' ? 'Made for them' : LOOKS[id].label;
-        return (
-          <button
-            key={id}
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-pressed={demo.look === id}
-            style={{ background: theme.background }}
-            onClick={() => change({ type: 'look', look: id })}
-          >
-            <i style={{ background: theme.accent }} />
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -601,7 +491,7 @@ const Wall = memo(function Wall({
                   </div>
                   <button
                     type="button"
-                    aria-label={`Start from ${PEOPLE[tile.person].name}`}
+                    aria-label={`Start from ${personOf(tile.person).name}`}
                     onClick={() => onPick(tile.person, tile.want)}
                   />
                 </>

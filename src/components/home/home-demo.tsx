@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import {
   createContext,
   useContext,
@@ -22,6 +23,11 @@ import {
 } from '@/lib/home/demo';
 import { whenNear } from '@/lib/when-near';
 
+/** Everyone else a visitor can be: fetched when they look. */
+const PeoplePicker = dynamic(() => import('@/components/home/people-picker'), {
+  ssr: false,
+});
+
 type Home = {
   demo: Demo;
   change: Dispatch<DemoAction>;
@@ -32,6 +38,10 @@ type Home = {
   keep: () => void;
   asking: boolean;
   stopAsking: () => void;
+  /** Opens the search for what they do (people-picker.tsx). */
+  find: () => void;
+  finding: boolean;
+  stopFinding: () => void;
 };
 
 const HomeContext = createContext<Home | null>(null);
@@ -59,6 +69,7 @@ export function HomeDemo({
     startDemo('baker', 'sell')
   );
   const [asking, setAsking] = useState(false);
+  const [finding, setFinding] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const value = useMemo<Home>(
     () => ({
@@ -69,13 +80,17 @@ export function HomeDemo({
       keep: () => setAsking(true),
       asking,
       stopAsking: () => setAsking(false),
+      find: () => setFinding(true),
+      finding,
+      stopFinding: () => setFinding(false),
     }),
-    [demo, asking]
+    [demo, asking, finding]
   );
   return (
     <HomeContext value={value}>
       <div ref={root} data-lv="light" data-n="0" className={className}>
         {children}
+        {finding ? <PeoplePicker /> : null}
       </div>
     </HomeContext>
   );

@@ -168,6 +168,7 @@
     min-width: 0;
     min-height: 80vh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 16px;
     position: relative;
@@ -212,7 +213,7 @@
     letter-spacing: -0.02em;
     margin-top: 6px;
   }
-  .sen :is(select, input) {
+  .sen :is(select, input, .pick) {
     border: 0;
     border-radius: 12px;
     height: 46px;
@@ -222,7 +223,7 @@
     line-height: 1.2;
     vertical-align: middle;
   }
-  .sen select {
+  .sen :is(select, .pick) {
     appearance: none;
     background: var(--ink)
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23FFB627' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
@@ -267,6 +268,54 @@
   .looks > span {
     margin-right: 6px;
   }
+  .looks:not(.lay) .rest {
+    border-style: dashed;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .looks .any {
+    background: conic-gradient(
+      #ff5a5f,
+      #ffb627,
+      #c8f04a,
+      #2ec4b6,
+      #3b82f6,
+      #a855f7,
+      #ff5a5f
+    );
+  }
+  .own {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .own label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+  }
+  .own input {
+    width: 46px;
+    height: 46px;
+    padding: 4px;
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .own select {
+    height: 46px;
+    padding: 0 10px;
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+  }
   .looks button[aria-pressed='true'] {
     box-shadow:
       0 0 0 3px var(--sky),
@@ -296,7 +345,7 @@
     padding: 4px 2px;
   }
   @media (width > 900px) {
-    /* All nine are in sight where there is no finger to slide the row. */
+    /* They are all in sight where there is no finger to slide the row. */
     .looks.lay {
       flex-wrap: wrap;
       overflow: visible;
@@ -307,8 +356,9 @@
     }
     .looks.lay button {
       width: 11.1%;
-      min-width: 54px;
-      font-size: 12px;
+      min-width: 0;
+      font-size: 11.5px;
+      letter-spacing: -0.03em;
     }
   }
   .looks.lay button > i {
@@ -324,6 +374,17 @@
     gap: 3px;
     align-content: start;
     overflow: hidden;
+  }
+  .looks.lay .rest > i {
+    place-content: center;
+    font-size: 17px;
+    font-style: normal;
+    border-style: dashed;
+    background: none;
+  }
+  .looks.lay[data-all] {
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .looks.lay button[aria-pressed='true'] {
     box-shadow: none;
@@ -389,6 +450,51 @@
     border-radius: 13px 13px 2px 2px;
   }
   .lay
+    :is([data-l='magazine'], [data-l='results'], [data-l='lookbook'])
+    i[data-s='profile'] {
+    height: 6px;
+    width: auto;
+    border-radius: 1px;
+    justify-self: stretch;
+  }
+  .lay :is([data-l='blocks'], [data-l='visit']) i[data-s='profile'] {
+    height: 18px;
+    width: auto;
+    margin: -4px -4px 0;
+    border-radius: 0;
+    justify-self: stretch;
+  }
+  .lay
+    :is([data-l='dates'], [data-l='index'], [data-l='video'], [data-l='ask'])
+    i[data-s='profile'] {
+    height: 8px;
+    width: 8px;
+    justify-self: start;
+  }
+  .lay [data-l='dates'] i[data-s='dates'],
+  .lay [data-l='path'] i[data-s='steps'],
+  .lay [data-l='index'] i[data-s='links'] {
+    height: 24px;
+  }
+  .lay [data-l='listen'] i[data-s='track'],
+  .lay [data-l='video'] i[data-s='video'],
+  .lay [data-l='visit'] i[data-s='map'],
+  .lay [data-l='ask'] i[data-s='faq'] {
+    height: 20px;
+    opacity: 1;
+  }
+  .lay [data-l='listen'] i[data-s='track'] {
+    border-radius: 10px;
+  }
+  .lay [data-l='lookbook'] i[data-s='gallery'] {
+    height: 26px;
+    margin: 0 -4px;
+    border-radius: 0;
+  }
+  .lay [data-l='blocks'] {
+    gap: 1px;
+  }
+  .lay
     i
     i:is([data-s='list'], [data-s='dates'], [data-s='steps'], [data-s='note']) {
     height: 12px;
@@ -442,6 +548,10 @@
     font-weight: 600;
     font-size: 15px;
     cursor: pointer;
+  }
+  .chip.more {
+    border-style: dashed;
+    text-decoration: none;
   }
   .chip[aria-pressed='true'] {
     background: var(--ink);
@@ -2521,6 +2631,83 @@
     background: #fff;
     overflow: auto;
   }
+  /* The search for what they do: the box stays, the people scroll. */
+  .find[open] {
+    width: min(920px, calc(100vw - 32px));
+    height: min(760px, calc(100dvh - 48px));
+    max-height: none;
+    padding: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .find .top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 20px 24px 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .find h2 {
+    font-size: 28px;
+  }
+  .find .x {
+    width: 46px;
+    height: 46px;
+    font-size: 30px;
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .find input {
+    grid-column: 1 / -1;
+    height: 54px;
+    width: 100%;
+    padding: 0 18px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+  }
+  .find .top > p:not(.sr-only) {
+    grid-column: 1 / -1;
+  }
+  .find .all {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px 28px;
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+  .find h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .find section > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .find .chip[aria-busy] {
+    opacity: 0.6;
+  }
+  @media (width <= 600px) {
+    .find[open] {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+    }
+    .find .top,
+    .find .all {
+      padding-inline: 16px;
+    }
+  }
   .keep::backdrop {
     background: rgb(13 14 51 / 0.72);
   }
@@ -2608,11 +2795,11 @@
     .sen {
       margin-top: 0;
     }
-    .sen :is(select, input) {
+    .sen :is(select, input, .pick) {
       height: 44px;
       padding-inline: 13px;
     }
-    .sen select {
+    .sen :is(select, .pick) {
       padding-right: 34px;
     }
     .stage {

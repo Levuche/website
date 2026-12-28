@@ -1,4 +1,4 @@
-import type { PersonId, Picture } from './people.ts';
+import type { Picture, StarterId } from './people.ts';
 
 /*
  * What the seven made-up people put in the sections only some layouts use:
@@ -35,7 +35,7 @@ export type More = {
   };
 };
 
-export const MORE: Record<PersonId, More> = {
+export const MORE: Record<StarterId, More> = {
   baker: {
     goods: {
       title: 'This Saturday',

@@ -1,5 +1,6 @@
 import { startSections, type LayoutId } from './layouts.ts';
-import { LOOKS, PEOPLE } from './people.ts';
+import { personOf } from './everyone.ts';
+import { lookOf, yourLook, type Yours } from './looks.ts';
 import type {
   Cards,
   LookId,
@@ -19,6 +20,8 @@ export type Demo = {
   person: PersonId;
   want: WantId;
   look: LookId;
+  /** The colors they picked themselves, kept while they try other looks. */
+  yours: Yours | null;
   layout: LayoutId;
   /** What they typed. Empty shows the made-up person's own words. */
   name: string;
@@ -33,6 +36,7 @@ export type DemoAction =
   | { type: 'person'; person: PersonId; want?: WantId }
   | { type: 'want'; want: WantId }
   | { type: 'look'; look: LookId }
+  | { type: 'yours'; yours: Yours }
   | { type: 'layout'; layout: LayoutId }
   | { type: 'type'; field: 'name' | 'tagline' | 'title' | 'body'; text: string }
   | { type: 'price'; price: number }
@@ -45,19 +49,26 @@ export type DemoAction =
   | { type: 'back'; to: Demo };
 
 export function startDemo(person: PersonId, want: WantId, name = ''): Demo {
-  const { layout } = PEOPLE[person];
+  const { layout, sections, product } = personOf(person);
   return {
     person,
     want,
     look: 'own',
+    yours: null,
     layout,
     name,
     tagline: '',
     title: '',
     body: '',
-    price: PEOPLE[person].product.price,
-    sections: startSections(layout, want),
+    price: product.price,
+    sections: startSections(layout, want, sections),
   };
+}
+
+/** Their own mix in their own layout, and the layout's in any other. */
+function sectionsFor(person: PersonId, layout: LayoutId, want: WantId) {
+  const { layout: theirs, sections } = personOf(person);
+  return startSections(layout, want, layout === theirs ? sections : undefined);
 }
 
 export function changeDemo(demo: Demo, action: DemoAction): Demo {
@@ -69,16 +80,18 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
       return {
         ...demo,
         want: action.want,
-        sections: startSections(demo.layout, action.want),
+        sections: sectionsFor(demo.person, demo.layout, action.want),
       };
     case 'look':
       return { ...demo, look: action.look };
+    case 'yours':
+      return { ...demo, look: 'yours', yours: action.yours };
     // Another way to put the page together, with the words they typed.
     case 'layout':
       return {
         ...demo,
         layout: action.layout,
-        sections: startSections(action.layout, demo.want),
+        sections: sectionsFor(demo.person, action.layout, demo.want),
       };
     case 'type':
       return { ...demo, [action.field]: action.text.slice(0, 80) };
@@ -119,7 +132,7 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
 
 /** The words the page shows: theirs, or the made-up person's. */
 export function demoWords(demo: Demo) {
-  const person = PEOPLE[demo.person];
+  const person = personOf(demo.person);
   return {
     name: demo.name.trim() || person.name,
     tagline: demo.tagline.trim() || person.tagline,
@@ -128,11 +141,13 @@ export function demoWords(demo: Demo) {
   };
 }
 
-export function demoStyle(demo: Pick<Demo, 'person' | 'look'>): {
+export function demoStyle(demo: Pick<Demo, 'person' | 'look' | 'yours'>): {
   theme: Theme;
   cards: Cards;
 } {
-  return demo.look === 'own' ? PEOPLE[demo.person] : LOOKS[demo.look];
+  if (demo.look === 'own') return personOf(demo.person);
+  if (demo.look === 'yours' && demo.yours) return yourLook(demo.yours);
+  return lookOf(demo.look);
 }
 
 /** The address a name would get. */

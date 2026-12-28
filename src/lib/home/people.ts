@@ -2,14 +2,17 @@ import type { DrawingName, SocialIcon } from '@/components/home/drawings';
 import type { LayoutId } from './layouts.ts';
 
 /*
- * The seven people on the home page, the looks a visitor can try and what
+ * The seven people the home page starts with (155 more are in niches/), the looks a visitor can try and what
  * they can say they want. Every name, product and price here is made up,
  * and the page says so. The six ready-made looks are the ones in the editor
  * (Levuche/ui, looks.ts): change them there first.
  */
 
-/** A drawing (components/home/drawings.ts) and which version of it. */
-export type Picture = readonly [name: DrawingName, variant?: number];
+/**
+ * A drawing (components/home/drawings.ts) and which version of it, or a
+ * niche and which of its own pictures (niche.ts).
+ */
+export type Picture = readonly [name: DrawingName | (string & {}), n?: number];
 
 export type Theme = {
   background: string;
@@ -46,6 +49,8 @@ export type Person = {
   cards: Cards;
   /** How their page is put together, unlike anyone else's here. */
   layout: LayoutId;
+  /** What's on it, when that isn't what their layout starts with. */
+  sections?: readonly SectionId[];
   theme: Theme;
   product: {
     title: string;
@@ -70,11 +75,17 @@ export type Person = {
   gallery: readonly Picture[];
 };
 
-export type PersonId =
+/** The seven on the first screen. */
+export type StarterId =
   'baker' | 'coach' | 'teacher' | 'music' | 'artist' | 'maker' | 'salon';
+/** Any of the people a visitor can start from (everyone.ts). */
+export type PersonId = StarterId | (string & {});
 
-export type LookId =
-  'own' | 'clean' | 'soft' | 'bold' | 'night' | 'paper' | 'terminal';
+/** The ready-made looks the editor knows by name. */
+export type EditorLook =
+  'clean' | 'soft' | 'bold' | 'night' | 'paper' | 'terminal';
+/** Their own, the visitor's own colors, or any look in looks.ts. */
+export type LookId = 'own' | 'yours' | EditorLook | (string & {});
 
 export type SectionId =
   | 'profile'
@@ -98,7 +109,7 @@ export type SectionId =
 
 export type WantId = 'sell' | 'book' | 'show' | 'links' | 'grow';
 
-export const PEOPLE: Record<PersonId, Person> = {
+export const PEOPLE: Record<StarterId, Person> = {
   baker: {
     label: 'Baker',
     sentence: 'a baker',
@@ -158,7 +169,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   coach: {
     label: 'Coach',
-    sentence: 'a coach',
+    sentence: 'a personal trainer',
     name: 'Coach Dell',
     tagline: 'Get strong with a garage and 40 minutes.',
     picture: ['bell'],
@@ -281,7 +292,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   music: {
     label: 'Musician',
-    sentence: 'a musician',
+    sentence: 'a beat maker',
     name: 'Night Tram',
     tagline: 'Slow electronics for the last ride home.',
     picture: ['wave'],
@@ -336,7 +347,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   artist: {
     label: 'Artist',
-    sentence: 'an artist',
+    sentence: 'a printmaker',
     name: 'Marlow Press',
     tagline: 'Prints and zines about ordinary birds.',
     picture: ['bird', 1],
@@ -396,7 +407,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   maker: {
     label: 'Template maker',
-    sentence: 'a template maker',
+    sentence: 'a spreadsheet maker',
     name: 'Plain Sheets',
     tagline: 'Spreadsheets for people who avoid them.',
     picture: ['coins'],
@@ -451,7 +462,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   salon: {
     label: 'Salon',
-    sentence: 'a hair stylist',
+    sentence: 'a curly hair stylist',
     name: 'Curl Room',
     tagline: 'Cuts for curls, by appointment, in Tucson.',
     picture: ['curls', 1],
@@ -498,13 +509,12 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
 };
 
-export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
+export const PERSON_IDS = Object.keys(PEOPLE) as StarterId[];
 
-/** The looks in the editor. "own" is the person's, so it has no entry. */
-export const LOOKS: Record<
-  Exclude<LookId, 'own'>,
-  { label: string; cards: Cards; theme: Theme }
-> = {
+export type Look = { label: string; cards: Cards; theme: Theme };
+
+/** The looks in the editor. */
+export const LOOKS: Record<EditorLook, Look> = {
   clean: {
     label: 'Clean',
     cards: 'outline',
@@ -616,10 +626,7 @@ export const LOOKS: Record<
   },
 };
 
-export const LOOK_IDS: LookId[] = [
-  'own',
-  ...(Object.keys(LOOKS) as Exclude<LookId, 'own'>[]),
-];
+export const LOOK_IDS = Object.keys(LOOKS) as EditorLook[];
 
 /** "I want to …". layouts.ts says what each brings near the top. */
 export const WANTS: Record<WantId, { sentence: string }> = {

@@ -22,6 +22,8 @@ npm-debug.log*
 .dev.vars*
 # Generated on dev and preview builds (scripts/write-asset-headers.mjs)
 public/_headers
+# Made by each build (scripts/niche-pictures.mjs)
+/public/home/pages/n-*.webp
 
 # Buildbase CLI state (claim links, blueprint outputs)
 .buildbase/

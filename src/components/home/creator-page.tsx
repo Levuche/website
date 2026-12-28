@@ -4,13 +4,9 @@ import { Drawing } from '@/components/home/drawing';
 import { SOCIAL_ICONS } from '@/components/home/drawings';
 import { demoStyle, demoWords, type Demo } from '@/lib/home/demo';
 import { placesOf, type LayoutId } from '@/lib/home/layouts';
-import { MORE, type More } from '@/lib/home/more';
-import {
-  PEOPLE,
-  type Person,
-  type SectionId,
-  type Theme,
-} from '@/lib/home/people';
+import type { More } from '@/lib/home/more';
+import { moreOf, personOf } from '@/lib/home/everyone';
+import { type Person, type SectionId, type Theme } from '@/lib/home/people';
 
 /** A person's colours and type, as the variables home.css draws with. */
 export function themeStyle(theme: Theme): CSSProperties {
@@ -64,7 +60,7 @@ export function CreatorPage({
   wide?: boolean;
   parts?: Parts;
 }) {
-  const person = PEOPLE[demo.person];
+  const person = personOf(demo.person);
   const { theme, cards } = demoStyle(demo);
   const words = demoWords(demo);
   const places = wide ? placesOf(demo.layout, sections) : [];
@@ -92,7 +88,7 @@ export function CreatorPage({
             id={id}
             layout={demo.layout}
             person={person}
-            more={MORE[demo.person]}
+            more={moreOf(demo.person)}
             words={words}
             price={demo.price}
             parts={parts}
