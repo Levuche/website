@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
-import { HERO_HEADLINE, HERO_PLATFORM_LINE } from '../src/lib/hero-copy';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -10,104 +9,6 @@ import { HERO_HEADLINE, HERO_PLATFORM_LINE } from '../src/lib/hero-copy';
  */
 
 test.describe('home page', () => {
-  test('shows some real sections, with a way to see them all', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    // The sections draw once they are near the screen (examples.spec.ts).
-    await page.locator('#sections').scrollIntoViewIfNeeded();
-    await expect(page.getByTestId('showcase-creator-header')).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /^See all \d+ sections$/ })
-    ).toHaveAttribute('href', '/components');
-  });
-
-  test('the place line is whole in the HTML and stops on the last place', async ({
-    page,
-    request,
-  }) => {
-    // Search engines and screen readers get the whole sentence, "link in
-    // bio" included; the moving words are hidden from screen readers.
-    const html = await (await request.get('/')).text();
-    expect(html).toContain(
-      HERO_PLATFORM_LINE.replace('Your link in bio for ', '')
-    );
-    await page.goto('/');
-    const line = page.locator('main p.lv-hero-platforms');
-    expect((await line.textContent())?.startsWith(HERO_PLATFORM_LINE)).toBe(
-      true
-    );
-    await expect(page.getByTestId('hero-platforms-moving')).toHaveAttribute(
-      'aria-hidden',
-      'true'
-    );
-    // The word keeps rotating through every place and round again, held
-    // in a cell as wide as the longest word, and the pause button stops it.
-    const word = page.getByTestId('word-rotate-word');
-    await expect(word).toHaveText('Instagram');
-    await expect(word).toHaveText('TikTok', { timeout: 4_000 });
-    const sizer = await page.locator('.lv-word-rotate-sizer').boundingBox();
-    const box = await word.boundingBox();
-    expect(Math.abs((box?.x ?? -99) - (sizer?.x ?? 0))).toBeLessThan(1);
-    await expect(word).toHaveText('YouTube', { timeout: 4_000 });
-    const pause = page.getByTestId('hero-platforms-pause');
-    await pause.click();
-    await expect(pause).toHaveAccessibleName('Play the moving words');
-    const held = await word.textContent();
-    await page.waitForTimeout(3_000);
-    await expect(word).toHaveText(held ?? '');
-    await pause.click();
-    await expect(pause).toHaveAccessibleName('Pause the moving words');
-  });
-
-  test('with reduced motion, the place line shows whole and nothing moves', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const line = page.locator('main p.lv-hero-platforms');
-    await expect(page.getByTestId('hero-platforms-moving')).toBeHidden();
-    await expect(page.getByTestId('hero-platforms-pause')).toHaveCount(0);
-    expect((await line.innerText()).trim()).toBe(HERO_PLATFORM_LINE);
-  });
-
-  test('shows the hero and the header, with Get started once in view', async ({
-    page,
-  }) => {
-    const response = await page.goto('/');
-    expect(response?.status()).toBe(200);
-    await expect(
-      page.getByRole('heading', { level: 1, name: HERO_HEADLINE })
-    ).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Example pages with made-up creators' })
-    ).toBeVisible();
-    // Every "Get started" opens sign-up and lands in the dashboard. Levuche
-    // is live, so there's no beta link or form.
-    const getStarted = page.getByRole('link', { name: 'Get started' });
-    await expect(getStarted.first()).toBeVisible();
-    for (const link of await getStarted.all()) {
-      await expect(link).toHaveAttribute('href', '/dashboard');
-    }
-    await expect(page.getByRole('link', { name: /beta/i })).toHaveCount(0);
-    // Selling, downloads, forms and newsletters are live (owner, 10 Dec
-    // 2026), so no part of the home page calls anything "coming soon".
-    // Against real content (a preview) this also checks the home-features
-    // collection in Buildbase, which the production copy once lagged.
-    await expect(page.locator('main')).not.toContainText(/coming soon/i);
-    // The hero's Get started is the one at the top, so the header leaves
-    // its own out; the pricing card has the only other one.
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('link', { name: 'Get started' })
-    ).toHaveCount(0);
-    await expect(getStarted).toHaveCount(2);
-    // Only one h1: the creator names in the hero's phones are not headings.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  });
-
   test('the header’s Get started has no other words in its text', async ({
     page,
   }) => {
@@ -181,6 +82,25 @@ test('/dashboard passes an affiliate code on to the app', async ({
   );
 });
 
+test('/dashboard says that a page made on the home page is on its way', async ({
+  request,
+}) => {
+  for (const [asked, to] of [
+    [
+      'showcase=example-baker&made=1',
+      '/new?showcase=example-baker&quick=1&made=1',
+    ],
+    ['made=1', '/new?quick=1&made=1'],
+    ['made=yes', '/'],
+  ]) {
+    const response = await request.get(`/dashboard?${asked}`, {
+      maxRedirects: 0,
+    });
+    const { pathname, search } = new URL(response.headers().location);
+    expect(pathname + search).toBe(to);
+  }
+});
+
 test('/dashboard opens a new page from an example in the app', async ({
   request,
 }) => {
@@ -194,6 +114,19 @@ test('/dashboard opens a new page from an example in the app', async ({
   expect(target.pathname).toBe('/new');
   expect(target.searchParams.get('example')).toBe('music/sitar-and-sub');
   expect(target.searchParams.get('ref')).toBe('MAYA_1');
+
+  // The home page's Start my page copies one of Levuche's own examples.
+  const copy = await request.get('/dashboard?showcase=example-baker', {
+    maxRedirects: 0,
+  });
+  const made = new URL(copy.headers()['location']);
+  expect(made.pathname).toBe('/new');
+  expect(made.searchParams.get('showcase')).toBe('example-baker');
+  expect(made.searchParams.get('quick')).toBe('1');
+  const other = await request.get('/dashboard?showcase=someone', {
+    maxRedirects: 0,
+  });
+  expect(new URL(other.headers()['location']).pathname).toBe('/');
 
   // Anything that is not an example's address is dropped.
   const dropped = await request.get('/dashboard?example=%3Cx%3E', {
@@ -787,7 +720,7 @@ test('the header’s Menu opens the other pages on a phone', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'Wide screens show every link on the row.');
+  test.skip(!isMobile, 'Wide screens have these on the row.');
   await page.goto('/pricing');
   const menu = page.getByRole('button', { name: 'Menu' });
   await menu.click();
@@ -799,17 +732,19 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
   await menu.click();
-  await nav.getByRole('link', { name: 'Sections' }).click();
+  await nav.getByRole('link', { name: 'What you can add' }).click();
   await expect(page).toHaveURL(/\/components$/);
 });
 
-test('the header keeps Docs in Menu, and marks it on a docs page', async ({
+test('the header keeps Docs in its menu, and marks it on a docs page', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'Wide screens keep Docs in the footer only.');
   await page.goto('/docs');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: isMobile ? 'Menu' : 'More' })
+    .click();
   await expect(
     page
       .getByRole('navigation', { name: 'Main' })
@@ -817,37 +752,56 @@ test('the header keeps Docs in Menu, and marks it on a docs page', async ({
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('the header links AI agents and Log in, and keeps Blog and Docs in the footer', async ({
+test('every page a visitor may look for is in the header, at every width', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/pricing');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  if (isMobile) {
-    // Phones keep every page and Log in in Menu, so the header stays one row.
-    await page.getByRole('button', { name: 'Menu' }).click();
-  } else {
-    // Wide screens: Blog and Docs are off the row (they're in the footer).
-    await expect(nav.getByRole('link', { name: 'Blog' })).toHaveCount(0);
+  // Phones keep every page and Log in in Menu, so the header stays one row.
+  // Wide screens have most on the row and the rest in More.
+  await nav.getByRole('button', { name: isMobile ? 'Menu' : 'More' }).click();
+  for (const name of [
+    'How it sells',
+    'Examples',
+    'What you can add',
+    'AI assistants',
+    'Showcases',
+    'Pricing',
+    'Docs',
+    'Blog',
+    'Your own domain',
+    'Affiliates',
+    'Contact',
+  ])
     await expect(
-      nav.getByRole('link', { name: 'Docs', exact: true })
-    ).toHaveCount(0);
-  }
-  await expect(nav.getByRole('link', { name: 'AI assistants' })).toBeVisible();
+      nav.getByRole('link', { name, exact: true }).filter({ visible: true }),
+      name
+    ).toHaveCount(1);
   const logIn = nav.getByRole('link', { name: 'Log in' });
   await expect(logIn).toBeVisible();
   await expect(logIn).toHaveAttribute('href', '/dashboard');
   const footer = page.getByRole('navigation', { name: 'Footer' });
-  for (const name of ['Blog', 'Docs', 'Fees'])
+  for (const name of ['Showcases', 'AI assistants', 'Blog', 'Docs', 'Fees'])
     await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
 });
+
+for (const width of [640, 1024, 1279, 1280, 1440]) {
+  test(`the header is one row at ${width} px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The phone run has its own width.');
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/pricing');
+    const box = await page.getByRole('banner').boundingBox();
+    expect(box?.height).toBeLessThan(90);
+  });
+}
 
 test('the header stays at the top while the page scrolls', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/');
-  const header = page.locator('body > div > header').first();
+  const header = page.getByRole('banner');
   await page.evaluate(() => window.scrollTo(0, 2000));
   await expect
     .poll(async () => (await header.boundingBox())?.y)
@@ -855,19 +809,21 @@ test('the header stays at the top while the page scrolls', async ({
   // A header link to a section lands the section below the header, not
   // under it.
   if (isMobile) {
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await header.getByRole('button', { name: 'Menu' }).click();
   }
   await page
     .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Features' })
+    .getByRole('link', { name: 'How it sells' })
     .filter({ visible: true })
     .click();
-  await expect(page).toHaveURL(/#features$/);
+  await expect(page).toHaveURL(/#how$/);
   await expect
     .poll(async () => {
-      const section = await page.locator('#features').boundingBox();
+      const section = await page.locator('#how').boundingBox();
       const bar = await header.boundingBox();
-      return section && bar ? section.y - (bar.y + bar.height) : -1;
+      // Whole pixels: a page scrolls by those, and a section can start at a
+      // part of one.
+      return section && bar ? Math.round(section.y - (bar.y + bar.height)) : -1;
     })
     .toBeGreaterThanOrEqual(0);
   // Phones show Pricing in the Menu, so the header stays one row.
@@ -930,7 +886,7 @@ test.describe('keyboard and touch (app#1241)', () => {
     page,
     isMobile,
   }) => {
-    test.skip(!isMobile, 'Wide screens show every link on the row.');
+    test.skip(!isMobile, 'Wide screens have these on the row.');
     await page.goto('/pricing');
     const box = await page.getByRole('button', { name: 'Menu' }).boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(48);

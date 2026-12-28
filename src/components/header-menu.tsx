@@ -1,6 +1,6 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -17,14 +17,17 @@ export type HeaderLink = {
     | 'agents'
     | 'blog'
     | 'docs';
-  /** Only in Menu and the footer, never on the header's row. */
-  menuOnly?: boolean;
+  /** The width it is on the header's row from. None: always in the menu. */
+  row?: 'sm' | 'lg' | 'xl';
 };
 
+/** Leaves a link out of the menu once it is on the row. */
+const ON_ROW = { sm: 'sm:hidden', lg: 'lg:hidden', xl: 'xl:hidden' };
+
 /**
- * The header's Menu on narrower screens: the links that don't fit on the
- * row (all but Pricing, which stays there from `sm`), in a panel under the
- * header, then `logIn` (an item of its own that phones only show, as Log
+ * The header's menu: the links that aren't on the row, in a panel under the
+ * header. It is Menu on narrower screens and More from `lg`, where most
+ * links are on the row. Then `logIn` (an item of its own that phones only show, as Log
  * in is on the row from `sm`). Escape, a click outside or choosing a link
  * closes it.
  *
@@ -35,12 +38,10 @@ export type HeaderLink = {
 export function HeaderMenu({
   links,
   current,
-  className,
   logIn,
 }: {
   links: HeaderLink[];
   current: HeaderLink['id'] | null;
-  className?: string;
   /** The Log in item, an `<li>` or nothing (`LogInMenuItem`). */
   logIn?: ReactNode;
 }) {
@@ -83,7 +84,7 @@ export function HeaderMenu({
   }, [open]);
 
   return (
-    <div ref={root} className={cn('flex items-center', className)}>
+    <div ref={root} className="flex items-center">
       <button
         ref={button}
         type="button"
@@ -93,11 +94,16 @@ export function HeaderMenu({
         className="text-lv-text-2 hover:text-lv-text rounded-tile min-h-control-md min-w-control-md inline-flex items-center justify-center gap-1.5 px-1 font-semibold"
       >
         {open ? (
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-5 lg:hidden" />
         ) : (
-          <Menu aria-hidden className="size-5" />
+          <Menu aria-hidden className="size-5 lg:hidden" />
         )}
-        <span className="max-sm:sr-only">Menu</span>
+        <span className="max-sm:sr-only lg:hidden">Menu</span>
+        <span className="max-lg:hidden">More</span>
+        <ChevronDown
+          aria-hidden
+          className={cn('size-4 max-lg:hidden', open && 'rotate-180')}
+        />
       </button>
       {open ? (
         <ul
@@ -107,10 +113,7 @@ export function HeaderMenu({
           {links.map((item) => {
             const isHere = item.id !== undefined && item.id === current;
             return (
-              <li
-                key={item.href}
-                className={item.id === 'pricing' ? 'sm:hidden' : undefined}
-              >
+              <li key={item.href} className={item.row && ON_ROW[item.row]}>
                 <Link
                   href={item.href}
                   aria-current={isHere ? 'page' : undefined}

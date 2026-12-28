@@ -2,24 +2,36 @@
   "slug": "home-steps",
   "title": "Home: steps",
   "fields": [
-    { "slug": "title", "type": "text", "required": true },
-    { "slug": "body", "type": "text", "required": true },
-    { "slug": "order", "type": "integer", "required": true }
+    {
+      "slug": "title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "body",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "order",
+      "type": "integer",
+      "required": true
+    }
   ],
   "records": [
     {
-      "title": "Claim your name",
-      "body": "Pick a handle and get yourname.levuche.page. One name, one site, yours alone.",
+      "title": "Pick your name",
+      "body": "It becomes yourname.levuche.page, and it’s yours alone.",
       "order": 1
     },
     {
-      "title": "Drag in sections",
-      "body": "Build your home page from ready-made sections in your own brand. It looks right on every phone.",
+      "title": "Add your own pictures, links and files",
+      "body": "Every section takes your colors and type, and looks right on every phone.",
       "order": 2
     },
     {
-      "title": "Publish and share",
-      "body": "Publish your page and put the link in your bio. Sell your products from it too.",
+      "title": "Put it online for $9, then put the link in your bio",
+      "body": "Sell your products from it too.",
       "order": 3
     }
   ]

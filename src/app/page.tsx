@@ -1,29 +1,24 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import { ArticleHtml } from '@/components/article-html';
-import { GetStarted } from '@/components/auth-buttons';
+import type { ReactNode } from 'react';
+import '@/components/home/home.css';
+import { AddSections } from '@/components/home/add-sections';
+import { AskSection } from '@/components/home/ask-section';
+import { Compare } from '@/components/home/compare';
+import { HomeDemo } from '@/components/home/home-demo';
+import { KeepBar, KeepDialog } from '@/components/home/keep-page';
+import { MonthlySlider, StillHere } from '@/components/home/price';
+import { Story } from '@/components/home/story';
 import { FaqList } from '@/components/faq-list';
 import { JsonLd } from '@/components/json-ld';
-import { HeroExamplesLazy } from '@/components/examples/hero-examples-lazy';
-import { HeroPlatforms } from '@/components/hero-platforms';
-import { HomeExamplesLazy } from '@/components/examples/home-examples-lazy';
-import { HomeExamplesList } from '@/components/examples/home-examples-list';
-import { HomeShowcaseLazy } from '@/components/home-showcase-lazy';
-import { HomeShowcaseList } from '@/components/home-showcase-list';
-import { ShowcaseCard } from '@/components/showcases/showcase-card';
+import { ShowcasePicture } from '@/components/showcases/picture';
 import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
-import { FromTheBlog } from '@/components/content/from-the-blog';
-import { Card } from '@/components/ui/card';
-import {
-  Container,
-  FeatureList,
-  Section,
-  SectionHeading,
-  StepList,
-} from '@/components/marketing';
-import { addOnOffer, getAddOns, type Offer } from '@/lib/billing';
+import { Container } from '@/components/marketing';
+import { homeFonts } from '@/app/home-fonts';
+import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
+import { getAddOns, publicOffers } from '@/lib/billing';
 import {
   CONTENT,
   getCollection,
@@ -32,19 +27,16 @@ import {
   getTestimonials,
 } from '@/lib/content';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
-import { exampleCard } from '@/lib/examples/cards';
-import { heroExamples } from '@/lib/examples/hero';
-import {
-  HERO_HEADLINE,
-  HERO_PRICE_LINE,
-  HOME_DESCRIPTION,
-} from '@/lib/hero-copy';
+import { EXAMPLES } from '@/lib/examples';
+import { GALLERY } from '@/lib/gallery';
+import { HOME_DESCRIPTION } from '@/lib/hero-copy';
+import { SWITCHES } from '@/lib/home/people';
 import { pageMetadata } from '@/lib/metadata';
-import { oncePer } from '@/lib/page-choice';
+import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site, youtubeUrl } from '@/lib/site';
-import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 import { faqJsonLd, websiteJsonLd } from '@/lib/site-seo';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
@@ -69,11 +61,41 @@ const organization = {
 };
 
 // The steps, features, testimonials and questions come from Buildbase
-// Content, and the pricing card from Buildbase Billing, on each request (see src/lib/content.ts and docs/BUILDBASE.md).
-// A section with nothing in Buildbase is left out.
+// Content, and the prices from Buildbase Billing, on each request (see
+// src/lib/content.ts and docs/BUILDBASE.md). A section with nothing in
+// Buildbase is left out.
 export const dynamic = 'force-dynamic';
 
 type Item = { title?: string; body?: string; order?: number };
+
+/** Three pictures with a line each, and a link to the rest. */
+function Cards({
+  items,
+  more,
+}: {
+  items: { href: string; title: string; body?: string; cover: ReactNode }[];
+  more: { href: string; label: string };
+}) {
+  return (
+    <>
+      <ul className="cds">
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href}>
+              <span className="cover">{item.cover}</span> <h3>{item.title}</h3>{' '}
+              {item.body ? <p>{item.body}</p> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link href={more.href} className="more">
+          {more.label}
+        </Link>
+      </p>
+    </>
+  );
+}
 
 export default async function HomePage() {
   const [steps, features, addOns, testimonials, faqs, showcases, blog] =
@@ -92,208 +114,210 @@ export default async function HomePage() {
   const maybeSignedIn = Boolean(
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
-  // The home card shows the first add-on on sale (Buildbase Billing).
-  const offer =
-    addOns.map(addOnOffer).find((o): o is Offer => o !== null && !o.extra) ??
-    null;
-
+  // One page, and several pages at one address (Buildbase Billing).
+  const offers = publicOffers(addOns).filter((offer) => offer.once);
+  const one = offers.find((offer) => !offer.grants.includes('pages'));
+  const several = offers.find((offer) => offer.grants.includes('pages'));
+  const once = Number(one?.once.replace(/[^\d.]/g, ''));
+  const posts = newestPosts(blog.all);
   const faq = faqJsonLd(faqs);
 
   return (
-    // Get started shows once at a time: the hero's (so not the header's
-    // too, right above it), then the pricing card's further down.
-    <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn}>
-      <JsonLd data={organization} />
-      <JsonLd data={websiteJsonLd()} />
-      {faq ? <JsonLd data={faq} /> : null}
+    // The page has one Keep this page on screen at a time (keep-page.tsx), so
+    // the header leaves its own Get started out.
+    <HomeDemo className={cn('lv-home', homeFonts)}>
+      <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn} nightFooter>
+        <JsonLd data={organization} />
+        <JsonLd data={websiteJsonLd()} />
+        {faq ? <JsonLd data={faq} /> : null}
 
-      <section className="pt-hero pb-section overflow-x-clip">
-        <Container className="gap-split grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center">
-          <div className="flex flex-col gap-5">
-            <h1 className="text-display m-0">{HERO_HEADLINE}</h1>
-            <HeroPlatforms className="text-lv-text-2 max-w-form text-lead m-0" />
-            <p className="text-lv-text-2 text-body m-0">{HERO_PRICE_LINE}</p>
-            <div>
-              <GetStarted size="lg" />
-            </div>
-          </div>
-          <div className="flex justify-center">
-            <HeroExamplesLazy examples={heroExamples().map(exampleCard)} />
-          </div>
-        </Container>
-      </section>
+        <Story examples={EXAMPLES.length} />
 
-      {steps.length > 0 && (
-        <Section id="how" tone="surface">
-          <Container className="flex flex-col gap-10">
-            <SectionHeading>
-              Live in {steps.length === 3 ? 'three' : steps.length}{' '}
-              {steps.length === 1 ? 'step' : 'steps'}
-            </SectionHeading>
-            <StepList
-              steps={steps.map((step) => ({
-                title: step.title,
-                body: step.body,
-              }))}
-            />
-          </Container>
-        </Section>
-      )}
-
-      <Section id="examples">
-        <Container className="flex flex-col gap-4">
-          <SectionHeading>Example pages you can copy</SectionHeading>
-          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Sample pages with made-up people and shops, for food, fitness,
-            music, coaching and more. Pick a category, open one, and see how
-            it&apos;s put together.
-          </p>
-          <div className="mt-4">
-            <HomeExamplesLazy>
-              <HomeExamplesList />
-            </HomeExamplesLazy>
-          </div>
-        </Container>
-      </Section>
-
-      {/* The newest published showcases (src/lib/showcases.ts); left out
-          until one is published, so home never shows an empty band. */}
-      {showcases.length > 0 && (
-        <Section id="showcases" className="pt-0">
-          <Container className="flex flex-col gap-4">
-            {/* Made-up creators, so never "real pages" (website#390). */}
-            <SectionHeading>How we built these sample pages</SectionHeading>
-            <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-              Sample pages for made-up creators, built with Levuche and an AI
-              assistant, with the prompts, settings and screenshots from each
-              one.
-            </p>
-            <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {showcases.slice(0, 3).map((item) => (
-                <li key={item.slug} className="flex min-w-0">
-                  <ShowcaseCard item={item} href={`/showcases/${item.slug}`} />
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/showcases"
-              className="text-lv-link text-body mt-2 w-fit font-semibold"
-            >
-              See every showcase
-            </Link>
-          </Container>
-        </Section>
-      )}
-
-      {features.length > 0 && (
-        <Section id="features">
-          <Container className="flex flex-col gap-10">
-            <SectionHeading>Everything your page needs</SectionHeading>
-            <FeatureList
-              features={features.map((feature) => ({
-                title: feature.title,
-                body: feature.body,
-              }))}
-            />
-            <p className="text-lv-text-2 text-body m-0">
-              The{' '}
-              <Link href="/docs" className="text-lv-link font-semibold">
-                docs
-              </Link>{' '}
-              show how to set up each one. Using another link in bio tool now?{' '}
-              <Link href="/blog/compare" className="text-lv-link font-semibold">
-                See how Levuche compares
-              </Link>
-              .
-            </p>
-          </Container>
-        </Section>
-      )}
-
-      <Section id="sections" className="pt-0">
-        <Container className="flex flex-col gap-4">
-          <SectionHeading>Build your page from ready sections</SectionHeading>
-          <p className="text-lv-text-2 text-lead m-0 max-w-[60ch]">
-            Your profile, links, videos, reviews and more. Each one takes your
-            look and colour, and you can change or copy any of them.
-          </p>
-          <div className="mt-6">
-            <HomeShowcaseLazy>
-              <HomeShowcaseList />
-            </HomeShowcaseLazy>
-          </div>
-        </Container>
-      </Section>
-
-      {testimonials.length > 0 && (
-        <Section id="creators" className="pt-0">
-          <Container className="flex flex-col gap-10">
-            <SectionHeading>What creators say</SectionHeading>
-            <Testimonials items={testimonials} />
-          </Container>
-        </Section>
-      )}
-
-      <Section id="pricing" tone="surface">
-        <Container className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10">
-          <div className="flex flex-col gap-4">
-            <SectionHeading>Pay once. No monthly fee.</SectionHeading>
-            <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-              Building your page is free. $9 once for each page publishes it and
-              keeps it online. Selling costs nothing to turn on:{' '}
-              {SELLER_FEE_LINE}
-            </p>
-          </div>
-          <Card className="rounded-panel p-card flex flex-col gap-4">
-            {offer ? (
-              <>
-                <p className="m-0 flex items-baseline gap-2.5">
-                  <strong className="text-price">
-                    {offer.once || offer.monthly || offer.yearly}
-                  </strong>
-                  <span className="text-lv-text-2 text-body">
-                    {offer.once
-                      ? oncePer(offer)
-                      : offer.monthly
-                        ? 'a month'
-                        : 'a year'}
-                  </span>
+        <div className="after">
+          <section id="sections" className="bnd add">
+            <Container>
+              <div className="hd2">
+                <h2>Press what you want on it.</h2>
+                <p className="lead">
+                  These are {SWITCHES.length} of the{' '}
+                  <Link href="/components" className="more">
+                    {GALLERY.length} ready-made sections
+                  </Link>
+                  . Each one takes your colors and type, and fits phones and
+                  computers by itself.
                 </p>
-                {offer.featuresHtml && (
-                  <ArticleHtml
-                    html={offer.featuresHtml}
-                    className="[&_li]:my-0 [&_ul]:my-0 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2.5 [&_ul]:pl-5 [&_ul]:leading-normal"
-                  />
-                )}
-              </>
-            ) : (
-              <p className="text-lv-text-2 text-body m-0 leading-relaxed">
-                See the plans and what each one includes.
+              </div>
+              <AddSections />
+              {features.length > 0 ? (
+                <dl id="features" className="kit6">
+                  {features.map((feature) => (
+                    <div key={feature.title}>
+                      <dt>{feature.title}</dt>
+                      <dd>{feature.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p>
+                <Link href="/docs" className="more">
+                  See how to set up each one
+                </Link>
               </p>
-            )}
-            <Link href="/pricing" className="text-lv-link font-semibold">
-              Pricing details
-            </Link>
-            <GetStarted size="lg" className="w-full" />
-          </Card>
-        </Container>
-      </Section>
+            </Container>
+          </section>
 
-      {faqs.length > 0 && (
-        <Section id="faq">
-          <Container className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-12">
-            <SectionHeading>Questions</SectionHeading>
-            <FaqList faqs={faqs} openFirst />
-          </Container>
-        </Section>
-      )}
+          <section id="ask" className="bnd asks">
+            <Container>
+              <div className="hd2">
+                <h2>Or just ask for it.</h2>
+                <p className="lead">
+                  Connect Levuche to Claude or ChatGPT and say what you want in
+                  your own words. It builds the page and changes it while you
+                  watch. Try it here:
+                </p>
+              </div>
+              <AskSection />
+              <p>
+                <Link href="/agents" className="more">
+                  Connect your AI assistant
+                </Link>
+              </p>
+            </Container>
+          </section>
 
-      {/* Under the questions it shares their space; without them it follows
-          the pricing band and needs its own. */}
-      <FromTheBlog
-        posts={blog.all}
-        {...(faqs.length > 0 ? { className: 'pt-0' } : {})}
-      />
-    </SiteShell>
+          <section id="compare" className="bnd">
+            <Container>
+              <h2>A list of buttons, or your page.</h2>
+              <p className="lead">Same person, same links. Drag the line.</p>
+              <Compare />
+              <p>
+                Using another link in bio tool now?{' '}
+                <Link href="/blog/compare" className="more">
+                  See how Levuche compares
+                </Link>
+              </p>
+            </Container>
+          </section>
+
+          {/* The newest published showcases (src/lib/showcases.ts); left out
+              until one is published, so home never shows an empty band. */}
+          {showcases.length > 0 ? (
+            <section id="showcases" className="bnd made">
+              <Container>
+                {/* Made-up creators, so never "real pages" (website#390). */}
+                <h2>How we built these sample pages.</h2>
+                <p className="lead">
+                  Pages for made-up people, with what we asked the AI assistant
+                  for, the settings and the screenshots.
+                </p>
+                <Cards
+                  items={showcases.slice(0, 3).map((item) => ({
+                    href: `/showcases/${item.slug}`,
+                    title: item.title,
+                    body: item.summary,
+                    cover: item.coverImage ? (
+                      <ShowcasePicture
+                        src={item.coverImage}
+                        alt=""
+                        size={item.imageSizes[item.coverImage]}
+                        sizes="(min-width: 760px) 33vw, 78vw"
+                      />
+                    ) : null,
+                  }))}
+                  more={{ href: '/showcases', label: 'See every showcase' }}
+                />
+              </Container>
+            </section>
+          ) : null}
+
+          {testimonials.length > 0 ? (
+            <section id="creators" className="bnd">
+              <Container className="flex flex-col gap-10">
+                <h2>What creators say</h2>
+                <Testimonials items={testimonials} />
+              </Container>
+            </section>
+          ) : null}
+
+          <section id="pricing" className="bnd cost">
+            <Container className="g">
+              <div>
+                {one ? (
+                  <>
+                    <p className="big9">{one.once}</p>
+                    <h2>Once, for one page.</h2>
+                  </>
+                ) : (
+                  <h2>Pay once. No monthly fee.</h2>
+                )}
+                <p className="lead">
+                  Build it and send friends a private preview for free. You pay
+                  when you put it online, and you can get all your money back
+                  within 14 days.
+                </p>
+                {several ? (
+                  <p className="or">
+                    <b>{several.once}</b>
+                    <span>
+                      Once, for up to 10 pages at one address, with a menu
+                      between them.
+                    </span>
+                  </p>
+                ) : null}
+                {one && once > 0 ? <MonthlySlider once={once} /> : null}
+                <p className="small">
+                  {SELLER_FEE_LINE}{' '}
+                  <Link href="/pricing" className="more">
+                    Pricing details
+                  </Link>
+                </p>
+              </div>
+              <StillHere steps={steps.flatMap((step) => step.title ?? [])} />
+            </Container>
+          </section>
+
+          {faqs.length > 0 ? (
+            <section id="faq" className="bnd">
+              <Container className="qs">
+                <h2>Questions</h2>
+                <FaqList faqs={faqs} openFirst />
+              </Container>
+            </section>
+          ) : null}
+
+          {posts.length > 0 ? (
+            <section
+              id="blog"
+              // Under the questions it shares their space.
+              className={cn('bnd', faqs.length > 0 && 'blg-under', 'blg')}
+            >
+              <Container>
+                <h2>{FROM_THE_BLOG.title}</h2>
+                <Cards
+                  items={posts.map((post) => ({
+                    href: `/blog/${post.path}`,
+                    title: post.title,
+                    body: post.description ?? undefined,
+                    cover: post.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={post.image}
+                        alt=""
+                        width={1200}
+                        height={630}
+                        loading="lazy"
+                      />
+                    ) : null,
+                  }))}
+                  more={{ href: '/blog', label: FROM_THE_BLOG.more }}
+                />
+              </Container>
+            </section>
+          ) : null}
+        </div>
+      </SiteShell>
+      <KeepBar />
+      <KeepDialog />
+    </HomeDemo>
   );
 }

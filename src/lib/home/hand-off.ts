@@ -1,0 +1,88 @@
+import { blocksOf, placesInApp } from './blocks.ts';
+import { demoStyle, demoWords, handleFor, type Demo } from './demo.ts';
+import type { Cards, Theme } from './people.ts';
+
+/*
+ * "Keep this page": the page a visitor made on the home page, carried to the
+ * app, which makes it into their real page once they start (Levuche/app,
+ * src/lib/home-start.ts reads this: change the two together). It holds the
+ * editor's own sections (blocks.ts), so a new layout or kind of page here
+ * needs nothing new in the app.
+ *
+ * It goes after the `#` of the link, which a browser never sends to a
+ * server: what someone typed stays in their own browser, out of logs and
+ * tracking, until they start their page.
+ */
+
+/** The app's name for each typeface the home page draws with. */
+const APP_FONTS: Record<string, string> = {
+  fraunces: 'g:fraunces',
+  anton: 'g:anton',
+  outfit: 'g:outfit',
+  syne: 'g:syne',
+  instrument: 'g:instrument-serif',
+  grotesk: 'g:space-grotesk',
+  'dm-serif': 'g:dm-serif-display',
+  'dm-sans': 'g:dm-sans',
+};
+
+export const appFont = (stack: string): string | undefined =>
+  APP_FONTS[/--font-home-([a-z-]+)/.exec(stack)?.[1] ?? ''];
+
+const pixels = (size: string | undefined, or: number) =>
+  Math.min(48, size ? parseInt(size, 10) : or);
+
+/** A person's colours and type, as the app saves a page's design. */
+function appTheme(theme: Theme, cards: Cards) {
+  return {
+    colors: {
+      bg: theme.background,
+      surface: theme.surface,
+      surface2: theme.surface2,
+      border: theme.border,
+      text: theme.text,
+      text2: theme.text2,
+      link: theme.accent,
+      accent: theme.accent,
+      onAccent: theme.onAccent,
+      band: theme.text,
+      onBand: theme.background,
+    },
+    font: appFont(theme.bodyFont),
+    headingFont: appFont(theme.headingFont),
+    cards,
+    radius: pixels(theme.radius, 16),
+    buttonRadius: pixels(theme.buttonRadius, 48),
+    width: 1088,
+    sectionGap: 18,
+  };
+}
+
+/** The page as the app reads it. */
+export function madePage(demo: Demo) {
+  const { name } = demoWords(demo);
+  const { theme, cards } = demoStyle(demo);
+  return {
+    v: 1,
+    name,
+    named: demo.name.trim() !== '',
+    // The address the page showed them, so they get that one if it's free.
+    address: handleFor(name),
+    ...(demo.look === 'own'
+      ? { theme: appTheme(theme, cards) }
+      : { look: demo.look }),
+    blocks: blocksOf(demo),
+    places: placesInApp(demo),
+  };
+}
+
+function encode(value: unknown): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  let text = '';
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Where Start my page goes, with the page they made. */
+export const keepHref = (demo: Demo) =>
+  `/dashboard?made=1#made=${encode(madePage(demo))}`;

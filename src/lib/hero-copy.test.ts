@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  HERO_PLATFORM_LINE,
-  HERO_PLATFORMS,
-  HERO_PLATFORMS_END,
-  HERO_ROTATE_WORDS,
-} from './hero-copy.ts';
+import { HERO_HEADLINE, HERO_LINE, HOME_DESCRIPTION } from './hero-copy.ts';
 
-test('the rotating words are every place, then anywhere you post', () => {
-  assert.deepEqual(HERO_ROTATE_WORDS, [...HERO_PLATFORMS, HERO_PLATFORMS_END]);
+test('the home page says it is a link in bio, for no one app', () => {
+  assert.match(HERO_LINE, /link in bio/);
+  assert.doesNotMatch(`${HERO_HEADLINE} ${HERO_LINE}`, /instagram/i);
 });
 
-test('the whole line keeps "link in bio" and every place', () => {
-  assert.match(HERO_PLATFORM_LINE, /^Your link in bio for /);
-  for (const place of HERO_ROTATE_WORDS)
-    assert.ok(HERO_PLATFORM_LINE.includes(place));
+test('the search description fits a result', () => {
+  assert.ok(HOME_DESCRIPTION.length <= 160);
 });

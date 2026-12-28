@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  addressFor,
+  changeDemo,
+  demoWords,
+  dollars,
+  saleOf,
+  startDemo,
+} from './demo.ts';
+import { ASKS, askFor } from './asks.ts';
+import { LAYOUT_IDS, LAYOUTS, placesOf, startSections } from './layouts.ts';
+import { PEOPLE, PERSON_IDS, SWITCHES, WANT_IDS } from './people.ts';
+
+test('a $20 sale leaves about $18.12', () => {
+  const sale = saleOf(20);
+  assert.equal(dollars(sale.levuche), '$1.00');
+  assert.equal(dollars(sale.stripe), '$0.88');
+  assert.equal(dollars(sale.kept), '$18.12');
+});
+
+test('a name becomes an address the app would give', () => {
+  assert.equal(addressFor('Rise & Crumb'), 'rise-and-crumb.levuche.page');
+  assert.equal(
+    addressFor("Ana's Café & Bäckerei 24"),
+    'anas-cafe-and-backerei-24.levuche.page'
+  );
+  assert.equal(addressFor('   '), 'yourname.levuche.page');
+  assert.equal(addressFor('日本'), 'yourname.levuche.page');
+  assert.ok(addressFor('a '.repeat(60)).length <= 30 + '.levuche.page'.length);
+});
+
+test('a typed name stays when they pick another person, and the rest starts again', () => {
+  let demo = startDemo('baker', 'sell');
+  demo = changeDemo(demo, { type: 'type', field: 'name', text: 'Ana' });
+  demo = changeDemo(demo, { type: 'type', field: 'title', text: 'My cake' });
+  demo = changeDemo(demo, { type: 'person', person: 'coach' });
+  assert.equal(demoWords(demo).name, 'Ana');
+  assert.equal(demoWords(demo).title, PEOPLE.coach.product.title);
+  assert.equal(demo.price, PEOPLE.coach.product.price);
+});
+
+test('sections move, switch and land where they are dropped', () => {
+  let demo = startDemo('baker', 'sell');
+  assert.deepEqual(demo.sections, LAYOUTS.menu.sections);
+  demo = changeDemo(demo, { type: 'layout', layout: 'classic' });
+  demo = changeDemo(demo, { type: 'move', section: 'product', by: -1 });
+  assert.deepEqual(demo.sections.slice(0, 2), ['product', 'profile']);
+  // At the top there is nowhere further up.
+  assert.equal(
+    changeDemo(demo, { type: 'move', section: 'product', by: -1 }),
+    demo
+  );
+  demo = changeDemo(demo, { type: 'place', section: 'product', beside: 'faq' });
+  assert.equal(demo.sections.at(-1), 'product');
+  demo = changeDemo(demo, { type: 'switch', section: 'faq' });
+  assert.ok(!demo.sections.includes('faq'));
+  demo = changeDemo(demo, { type: 'switch', section: 'faq' });
+  assert.equal(demo.sections.at(-1), 'faq');
+});
+
+test('no two people start from the same layout', () => {
+  const layouts = PERSON_IDS.map((id) => PEOPLE[id].layout);
+  assert.equal(new Set(layouts).size, PERSON_IDS.length);
+  // Nor does any layout open on the same three sections as another.
+  const opens = LAYOUT_IDS.map((id) => LAYOUTS[id].sections.slice(0, 3).join());
+  assert.equal(new Set(opens).size, LAYOUT_IDS.length);
+});
+
+test('another layout keeps the words they typed', () => {
+  let demo = startDemo('baker', 'sell', 'Ana');
+  demo = changeDemo(demo, { type: 'type', field: 'title', text: 'My cake' });
+  demo = changeDemo(demo, { type: 'layout', layout: 'poster' });
+  assert.equal(demo.layout, 'poster');
+  assert.deepEqual(demo.sections, LAYOUTS.poster.sections);
+  assert.equal(demoWords(demo).title, 'My cake');
+});
+
+test('what they want is near the top of every layout, once', () => {
+  for (const layout of LAYOUT_IDS)
+    for (const want of WANT_IDS) {
+      const sections = startSections(layout, want);
+      assert.equal(new Set(sections).size, sections.length);
+      if (want === 'book') assert.ok(sections.indexOf('booking') <= 1);
+      if (want === 'grow') assert.ok(sections.indexOf('form') <= 1);
+    }
+});
+
+test('on a computer no two sections overlap and no row has a hole', () => {
+  const all = ['profile' as const, ...SWITCHES.map((one) => one.id)];
+  for (const layout of LAYOUT_IDS)
+    for (const sections of [LAYOUTS[layout].sections, all, all.slice(0, 1)]) {
+      const places = placesOf(layout, sections);
+      assert.deepEqual(
+        places.map((place) => place.id),
+        sections
+      );
+      const rows = Math.max(...places.map(({ row, rows }) => row + rows));
+      const cells = new Set<string>();
+      for (const { x, w, row, rows } of places)
+        for (let i = x; i < x + w; i++)
+          for (let j = row; j < row + rows; j++) {
+            assert.ok(!cells.has(`${i},${j}`), `${layout} overlaps`);
+            cells.add(`${i},${j}`);
+          }
+      assert.equal(cells.size, rows * 10, `${layout} has a hole`);
+    }
+});
+
+test('each thing to ask for changes the page, and can be undone', () => {
+  const demo = startDemo('coach', 'sell', 'Ana');
+  for (const ask of ASKS) {
+    const after = askFor(demo, ask);
+    assert.notDeepEqual(after, demo, ask.id);
+    assert.equal(after.name, 'Ana');
+    assert.equal(changeDemo(after, { type: 'back', to: demo }), demo);
+  }
+});

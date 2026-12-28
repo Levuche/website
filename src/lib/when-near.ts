@@ -1,7 +1,7 @@
 /**
  * Calls `go` once `node` is about a screen below the window or anywhere
  * above it, or at the first key press, whichever comes first. Heavy parts
- * far down a page load this way (src/components/browser-only.tsx).
+ * far down a page load this way (useNear in src/components/home/home-demo.tsx).
  *
  * Above counts too: someone sent straight to a place further down (a link
  * to #features, a reload that keeps its place) gets the parts above it at
