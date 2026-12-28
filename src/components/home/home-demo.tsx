@@ -21,6 +21,7 @@ import {
   type Demo,
   type DemoAction,
 } from '@/lib/home/demo';
+import { wakePages } from '@/components/home/creator-page';
 import { whenNear } from '@/lib/when-near';
 
 /** Everyone else a visitor can be: fetched when they look. */
@@ -71,6 +72,10 @@ export function HomeDemo({
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const started = useStarted();
+  useEffect(() => {
+    if (started !== 'no') return whenIdle(started, wakePages);
+  }, [started]);
   const value = useMemo<Home>(
     () => ({
       demo,
@@ -97,15 +102,10 @@ export function HomeDemo({
 }
 
 /**
- * How many of `parts` to draw: none on the server and until the page has
- * loaded, then one more each time the browser has time to spare. The first
- * scroll, press or key starts it at once and draws one each frame. What waits
- * for it (the other pages and their fonts, the later screens) never makes the
- * first screen wait, and is never drawn in one long go that would hold up a
- * press.
+ * 'no' until the page has loaded, then 'idle'; 'now' from the first scroll,
+ * press or key.
  */
-export function useDrawn(parts: number) {
-  const [drawn, setDrawn] = useState(0);
+function useStarted() {
   const [started, setStarted] = useState<'no' | 'idle' | 'now'>('no');
   useEffect(() => {
     if (started === 'now') return;
@@ -122,19 +122,34 @@ export function useDrawn(parts: number) {
       window.addEventListener(act, () => setStarted('now'), once);
     return () => stop.abort();
   }, [started]);
+  return started;
+}
+
+/** Runs `act` when the browser has time to spare; at once for 'now'. */
+function whenIdle(started: 'idle' | 'now', act: () => void) {
+  // Safari has no requestIdleCallback.
+  if (started === 'idle' && typeof window.requestIdleCallback === 'function') {
+    const idle = window.requestIdleCallback(act, { timeout: 1000 });
+    return () => window.cancelIdleCallback(idle);
+  }
+  const timer = setTimeout(act, started === 'idle' ? 60 : 0);
+  return () => clearTimeout(timer);
+}
+
+/**
+ * How many of `parts` to draw: none on the server and until the page has
+ * loaded, then one more each time the browser has time to spare. The first
+ * scroll, press or key starts it at once and draws one each frame. What waits
+ * for it (the other pages and their fonts, the later screens) never makes the
+ * first screen wait, and is never drawn in one long go that would hold up a
+ * press.
+ */
+export function useDrawn(parts: number) {
+  const [drawn, setDrawn] = useState(0);
+  const started = useStarted();
   useEffect(() => {
     if (started === 'no' || drawn >= parts) return;
-    const draw = () => setDrawn((was) => was + 1);
-    // Safari has no requestIdleCallback.
-    if (
-      started === 'idle' &&
-      typeof window.requestIdleCallback === 'function'
-    ) {
-      const idle = window.requestIdleCallback(draw, { timeout: 1000 });
-      return () => window.cancelIdleCallback(idle);
-    }
-    const timer = setTimeout(draw, started === 'idle' ? 60 : 0);
-    return () => clearTimeout(timer);
+    return whenIdle(started, () => setDrawn((was) => was + 1));
   }, [started, drawn, parts]);
   return drawn;
 }
@@ -167,7 +182,7 @@ export function useGlide(box: RefObject<HTMLElement | null>, order: string) {
   useEffect(() => {
     const page = box.current?.querySelector('.pg');
     if (!page) return;
-    const blocks = [...page.querySelectorAll<HTMLElement>(':scope > [data-s]')];
+    const blocks = [...page.querySelectorAll<HTMLElement>('[data-s]')];
     const from = page.getBoundingClientRect();
     const at = new Map(
       blocks.map((block) => {

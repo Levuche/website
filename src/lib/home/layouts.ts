@@ -51,7 +51,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
   plan: {
     label: 'Plan',
     sections: ['profile', 'stats', 'product', 'steps', 'video'],
-    wide: { profile: 10, stats: 10, product: 5, steps: 5, video: 10 },
+    wide: { profile: 5, stats: 5, product: 3, steps: 3, video: 4 },
   },
   // A classroom wall: tiles to press, and what happens on which day.
   board: {
@@ -76,7 +76,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
   shop: {
     label: 'Shop',
     sections: ['profile', 'product', 'shelf', 'faq', 'form'],
-    wide: { profile: 10, product: 10, shelf: 10, faq: 5, form: 5 },
+    wide: { profile: 10, product: 4, shelf: 6, faq: 5, form: 5 },
   },
   // Somewhere to go: a portrait, what you can book, before and after.
   visits: {
@@ -125,7 +125,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
   lookbook: {
     label: 'Lookbook',
     sections: ['profile', 'gallery', 'product', 'shelf', 'booking'],
-    wide: { profile: 10, gallery: 6, product: 4, shelf: 10, booking: 5 },
+    wide: { profile: 10, gallery: 5, product: 5, shelf: 10, booking: 5 },
   },
   // The links are the page, in type as big as a headline.
   index: {
@@ -149,7 +149,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
   video: {
     label: 'Video',
     sections: ['video', 'profile', 'product', 'links', 'form'],
-    wide: { video: 10, profile: 10, product: 5, links: 5, form: 10 },
+    wide: { video: 6, profile: 4, product: 5, links: 5, form: 10 },
   },
   // Where it is and when it's open, before anything else.
   visit: {

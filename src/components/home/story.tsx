@@ -158,7 +158,7 @@ export function Story({
     const view = box.querySelector<HTMLElement>(`[data-screen="${screen}"]`);
     const target =
       step === 2
-        ? view?.querySelector('.prod .b')
+        ? view?.querySelector("[data-s='product'] [data-part='button']")
         : step > 0 && step < 5
           ? view?.querySelector('[data-tap]')
           : null;
@@ -179,16 +179,23 @@ export function Story({
     const home = glass.current?.querySelector<HTMLElement>(
       '[data-screen="home"]'
     );
-    const product = home?.querySelector<HTMLElement>('.prod');
+    const product = home?.querySelector<HTMLElement>("[data-s='product']");
     if (home && STEPS[step].screen === 'home') {
       // The tap at 11:42 needs what they sell in view, button and all.
       const room = home.clientHeight;
+      const view = home.getBoundingClientRect();
+      // On a phone the whole stage is drawn smaller (home.css, .shot).
+      const size = view.width / home.offsetWidth || 1;
+      const start = product
+        ? (product.getBoundingClientRect().top - view.top) / size +
+          home.scrollTop
+        : 0;
       const top =
         step === 2 && product
           ? Math.max(
-              product.offsetTop - 24,
+              start - 24,
               window.innerWidth <= NARROW
-                ? product.offsetTop + product.offsetHeight + 24 - room
+                ? start + product.offsetHeight + 24 - room
                 : 0
             )
           : 0;

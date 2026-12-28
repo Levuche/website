@@ -254,12 +254,21 @@ blog on home).
 - **Layouts** (`src/lib/home/layouts.ts`): the owner saw that every page was
   the same one with other pictures, and asked for a different page for each
   kind of person, which visitors can switch. A layout is what comes first,
-  which sections follow, how each is drawn (`[data-l]` in `home.css` and `layouts.css`) and
+  which sections follow, the settings of each (`styled` in `blocks.ts`) and
   where they sit on a computer. No two people start from the same one while
   there are layouts left (20 now), and a new one must open on sections no
-  other opens on (both tested). Draw only what the editor can make: `blocks.ts` turns
-  each section into the editor's own, with its settings, so change the CSS
-  and `blocks.ts` together.
+  other opens on (both tested).
+- **Every page here is the editor's own sections** (`blocks.ts` says which,
+  with their settings; `real-page.tsx` draws them with `@levuche/ui`), and a
+  kept page is those very sections. The owner found a kept page that looked
+  like another one: pages here were drawings then. So never draw or style a
+  section in `home.css`, and never show what the editor can't make. Their
+  script is big, so it waits until the page has loaded or someone scrolls or
+  presses (`creator-page.tsx`); the first phone is in the HTML until then.
+  Import `real-page.tsx` nowhere else, and never the registry: it holds every
+  section's settings and all the free fonts. Everything someone would change
+  is a stand-in the app knows as one: pictures under `/home/pages/`, a sample
+  clip and song, `https://example.com/your-link`, accounts named `example`.
 - **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
   asks for something and the page changes, marked as a sample. Each one must
   be something the agent tools can do. The first screen links to it.
@@ -293,11 +302,12 @@ blog on home).
   rename or remove one. The other 155 people's are WebP files too, about
   1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
   never committed; the app takes no SVG. Their names go by the order of a
-  niche's `art`, so add to its end. A video, a song and the buttons' links are left for
-  them to add. `KeepBar` shows only while no other Keep this page does. Wide
+  niche's `art`, so add to its end. A
+  picture's address is on this site's own host (`SITE`), so dev shows dev's. `KeepBar` shows only while no other Keep this page does. Wide
   windows show it in the header, where Dashboard is, and narrow ones at the
   bottom, as one small button: a bar over the page hid words and buttons.
-- The pictures are drawings (`drawings.ts`) until there are photos.
+- The pictures are drawings (`drawings.ts`, drawn into WebP files) until
+  there are photos.
 - Tests: `e2e/home.spec.ts`.
 
 ## Levuche is live, not a beta

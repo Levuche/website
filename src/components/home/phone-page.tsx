@@ -4,62 +4,90 @@ import {
   useEffect,
   useRef,
   useState,
+  type ClipboardEvent,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from 'react';
-import { CreatorPage } from '@/components/home/creator-page';
+import { CreatorPage, usePagesAwake } from '@/components/home/creator-page';
 import { useGlide, useHome } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
-import { personOf } from '@/lib/home/everyone';
 import { sectionLabel, type SectionId } from '@/lib/home/people';
 
+/** The words a visitor can type on: where the editor marks each, and its name. */
+const TYPED = [
+  ['name', 'profile', 'name', 'Name on the page'],
+  ['tagline', 'profile', 'tagline', 'Line under the name'],
+  ['title', 'product', 'title', 'What you sell'],
+  ['body', 'product', 'detail', 'About what you sell'],
+] as const;
+type Field = (typeof TYPED)[number][0];
+
+const place = (section: string, mark: string) =>
+  `[data-s='${section}'] [data-edit='${mark}']`;
+
 /**
- * Words on the page a visitor can type on. The browser owns the text while
- * they type; a change from elsewhere (the sentence, another person) is put
- * in only when the words here are not being typed.
+ * Lets a visitor type on the page's own words. The browser owns the words
+ * while they type: the page keeps drawing them as they were when they began
+ * (`held`), and takes what they typed once they leave.
  */
-function Typed({
-  label,
-  text,
-  onType,
-}: {
-  label: string;
-  text: string;
-  onType: (text: string) => void;
-}) {
-  const box = useRef<HTMLSpanElement>(null);
-  const [first] = useState(text);
+function useTyping(
+  box: RefObject<HTMLDivElement | null>,
+  words: ReturnType<typeof demoWords>,
+  onType: (field: Field, text: string) => void
+) {
+  const [held, setHeld] = useState<Partial<Record<Field, string>>>({});
+  const ready = usePagesAwake();
+  // After every draw: a new layout draws the words in new places.
   useEffect(() => {
-    const el = box.current;
-    if (el && document.activeElement !== el && el.textContent !== text)
-      el.textContent = text;
-  }, [text]);
-  return (
-    <span
-      ref={box}
-      role="textbox"
-      aria-label={label}
-      tabIndex={0}
-      contentEditable
-      suppressContentEditableWarning
-      spellCheck={false}
-      onInput={(event) => onType(event.currentTarget.textContent ?? '')}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') event.preventDefault();
-      }}
-      onPaste={(event) => {
+    if (!ready) return;
+    for (const [, section, mark, label] of TYPED) {
+      const el = box.current?.querySelector<HTMLElement>(place(section, mark));
+      if (!el || el.isContentEditable) continue;
+      el.contentEditable = 'true';
+      el.role = 'textbox';
+      el.ariaLabel = label;
+      el.tabIndex = 0;
+      el.spellcheck = false;
+    }
+  });
+  const fieldAt = (target: EventTarget) =>
+    TYPED.find(([, section, mark]) =>
+      (target as HTMLElement).matches(place(section, mark))
+    )?.[0];
+  return {
+    held,
+    on: {
+      onFocus: ({ target }: FocusEvent) => {
+        const field = fieldAt(target);
+        if (field) setHeld({ [field]: words[field] });
+      },
+      onInput: ({ target }: FormEvent) => {
+        const field = fieldAt(target);
+        if (field) onType(field, (target as HTMLElement).textContent ?? '');
+      },
+      onKeyDown: (event: KeyboardEvent) => {
+        if (event.key === 'Enter' && fieldAt(event.target))
+          event.preventDefault();
+      },
+      onPaste: (event: ClipboardEvent) => {
+        if (!fieldAt(event.target)) return;
         // Only the words, never the look they were copied with.
         event.preventDefault();
-        const words = event.clipboardData.getData('text/plain');
-        document.execCommand('insertText', false, words.replace(/\s+/g, ' '));
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.textContent?.trim())
-          event.currentTarget.textContent = text;
-      }}
-    >
-      {first}
-    </span>
-  );
+        const text = event.clipboardData.getData('text/plain');
+        document.execCommand('insertText', false, text.replace(/\s+/g, ' '));
+      },
+      onBlur: ({ target }: FocusEvent) => {
+        const field = fieldAt(target);
+        if (!field) return;
+        // The page's own text comes back, for the page to change from.
+        target.textContent = held[field] ?? words[field];
+        setHeld({});
+      },
+    },
+  };
 }
 
 /**
@@ -91,7 +119,7 @@ export function PhonePage({
       if (waiting.current) return;
       const over = document
         .elementsFromPoint(event.clientX, event.clientY)
-        .map((el) => el.closest<HTMLElement>('.home .pg > [data-s]'))
+        .map((el) => el.closest<HTMLElement>('.home .pg [data-s]'))
         .find((el) => el && el.dataset.s !== dragging);
       if (!over) return;
       change({
@@ -115,8 +143,8 @@ export function PhonePage({
   }, [dragging, change]);
 
   const sectionAt = (target: EventTarget) =>
-    (target as HTMLElement).closest<HTMLElement>('.pg > [data-s]')?.dataset
-      .s as SectionId | undefined;
+    (target as HTMLElement).closest<HTMLElement>('.pg [data-s]')?.dataset.s as
+      SectionId | undefined;
 
   const press = (event: ReactPointerEvent) => {
     onTouch();
@@ -131,11 +159,9 @@ export function PhonePage({
     setDragging(section);
   };
 
-  const type =
-    (field: 'name' | 'tagline' | 'title' | 'body') => (text: string) =>
-      change({ type: 'type', field, text });
-  // A new person or an emptied field is a new set of words to type on.
-  const key = demo.person;
+  const { held, on } = useTyping(box, words, (field, text) =>
+    change({ type: 'type', field, text })
+  );
 
   return (
     <div
@@ -144,47 +170,25 @@ export function PhonePage({
       data-picked={picked ?? undefined}
       data-dragging={dragging ?? undefined}
       onPointerDown={press}
+      onClick={(event) => {
+        const button = (event.target as HTMLElement).closest(
+          "[data-s='product'] :is(a, button)"
+        );
+        // Its words are for typing on; its button sells.
+        if (
+          button &&
+          !(event.target as HTMLElement).closest('[contenteditable], .mv')
+        )
+          onBuy();
+      }}
+      {...on}
     >
       <CreatorPage
+        // Another person's words are in new places to type on.
+        key={demo.person}
         demo={demo}
         parts={{
-          name: (
-            <Typed
-              key={key}
-              label="Name on the page"
-              text={words.name}
-              onType={type('name')}
-            />
-          ),
-          tagline: (
-            <Typed
-              key={key}
-              label="Line under the name"
-              text={words.tagline}
-              onType={type('tagline')}
-            />
-          ),
-          title: (
-            <Typed
-              key={key}
-              label="What you sell"
-              text={words.title}
-              onType={type('title')}
-            />
-          ),
-          body: (
-            <Typed
-              key={key}
-              label="About what you sell"
-              text={words.body}
-              onType={type('body')}
-            />
-          ),
-          buy: (
-            <button type="button" className="b" onClick={onBuy}>
-              {personOf(demo.person).product.button}
-            </button>
-          ),
+          words: held,
           over: (id) =>
             editable ? (
               <span

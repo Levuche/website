@@ -184,7 +184,7 @@ test('they can type on the page and move its sections', async ({ page }) => {
   await title.fill('My first cake');
   const order = () =>
     phone(page)
-      .locator('.pg > [data-s]')
+      .locator('.pg [data-s]')
       .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
   expect(await order()).toEqual(['profile', 'list', 'product', 'map', 'form']);
   await phone(page).locator('[data-s="product"]').hover();
@@ -215,7 +215,7 @@ test('every layout has what the buyer presses in view', async ({ page }) => {
     await goTo(page, 2);
     const stage = (await page.getByTestId('home-stage').boundingBox())!;
     const button = (await phone(page)
-      .locator('[data-screen="home"] .prod .b')
+      .locator('[data-screen="home"] [data-s="product"] [data-part="button"]')
       .boundingBox())!;
     expect(button.y, String(i)).toBeGreaterThan(stage.y);
     expect(button.y + button.height, String(i)).toBeLessThanOrEqual(
@@ -252,15 +252,15 @@ test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
   await page.goto('/');
   const order = () =>
     phone(page)
-      .locator('.pg > [data-s]')
+      .locator('.pg [data-s]')
       .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
   expect((await order()).slice(0, 3)).toEqual(['profile', 'list', 'product']);
-  const picture = phone(page).locator('[data-s="product"] .pic');
+  const picture = phone(page).locator('[data-s="product"] img');
   await picture.scrollIntoViewIfNeeded();
   const from = (await picture.boundingBox())!;
   // The end of the list is right above it, so both are in the phone's view.
   const to = (await phone(page)
-    .locator('[data-s="list"] .li')
+    .locator('[data-s="list"] li')
     .last()
     .boundingBox())!;
   await page.mouse.move(from.x + 40, from.y + 40);
@@ -381,11 +381,18 @@ test('every section keeps to its own place on a wide page', async ({
   const add = page.locator('#sections');
   await add.scrollIntoViewIfNeeded();
   await expect(add.locator('.pg')).toBeVisible();
-  for (const button of await add.getByRole('button', { pressed: false }).all())
-    await button.evaluate((el) => (el as HTMLElement).click());
+  // Each press takes a button off this list, so it is always the first.
+  const off = add.getByRole('button', { pressed: false });
+  for (let left = await off.count(); left > 0; left--) {
+    await off.first().evaluate((el) => (el as HTMLElement).click());
+    await expect(off).toHaveCount(left - 1);
+  }
   // A link has the width of its half of the page, not a ninth of it.
   await expect
-    .poll(async () => (await add.locator('.lk').first().boundingBox())!.width)
+    .poll(
+      async () =>
+        (await add.locator('[data-s="links"] li').first().boundingBox())!.width
+    )
     .toBeGreaterThan(200);
   // The picture stands beside the first few, and the rest go on below it.
   const top = (await add.locator('[data-s="profile"]').boundingBox())!;
@@ -398,7 +405,7 @@ test('a long name is set smaller, never cut', async ({ page }) => {
   await page.getByRole('button', { name: /^Layout:/ }).click();
   await page.getByRole('button', { name: 'Poster', exact: true }).click();
   await page.getByLabel('Your name or brand').fill('Photographers United');
-  const name = phone(page).locator('.nm').first();
+  const name = phone(page).locator('[data-part="name"]').first();
   await expect(name).toContainText('Photographers');
   expect(
     await name.evaluate((el) => {
@@ -420,7 +427,8 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
   const own = page.locator('.s0 [data-keep]');
   await own.scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
-  await goTo(page, 1);
+  // Past their own button: at the first step it can still be in view.
+  await goTo(page, 2);
   await expect(bar).toBeVisible();
   // In the header on a wide window, so it is never on the page's own words.
   if (!isMobile) {

@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import '@/components/home/home.css';
-import '@/components/home/layouts.css';
 import { AddSections } from '@/components/home/add-sections';
 import { AskSection } from '@/components/home/ask-section';
 import { Compare } from '@/components/home/compare';
