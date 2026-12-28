@@ -47,7 +47,7 @@ export default function ExamplesPage() {
             The people and shops are made up. Every page here is one you can
             build yourself, or have your{' '}
             <Link href="/agents" className="text-lv-link font-semibold">
-              AI agent
+              AI assistant
             </Link>{' '}
             build for you.
           </p>

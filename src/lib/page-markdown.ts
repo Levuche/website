@@ -37,7 +37,7 @@ import {
   REFUND_LINE,
   FREE_TO_BUILD_LINE,
   HERO_HEADLINE,
-  HERO_PLATFORM_LINE,
+  HERO_LINE,
   HERO_PRICE_LINE,
   MORE_PAGES_LINE,
   PAGE_INCLUDES,
@@ -212,20 +212,23 @@ export async function homeMarkdown(): Promise<string> {
   const count = steps.length === 3 ? 'three' : steps.length;
   return doc([
     `# ${HERO_HEADLINE}`,
-    HERO_PLATFORM_LINE,
+    HERO_LINE,
     HERO_PRICE_LINE,
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
     steps.length > 0 &&
       steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
-    '## Example pages you can copy',
-    `Sample pages with made-up people and shops, for food, fitness, music, coaching, shops and more. Pick a category, open one, and see how it’s put together: [example pages](${absoluteUrl('/examples')}).`,
-    features.length > 0 && '## Everything your page needs',
+    '## What a sale looks like',
+    `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE}`,
+    '## Example pages to start from',
+    `Search for what you do and start from a page made for it: 162 kinds of work, 20 layouts, and any colors. Pages with made-up people and shops, for food, fitness, music, coaching, shops and more: [example pages](${absoluteUrl('/examples')}).`,
+    '## What you can put on it',
+    `Something to sell, tips, links, videos, pictures, sign-ups and more. Each one takes your colors and type: [every section for your page](${absoluteUrl('/components')}).`,
     features.length > 0 &&
       features.map((feature) => `- ${titled(feature)}`).join('\n'),
-    '## Build your page from ready sections',
-    `Your profile, links, videos, reviews and more. Each one takes your look and colour, and you can change or copy any of them: [every section for your page](${absoluteUrl('/components')}).`,
+    '## Or just ask for it',
+    `Connect Levuche to Claude or ChatGPT and say what you want in your own words. It builds and changes the page, and nothing goes online until you say so: [connect your AI assistant](${absoluteUrl('/agents')}).`,
     testimonials.length > 0 && '## What creators say',
     ...testimonials.map((item) => {
       const role = [item.position, item.company?.name]
@@ -322,20 +325,20 @@ export function agentsMarkdown(): string {
       '3. Your AI app opens a Levuche sign-in. Sign in, look over what it asks to do, and allow it.',
       '4. Ask it for what you’d like, such as “Add my three newest videos to my page”. When it’s done, open the link it gives you, look over its changes and choose **Publish**.',
     ].join('\n'),
-    'Signed in to Levuche? The same steps are under **AI agents** in your account menu, where you can also see and disconnect your agents.',
+    'Signed in to Levuche? The same steps are under **AI assistants** in your account menu, where you can also see and disconnect your agents.',
     '## What to ask',
     ASK_EXAMPLES.map((ask) => `- “${ask}”`).join('\n'),
     `You can also start from a page you like: every [example page](${absoluteUrl('/examples')}) has a prompt to copy. To see what your AI app can add, and how each part looks, open [every section for your page](${absoluteUrl('/components')}).`,
     '## What it can do',
     CAN_DO.map((line) => `- ${line}`).join('\n'),
-    `It works only on pages you can edit yourself. The full list is on [What AI agents can do](${absoluteUrl('/agents/tools')}).`,
+    `It works only on pages you can edit yourself. The full list is on [What AI assistants can do](${absoluteUrl('/agents/tools')}).`,
     '## You stay in charge',
     [
-      '- Publishing, deleting a page or changing your team waits for you: your AI app gives you a link, and nothing happens until you confirm it in Levuche. Under **AI agents** you can let some of these happen without asking. Buying always waits.',
+      '- Publishing, deleting a page or changing your team waits for you: your AI app gives you a link, and nothing happens until you confirm it in Levuche. Under **AI assistants** you can let some of these happen without asking. Buying always waits.',
       '- The Publish screen lists every change an agent made, with its links written out in full, so you can see where each one goes.',
       '- If the agent changes your draft again while you’re looking, nothing is published until you’ve seen its new changes.',
       '- It can only use pictures it brought in for you, or ones your page already has.',
-      '- To disconnect it, open **AI agents** from your account menu and choose **Disconnect**. It loses access at once.',
+      '- To disconnect it, open **AI assistants** from your account menu and choose **Disconnect**. It loses access at once.',
     ].join('\n'),
     '## In your AI app',
     '### Claude',
@@ -391,7 +394,7 @@ function toolMarkdown(tool: AgentTool): string {
 export async function agentToolsMarkdown(): Promise<string> {
   const { catalog } = await agentToolCatalog();
   return doc([
-    '# What AI agents can do',
+    '# What AI assistants can do',
     'Every tool an AI agent can use on Levuche’s MCP server, what it needs and what it takes. An agent works as you, only on pages you can edit, and anything beyond your draft asks you first unless you allow it without asking.',
     `To connect one, follow [the guide to connecting your AI agent](${absoluteUrl('/agents')}). The server’s address is ${code(catalog.mcp_url)}.`,
     '## Permissions',

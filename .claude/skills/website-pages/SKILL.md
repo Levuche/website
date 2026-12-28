@@ -12,8 +12,9 @@ prices: `levuche-sign-in-billing`.
 
 ## Routes (`src/app/`)
 
-Home `page.tsx` (hero with five live example pages, `HeroExamplesLazy`,
-steps, features, pricing card, testimonials, FAQ, From the blog,
+Home `page.tsx` ("Make it, watch it sell", its own section below: the phone
+a visitor makes a page on, one sale as they scroll, sections to press,
+compare, showcases, testimonials, price, FAQ, From the blog,
 Organization, WebSite and FAQPage JSON-LD),
 `pricing/`, `contact/`, `blog/` and `blog/[...path]` (+ search, RSS,
 `blog/author/` and `blog/author/[username]`; posts: `website-blog`),
@@ -26,7 +27,8 @@ below), `agents/tools/` (every agent tool, read from the app, below),
 `get-found/` (being found on Google and own domains, below),
 `share/components/[id]` (the noindex 1200x630 frames section
 share images are photographed from, below), `dashboard/route.ts` (307 to
-the app with `?ref=`, to `/new?example=` for an example), `robots.txt/route.ts`, `sitemap.ts`,
+the app with `?ref=`, to `/new?example=` for an example, to
+`/new?showcase=example-…&quick=1` for a copy of one of Levuche's own pages), `robots.txt/route.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `.well-known/api-catalog`,
 `.well-known/ai-catalog.json`, the Markdown twins `index.md/`, `pricing.md/`,
 `agents.md/` and `agents/tools.md/` (all four: "What AI agents find",
@@ -37,24 +39,22 @@ below), `not-found.tsx`, `error.tsx`. APIs:
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
-The header's links (`LINKS` in site-header.tsx) are How it works, Features,
-Sections, Examples, Showcases, AI agents and Pricing. `/components` is
-"Sections" wherever a visitor reads its name, as in the editor; its address,
+The header's links (`LINKS` in site-header.tsx), in order: How it sells
+(`/#how`), Examples, What you can add (`/components`), AI assistants,
+Showcases and Pricing on the row, then Docs, Blog, Your own domain,
+Affiliates and Contact in its menu. Each link's `row` is the width it joins
+the row at; below that it is in the menu, which reads Menu on narrow screens
+and More from `lg`. The owner asked for this on 28 Dec 2026: nobody should
+look for a page in the header, AI assistants above all, and not find it. So
+never take a page out of the header, only off the row. `/components` is
+"Sections" wherever else a visitor reads its name, as in the editor; its address,
 and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). Blog and Docs are
-`menuOnly`: they are in Menu below `lg` and always in the footer, never on
-the row (the owner's call, 15 Dec 2026; website#376 had put them on the row
-and AI agents in Menu). The footer is one nav in two rows: the site's
-pages, Pricing and Contact included, then every legal and trust page
-(website#327); a new page in `src/lib/legal.ts` gets a line in `LEGAL_LINKS`
-in `site-footer.tsx`. Seven links and
-Log in fit one row at 1024 px only just (about 940 of 950 px in Sora, so
-the nav's gap is `clamp(12px,1.6vw,24px)` and Log in sits 12 to 16 px from
-the button); eight don't (the nav wrapped to a second row), so Showcases
-joins the row from `xl` (1280 px) only (`max-xl:hidden`); below `lg` it is
-in Menu, and it is always in the footer. A new link must keep the header
-one row at every width.
+website#209; every /blog page passes `blog`). The footer is one nav with three named groups: Levuche, Help, and
+Rules and policies (website#327); a new page in `src/lib/legal.ts` gets a
+line in `LEGAL_LINKS` in `site-footer.tsx`. `SiteShell nightFooter` draws it
+in the dark colors, on home only. A new link must keep the header one row at
+every width.
 The header's actions (`AuthButtons`): signed out, **Log in** (a link, for
 someone who has an account) and **Get started** (the button); signed in,
 **Dashboard** only. Both signed-out actions open Buildbase's hosted page,
@@ -143,13 +143,14 @@ appeared late and pushed the card down (website #124).
 Get started shows once per screen (owner's layout rules, 30 Nov 2026; see
 `levuche-design-system`, "Screen layout"). The home page passes
 `getStarted={false}` to `SiteShell`, so its header leaves the signed-out
-button out because the hero's is right below; signed in, the header still
-shows Dashboard. Home's only other Get started is in the pricing card. The
+button out because Keep this page is right below; signed in, the header still
+shows Dashboard. Home shows one Keep this page at a time (see "The home
+page"). The
 navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
 Below `lg` only Pricing and Log in stay on the row and the rest go in
-`HeaderMenu` (a Menu button with a panel; Escape, a click outside or a link
+`HeaderMenu` (a Menu button, More from `lg`, with a panel; Escape, a click outside or a link
 closes it). Below `sm` Pricing and Log in move into the Menu too and the
 Menu button shows only its icon (its name stays "Menu"), so the header is
 one row on phones from 360px.
@@ -160,20 +161,8 @@ script; `HeaderMenu` keeps it exact with a ResizeObserver) is its height:
 `html` has `scroll-padding-top: var(--lv-header-h)`, so every anchor lands
 below it on top of its own `scroll-mt-4`. Anything else sticky on a page
 must sit under it: `top-(--lv-header-h)` or
-`top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started: the e2e counts
-exactly two on home and none in the Main nav. Pass `current` to `SiteShell`
+`top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started. Pass `current` to `SiteShell`
 (`'components'`, `'examples'`, `'blog'`, `'docs'`, `'pricing'`) to mark the open page.
-
-Home shows six real sections (`HomeShowcase`, `#sections`, between Features
-and What creators say), with links to each section's page and to
-`/components`. The previews load in the browser only (`HomeShowcaseLazy`, with `BrowserOnly` and React.lazy),
-since home is built on every request and drawn on the server they made the
-Worker fail (error 1102). Until they load, it shows `HomeShowcaseList`, the
-names, summaries and links drawn on the server, so they are in the HTML
-(website#330). `BrowserOnly` waits until the part is about a screen away
-(`src/lib/when-near.ts`; anything above the window and a first key press count
-too), so a visitor who never scrolls downloads neither these nor the examples
-row (23 Dec 2026); a test that needs them scrolls to them first. The six are `HOME_SECTIONS` in `src/lib/gallery.ts`.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -207,36 +196,105 @@ still reads every story with its text for each uncached render, since the
 records API can't ask for some fields only: that has to change before there
 are several hundred.
 
-## The home hero (owner, 11 Dec 2026)
+## The home page: "Make it, watch it sell" (owner, 28 Dec 2026)
 
-The headline is "One page for everything you share and sell." and the line
-under it is "Your link in bio for Instagram, TikTok, YouTube, your
-newsletter and anywhere you post." Levuche is for every platform, not only
-Instagram: no page title, description, Markdown twin or llms text frames it
-as an Instagram link. The words live only in `src/lib/hero-copy.ts`
-(headline, places, the line, `SITE_DESCRIPTION`, `HOME_DESCRIPTION`), read
-by `page.tsx`, `/index.md`, `site.description` and the e2e tests; keep
-"link in bio" in the line and the title, since people search for it.
+The owner picked this design from six. A visitor fills in one sentence, sees
+their page in a phone, types on it and moves its sections; then the same
+phone shows one evening as they scroll: the tap, the page, the card payment,
+the file, the money. After it: sections to press, a sample chat with an AI
+assistant, a list of buttons against
+the page, showcases, price, questions, blog (he asked to keep showcases and
+blog on home).
 
-`HeroPlatforms` (a client component) rotates one word with Magic UI's
-Word Rotate, added from its shadcn registry as `src/components/ui/word-rotate.tsx`
-(needs the `motion` package; changed to render spans, take `paused`, skip the
-first word's entrance and hold its width with a hidden copy of the longest
-word). The word keeps looping through `HERO_ROTATE_WORDS` (Instagram,
-TikTok, YouTube, Facebook, X, Threads, Telegram, WhatsApp, Pinterest,
-Snapchat, LinkedIn, Twitch, Discord, your newsletter, anywhere you post, the
-owner's list), `HERO_ROTATE_MS` (1.8 s) each, as the owner asked (11 Dec
-2026). The owner chose to keep the pause button after being told why. Because it moves for more than five
-seconds, the round pause button after it is required (WCAG 2.2.2): don't
-remove it. The whole sentence is in the server HTML for search and screen
-readers and the rotating word is `aria-hidden`. With no script it reads
-"…for Instagram"; with reduced motion, or no support for the media query,
-the whole sentence shows, nothing moves and there's no button.
-`e2e/site.spec.ts` checks the HTML, the rotation, the pause button and
-reduced motion. (History, 11 Dec 2026: a CSS fade was too easy to miss,
-typing and a home-made rotate weren't what the owner wanted; they pointed
-to Magic UI's Word Rotate and asked for it to loop.) The headline stays one fixed `h1`: one that changes per visit hurts
-search and can't be measured.
+- **Words:** the headline and the line under it live only in
+  `src/lib/hero-copy.ts`, read by `page.tsx`, `/index.md`,
+  `site.description` and the e2e tests. Keep "link in bio" in the line and
+  the title, since people search for it, and never frame Levuche as only for
+  Instagram. The headline is one fixed `h1`.
+- **The first screen** (owner, 28 Dec 2026: "the user had to scroll to get
+  an idea what is there"; he picked "One sentence" and kept the right side).
+  Every choice is in one sentence (`make-it.tsx`): what you do, your name,
+  what you want, the look and the layout. Its rules, each tested at 1440,
+  1280x650, 390x664 and 320x568: the page being made and Keep this page stay
+  in view; a closed choice says what is picked, in words and a picture; what
+  opens lies on top and pushes nothing down; every choice is one press away.
+  A new choice goes into the sentence or its lists, never under them. On a
+  phone the order is headline, phone, sentence, buttons, and the stage is
+  drawn smaller so the whole phone shows (`.shot` and `--k`, all the way
+  down the story); a list opens as a sheet at the bottom.
+- **Search and AI assistants** (owner, 28 Dec 2026: "nothing gets broken on
+  the search console"): what a visitor picks lives in the page, never in an
+  address, so 162 kinds of work with every look and layout stay one page to
+  index. Never put a pick in a query or make a link of it. Home links to
+  every examples category and to the main sections in its HTML, "link in
+  bio" is in its title and first line, and the title, description, canonical
+  and JSON-LD stay as they were. `/index.md` says the same in plain text
+  (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
+- **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
+  visitor's page for the whole home page; `changeDemo` in
+  `src/lib/home/demo.ts` is the only way to change it, with its unit tests
+  beside it. The seven made-up people the page starts with, their looks and
+  sections are in `src/lib/home/people.ts`, what fills the rest of their
+  sections in `more.ts`. Everyone there is made up, and the page says so.
+- **Everyone else** (owner, 28 Dec 2026: "Add all 162"): 155 more kinds of
+  work are in `src/lib/home/niches/`, one short entry each, and the search
+  (`people-picker.tsx`) lists all 162 with other words for them
+  (`niches/index.ts`). `niche.ts` makes an entry into a whole person;
+  `everyone.ts` knows the ones a visitor has met. Their pages, drawings
+  (`objects.ts`, `scene.ts`) and search load only when someone opens it, so
+  the first screen stays as fast as with seven: import none of them from a
+  file the page loads at once. `niches.test.ts` keeps each page different: no
+  two in a group open on the same layout, and no two anywhere have the same
+  layout and sections. Leave out betting and trading, and sell guides and
+  plans, never medical, tax or money advice.
+- **Looks:** the editor's six are in `people.ts`, 19 more in `more-looks.ts`
+  (the example pages' themes, copied; the test says when one has changed),
+  and `yourLook` in `looks.ts` makes one from any two colors, keeping every
+  word readable.
+- **Layouts** (`src/lib/home/layouts.ts`): the owner saw that every page was
+  the same one with other pictures, and asked for a different page for each
+  kind of person, which visitors can switch. A layout is what comes first,
+  which sections follow, how each is drawn (`[data-l]` in `home.css` and `layouts.css`) and
+  where they sit on a computer. No two people start from the same one while
+  there are layouts left (20 now), and a new one must open on sections no
+  other opens on (both tested). Draw only what the editor can make: `blocks.ts` turns
+  each section into the editor's own, with its settings, so change the CSS
+  and `blocks.ts` together.
+- **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
+  asks for something and the page changes, marked as a sample. Each one must
+  be something the agent tools can do. The first screen links to it.
+- **What the server draws:** the first phone and all the words. The other
+  phone screens, the rows of pages beside it, the wide page and the
+  comparison draw in the browser, once the page has loaded and the browser
+  has time (`useDrawn`, one part at a time so nothing holds up a press) or they are about a screen away (`useNear`): drawing many pages on each request made the Worker
+  fail (error 1102). Every link and heading is in the HTML (website#330).
+- **Scrolling:** `[data-n]` on `.lv-home` is the step on screen (0 to 6) and
+  `home.css` does the rest. The pages beside the phone go by on
+  their own (the owner asked for that back), so they have a stop button
+  (WCAG 2.2.2) and wait while someone points at one or tabs to one. With
+  reduced motion they stay still, and every step still shows its screen.
+- **Styles** are nested under `.lv-home` in `home.css`, so they reach no
+  other page. The phone's fonts are woff2 files in `src/fonts/home`
+  (`font-src 'self'`), loaded with `next/font/local`, not preloaded.
+- **Money:** `saleOf` uses the same 5% and card fee as `/fees`; "you get
+  about" is for a US card.
+- **Keep this page** (`data-keep`) opens a window that says what comes next,
+  then opens the app with the page they made, as the editor's own sections,
+  a design and a computer arrangement (`src/lib/home/hand-off.ts`, read by
+  the app's `src/lib/home-start.ts`, which checks each section as any save).
+  A new layout or person needs nothing in the app; a change to the shape of
+  it needs both, the app released first. It goes after the link's `#`, so
+  what they typed reaches no server in an address: never put it in a query
+  or an event. A new person needs a font the app has (`APP_FONTS`), and their
+  drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
+  `public/home/pages/`. A page made from them keeps those addresses, so never
+  rename or remove one. The other 155 people's are WebP files too, about
+  1,200, drawn by every build (`scripts/niche-pictures.mjs`, `n-*.webp`) and
+  never committed; the app takes no SVG. Their names go by the order of a
+  niche's `art`, so add to its end. A video, a song and the buttons' links are left for
+  them to add. `KeepBar` shows only while no other Keep this page does.
+- The pictures are drawings (`drawings.ts`) until there are photos.
+- Tests: `e2e/home.spec.ts`.
 
 ## Levuche is live, not a beta
 
@@ -325,7 +383,7 @@ key). Slugs are the contract:
   "coming soon" anywhere, so a preview run against real content catches it.
 - **Claims that rest on the app.** Copy may only promise what live pages
   do. "Clicks by source" and "where visitors come from" (home feature
-  "Tracked short links", seed in `home-features.json`, and any pricing
+  "Short links that count", seed in `home-features.json`, and any pricing
   line) rest on app#458 (sources on short links and views), app#457 (link
   presses) and app#461 (the Stats tab), under app#455. website#199 took
   the claim out of Buildbase while only totals were counted; website#200
@@ -522,7 +580,7 @@ key). Slugs are the contract:
   `src/components/use-near.ts`; website#351): a section's page holds close to
   a hundred. Until then its figure is an empty card with its name, as tall as
   the first one drawn in the same `<ul>` (`--lv-preview-h`). `eager` skips the
-  wait: the page's one main preview, the pop-up, the share frame, home. The
+  wait: the page's one main preview, the pop-up, the share frame. The
   hundred under "Every variation" are `EveryVersion`, memoised and a moment
   behind the main preview (`useDeferredValue`), so typing stays quick: keep
   what it's given stable. In e2e, `drawPreviews(page)` (`e2e/previews.ts`)
@@ -705,7 +763,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   here. Before the switch, ui's 235 matched this copy exactly: addresses,
   names, themes, sections, grid places and order.
 - What stays this site's own: `cards.ts` (`exampleCard`, the data a card
-  or preview draws from), `catalog.ts`, `hero.ts`, `prompt.ts`, `seo.ts`.
+  or preview draws from), `catalog.ts`, `prompt.ts`, `seo.ts`.
   ui names each picture `/examples/<name>.jpg`; `exampleCard` runs
   `lighterPictures`, which draws the `.webp` copy beside it (about 440 KB
   for all 50 where the JPEGs are 1.1 MB). Keep both files for a new
@@ -755,12 +813,10 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   a `<handle>.levuche.page` address on an example: a creator may claim it.
 - Say so wherever examples show (website#390): `/examples` and each
   category page say the people and shops are made up, each example page
-  says "A made-up creator, built to show what you can make.", the home
-  heading is "Example pages you can copy" and the hero is labelled "Example
-  pages with made-up creators". The hero leaves out the examples'
-  reviews and membership cards (`forTheHero` in `hero.ts`): beside Get
-  started a review reads as a real customer's, and beside "Pay once" a
-  "$12 / month" card reads as Levuche's own price (website#368).
+  says "A made-up creator, built to show what you can make.", and home says
+  its buyer, pages and prices are made up. Home's phone shows no reviews and
+  no monthly prices: beside the price a review reads as a real customer's,
+  and a "$12 / month" card reads as Levuche's own price (website#368).
 - Only sections in `GALLERY`, with settings the block takes. A layout and
   theme pair is never repeated within a category (`themeFor` moves the
   theme on each time the layouts come round). To add a brand, append it to
@@ -783,44 +839,12 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   and `aria-hidden` so its links aren't reachable; the name is the one link,
   stretched over the card). A block's own `<a>` inside a link card would be
   a link in a link, so never wrap a drawn page in `<a>`.
-- The home page's `#examples` (after `#how`), headed "Example pages you can
-  copy" with a line that the people are made up (website#390), is
-  `HomeExamplesLazy`: the row with its previews loads in the browser only,
-  once the visitor comes near it, and until then it shows `HomeExamplesList`, the same 20 names, lines,
-  categories and links drawn on the server as plain HTML, so search engines
-  and link previews see them (website#330). `mixedExamples(2)` picks, per category, the example
-  whose theme then layout the row has shown least (19 themes in 20 cards,
-  no two neighbours alike). No Get started there. `e2e/examples.spec.ts`
-  covers it.
-- The home hero is `HeroExamplesLazy` (`hero-examples.tsx`): five
-  examples picked in `src/lib/examples/hero.ts` (`HERO_EXAMPLES`; a prompt
-  shop first, as the hero's words promise), worked out on the server with
-  `exampleCard` and passed as plain data. A fan of phones: the front one
-  scrolls its page top to bottom with the Web Animations API (`animate()`,
-  so pause freezes it mid-scroll), then the next comes forward. It pauses
-  on mouse hover, focus inside, off screen, a hidden tab and its pause
-  button (needed: it moves for more than 5 seconds). With reduced motion
-  nothing moves by itself and there is no pause button; the dots still
-  work. Phones are `aria-hidden` with an `inert` screen, the name under
-  them is the one link. The dots are 44px buttons (`size-11`) for fingers,
-  and a strip in the page's own colour (`data-hero-notch`) hides the page as
-  it scrolls behind the notch (website#388). The home sections showcase passes `decorative` to
-  `BlockPreview`, so each drawn section is a labelled figure whose links
-  and headings are hidden; its zoom pop-up is not (website#352).
-  Those samples use Levuche's navy, and a row to swipe shows no scroll bar
-  there (website#373). Text in a
-  flex row (folder, filter and goal counts, card date, title and
+- Home's step 6 (`#examples`) lets a visitor start again as one of seven
+  made-up people and links to `/examples`; it doesn't draw this catalog.
+- Text in a flex row (folder, filter and goal counts, card date, title and
   summary) keeps a `{' '}` between its parts: it draws nothing but stops
   "Everything39" when read as text; a post's byline has " · " between its
-  parts (website#356). The
-  hero `<section>` has `overflow-x-clip` because
-  the side phones reach past the column on a phone screen. The server draws
-  the fan at rest into the HTML (website#365): the front phone's first four
-  sections and its neighbours' first three (`IN_HTML`), the only drawn
-  sections the Worker makes, so keep them few and free of clocks. Until the
-  script has measured the phones, CSS alone sizes the page inside
-  (`.lv-hero-screen` in `globals.css`), so nothing jumps. The old
-  `PhoneFrame` (Desi Origins) is gone. `e2e/examples.spec.ts` covers it.
+  parts (website#356).
 - `/examples` (`src/app/examples/page.tsx`) is static. Its grid,
   `ExamplesBrowser`, reads the filters from the address
   (`?category=&goal=&style=&q=`) with `useSearchParams`, so it sits in
@@ -921,7 +945,7 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   `scripts/example-pictures/make.py`, and its share image line in
   `scripts/share-images/make.py`; run both scripts. Pages, sitemap,
   `/examples.json` and llms.txt follow by themselves.
-- Tests: `e2e/examples.spec.ts` (home row, gallery filters and address,
+- Tests: `e2e/examples.spec.ts` (gallery filters and address,
   category, example page and prompt, JSON and llms.txt, header link, axe on
   each page with its previews drawn). Lighthouse (`lighthouserc.cjs`) runs
   on `/examples`, `/examples/food` and `/examples/food/crumb-theory` too, and
@@ -1326,8 +1350,8 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   comment (`decodeText`, `splitBody` in `showcase-data.ts`; why:
   `docs/BUILDBASE.md`). Keep them in step with the app's
   `src/lib/showcase-stories.ts`.
-- Home shows the three newest published showcases (`#showcases`, after
-  the examples) with "See every showcase", only once one is published.
+- Home shows the three newest published showcases (`#showcases`, before
+  the price) with "See every showcase", only once one is published.
 - Only the team writes entries (owner, 9 Dec 2026): through Buildbase or the
   Levuche MCP's staff tools, never a public form. Visitors only read.
 - The body is MDX drawn **without running code** (`src/lib/mdx.ts`;

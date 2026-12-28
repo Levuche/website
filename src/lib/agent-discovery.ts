@@ -157,12 +157,12 @@ export function apiCatalog({
         {
           href: `${siteUrl}/agents/tools`,
           type: 'text/html',
-          title: 'What AI agents can do',
+          title: 'What AI assistants can do',
         },
         {
           href: `${siteUrl}/agents/tools.md`,
           type: 'text/markdown',
-          title: 'What AI agents can do',
+          title: 'What AI assistants can do',
         },
       ],
     },

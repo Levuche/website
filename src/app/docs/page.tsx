@@ -49,8 +49,8 @@ const ELSEWHERE: HomeLink[] = [
     href: '/examples',
   },
   {
-    title: 'AI agents',
-    text: 'Connect an agent that edits your page.',
+    title: 'AI assistants',
+    text: 'Connect an assistant that edits your page.',
     href: '/agents',
   },
 ];

@@ -36,3 +36,8 @@ SOFTWARE.
 `src/fonts/Sora-*.ttf` and `src/fonts/Sora-*.woff2` (the same fonts,
 compressed for the web), Copyright 2019 The Sora Project Authors. Full
 licence text: [src/fonts/OFL.txt](src/fonts/OFL.txt).
+
+## The home page's typefaces (SIL Open Font License 1.1)
+
+The eight in `src/fonts/home`, from Google Fonts, with their authors in
+[src/fonts/home/README.md](src/fonts/home/README.md).

@@ -73,7 +73,7 @@ export interface ShowcasesIntro {
 
 export const DEFAULT_INTRO: ShowcasesIntro = {
   title: 'Showcases',
-  body: 'Real Levuche pages we built with the Levuche MCP and an AI agent, each with the story of how we made it: the prompts, the settings and what we changed along the way.',
+  body: 'Real Levuche pages we built with Levuche and an AI assistant, each with the story of how we made it: the prompts, the settings and what we changed along the way.',
 };
 
 /**

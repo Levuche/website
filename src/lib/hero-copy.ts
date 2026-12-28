@@ -1,45 +1,18 @@
 /**
  * The home hero's words, in one place, so the page, its Markdown twin
- * (/index.md), the home metadata and the site description agree (owner,
- * 11 Dec 2026: one headline for every platform, not only Instagram).
+ * (/index.md), the home metadata and the site description agree.
  *
- * The headline is fixed. The line under it rotates, over and over, through
- * the apps where creators post and sell (`HeroPlatforms`).
- * The whole line, every place included, is in the HTML as
- * `HERO_PLATFORM_LINE`, so search engines, screen readers and visitors who
- * turn off motion read it at once.
+ * The owner picked this headline with the "Make it, watch it sell" design
+ * (28 Dec 2026); it took the place of "One page for everything you share and
+ * sell." (11 Dec 2026). It is for every platform, not only Instagram.
  */
 
-export const HERO_HEADLINE = 'One page for everything you share and sell.';
+export const HERO_HEADLINE =
+  'Make the page your bio link opens. Then watch it sell.';
 
-/** The places the line moves through, in order. */
-export const HERO_PLATFORMS = [
-  'Instagram',
-  'TikTok',
-  'YouTube',
-  'Facebook',
-  'X',
-  'Threads',
-  'Telegram',
-  'WhatsApp',
-  'Pinterest',
-  'Snapchat',
-  'LinkedIn',
-  'Twitch',
-  'Discord',
-  'your newsletter',
-] as const;
-
-/** Where the line stops: the point of the list. */
-export const HERO_PLATFORMS_END = 'anywhere you post';
-
-/** The words before the moving place. Keep "link in bio": people search it. */
-export const HERO_PLATFORM_LEAD = 'Your link in bio for';
-
-/** The whole line, as search, screen readers and reduced motion get it. */
-export const HERO_PLATFORM_LINE = `${HERO_PLATFORM_LEAD} ${HERO_PLATFORMS.join(
-  ', '
-)} and ${HERO_PLATFORMS_END}.`;
+/** What Levuche is, under it. Keep "link in bio": people search it. */
+export const HERO_LINE =
+  'Levuche is a link in bio page with your links, your work and what you sell.';
 
 /** The line under it, the same for every visitor: building is free, said
  * where people decide (website#301, #393). */
@@ -64,16 +37,6 @@ export const SITE_DESCRIPTION =
 /** The home page's search description: under 160 characters. */
 export const HOME_DESCRIPTION =
   'One page for your links and what you sell: your link in bio for Instagram, TikTok, YouTube and anywhere you post. Pay $9 once. No monthly fee.';
-
-/** The words that rotate in the line, in order, over and over. */
-export const HERO_ROTATE_WORDS: readonly string[] = [
-  ...HERO_PLATFORMS,
-  HERO_PLATFORMS_END,
-];
-
-/** How long each word shows: quicker than Word Rotate's 2500, since the
- * list is long (owner's list, 11 Dec 2026). */
-export const HERO_ROTATE_MS = 1800;
 
 /**
  * The pricing page's heading: one card, or one page beside several pages.

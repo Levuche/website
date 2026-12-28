@@ -139,8 +139,8 @@ export default function AgentsPage() {
           </ol>
           <p className={p}>
             Signed in to Levuche? The same steps are under{' '}
-            <strong>AI agents</strong> in your account menu, where you can also
-            see and disconnect your agents.
+            <strong>AI assistants</strong> in your account menu, where you can
+            also see and disconnect your assistants.
           </p>
         </Part>
 
@@ -173,7 +173,7 @@ export default function AgentsPage() {
           <p className={p}>
             It works only on pages you can edit yourself. The full list is on{' '}
             <Link href="/agents/tools" className="text-lv-link font-semibold">
-              What AI agents can do
+              What AI assistants can do
             </Link>
             .
           </p>
@@ -184,15 +184,15 @@ export default function AgentsPage() {
             <li>
               Publishing, deleting a page or changing your team waits for you:
               your AI app gives you a link, and nothing happens until you
-              confirm it in Levuche. Under <strong>AI agents</strong> you can
-              let some of these happen without asking. Buying always waits.
+              confirm it in Levuche. Under <strong>AI assistants</strong> you
+              can let some of these happen without asking. Buying always waits.
             </li>
             <li>
-              The Publish screen lists every change an agent made, with its
+              The Publish screen lists every change an assistant made, with its
               links written out in full, so you can see where each one goes.
             </li>
             <li>
-              If the agent changes your draft again while you’re looking,
+              If the assistant changes your draft again while you’re looking,
               nothing is published until you’ve seen its new changes.
             </li>
             <li>
@@ -200,7 +200,7 @@ export default function AgentsPage() {
               already has.
             </li>
             <li>
-              To disconnect it, open <strong>AI agents</strong> from your
+              To disconnect it, open <strong>AI assistants</strong> from your
               account menu and choose <strong>Disconnect</strong>. It loses
               access at once.
             </li>
@@ -256,8 +256,10 @@ export default function AgentsPage() {
           <Code>{APP_SETUP.vscode}</Code>
           <h3 className="text-lead m-0 font-bold">Any other app</h3>
           <p className={p}>
-            Any app that takes connectors, also called MCP servers, over HTTP
-            and signs in with OAuth works: give it the address above. See{' '}
+            {/* words-ok: MCP. It’s what the menu is called in some AI apps. */}
+            Any app that can connect to other services works. Look for
+            connectors or MCP servers in its settings, and give it the address
+            above. See{' '}
             <Link href="/agents/tools" className="text-lv-link font-semibold">
               every tool, with its arguments and an example call
             </Link>

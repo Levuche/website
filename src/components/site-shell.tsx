@@ -7,6 +7,7 @@ export function SiteShell({
   current,
   getStarted,
   maybeSignedIn,
+  nightFooter,
 }: {
   children: React.ReactNode;
   current?: Current;
@@ -14,6 +15,8 @@ export function SiteShell({
   getStarted?: boolean;
   /** With getStarted false: the request carried a session cookie. */
   maybeSignedIn?: boolean;
+  /** The home page ends at night: its footer is dark in either theme. */
+  nightFooter?: boolean;
 }) {
   return (
     <div className="bg-lv-canvas text-lv-text flex min-h-screen flex-col">
@@ -31,7 +34,7 @@ export function SiteShell({
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter night={nightFooter} />
     </div>
   );
 }

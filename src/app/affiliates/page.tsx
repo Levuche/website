@@ -56,11 +56,11 @@ const questions: Faq[] = (
     },
     {
       question: 'What counts as a sale?',
-      answer: `Everything a customer you brought pays Levuche: their page, and every add-on they buy later, today’s and ones we add in future. Yearly add-ons pay you again each year they renew. You earn ${percent}% of what they pay, after any discount and before tax.`,
+      answer: `Everything a customer you brought pays Levuche: their page, and every extra they buy later, today’s and ones we add in future. Yearly extras pay you again each year they renew. You earn ${percent}% of what they pay, after any discount and before tax.`,
     },
     {
       question: 'Do I earn on what a creator sells from their page?',
-      answer: `No. Levuche’s ${SELLER_FEE} fee on a creator’s own sales isn’t part of the program. Your ${percent}% is on what people pay Levuche for their pages and add-ons.`,
+      answer: `No. Levuche’s ${SELLER_FEE} fee on a creator’s own sales isn’t part of the program. Your ${percent}% is on what people pay Levuche for their pages and extras.`,
     },
     {
       question: 'Do sales from Europe count?',
@@ -73,12 +73,12 @@ const questions: Faq[] = (
     },
     {
       question: 'When and how am I paid?',
-      answer: `Each commission is held ${holdDays} days in case of a refund. After that it joins your balance, and once your balance reaches ${minPayout} it is paid by PayPal or Wise, in US dollars. A smaller balance keeps growing until it gets there.`,
+      answer: `What you earn is held for ${holdDays} days in case of a refund. After that it joins your balance, and once your balance reaches ${minPayout} it is paid by PayPal or Wise, in US dollars. A smaller balance keeps growing until it gets there.`,
     },
     {
       question: 'What if a customer gets a refund?',
       answer:
-        'The commission on what was refunded is taken back. If it was already paid, it comes off your next payout.',
+        'What you earned on the refunded part is taken back. If it was already paid, it comes off your next payout.',
     },
     {
       question: 'Can I earn on my own purchases?',
@@ -88,7 +88,7 @@ const questions: Faq[] = (
     {
       question: 'How may I promote Levuche?',
       answer:
-        'Honestly, with your own link, and saying you earn a commission. Bidding on “Levuche” in search ads, coupon and deal sites, spam and pretending to be Levuche are not allowed. The [affiliate terms](/affiliate-terms) have the full list.',
+        'Honestly, with your own link, and saying that you’re paid when people buy. Bidding on “Levuche” in search ads, coupon and deal sites, spam and pretending to be Levuche are not allowed. The [affiliate terms](/affiliate-terms) have the full list.',
     },
   ] as const
 ).map((faq, i) => ({
@@ -131,7 +131,7 @@ export default async function AffiliatesPage() {
             <p className="text-lv-text-2 max-w-form text-lead m-0">
               Share your link. When someone you sent buys their Levuche page,
               you earn {percent}%. When they add their own domain, or any other
-              add-on, now or years from now, you earn {percent}% of that too.
+              extra, now or years from now, you earn {percent}% of that too.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {join()}
@@ -179,14 +179,14 @@ export default async function AffiliatesPage() {
             <div className="flex max-w-[60ch] flex-col gap-3">
               <SectionHeading>What you earn on each purchase</SectionHeading>
               <p className="text-lv-text-2 text-lead m-0">
-                Every add-on Levuche sells pays you {percent}%, including the
+                Every extra Levuche sells pays you {percent}%, including the
                 ones we add later. This list is read from what’s on sale today.
               </p>
             </div>
             <div className="bg-lv-surface border-lv-line rounded-card overflow-x-auto border">
               <table className="text-body w-full min-w-120 border-collapse">
                 <caption className="sr-only">
-                  What a customer pays for each add-on, and what you earn
+                  What a customer pays for each extra, and what you earn
                 </caption>
                 <thead>
                   <tr className="text-lv-text-3 text-left">
@@ -194,7 +194,7 @@ export default async function AffiliatesPage() {
                       scope="col"
                       className="py-3 font-semibold max-sm:px-3 sm:px-5"
                     >
-                      Add-on
+                      Extra
                     </th>
                     <th
                       scope="col"
@@ -242,7 +242,7 @@ export default async function AffiliatesPage() {
                       scope="row"
                       className="py-4 text-left font-semibold max-sm:px-3 sm:px-5"
                     >
-                      Every add-on we launch later
+                      Every extra we launch later
                     </th>
                     <td className="text-lv-text-2 py-4 max-sm:px-3 sm:px-5">
                       Its price
@@ -305,7 +305,7 @@ export default async function AffiliatesPage() {
               },
               {
                 title: 'Earn on every purchase',
-                body: `Each customer you bring is yours for good. Watch commissions arrive in your dashboard, and get paid once your balance reaches ${minPayout}.`,
+                body: `Each customer you bring is yours for good. Watch what you earn arrive in your dashboard, and get paid once your balance reaches ${minPayout}.`,
               },
             ]}
           />
@@ -322,7 +322,7 @@ export default async function AffiliatesPage() {
                 body: 'You earn on a customer’s first purchase and on every one after it, with no expiry.',
               },
               {
-                title: 'Every add-on counts',
+                title: 'Every extra counts',
                 body: `The page, their own domain and every extra we launch later all pay ${percent}%.`,
               },
               {
