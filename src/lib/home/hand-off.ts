@@ -1,66 +1,18 @@
-import { handleFor, type Demo } from './demo.ts';
-import { PEOPLE, type Person, type SectionId, type Theme } from './people.ts';
+import { blocksOf, placesInApp } from './blocks.ts';
+import { demoStyle, demoWords, handleFor, type Demo } from './demo.ts';
+import type { Cards, Theme } from './people.ts';
 
 /*
  * "Keep this page": the page a visitor made on the home page, carried to the
  * app, which makes it into their real page once they start (Levuche/app,
- * src/lib/home-start.ts reads this: change the two together).
+ * src/lib/home-start.ts reads this: change the two together). It holds the
+ * editor's own sections (blocks.ts), so a new layout or kind of page here
+ * needs nothing new in the app.
  *
  * It goes after the `#` of the link, which a browser never sends to a
  * server: what someone typed stays in their own browser, out of logs and
  * tracking, until they start their page.
  */
-
-type Section = {
-  id: SectionId;
-  title?: string;
-  text?: string;
-  price?: string;
-  length?: string;
-  button?: string;
-  items?: { title: string; text: string }[];
-};
-
-function sectionWords(id: SectionId, person: Person, demo: Demo): Section {
-  const { product, booking, links, video, form, faq } = person;
-  switch (id) {
-    case 'product':
-      return {
-        id,
-        title: demo.title.trim() || product.title,
-        text: demo.body.trim() || product.body,
-        price: `$${demo.price}`,
-        button: product.button,
-      };
-    case 'tips':
-      return { id, title: 'Leave a tip', text: 'If something here helped.' };
-    case 'links':
-      return {
-        id,
-        items: links.map((link) => ({ title: link.title, text: link.body })),
-      };
-    case 'booking':
-      return {
-        id,
-        title: booking.title,
-        text: booking.body,
-        price: booking.price,
-        length: booking.length,
-        button: booking.button,
-      };
-    case 'video':
-      return { id, title: video.title };
-    case 'form':
-      return { id, title: form.title, text: form.body };
-    case 'map':
-      return { id, title: 'Saturday market', text: '8 AM to noon' };
-    case 'faq':
-      return { id, items: [{ title: faq.question, text: faq.answer }] };
-    case 'profile':
-    case 'gallery':
-      return { id };
-  }
-}
 
 /** The app's name for each typeface the home page draws with. */
 const APP_FONTS: Record<string, string> = {
@@ -80,11 +32,8 @@ export const appFont = (stack: string): string | undefined =>
 const pixels = (size: string | undefined, or: number) =>
   Math.min(48, size ? parseInt(size, 10) : or);
 
-/**
- * A person's colours and type as the app saves a page's design, for a kind
- * of page that has no example page to copy yet.
- */
-function appTheme(theme: Theme, cards: Person['cards']) {
+/** A person's colours and type, as the app saves a page's design. */
+function appTheme(theme: Theme, cards: Cards) {
   return {
     colors: {
       bg: theme.background,
@@ -104,41 +53,36 @@ function appTheme(theme: Theme, cards: Person['cards']) {
     cards,
     radius: pixels(theme.radius, 16),
     buttonRadius: pixels(theme.buttonRadius, 48),
+    width: 1088,
+    sectionGap: 18,
   };
 }
 
 /** The page as the app reads it. */
 export function madePage(demo: Demo) {
-  const person = PEOPLE[demo.person];
-  const name = demo.name.trim();
+  const { name } = demoWords(demo);
+  const { theme, cards } = demoStyle(demo);
   return {
     v: 1,
-    name: name || person.name,
-    named: name !== '',
+    name,
+    named: demo.name.trim() !== '',
     // The address the page showed them, so they get that one if it's free.
-    address: handleFor(name || person.name),
-    tagline: demo.tagline.trim() || person.tagline,
+    address: handleFor(name),
     ...(demo.look === 'own'
-      ? { theme: appTheme(person.theme, person.cards) }
+      ? { theme: appTheme(theme, cards) }
       : { look: demo.look }),
-    sections: demo.sections.map((id) => sectionWords(id, person, demo)),
+    blocks: blocksOf(demo),
+    places: placesInApp(demo),
   };
 }
 
 function encode(value: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+  let text = '';
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /** Where Start my page goes, with the page they made. */
-export function keepHref(demo: Demo): string {
-  const { startFrom } = PEOPLE[demo.person];
-  const query = new URLSearchParams(
-    'showcase' in startFrom ? startFrom : undefined
-  );
-  query.set('made', '1');
-  return `/dashboard?${query}#made=${encode(madePage(demo))}`;
-}
+export const keepHref = (demo: Demo) =>
+  `/dashboard?made=1#made=${encode(madePage(demo))}`;

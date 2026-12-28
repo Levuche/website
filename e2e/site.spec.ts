@@ -720,7 +720,7 @@ test('the header’s Menu opens the other pages on a phone', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'Wide screens show every link on the row.');
+  test.skip(!isMobile, 'Wide screens have these on the row.');
   await page.goto('/pricing');
   const menu = page.getByRole('button', { name: 'Menu' });
   await menu.click();
@@ -736,13 +736,15 @@ test('the header’s Menu opens the other pages on a phone', async ({
   await expect(page).toHaveURL(/\/components$/);
 });
 
-test('the header keeps Docs in Menu, and marks it on a docs page', async ({
+test('the header keeps Docs in its menu, and marks it on a docs page', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'Wide screens keep Docs in the footer only.');
   await page.goto('/docs');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: isMobile ? 'Menu' : 'More' })
+    .click();
   await expect(
     page
       .getByRole('navigation', { name: 'Main' })
@@ -750,22 +752,32 @@ test('the header keeps Docs in Menu, and marks it on a docs page', async ({
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('the header has four links and Log in, and the rest are in Menu and the footer', async ({
+test('every page a visitor may look for is in the header, at every width', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/pricing');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  if (isMobile) {
-    // Phones keep every page and Log in in Menu, so the header stays one row.
-    await page.getByRole('button', { name: 'Menu' }).click();
-  } else {
-    // Wide screens: these are off the row (they're in the footer).
-    for (const name of ['Showcases', 'AI assistants', 'Blog', 'Docs'])
-      await expect(nav.getByRole('link', { name, exact: true })).toHaveCount(0);
-  }
-  for (const name of ['How it sells', 'Examples', 'What you can add'])
-    await expect(nav.getByRole('link', { name })).toBeVisible();
+  // Phones keep every page and Log in in Menu, so the header stays one row.
+  // Wide screens have most on the row and the rest in More.
+  await nav.getByRole('button', { name: isMobile ? 'Menu' : 'More' }).click();
+  for (const name of [
+    'How it sells',
+    'Examples',
+    'What you can add',
+    'AI assistants',
+    'Showcases',
+    'Pricing',
+    'Docs',
+    'Blog',
+    'Your own domain',
+    'Affiliates',
+    'Contact',
+  ])
+    await expect(
+      nav.getByRole('link', { name, exact: true }).filter({ visible: true }),
+      name
+    ).toHaveCount(1);
   const logIn = nav.getByRole('link', { name: 'Log in' });
   await expect(logIn).toBeVisible();
   await expect(logIn).toHaveAttribute('href', '/dashboard');
@@ -773,6 +785,16 @@ test('the header has four links and Log in, and the rest are in Menu and the foo
   for (const name of ['Showcases', 'AI assistants', 'Blog', 'Docs', 'Fees'])
     await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
 });
+
+for (const width of [640, 1024, 1279, 1280, 1440]) {
+  test(`the header is one row at ${width} px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The phone run has its own width.');
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/pricing');
+    const box = await page.getByRole('banner').boundingBox();
+    expect(box?.height).toBeLessThan(90);
+  });
+}
 
 test('the header stays at the top while the page scrolls', async ({
   page,
@@ -862,7 +884,7 @@ test.describe('keyboard and touch (app#1241)', () => {
     page,
     isMobile,
   }) => {
-    test.skip(!isMobile, 'Wide screens show every link on the row.');
+    test.skip(!isMobile, 'Wide screens have these on the row.');
     await page.goto('/pricing');
     const box = await page.getByRole('button', { name: 'Menu' }).boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(48);

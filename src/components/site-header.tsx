@@ -15,21 +15,32 @@ export type Current =
   | null;
 
 /**
- * The header's links, in order. `id` marks the page a link is for.
- * `menuOnly` links never sit on the row: they are in Menu (below `lg`) and
- * in the footer. Four on the row since the home page of 28 Dec 2026, in
- * words a new visitor knows; before it there were seven.
+ * The header's links, in order. `id` marks the page a link is for and `row`
+ * is the width it joins the row at; narrower than that, and with none at
+ * all, it is in Menu (called More on wide screens). So every page a visitor
+ * may look for is in the header at every width, and the row stays one line.
  */
 const LINKS: HeaderLink[] = [
-  { href: '/#how', label: 'How it sells' },
-  { href: '/examples', label: 'Examples', id: 'examples' },
-  { href: '/components', label: 'What you can add', id: 'components' },
-  { href: '/pricing', label: 'Pricing', id: 'pricing' },
-  { href: '/showcases', label: 'Showcases', id: 'showcases', menuOnly: true },
-  { href: '/agents', label: 'AI assistants', id: 'agents', menuOnly: true },
-  { href: '/blog', label: 'Blog', id: 'blog', menuOnly: true },
-  { href: '/docs', label: 'Docs', id: 'docs', menuOnly: true },
+  { href: '/#how', label: 'How it sells', row: 'lg' },
+  { href: '/examples', label: 'Examples', id: 'examples', row: 'lg' },
+  {
+    href: '/components',
+    label: 'What you can add',
+    id: 'components',
+    row: 'lg',
+  },
+  { href: '/agents', label: 'AI assistants', id: 'agents', row: 'lg' },
+  { href: '/showcases', label: 'Showcases', id: 'showcases', row: 'xl' },
+  { href: '/pricing', label: 'Pricing', id: 'pricing', row: 'sm' },
+  { href: '/docs', label: 'Docs', id: 'docs' },
+  { href: '/blog', label: 'Blog', id: 'blog' },
+  { href: '/get-found', label: 'Your own domain' },
+  { href: '/affiliates', label: 'Affiliates' },
+  { href: '/contact', label: 'Contact' },
 ];
+
+/** Hides a link on the row below the width it joins at. */
+const JOINS = { sm: 'max-sm:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' };
 
 /**
  * The levuche.com header from the Main and MarketingPages boards. It stays
@@ -62,22 +73,19 @@ export function SiteHeader({
           aria-label="Main"
           className="text-body min-h-control-md flex flex-wrap items-center gap-x-[clamp(12px,1.6vw,24px)] gap-y-2"
         >
-          {/* Wide screens show the row's four links. Narrower ones keep
-            Pricing, Log in and the one action on the row, and the rest in
-            Menu. Phones keep only the action and Menu (Pricing and Log in
-            go in Menu too), so the sticky header stays one row. */}
-          {LINKS.filter((item) => !item.menuOnly).map((item) => {
+          {/* Wide screens show the row's links and the rest in More.
+            Narrower ones keep Pricing, Log in and the one action on the row,
+            and the rest in Menu. Phones keep only the action and Menu, so the
+            sticky header stays one row. */}
+          {LINKS.map((item) => {
+            if (!item.row) return null;
             const isHere = item.id !== undefined && item.id === current;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={isHere ? 'page' : undefined}
-                className={cn(
-                  link,
-                  item.id === 'pricing' ? 'max-sm:hidden' : 'max-lg:hidden',
-                  isHere && here
-                )}
+                className={cn(link, JOINS[item.row], isHere && here)}
               >
                 {item.label}
               </Link>
@@ -86,7 +94,6 @@ export function SiteHeader({
           <HeaderMenu
             links={LINKS}
             current={current}
-            className="lg:hidden"
             logIn={<LogInMenuItem />}
           />
           <AuthButtons signedOut={getStarted} maybeSignedIn={maybeSignedIn} />

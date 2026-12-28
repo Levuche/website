@@ -5,7 +5,7 @@ import { CreatorPage } from '@/components/home/creator-page';
 import { useHome } from '@/components/home/home-demo';
 import { useReferralHref } from '@/components/referral-capture';
 import { goal } from '@/lib/goals';
-import { startHref } from '@/lib/home/demo';
+import { START_HREF } from '@/lib/home/demo';
 import { keepHref } from '@/lib/home/hand-off';
 import { withReferral } from '@/lib/referral';
 
@@ -15,7 +15,7 @@ import { withReferral } from '@/lib/referral';
  */
 export function KeepButton({ className = 'btn' }: { className?: string }) {
   const { demo, keep } = useHome();
-  const href = useReferralHref(startHref(demo.person));
+  const href = useReferralHref(START_HREF);
   return (
     <a
       href={href}

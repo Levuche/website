@@ -32,7 +32,8 @@ test('says what Levuche is before any script runs', async ({ request }) => {
   expect(html).toContain(HERO_LINE);
   // The page in the phone, the ways in, and the links search engines follow.
   expect(html).toContain('Sourdough, week one');
-  expect(html).toContain('href="/dashboard?showcase=example-baker"');
+  expect(html).toContain('href="/dashboard"');
+  expect(html).toContain('href="/agents"');
   expect(html).toContain('href="/examples"');
   expect(html).toContain('href="/components"');
   expect(html).not.toMatch(/coming soon/i);
@@ -58,6 +59,15 @@ test('the sentence makes the page in the phone', async ({ page }) => {
     .getByRole('combobox', { name: 'What you want' })
     .selectOption({ label: 'sell and take bookings' });
   await expect(phone(page).locator('[data-s="booking"]')).toBeVisible();
+  // A layout is another page made of the same words.
+  await page
+    .getByRole('group', { name: 'Layout' })
+    .getByRole('button', { name: 'Poster' })
+    .click();
+  await expect(phone(page).locator('[data-s="dates"]')).toBeVisible();
+  await expect(
+    phone(page).getByLabel('Name on the page', { exact: true })
+  ).toHaveText('Ana’s Gym');
   // A look changes its colours.
   await page.getByRole('button', { name: 'Night', exact: true }).click();
   await expect(phone(page).locator('.pg')).toHaveCSS(
@@ -74,19 +84,56 @@ test('they can type on the page and move its sections', async ({ page }) => {
     phone(page)
       .locator('.pg > [data-s]')
       .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.s));
-  expect(await order()).toEqual([
-    'profile',
-    'product',
-    'links',
-    'video',
-    'faq',
-  ]);
+  expect(await order()).toEqual(['profile', 'list', 'product', 'map', 'form']);
   await phone(page).locator('[data-s="product"]').hover();
   await phone(page)
     .getByRole('button', { name: 'Move down: Something to sell' })
     .click();
-  expect((await order()).slice(0, 3)).toEqual(['profile', 'links', 'product']);
+  expect((await order()).slice(0, 3)).toEqual(['profile', 'list', 'map']);
   await expect(title).toHaveText('My first cake');
+});
+
+test('every layout has what the buyer presses in view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const layouts = page.getByRole('group', { name: 'Layout' });
+  const count = await layouts.getByRole('button').count();
+  expect(count).toBe(9);
+  for (let i = 0; i < count; i++) {
+    await layouts.getByRole('button').nth(i).click();
+    await goTo(page, 2);
+    const stage = (await page.getByTestId('home-stage').boundingBox())!;
+    const button = (await phone(page)
+      .locator('[data-screen="home"] .prod .b')
+      .boundingBox())!;
+    expect(button.y, String(i)).toBeGreaterThan(stage.y);
+    expect(button.y + button.height, String(i)).toBeLessThanOrEqual(
+      stage.y + stage.height
+    );
+  }
+});
+
+test('asking for something in the sample chat changes the page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const ask = page.locator('#ask');
+  await ask.scrollIntoViewIfNeeded();
+  await expect(ask.locator('.pg')).toBeVisible();
+  await ask.getByRole('button', { name: 'Make it dark.' }).click();
+  await expect(ask.locator('.pg')).toHaveCSS(
+    'background-color',
+    'rgb(11, 16, 32)'
+  );
+  await expect(ask.getByRole('log')).toContainText('Night look');
+  await ask.getByRole('button', { name: 'Undo that' }).click();
+  await expect(ask.locator('.pg')).toHaveCSS(
+    'background-color',
+    'rgb(249, 220, 143)'
+  );
+  await expect(
+    ask.getByRole('link', { name: 'Connect your AI assistant' })
+  ).toHaveAttribute('href', '/agents');
 });
 
 test('a section can be dragged with a mouse', async ({ page, isMobile }) => {
@@ -219,10 +266,7 @@ test('keeps one Keep this page on screen, and says what comes next', async ({
   await expect(dialog).toBeVisible();
   await expect(
     dialog.getByRole('link', { name: 'Start my page' })
-  ).toHaveAttribute(
-    'href',
-    /^\/dashboard\?showcase=example-baker&made=1#made=[\w-]+$/
-  );
+  ).toHaveAttribute('href', /^\/dashboard\?made=1#made=[\w-]+$/);
   await dialog.getByRole('button', { name: 'Go back' }).click();
   await expect(dialog).toBeHidden();
   // The header leaves its own Get started out.

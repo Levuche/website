@@ -39,16 +39,18 @@ below), `not-found.tsx`, `error.tsx`. APIs:
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
-The header's links (`LINKS` in site-header.tsx) are How it sells (`/#how`),
-Examples, What you can add (`/components`) and Pricing (28 Dec 2026, with
-the new home page). `/components` is
+The header's links (`LINKS` in site-header.tsx), in order: How it sells
+(`/#how`), Examples, What you can add (`/components`), AI assistants,
+Showcases and Pricing on the row, then Docs, Blog, Your own domain,
+Affiliates and Contact in its menu. Each link's `row` is the width it joins
+the row at; below that it is in the menu, which reads Menu on narrow screens
+and More from `lg`. The owner asked for this on 28 Dec 2026: nobody should
+look for a page in the header, AI assistants above all, and not find it. So
+never take a page out of the header, only off the row. `/components` is
 "Sections" wherever else a visitor reads its name, as in the editor; its address,
 and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). Showcases, AI assistants, Blog
-and Docs are `menuOnly`: they are in Menu below `lg` and always in the
-footer, never on the row (the owner first asked for a shorter row on 15 Dec
-2026). The footer is one nav with three named groups: Levuche, Help, and
+website#209; every /blog page passes `blog`). The footer is one nav with three named groups: Levuche, Help, and
 Rules and policies (website#327); a new page in `src/lib/legal.ts` gets a
 line in `LEGAL_LINKS` in `site-footer.tsx`. `SiteShell nightFooter` draws it
 in the dark colors, on home only. A new link must keep the header one row at
@@ -148,7 +150,7 @@ navy closing band ("Say I'll take it") was dropped for the same reason;
 don't add a closing call to action back.
 
 Below `lg` only Pricing and Log in stay on the row and the rest go in
-`HeaderMenu` (a Menu button with a panel; Escape, a click outside or a link
+`HeaderMenu` (a Menu button, More from `lg`, with a panel; Escape, a click outside or a link
 closes it). Below `sm` Pricing and Log in move into the Menu too and the
 Menu button shows only its icon (its name stays "Menu"), so the header is
 one row on phones from 360px.
@@ -199,7 +201,8 @@ are several hundred.
 The owner picked this design from six. A visitor fills in one sentence, sees
 their page in a phone, types on it and moves its sections; then the same
 phone shows one evening as they scroll: the tap, the page, the card payment,
-the file, the money. After it: sections to press, a list of buttons against
+the file, the money. After it: sections to press, a sample chat with an AI
+assistant, a list of buttons against
 the page, showcases, price, questions, blog (he asked to keep showcases and
 blog on home).
 
@@ -212,7 +215,20 @@ blog on home).
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
   beside it. The made-up people, looks and sections are in
-  `src/lib/home/people.ts`. Everyone there is made up, and the page says so.
+  `src/lib/home/people.ts`, what fills the rest of their sections in
+  `more.ts`. Everyone there is made up, and the page says so.
+- **Layouts** (`src/lib/home/layouts.ts`): the owner saw that every page was
+  the same one with other pictures, and asked for a different page for each
+  kind of person, which visitors can switch. A layout is what comes first,
+  which sections follow, how each is drawn (`[data-l]` in `home.css`) and
+  where they sit on a computer. No two people start from the same one while
+  there are layouts left, and a new one must open on sections no other opens
+  on (both tested). Draw only what the editor can make: `blocks.ts` turns
+  each section into the editor's own, with its settings, so change the CSS
+  and `blocks.ts` together.
+- **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
+  asks for something and the page changes, marked as a sample. Each one must
+  be something the agent tools can do. The first screen links to it.
 - **What the server draws:** the first phone and all the words. The other
   phone screens, the rows of pages beside it, the wide page and the
   comparison draw in the browser, once the page has loaded and the browser
@@ -229,16 +245,17 @@ blog on home).
 - **Money:** `saleOf` uses the same 5% and card fee as `/fees`; "you get
   about" is for a US card.
 - **Keep this page** (`data-keep`) opens a window that says what comes next,
-  then opens the app with the page they made: words, price, look, sections
-  and their order (`src/lib/home/hand-off.ts`, read by the app's
-  `src/lib/home-start.ts`; change both together, and release the app first).
-  It goes after the link's `#`, so what they typed reaches no server in an
-  address: never put it in a query or an event. The app copies the pictures
-  from an example page (`startFrom.showcase`, a permanent showcase that must
-  exist on levuche.page, such as `example-prints`). A teacher has none yet,
-  so the words and colours go along and the pictures are left to add. A new
-  person needs a font the app has (`APP_FONTS`). `KeepBar` shows only while
-  no other Keep this page does.
+  then opens the app with the page they made, as the editor's own sections,
+  a design and a computer arrangement (`src/lib/home/hand-off.ts`, read by
+  the app's `src/lib/home-start.ts`, which checks each section as any save).
+  A new layout or person needs nothing in the app; a change to the shape of
+  it needs both, the app released first. It goes after the link's `#`, so
+  what they typed reaches no server in an address: never put it in a query
+  or an event. A new person needs a font the app has (`APP_FONTS`), and their
+  drawings as pictures: run `node scripts/home-pictures.mjs`, which writes
+  `public/home/pages/`. A page made from them keeps those addresses, so never
+  rename or remove one. A video, a song and the buttons' links are left for
+  them to add. `KeepBar` shows only while no other Keep this page does.
 - The pictures are drawings (`drawings.ts`) until there are photos.
 - Tests: `e2e/home.spec.ts`.
 

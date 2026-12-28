@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import '@/components/home/home.css';
 import { AddSections } from '@/components/home/add-sections';
+import { AskSection } from '@/components/home/ask-section';
 import { Compare } from '@/components/home/compare';
 import { HomeDemo } from '@/components/home/home-demo';
 import { KeepBar, KeepDialog } from '@/components/home/keep-page';
@@ -160,6 +161,25 @@ export default async function HomePage() {
               <p>
                 <Link href="/docs" className="more">
                   See how to set up each one
+                </Link>
+              </p>
+            </Container>
+          </section>
+
+          <section id="ask" className="bnd asks">
+            <Container>
+              <div className="hd2">
+                <h2>Or just ask for it.</h2>
+                <p className="lead">
+                  Connect Levuche to Claude or ChatGPT and say what you want in
+                  your own words. It builds the page and changes it while you
+                  watch. Try it here:
+                </p>
+              </div>
+              <AskSection />
+              <p>
+                <Link href="/agents" className="more">
+                  Connect your AI assistant
                 </Link>
               </p>
             </Container>

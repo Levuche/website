@@ -29,6 +29,7 @@ import {
   type Demo,
 } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
+import { LAYOUT_IDS, LAYOUTS } from '@/lib/home/layouts';
 import {
   LOOK_IDS,
   LOOKS,
@@ -169,7 +170,7 @@ export function Story({ examples }: { examples: number }) {
           : 0;
       home.scrollTo({ top, behavior: prefersStill() ? 'auto' : 'smooth' });
     }
-  }, [step, root]);
+  }, [step, root, demo.person, demo.layout]);
 
   useEffect(() => {
     aim();
@@ -299,13 +300,20 @@ export function Story({ examples }: { examples: number }) {
 
       <section className="sec s0b" data-step="0" aria-label="Your look">
         <Looks demo={demo} />
+        <Layouts demo={demo} />
         <div className="act">
           <KeepButton />
           <a className="btn line" href="#how">
             See it make a sale
           </a>
         </div>
-        <p className="small">{HERO_PRICE_LINE}</p>
+        <p className="small">
+          {HERO_PRICE_LINE} You can also{' '}
+          <a href="#ask" className="more">
+            ask Claude or ChatGPT to build it
+          </a>
+          .
+        </p>
       </section>
 
       <section className="sec" data-step="1" id="how">
@@ -464,6 +472,34 @@ function Sentence({ demo }: { demo: Demo }) {
   );
 }
 
+/** Ways to put the page together, each drawn as its own little page. */
+function Layouts({ demo }: { demo: Demo }) {
+  const { change } = useHome();
+  return (
+    <div className="looks lay" role="group" aria-label="Layout">
+      <span aria-hidden>Layout</span>
+      {LAYOUT_IDS.map((id) => {
+        const { label, sections } = LAYOUTS[id];
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={demo.layout === id}
+            onClick={() => change({ type: 'layout', layout: id })}
+          >
+            <i aria-hidden data-l={id}>
+              {sections.slice(0, 4).map((section) => (
+                <i key={section} data-s={section} />
+              ))}
+            </i>
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Their own look, then the six in the editor. */
 function Looks({ demo }: { demo: Demo }) {
   const { change } = useHome();
@@ -554,18 +590,22 @@ const Wall = memo(function Wall({
       <div>
         {column.tiles.map((tile, down) =>
           // Theirs is the one in the phone.
-          tile.person === person ||
-          down * COLUMNS.length + at >= drawn ? null : (
-            // The page is a picture; the button lies over it.
+          tile.person === person ? null : (
+            // The page is a picture; the button lies over it. Its place is
+            // held until it's drawn, so nothing moves under a press.
             <div key={tile.person} className="mini">
-              <div inert aria-hidden>
-                <MiniPage {...tile} />
-              </div>
-              <button
-                type="button"
-                aria-label={`Start from ${PEOPLE[tile.person].name}`}
-                onClick={() => onPick(tile.person, tile.want)}
-              />
+              {down * COLUMNS.length + at < drawn ? (
+                <>
+                  <div inert aria-hidden>
+                    <MiniPage {...tile} />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Start from ${PEOPLE[tile.person].name}`}
+                    onClick={() => onPick(tile.person, tile.want)}
+                  />
+                </>
+              ) : null}
             </div>
           )
         )}
@@ -575,10 +615,6 @@ const Wall = memo(function Wall({
 });
 
 const MiniPage = memo(function MiniPage({ person, want }: Tile) {
-  return (
-    <CreatorPage
-      demo={startDemo(person, want)}
-      sections={WANTS[want].sections.slice(0, 4)}
-    />
-  );
+  const demo = startDemo(person, want);
+  return <CreatorPage demo={demo} sections={demo.sections.slice(0, 4)} />;
 });

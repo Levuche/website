@@ -227,6 +227,8 @@ export async function homeMarkdown(): Promise<string> {
     `Something to sell, tips, links, videos, pictures, sign-ups and more. Each one takes your colors and type: [every section for your page](${absoluteUrl('/components')}).`,
     features.length > 0 &&
       features.map((feature) => `- ${titled(feature)}`).join('\n'),
+    '## Or just ask for it',
+    `Connect Levuche to Claude or ChatGPT and say what you want in your own words. It builds and changes the page, and nothing goes online until you say so: [connect your AI assistant](${absoluteUrl('/agents')}).`,
     testimonials.length > 0 && '## What creators say',
     ...testimonials.map((item) => {
       const role = [item.position, item.company?.name]

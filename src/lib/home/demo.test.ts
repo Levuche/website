@@ -7,9 +7,10 @@ import {
   dollars,
   saleOf,
   startDemo,
-  startHref,
 } from './demo.ts';
-import { PEOPLE, PERSON_IDS, WANTS } from './people.ts';
+import { ASKS, askFor } from './asks.ts';
+import { LAYOUT_IDS, LAYOUTS, placesOf, startSections } from './layouts.ts';
+import { PEOPLE, PERSON_IDS, SWITCHES, WANT_IDS } from './people.ts';
 
 test('a $20 sale leaves about $18.12', () => {
   const sale = saleOf(20);
@@ -41,7 +42,8 @@ test('a typed name stays when they pick another person, and the rest starts agai
 
 test('sections move, switch and land where they are dropped', () => {
   let demo = startDemo('baker', 'sell');
-  assert.deepEqual(demo.sections, WANTS.sell.sections);
+  assert.deepEqual(demo.sections, LAYOUTS.menu.sections);
+  demo = changeDemo(demo, { type: 'layout', layout: 'classic' });
   demo = changeDemo(demo, { type: 'move', section: 'product', by: -1 });
   assert.deepEqual(demo.sections.slice(0, 2), ['product', 'profile']);
   // At the top there is nowhere further up.
@@ -57,24 +59,60 @@ test('sections move, switch and land where they are dropped', () => {
   assert.equal(demo.sections.at(-1), 'faq');
 });
 
-test('every person starts from an example /dashboard lets through', () => {
-  // These are pages on levuche.page: one that isn't there copies nothing.
-  assert.deepEqual(
-    PERSON_IDS.map((id) => Object.values(PEOPLE[id].startFrom)[0]),
-    [
-      'example-baker',
-      'example-coach',
-      'coaching/maths-made-kind',
-      'example-music',
-      'example-prints',
-      'example-templates',
-      'example-hair',
-    ]
-  );
-  for (const id of PERSON_IDS) {
-    const query = new URL(startHref(id), 'https://levuche.com').searchParams;
-    const showcase = query.get('showcase');
-    if (showcase) assert.match(showcase, /^example-[a-z]{1,30}$/);
-    else assert.match(query.get('example') ?? '', /^[a-z]+\/[a-z0-9-]{1,80}$/);
+test('no two people start from the same layout', () => {
+  const layouts = PERSON_IDS.map((id) => PEOPLE[id].layout);
+  assert.equal(new Set(layouts).size, PERSON_IDS.length);
+  // Nor does any layout open on the same three sections as another.
+  const opens = LAYOUT_IDS.map((id) => LAYOUTS[id].sections.slice(0, 3).join());
+  assert.equal(new Set(opens).size, LAYOUT_IDS.length);
+});
+
+test('another layout keeps the words they typed', () => {
+  let demo = startDemo('baker', 'sell', 'Ana');
+  demo = changeDemo(demo, { type: 'type', field: 'title', text: 'My cake' });
+  demo = changeDemo(demo, { type: 'layout', layout: 'poster' });
+  assert.equal(demo.layout, 'poster');
+  assert.deepEqual(demo.sections, LAYOUTS.poster.sections);
+  assert.equal(demoWords(demo).title, 'My cake');
+});
+
+test('what they want is near the top of every layout, once', () => {
+  for (const layout of LAYOUT_IDS)
+    for (const want of WANT_IDS) {
+      const sections = startSections(layout, want);
+      assert.equal(new Set(sections).size, sections.length);
+      if (want === 'book') assert.ok(sections.indexOf('booking') <= 1);
+      if (want === 'grow') assert.ok(sections.indexOf('form') <= 1);
+    }
+});
+
+test('on a computer no two sections overlap and no row has a hole', () => {
+  const all = ['profile' as const, ...SWITCHES.map((one) => one.id)];
+  for (const layout of LAYOUT_IDS)
+    for (const sections of [LAYOUTS[layout].sections, all, all.slice(0, 1)]) {
+      const places = placesOf(layout, sections);
+      assert.deepEqual(
+        places.map((place) => place.id),
+        sections
+      );
+      const rows = Math.max(...places.map(({ row, rows }) => row + rows));
+      const cells = new Set<string>();
+      for (const { x, w, row, rows } of places)
+        for (let i = x; i < x + w; i++)
+          for (let j = row; j < row + rows; j++) {
+            assert.ok(!cells.has(`${i},${j}`), `${layout} overlaps`);
+            cells.add(`${i},${j}`);
+          }
+      assert.equal(cells.size, rows * 10, `${layout} has a hole`);
+    }
+});
+
+test('each thing to ask for changes the page, and can be undone', () => {
+  const demo = startDemo('coach', 'sell', 'Ana');
+  for (const ask of ASKS) {
+    const after = askFor(demo, ask);
+    assert.notDeepEqual(after, demo, ask.id);
+    assert.equal(after.name, 'Ana');
+    assert.equal(changeDemo(after, { type: 'back', to: demo }), demo);
   }
 });

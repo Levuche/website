@@ -1,7 +1,10 @@
+import { galleryOf } from '@/lib/home/blocks';
 import type { CSSProperties, ReactNode } from 'react';
 import { Drawing } from '@/components/home/drawing';
 import { SOCIAL_ICONS } from '@/components/home/drawings';
 import { demoStyle, demoWords, type Demo } from '@/lib/home/demo';
+import { placesOf, type LayoutId } from '@/lib/home/layouts';
+import { MORE, type More } from '@/lib/home/more';
 import {
   PEOPLE,
   type Person,
@@ -25,6 +28,7 @@ export function themeStyle(theme: Theme): CSSProperties {
     '--hw': theme.headingWeight ?? 700,
     '--hs': theme.nameSize ?? '36px',
     '--hc': theme.nameCase ?? 'none',
+    '--ns': theme.numbers ?? 1,
     '--r': theme.radius ?? '16px',
     '--br': theme.buttonRadius ?? '99px',
     '--avr': theme.pictureRadius ?? '50%',
@@ -43,23 +47,6 @@ export type Parts = {
   /** Drawn over a section: its arrows. */
   over?: (section: SectionId) => ReactNode;
 };
-
-const WIDE_FILL = ['', 'f6', 'f4'];
-
-/**
- * On a wide page the profile fills two rows at the left, with something to
- * sell, or up to four small sections, beside it. Below that, three small
- * sections share a row. The last one grows to fill what is left of its row.
- */
-function fills(sections: SectionId[]): Partial<Record<SectionId, string>> {
-  const small = sections.filter((id) => id !== 'profile' && id !== 'product');
-  const last = small.at(-1);
-  if (!last) return {};
-  if (sections.includes('product'))
-    return { [last]: WIDE_FILL[small.length % 3] };
-  if (small.length < 4) return small.length === 2 ? {} : { [last]: 'f4' };
-  return { [last]: WIDE_FILL[(small.length - 4) % 3] };
-}
 
 /**
  * A creator's page, drawn the way Levuche draws its sections. It is a
@@ -80,22 +67,32 @@ export function CreatorPage({
   const person = PEOPLE[demo.person];
   const { theme, cards } = demoStyle(demo);
   const words = demoWords(demo);
-  const fill = wide ? fills(sections) : {};
+  const places = wide ? placesOf(demo.layout, sections) : [];
   return (
     <div
       className={wide ? 'pg wide' : 'pg'}
+      data-l={demo.layout}
       data-cards={cards}
       style={themeStyle(theme)}
     >
-      {sections.map((id) => (
+      {sections.map((id, at) => (
         <div
           key={id}
           data-s={id}
-          className={['blk', KIND[id], fill[id]].filter(Boolean).join(' ')}
+          data-w={places[at]?.w}
+          className={`blk ${KIND[id]}`}
+          style={
+            places[at] && {
+              gridColumn: `${places[at].x + 1} / span ${places[at].w}`,
+              gridRow: `${places[at].row + 1} / span ${places[at].rows}`,
+            }
+          }
         >
           <SectionBody
             id={id}
+            layout={demo.layout}
             person={person}
+            more={MORE[demo.person]}
             words={words}
             price={demo.price}
             parts={parts}
@@ -106,6 +103,9 @@ export function CreatorPage({
     </div>
   );
 }
+
+/** A song's shape, in percent of its height. */
+const WAVE = [30, 55, 80, 45, 95, 60, 35, 75, 100, 50, 70, 40, 85, 55, 30, 65];
 
 /** Each section's own classes in home.css. */
 const KIND: Record<SectionId, string> = {
@@ -119,17 +119,29 @@ const KIND: Record<SectionId, string> = {
   gallery: 'gal',
   map: 'card mp',
   faq: 'qa',
+  list: 'card ls',
+  shelf: 'shf',
+  dates: 'card dt',
+  track: 'card tk',
+  stats: 'st',
+  steps: 'card sp',
+  compare: 'cmp',
+  note: 'nt',
 };
 
 function SectionBody({
   id,
+  layout,
   person,
+  more,
   words,
   price,
   parts,
 }: {
   id: SectionId;
+  layout: LayoutId;
   person: Person;
+  more: More;
   words: Words;
   price: number;
   parts: Parts;
@@ -139,7 +151,11 @@ function SectionBody({
       return (
         <>
           <span className="av">
-            <Drawing picture={person.picture} />
+            <Drawing
+              picture={
+                layout === 'poster' ? person.product.picture : person.picture
+              }
+            />
           </span>
           <div className="nm">{parts.name ?? words.name}</div>
           <p>{parts.tagline ?? words.tagline}</p>
@@ -242,7 +258,7 @@ function SectionBody({
         </>
       );
     case 'gallery':
-      return person.gallery.map((picture, i) => (
+      return galleryOf(person, more, layout).map((picture, i) => (
         <div key={i}>
           <Drawing picture={picture} />
         </div>
@@ -253,10 +269,118 @@ function SectionBody({
           <div className="m">
             <Drawing picture={['map']} />
           </div>
-          <div className="h">Where to find me</div>
-          <p>Saturday market, 8 AM to noon</p>
+          <div>
+            <div className="h">{more.place.title}</div>
+            <p>{more.place.text}</p>
+          </div>
+          <div className="hrs">
+            {more.place.hours.map(({ days, time }) => (
+              <span key={days}>
+                <b>{days}</b> {time}
+              </span>
+            ))}
+          </div>
         </>
       );
+    case 'list':
+      return (
+        <>
+          <div className="h">{more.goods.title}</div>
+          {more.goods.items.map((item) => (
+            <div key={item.title} className="li">
+              <span>
+                {item.title} <small>{item.text}</small>
+              </span>
+              <i />
+              <b>{item.price}</b>
+              {more.goods.button ? (
+                <span className="b">{more.goods.button}</span>
+              ) : null}
+            </div>
+          ))}
+        </>
+      );
+    case 'shelf':
+      return (
+        <>
+          <div className="h">{more.goods.title}</div>
+          <div className="g">
+            {more.goods.items.map((item) => (
+              <div key={item.title}>
+                <div className="pic">
+                  <Drawing picture={item.picture} />
+                </div>
+                <span>{item.title}</span>
+                <b>{item.price}</b>
+              </div>
+            ))}
+          </div>
+        </>
+      );
+    case 'dates':
+      return more.dates.map((date) => (
+        <div key={date.title} className="d">
+          <span className="day">
+            <b>{date.day}</b> {date.month}
+          </span>
+          <span>
+            {date.title} <small>{date.text}</small>
+          </span>
+        </div>
+      ));
+    case 'track':
+      return (
+        <>
+          <div className="pic">
+            <Drawing picture={more.track.picture} />
+          </div>
+          <div className="now">
+            <span>
+              {more.track.title} <small>{more.track.text}</small>
+            </span>
+            <span className="wv">
+              {WAVE.map((height, i) => (
+                <i key={i} style={{ height: `${height}%` }} />
+              ))}
+            </span>
+          </div>
+          <span className="pl" />
+        </>
+      );
+    case 'stats':
+      return more.stats.map((stat) => (
+        <div key={stat.label}>
+          <b>{stat.value}</b>
+          <span>{stat.label}</span>
+        </div>
+      ));
+    case 'steps':
+      return (
+        <>
+          <div className="h">{more.steps.title}</div>
+          {more.steps.items.map((step) => (
+            <div key={step.when} className="s">
+              <small>{step.when}</small> {step.title}
+            </div>
+          ))}
+        </>
+      );
+    case 'compare':
+      return (
+        <>
+          <div className="ab">
+            <div>
+              <Drawing picture={more.compare.before} />
+            </div>
+            <div>
+              <Drawing picture={more.compare.after} />
+            </div>
+          </div>
+          <p>{more.compare.text}</p>
+        </>
+      );
+    case 'note':
+      return <p>{more.note}</p>;
     case 'faq':
       return (
         <div>

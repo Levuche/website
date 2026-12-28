@@ -1,4 +1,5 @@
-import { LOOKS, PEOPLE, WANTS } from './people.ts';
+import { startSections, type LayoutId } from './layouts.ts';
+import { LOOKS, PEOPLE } from './people.ts';
 import type {
   Cards,
   LookId,
@@ -18,6 +19,7 @@ export type Demo = {
   person: PersonId;
   want: WantId;
   look: LookId;
+  layout: LayoutId;
   /** What they typed. Empty shows the made-up person's own words. */
   name: string;
   tagline: string;
@@ -31,23 +33,30 @@ export type DemoAction =
   | { type: 'person'; person: PersonId; want?: WantId }
   | { type: 'want'; want: WantId }
   | { type: 'look'; look: LookId }
+  | { type: 'layout'; layout: LayoutId }
   | { type: 'type'; field: 'name' | 'tagline' | 'title' | 'body'; text: string }
   | { type: 'price'; price: number }
   | { type: 'switch'; section: SectionId }
   | { type: 'move'; section: SectionId; by: -1 | 1 }
-  | { type: 'place'; section: SectionId; beside: SectionId };
+  | { type: 'place'; section: SectionId; beside: SectionId }
+  /** Near the top, right after the first section, added if it's not there. */
+  | { type: 'early'; section: SectionId }
+  /** As it was. */
+  | { type: 'back'; to: Demo };
 
 export function startDemo(person: PersonId, want: WantId, name = ''): Demo {
+  const { layout } = PEOPLE[person];
   return {
     person,
     want,
     look: 'own',
+    layout,
     name,
     tagline: '',
     title: '',
     body: '',
     price: PEOPLE[person].product.price,
-    sections: [...WANTS[want].sections],
+    sections: startSections(layout, want),
   };
 }
 
@@ -60,10 +69,17 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
       return {
         ...demo,
         want: action.want,
-        sections: [...WANTS[action.want].sections],
+        sections: startSections(demo.layout, action.want),
       };
     case 'look':
       return { ...demo, look: action.look };
+    // Another way to put the page together, with the words they typed.
+    case 'layout':
+      return {
+        ...demo,
+        layout: action.layout,
+        sections: startSections(action.layout, demo.want),
+      };
     case 'type':
       return { ...demo, [action.field]: action.text.slice(0, 80) };
     case 'price':
@@ -83,6 +99,13 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
       [sections[from], sections[to]] = [sections[to], sections[from]];
       return { ...demo, sections };
     }
+    case 'early': {
+      const sections = demo.sections.filter((id) => id !== action.section);
+      sections.splice(1, 0, action.section);
+      return { ...demo, sections };
+    }
+    case 'back':
+      return action.to;
     case 'place': {
       const from = demo.sections.indexOf(action.section);
       const to = demo.sections.indexOf(action.beside);
@@ -146,11 +169,5 @@ export function saleOf(price: number) {
 
 export const dollars = (amount: number) => `$${amount.toFixed(2)}`;
 
-/**
- * Where Keep this page goes with no script: /dashboard sends it on to the
- * app. With one, the page they made goes too (hand-off.ts).
- */
-export function startHref(person: PersonId): string {
-  const from = PEOPLE[person].startFrom;
-  return `/dashboard?${new URLSearchParams(from)}`;
-}
+/** Where Keep this page goes with no script. With one: hand-off.ts. */
+export const START_HREF = '/dashboard';

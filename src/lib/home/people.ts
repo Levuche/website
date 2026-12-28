@@ -1,4 +1,5 @@
 import type { DrawingName, SocialIcon } from '@/components/home/drawings';
+import type { LayoutId } from './layouts.ts';
 
 /*
  * The seven people on the home page, the looks a visitor can try and what
@@ -23,6 +24,8 @@ export type Theme = {
   bodyFont: string;
   headingWeight?: number;
   nameSize?: string;
+  /** Smaller big numbers, for a very wide typeface. 1 if none. */
+  numbers?: number;
   nameCase?: string;
   radius?: string;
   buttonRadius?: string;
@@ -41,13 +44,8 @@ export type Person = {
   picture: Picture;
   socials: readonly SocialIcon[];
   cards: Cards;
-  /**
-   * The example page of Levuche's own that the app copies the pictures and
-   * links from (its address on levuche.page, where it must exist), or where
-   * there is none yet, the example from /examples that a browser with no
-   * script opens.
-   */
-  startFrom: { showcase: string } | { example: string };
+  /** How their page is put together, unlike anyone else's here. */
+  layout: LayoutId;
   theme: Theme;
   product: {
     title: string;
@@ -88,7 +86,15 @@ export type SectionId =
   | 'form'
   | 'gallery'
   | 'map'
-  | 'faq';
+  | 'faq'
+  | 'list'
+  | 'shelf'
+  | 'dates'
+  | 'track'
+  | 'stats'
+  | 'steps'
+  | 'compare'
+  | 'note';
 
 export type WantId = 'sell' | 'book' | 'show' | 'links' | 'grow';
 
@@ -101,7 +107,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['jar'],
     socials: ['ig', 'play', 'mail'],
     cards: 'raised',
-    startFrom: { showcase: 'example-baker' },
+    layout: 'menu',
     theme: {
       background: '#F9DC8F',
       surface: '#FFF5DC',
@@ -158,7 +164,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['bell'],
     socials: ['ig', 'play', 'mail'],
     cards: 'flat',
-    startFrom: { showcase: 'example-coach' },
+    layout: 'plan',
     theme: {
       background: '#0E1A14',
       surface: '#1A2C22',
@@ -220,7 +226,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['board'],
     socials: ['ig', 'play', 'mail'],
     cards: 'flat',
-    startFrom: { example: 'coaching/maths-made-kind' },
+    layout: 'board',
     theme: {
       background: '#DCE7FF',
       surface: '#FFFFFF',
@@ -281,7 +287,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['wave'],
     socials: ['note', 'ig', 'play'],
     cards: 'flat',
-    startFrom: { showcase: 'example-music' },
+    layout: 'poster',
     theme: {
       background: '#160F38',
       surface: '#261B52',
@@ -295,6 +301,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       bodyFont: 'var(--font-home-dm-sans), system-ui, sans-serif',
       headingWeight: 800,
       nameSize: '42px',
+      numbers: 0.45,
       radius: '20px',
     },
     product: {
@@ -335,7 +342,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['bird', 1],
     socials: ['ig', 'mail'],
     cards: 'outline',
-    startFrom: { showcase: 'example-prints' },
+    layout: 'wall',
     theme: {
       background: '#CFE3F1',
       surface: '#F3F9FD',
@@ -395,7 +402,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['coins'],
     socials: ['play', 'ig', 'mail'],
     cards: 'flat',
-    startFrom: { showcase: 'example-templates' },
+    layout: 'shop',
     theme: {
       background: '#FFFFFF',
       surface: '#EFEFEA',
@@ -450,7 +457,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     picture: ['curls', 1],
     socials: ['ig', 'mail'],
     cards: 'flat',
-    startFrom: { showcase: 'example-hair' },
+    layout: 'visits',
     theme: {
       background: '#FFC9BD',
       surface: '#FFE9E3',
@@ -472,7 +479,6 @@ export const PEOPLE: Record<PersonId, Person> = {
       price: 9,
       button: 'Get the routine',
       picture: ['curls'],
-      onPicture: 'Wash day, made simple',
     },
     booking: {
       title: 'Curl cut',
@@ -615,31 +621,13 @@ export const LOOK_IDS: LookId[] = [
   ...(Object.keys(LOOKS) as Exclude<LookId, 'own'>[]),
 ];
 
-/** "I want to …", and the sections a page for that starts with. */
-export const WANTS: Record<
-  WantId,
-  { sentence: string; sections: SectionId[] }
-> = {
-  sell: {
-    sentence: 'sell something I made',
-    sections: ['profile', 'product', 'links', 'video', 'faq'],
-  },
-  book: {
-    sentence: 'sell and take bookings',
-    sections: ['profile', 'product', 'booking', 'links', 'gallery'],
-  },
-  show: {
-    sentence: 'show my work and sell it',
-    sections: ['profile', 'gallery', 'product', 'video', 'links'],
-  },
-  links: {
-    sentence: 'put everything in one place',
-    sections: ['profile', 'links', 'product', 'video', 'form'],
-  },
-  grow: {
-    sentence: 'sell and build an email list',
-    sections: ['profile', 'product', 'form', 'links'],
-  },
+/** "I want to …". layouts.ts says what each brings near the top. */
+export const WANTS: Record<WantId, { sentence: string }> = {
+  sell: { sentence: 'sell something I made' },
+  book: { sentence: 'sell and take bookings' },
+  show: { sentence: 'show my work and sell it' },
+  links: { sentence: 'put everything in one place' },
+  grow: { sentence: 'sell and build an email list' },
 };
 
 export const WANT_IDS = Object.keys(WANTS) as WantId[];
@@ -647,12 +635,20 @@ export const WANT_IDS = Object.keys(WANTS) as WantId[];
 /** The sections a visitor can put on or take off, in the order shown. */
 export const SWITCHES: { id: SectionId; label: string }[] = [
   { id: 'product', label: 'Something to sell' },
-  { id: 'tips', label: 'Tips' },
+  { id: 'list', label: 'A price list' },
+  { id: 'shelf', label: 'A shelf of things' },
   { id: 'links', label: 'Links' },
   { id: 'booking', label: 'Your booking link' },
-  { id: 'video', label: 'A video' },
-  { id: 'form', label: 'Email sign-up' },
+  { id: 'dates', label: 'Dates' },
   { id: 'gallery', label: 'Pictures' },
+  { id: 'video', label: 'A video' },
+  { id: 'track', label: 'A song or podcast' },
+  { id: 'compare', label: 'Before and after' },
+  { id: 'steps', label: 'Steps' },
+  { id: 'stats', label: 'Big numbers' },
+  { id: 'note', label: 'A few lines' },
+  { id: 'form', label: 'Email sign-up' },
+  { id: 'tips', label: 'Tips' },
   { id: 'map', label: 'Where to find you' },
   { id: 'faq', label: 'Questions and answers' },
 ];
