@@ -167,6 +167,25 @@ test('a press answers at once, however slow the connection', async ({
     .click();
   await expect(phone(page)).toContainText('Getting your page…');
   await page.keyboard.press('Escape');
+  // Further down, the sign turns in the middle of what shows of each page.
+  for (const [box, from] of [
+    ['.wide', 0],
+    ['.shows > div', 0],
+    ['.aft', 0.46],
+  ] as const) {
+    const sign = page.locator(`${box} > .gt`);
+    await sign.scrollIntoViewIfNeeded();
+    const [at, of] = [
+      (await sign.boundingBox())!,
+      (await page.locator(box).boundingBox())!,
+    ];
+    const middle = of.x + of.width * (from + (1 - from) / 2);
+    expect(Math.abs(at.x + at.width / 2 - middle), box).toBeLessThan(3);
+    expect(
+      Math.abs(at.y + at.height / 2 - (of.y + of.height / 2)),
+      box
+    ).toBeLessThan(3);
+  }
   await what.click();
   await expect(find).toContainText('Getting the list…');
   await expectNoA11yViolations(page);
