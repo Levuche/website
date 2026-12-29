@@ -173,18 +173,16 @@ test('a press answers at once, however slow the connection', async ({
     ['.shows > div', 0],
     ['.aft', 0.46],
   ] as const) {
-    const sign = page.locator(`${box} > .gt`);
-    await sign.scrollIntoViewIfNeeded();
-    const [at, of] = [
-      (await sign.boundingBox())!,
-      (await page.locator(box).boundingBox())!,
-    ];
-    const middle = of.x + of.width * (from + (1 - from) / 2);
-    expect(Math.abs(at.x + at.width / 2 - middle), box).toBeLessThan(3);
-    expect(
-      Math.abs(at.y + at.height / 2 - (of.y + of.height / 2)),
-      box
-    ).toBeLessThan(3);
+    const off = await page.locator(box).evaluate((all, start) => {
+      const of = all.getBoundingClientRect();
+      const at = all.querySelector(':scope > .gt')!.getBoundingClientRect();
+      const across = of.x + of.width * (start + (1 - start) / 2);
+      return Math.max(
+        Math.abs(at.x + at.width / 2 - across),
+        Math.abs(at.y + at.height / 2 - (of.y + of.height / 2))
+      );
+    }, from);
+    expect(off, box).toBeLessThan(3);
   }
   await what.click();
   await expect(find).toContainText('Getting the list…');
