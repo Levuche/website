@@ -56,7 +56,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   preconnectTracking();
   return (
-    <html lang="en" className={sora.variable} suppressHydrationWarning>
+    // data-scroll-behavior: links on a page glide (globals.css), but a new
+    // page opens at its top at once. Without it, Next glides up to the top
+    // from wherever the last page was.
+    <html
+      lang="en"
+      className={sora.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
         <ThemeProvider
           attribute="data-lv"

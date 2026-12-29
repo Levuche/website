@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { environmentId } from '@buildbase/sdk';
 import { buildbase } from '@/lib/buildbase-config';
 import { coverPath, pictureType } from '@/lib/cover-path';
 import { fitDescription, keepsSiteSuffix } from '@/lib/seo-fit';
@@ -42,7 +43,8 @@ export function coverImage(image: string | undefined): string | null {
   if (!image || !/^https:\/\//.test(image)) return null;
   try {
     if (new URL(image).hostname === 'placehold.co') return null;
-    return coverPath(image, buildbase.orgId) ?? image;
+    const org = environmentId(buildbase.orgId, buildbase.environment);
+    return coverPath(image, org) ?? image;
   } catch {
     return null;
   }

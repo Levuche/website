@@ -88,7 +88,7 @@ export function EntryList({
           : 'm-0 grid list-none grid-cols-1 gap-4 p-0'
       }
     >
-      {items.map((item) => {
+      {items.map((item, i) => {
         const date = showDate ? formatDate(item.publishedAt) : null;
         // The cover only in the grid: in a one-column list it would fill
         // the screen.
@@ -111,7 +111,12 @@ export function EntryList({
                   width={1200}
                   height={630}
                   className="border-lv-line aspect-[1200/630] w-full border-b object-cover"
-                  loading="lazy"
+                  // The page's own list starts near its top, so its first
+                  // cover comes at once: waiting for it is what a phone
+                  // spends longest on. The rest load as they get near.
+                  {...(headingLevel === 2 && i === 0
+                    ? { fetchPriority: 'high' as const }
+                    : { loading: 'lazy' as const })}
                   data-testid="entry-cover"
                 />
               ) : null}

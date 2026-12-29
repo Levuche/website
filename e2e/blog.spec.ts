@@ -110,6 +110,7 @@ test.describe('a blog post', () => {
     await expect(cover).toHaveAttribute('src', 'https://example.com/cover.png');
     await expect(cover).toHaveAttribute('width', '1200');
     await expect(cover).toHaveAttribute('height', '630');
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
   });
 
   test('a post without questions has no FAQPage data', async ({ page }) => {
@@ -230,6 +231,11 @@ test.describe('the blog index', () => {
     await expect(second.getByTestId('entry-cover')).toHaveAttribute(
       'src',
       'https://example.com/cover.png'
+    );
+    // Only the first card's cover comes at once.
+    await expect(second.getByTestId('entry-cover')).toHaveAttribute(
+      'loading',
+      'lazy'
     );
     // Co-authors are both named, in the post's order.
     await expect(second.getByTestId('entry-authors')).toHaveText(
