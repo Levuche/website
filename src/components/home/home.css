@@ -1503,6 +1503,101 @@
   .made {
     background: #eef0fc;
   }
+
+  /* What tells them that something happened: three drawings with a line. */
+  .tell {
+    background: #d9eff7;
+  }
+  .nws .pic {
+    height: 236px;
+    padding: 16px;
+    border-radius: 18px;
+    background: #fff;
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .cds.nws p {
+    display: block;
+  }
+  .cds.nws .more {
+    display: inline-block;
+    padding-block: 8px;
+    text-decoration: underline;
+  }
+  .ntc {
+    display: grid;
+    gap: 2px;
+    padding: 11px 14px 11px 42px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow-wrap: anywhere;
+  }
+  /* A long name ends in dots, so both notices always fit. */
+  .ntc b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .ntc span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ntc::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 13px;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    background: var(--amber);
+  }
+  .ntc.old {
+    background: #e9ebfa;
+    color: var(--ink);
+  }
+  .sht {
+    display: grid;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .sht > * {
+    padding: 8px 14px;
+  }
+  .sht b {
+    background: #e9ebfa;
+  }
+  .sht span {
+    border-top: 1px solid #c9cbf2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 10px;
+  }
+  .sht .new {
+    background: var(--amber);
+    font-weight: 600;
+  }
+  .sht i {
+    font-style: normal;
+    font-weight: 400;
+  }
+  .eml {
+    overflow-wrap: anywhere;
+  }
+  .cds .eml p {
+    font-size: 14px;
+    margin-top: 8px;
+  }
   .cds {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
