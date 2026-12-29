@@ -1,6 +1,7 @@
 import type { Faq, RichContent } from '@buildbase/sdk/server';
 import docsHome from '../../content/buildbase/collections/docs-home.json';
 import homeFeatures from '../../content/buildbase/collections/home-features.json';
+import homeNews from '../../content/buildbase/collections/home-news.json';
 import homeSteps from '../../content/buildbase/collections/home-steps.json';
 import homeFaq from '../../content/buildbase/faqs/home-faq.json';
 import pricingFaq from '../../content/buildbase/faqs/pricing-faq.json';
@@ -16,6 +17,7 @@ import richContent from '../../content/buildbase/rich-content.json';
 const collections: Record<string, { records: Record<string, unknown>[] }> = {
   [homeSteps.slug]: homeSteps,
   [homeFeatures.slug]: homeFeatures,
+  [homeNews.slug]: homeNews,
   [docsHome.slug]: docsHome,
 };
 

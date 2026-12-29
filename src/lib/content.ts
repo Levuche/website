@@ -58,6 +58,8 @@ export const CONTENT = {
   collections: {
     homeSteps: 'home-steps',
     homeFeatures: 'home-features',
+    /** Home, "Know what happens": one record per card (src/lib/home/news.ts). */
+    homeNews: 'home-news',
     /** One record per blog author: username, role, bio. */
     blogAuthors: 'blog-authors',
     /** The docs home's cards and Start here list (#205). */
