@@ -1,3 +1,4 @@
+import { environmentId } from '@buildbase/sdk';
 import { buildbase } from '@/lib/buildbase-config';
 import { coverSource, pictureType } from '@/lib/cover-path';
 
@@ -17,7 +18,10 @@ const missing = (status: number) =>
  */
 export async function GET(_request: Request, { params }: Props) {
   const { file } = await params;
-  const source = coverSource(file, buildbase.orgId);
+  const source = coverSource(
+    file,
+    environmentId(buildbase.orgId, buildbase.environment)
+  );
   const type = pictureType(file);
   if (!source || !type) return missing(404);
   const picture = await fetch(source, {

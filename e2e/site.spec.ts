@@ -195,6 +195,23 @@ test('the session check prefers the shared cookie over an old per-host one', asy
   expect(await none.json()).toEqual({ sessionId: null });
 });
 
+test('a link far down a page opens the next page at its top', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pricing');
+  const docs = page
+    .getByRole('navigation', { name: 'Footer' })
+    .getByRole('link', { name: 'Docs', exact: true });
+  await docs.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await docs.click();
+  await expect(page).toHaveURL(/\/docs$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // At once, not by gliding up from where the last page was.
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('footer links lead to real pages', async ({ page, request }) => {
   await page.goto('/');
   const footer = page.getByRole('navigation', { name: 'Footer' });
