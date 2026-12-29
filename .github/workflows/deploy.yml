@@ -59,9 +59,7 @@ jobs:
       # levuche.com and is always noindex.
       NEXT_PUBLIC_SITE_URL: https://dev.levuche.com
       NEXT_PUBLIC_APP_URL: https://app-dev.levuche.com
-      # Say the most Levuche's fee takes in a year (src/lib/seller-fee.ts):
-      # here only. levuche.com gets the same line the day it's turned on in
-      # Buildbase for production, and not before.
+      # Say the most Levuche's fee takes in a year (src/lib/seller-fee.ts).
       NEXT_PUBLIC_SELLER_FEE_LIMIT: 'on'
       NEXT_PUBLIC_BUILDBASE_REDIRECT_URL: https://dev.levuche.com
       NEXT_PUBLIC_BUILDBASE_ORG_ID: ${{ vars.BUILDBASE_ORG_ID }}
@@ -178,6 +176,9 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SITE_URL: https://levuche.com
       NEXT_PUBLIC_APP_URL: https://app.levuche.com
+      # Say the most Levuche's fee takes in a year (src/lib/seller-fee.ts).
+      # On since the day Buildbase holds the limit for production.
+      NEXT_PUBLIC_SELLER_FEE_LIMIT: 'on'
       NEXT_PUBLIC_BUILDBASE_REDIRECT_URL: https://levuche.com
       NEXT_PUBLIC_BUILDBASE_ORG_ID: ${{ vars.BUILDBASE_ORG_ID }}
       # Empty: the org's production environment.
