@@ -5,7 +5,7 @@ import {
   type FeeSchedule,
 } from '@/lib/fees';
 import { FALLBACK_FEE_NOTE } from '@/lib/fee-fallback';
-import { SELLER_FEE_WITH_REFUND } from '@/lib/seller-fee';
+import { SELLER_FEE_WITH_REFUND, SELLER_FEE_YEAR } from '@/lib/seller-fee';
 
 /**
  * The worked-example table on /fees: one row per example price from the
@@ -35,6 +35,11 @@ export function FeeExamples({
       <p className="text-body m-0" data-seller-fee>
         {SELLER_FEE_WITH_REFUND}
       </p>
+      {SELLER_FEE_YEAR ? (
+        <p className="text-body m-0" data-seller-fee-year>
+          {SELLER_FEE_YEAR}
+        </p>
+      ) : null}
       {schedule ? (
         <>
           {/* Focusable, so a keyboard can scroll it on a narrow screen. */}
