@@ -168,12 +168,11 @@ test('a press answers at once, however slow the connection', async ({
   await expect(phone(page)).toContainText('Getting your page…');
   await page.keyboard.press('Escape');
   // Further down, the sign turns in the middle of what shows of each page.
-  for (const [box, from] of [
-    ['.wide', 0],
-    ['.shows > div', 0],
-    ['.aft', 0.46],
-  ] as const) {
-    const off = await page.locator(box).evaluate((all, start) => {
+  for (const box of ['.wide', '.shows > div', '.aft']) {
+    const off = await page.locator(box).evaluate((all) => {
+      // The line across the plain list hides what is before it.
+      const line = getComputedStyle(all).getPropertyValue('--x');
+      const start = (parseFloat(line) || 0) / 100;
       const of = all.getBoundingClientRect();
       const at = all.querySelector(':scope > .gt')!.getBoundingClientRect();
       const across = of.x + of.width * (start + (1 - start) / 2);
@@ -181,7 +180,7 @@ test('a press answers at once, however slow the connection', async ({
         Math.abs(at.x + at.width / 2 - across),
         Math.abs(at.y + at.height / 2 - (of.y + of.height / 2))
       );
-    }, from);
+    });
     expect(off, box).toBeLessThan(3);
   }
   await what.click();
