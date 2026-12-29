@@ -1509,7 +1509,7 @@
     background: #d9eff7;
   }
   .nws .pic {
-    height: 236px;
+    height: 260px;
     padding: 16px;
     border-radius: 18px;
     background: #fff;
@@ -1538,17 +1538,13 @@
     position: relative;
     overflow-wrap: anywhere;
   }
-  /* A long name ends in dots, so both notices always fit. */
-  .ntc b {
+  /* Two lines each: a long name ends in dots, so both notices always fit. */
+  .ntc b,
+  .ntc span {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-  }
-  .ntc span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .ntc::before {
     content: '';
@@ -1591,12 +1587,23 @@
     font-style: normal;
     font-weight: 400;
   }
+  /* Room for ten lines: a long name ends in dots and never runs out below. */
   .eml {
     overflow-wrap: anywhere;
+  }
+  .eml b,
+  .cds .eml p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
   .cds .eml p {
     font-size: 14px;
     margin-top: 8px;
+  }
+  .cds .eml b + p {
+    -webkit-line-clamp: 4;
   }
   .cds {
     display: grid;
