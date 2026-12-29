@@ -1,0 +1,63 @@
+{
+  "slug": "home-news",
+  "title": "Home: know what happens",
+  "note": "Each record is a card with a drawing: kind is team, apps or week. The home page leaves the whole part out while there are no records, so add them to production only once the live app does what they say.",
+  "fields": [
+    {
+      "slug": "kind",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "body",
+      "type": "text",
+      "required": true
+    },
+    {
+      "slug": "link",
+      "type": "text",
+      "required": false
+    },
+    {
+      "slug": "link_text",
+      "type": "text",
+      "required": false
+    },
+    {
+      "slug": "order",
+      "type": "integer",
+      "required": true
+    }
+  ],
+  "records": [
+    {
+      "kind": "team",
+      "title": "Someone changed your page",
+      "body": "When a teammate publishes your page, takes it offline or gives it a new address, everyone else on it hears about it.",
+      "link": "/docs/guides/notifications",
+      "link_text": "How you hear about it",
+      "order": 1
+    },
+    {
+      "kind": "apps",
+      "title": "Someone signed up",
+      "body": "Levuche can tell Zapier, Make or an app of your own right away. A new sign-up lands in your spreadsheet by itself.",
+      "link": "/docs/guides/other-apps",
+      "link_text": "Connect another app",
+      "order": 2
+    },
+    {
+      "kind": "week",
+      "title": "How your week went",
+      "body": "On Mondays, one short email with your visits and the links people pressed most. No visits, no email.",
+      "link": "/docs/guides/notifications#md-summary-emails",
+      "link_text": "What the emails say",
+      "order": 3
+    }
+  ]
+}

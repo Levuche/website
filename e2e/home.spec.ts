@@ -664,6 +664,26 @@ test('only draws the pages beside the phone that are in sight', async ({
   expect(waiting).toBeGreaterThan(2);
 });
 
+test('says how the owner hears about their page', async ({ page, request }) => {
+  await page.goto('/');
+  const news = page.locator('#news');
+  await news.scrollIntoViewIfNeeded();
+  await expect(
+    news.getByRole('heading', { name: 'Know what happens, without checking.' })
+  ).toBeVisible();
+  await expect(news.locator('[data-news]')).toHaveCount(3);
+  // About the page they are making, with the app's own words.
+  await expect(news.getByText('Sam published Rise & Crumb')).toBeVisible();
+  await expect(
+    news.getByRole('link', { name: 'Connect another app' })
+  ).toHaveAttribute('href', '/docs/guides/other-apps');
+  await expectNoA11yViolations(page);
+  // The same cards for assistants that ask for plain text.
+  const plain = await (await request.get('/index.md')).text();
+  expect(plain).toContain('## Know what happens, without checking');
+  expect(plain).toContain('Someone signed up');
+});
+
 test('stays still with reduced motion, and still tells the story', async ({
   page,
 }) => {

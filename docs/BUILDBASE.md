@@ -224,6 +224,7 @@ preview before setup still matches the boards.
 | `/docs`, `/docs/<folder>/<slug>`   | Content, Docs  | each page's folder and slug |
 | Home, the three steps by the price | Collection     | `home-steps`                |
 | Home, under the sections to press  | Collection     | `home-features`             |
+| Home, Know what happens            | Collection     | `home-news`, below          |
 | Home, What creators say            | Testimonials   | all published               |
 | Home, Questions                    | FAQ collection | `home-faq`                  |
 | Pricing, Questions                 | FAQ collection | `pricing-faq`               |
@@ -243,6 +244,14 @@ lists its sub-folders and posts, named as in the console. The docs side
 navigation nests the same way. Add, rename or move folders and posts in the
 console and the site follows on the next request; only published posts are
 shown, and folders with nothing published are left out.
+
+`home-news` holds the cards of "Know what happens" on the home page: `kind`
+(the drawing: `team`, `apps` or `week`, `src/lib/home/news.ts`), `title`,
+`body`, `link` (a page of this site), `link_text` and `order`. It's about the
+app's team notices, events to other apps and summary emails, which are
+switched on per environment (Levuche/app `docs/DEPLOY.md`, `TEAM_NOTICES`). So
+add a record to production only once the live app does what it says; with none,
+the whole part is left out.
 
 Search: Buildbase has no content search, so the site searches the
 published posts itself, from the same cached list reads. The search box on
