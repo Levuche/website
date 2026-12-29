@@ -177,6 +177,15 @@
   .pg img {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
+  /* Where a page is drawn later on: in the middle of what shows of it. */
+  :is(.wide, .shows > div, .aft):has(> .gt) {
+    display: grid;
+    height: 100%;
+    font-size: 32px;
+  }
+  .aft:has(> .gt) {
+    padding-left: var(--x);
+  }
   .wt {
     display: grid;
     align-content: center;
