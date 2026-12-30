@@ -2391,12 +2391,6 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
 .india .s0 h1 {
   white-space: pre-line;
 }
-/* The logo, the language and Menu stay on one row on the smallest phones. */
-@media (max-width: 639px) {
-  .india header nav {
-    column-gap: 4px;
-  }
-}
 .india .lng {
   position: relative;
   display: inline-flex;
@@ -2425,6 +2419,22 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
 }
 .india .lng option {
   color: #14154a;
+}
+/* The logo, the language and Menu stay on one row on the smallest phones. */
+@media (max-width: 639px) {
+  .india header > div {
+    column-gap: 8px;
+  }
+  .india header nav {
+    flex-wrap: nowrap;
+    column-gap: 0;
+  }
+  .india header .lng select {
+    padding: 0 22px 0 4px;
+  }
+  .india header .lng svg {
+    right: 4px;
+  }
 }
 .india .rules {
   display: grid;
