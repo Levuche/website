@@ -338,7 +338,10 @@ failing test prints); never change the hash of a row already there.
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
   the one fee rule in Buildbase (Billing, Selling, Money), read through the
   app. Levuche's fee is 5% of each sale, plus Stripe's card fee, and the
-  5% comes back on a refund (owner, 10 Dec 2026). That one sentence lives
+  5% comes back on a refund (owner, 10 Dec 2026). It's never more than $149
+  a year from one page: the sale that reaches $149 pays only what's left,
+  and later sales pay nothing until the page's next year starts (owner,
+  29 Dec 2026). That one sentence lives
   in `src/lib/seller-fee.ts` and must match the Buildbase fee rule; the
   table's cents still come only from the schedule.
 
@@ -476,7 +479,8 @@ An add-on card shows its name, its USD price ("$9 once per page", or "once
 per site" when it grants `pages`), its badge, and
 its description one point per line. Selling is live (owner, 10 Dec 2026):
 the description says creators can sell their products and that Levuche
-takes 5% of each sale, plus Stripe's card fee (owner, 10 Dec 2026).
+takes 5% of each sale, up to $149 a year (owner, 29 Dec 2026), plus
+Stripe's card fee (owner, 10 Dec 2026).
 
 Console setup, in order (development first, then production):
 
