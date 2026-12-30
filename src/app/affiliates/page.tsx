@@ -183,6 +183,14 @@ export default async function AffiliatesPage() {
                 Every extra Levuche sells pays you {percent}%, including the
                 ones we add later. This list is read from what’s on sale today.
               </p>
+              <p
+                className="text-lv-text-2 text-body m-0"
+                data-affiliate-currency
+              >
+                These prices are in US dollars. When someone pays in another
+                currency, such as rupees in India, you earn {percent}% of what
+                they paid, and we pay you in US dollars.
+              </p>
             </div>
             <div className="bg-lv-surface border-lv-line rounded-card overflow-x-auto border">
               <table className="text-body w-full min-w-120 border-collapse">

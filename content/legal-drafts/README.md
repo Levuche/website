@@ -14,6 +14,14 @@ and no lawyer has read it.
 | `privacy.md`               | 1.9     | Later: see below                           | All of 1.7, and what is kept about a member                                                               |
 | `cookies.md`               | 1.7     | When published                             | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie |
 
+## Prices by country: Terms 1.4 and Fees 1.3
+
+`terms.md` and `fees.md` are the live Terms 1.3 and Fees 1.2 with only these
+words added: what Levuche's own prices are in India, that a page keeps the
+currency it was first paid in, and that yearly extras don't renew by
+themselves. Read the live texts again before publishing, set the day in
+`effective`, and delete both files here once they are live.
+
 ## Memberships: 1.5, and privacy 1.8
 
 1. The app's release brings the rows for 1.5 (`SELLER_TERMS_VERSIONS` in
