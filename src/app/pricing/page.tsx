@@ -30,14 +30,18 @@ import {
 } from '@/lib/hero-copy';
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { pageMetadata } from '@/lib/metadata';
-import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
+import {
+  SELLER_FEE,
+  SELLER_FEE_LINE,
+  SELLER_FEE_UP_TO,
+} from '@/lib/seller-fee';
 import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
 
 export const metadata: Metadata = pageMetadata({
   path: '/pricing',
   title: 'Pricing: $9 once for your link in bio page',
   image: '/og/pricing.png',
-  description: `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale, plus Stripe’s card fee.`,
+  description: `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`,
 });
 
 // The cards and the compare table come from Buildbase Billing (add-ons and

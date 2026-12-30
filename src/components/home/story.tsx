@@ -37,6 +37,7 @@ import { HERO_HEADLINE, HERO_LINE, HERO_PRICE_LINE } from '@/lib/hero-copy';
 import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
 import { personOf } from '@/lib/home/everyone';
+import { SELLER_FEE, SELLER_FEE_UP_TO } from '@/lib/seller-fee';
 import type { GroupId } from '@/lib/home/niches/index';
 import {
   PEOPLE,
@@ -415,8 +416,9 @@ export function Story({
           {demo.price} sale.
         </h2>
         <p className="lead">
-          It goes to your own Stripe account. Levuche keeps 5%, Stripe takes its
-          card fee, and there’s no monthly fee.
+          It goes to your own Stripe account. Levuche keeps {SELLER_FEE}
+          {SELLER_FEE_UP_TO}, Stripe takes its card fee, and there’s no monthly
+          fee.
         </p>
         <p className="small">
           An example sale to a US card. The buyer, pages and prices here are
