@@ -245,6 +245,11 @@
       "slug": "fees",
       "version": "1.2",
       "sha256": "a1f950106686483c90428b829ba6c4632d7d25644da7d5ccf6697db01ab86761"
+    },
+    {
+      "slug": "seller-terms",
+      "version": "1.6",
+      "sha256": "45f65ab9bd1b92b00d6b0b39ab9f4c86ea627e0e7fef29eef7e4333684ee812b"
     }
   ]
 }
