@@ -6,7 +6,7 @@ const out = 'shots';
 test.skip(({ isMobile }) => isMobile, 'Widths are set here.');
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-for (const { language, words } of PACKS.slice(1)) {
+for (const { language, words } of PACKS.slice(3)) {
   for (const [name, width, height] of [
     ['phone', 390, 844],
     ['small', 320, 568],
@@ -37,7 +37,7 @@ for (const { language, words } of PACKS.slice(1)) {
       await page.waitForTimeout(2000);
       await page
         .getByLabel(words.yourName)
-        .fill(language === 'hi' ? 'आशा क्लास' : 'આશા ક્લાસ');
+        .fill({ mr: 'आशा क्लास', bn: 'আশা ক্লাস', ta: 'ஆஷா வகுப்பு' }[language]!);
       await page
         .getByRole('button', { name: new RegExp(`^${words.look}`) })
         .click();
