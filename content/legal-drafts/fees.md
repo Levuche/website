@@ -16,7 +16,7 @@ Levuche charges creators once to publish, $9 for a single page or $29 for a site
 | Card processing | Stripe | 2.9% + 30¢ per US card sale |
 | International card | Stripe | +1.5% |
 | Currency conversion | Stripe | +1% when the buyer pays in another currency |
-| Dispute (chargeback) | Stripe | $15 per dispute |
+| Dispute, when a buyer asks their bank for the money back | Stripe | $15 per dispute |
 
 **Prices in India.** In India you see and pay Levuche's own prices in rupees: ₹900 for a single page, ₹2,900 for a site with several pages, ₹2,000 to add pages, ₹1,200 a year for your own domain and ₹9,900 a year for hiding the badge. A page you first paid for in dollars stays in dollars. What you sell on your page, and the $149 limit, are in US dollars.
 

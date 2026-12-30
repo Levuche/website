@@ -254,12 +254,12 @@
     {
       "slug": "terms",
       "version": "1.4",
-      "sha256": "3e4e5cd887fc601554758b3c9413eeef0ad3e121f67e3388ca49ce7aa7e8f650"
+      "sha256": "7ebbc1dc17559bbbc2236557024659029c92d78bb36d9336c67b69f4f2bf642f"
     },
     {
       "slug": "fees",
       "version": "1.3",
-      "sha256": "7cc448a53389a2916914c8e4780520ab5e0165226a49da8b042f0b3881293ded"
+      "sha256": "444efdba27bc56c9a0bebe7190c057976397c8010656a102397d90365d8e3e56"
     }
   ]
 }

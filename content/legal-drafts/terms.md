@@ -24,7 +24,7 @@ These terms cover levuche.com and every Levuche page (yourname.levuche.page). Le
 - These prices are in US dollars. In some countries you see and pay our prices in your own currency. In India, a single page costs ₹900 and a site with several pages costs ₹2,900. Once you've paid for a page, everything else you buy for it is in that same currency. The checkout always shows the exact price before you pay.
 - The [refund policy](/refunds) says what can be refunded, and when.
 
-## Selling
+## Selling on your page
 
 You sell as yourself, through your own Stripe account, and you are the seller of everything you sell. Stripe's own terms apply to your Stripe account. Levuche provides the page and the checkout. The Seller terms set out the rest.
 
