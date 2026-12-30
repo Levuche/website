@@ -4,12 +4,18 @@
  * lead under the title and again at the top of the body (website#526).
  */
 
-/** Words only: no Markdown links' addresses, emphasis, HTML or spacing. */
+/**
+ * Words only: no Markdown links' addresses, emphasis, HTML or spacing, and
+ * straight quotes, since the description comes with curly ones and the body
+ * with straight ones.
+ */
 function words(text: string): string {
   return text
     .replace(/<[^>]+>/g, ' ')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`~]+/g, '')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
