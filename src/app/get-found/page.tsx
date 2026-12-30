@@ -14,7 +14,7 @@ import {
 } from '@/components/marketing';
 import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
-import { getAddOns, ownDomainPrice } from '@/lib/billing';
+import { ownDomainPrice } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import {
   BEFORE_YOU_BUY,
@@ -30,6 +30,7 @@ import {
   SKIP_IT,
 } from '@/lib/get-found';
 import { pageMetadata } from '@/lib/metadata';
+import { pricesHere } from '@/lib/prices-here';
 import { faqJsonLd } from '@/lib/site-seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -44,7 +45,8 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function GetFoundPage() {
-  const price = ownDomainPrice(await getAddOns());
+  const { addOns, currency } = await pricesHere();
+  const price = ownDomainPrice(addOns, currency);
   const questions = getFoundQuestions(price);
   const faqs = questions.map((faq, i) => ({
     ...faq,

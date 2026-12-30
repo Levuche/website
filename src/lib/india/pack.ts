@@ -11,9 +11,12 @@ import type { HomeWords } from '../home/words.ts';
  * asks for every part and packs.test.ts checks they fit and can be read.
  *
  * A pack is plain data, since the server sends it to the browser. "{price}"
- * in its words is ₹900 (country-price.ts), and no pack says another price for
- * Levuche or anything about selling on it (the owner, 29 Dec 2026).
+ * in its words is ₹900 (india-page.tsx asks Buildbase), and no pack says another
+ * price for Levuche or anything about selling on it (the owner, 29 Dec 2026).
  */
+
+/** What the ads say a page costs, for when Buildbase has no rupee price. */
+export const INDIA_PRICE = '₹900';
 
 /** What an ad's `?for=` can name. */
 export const KINDS = [

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CURRENCY_HEADER } from './currency.ts';
 import {
   cacheKey,
   canUseCache,
@@ -202,6 +203,25 @@ test('cacheKey keeps each deploy apart', () => {
   const two = cacheKey(get('/pricing?x=1'), 'v-two');
   assert.equal(one.url, 'https://levuche.com/pricing?x=1&__deploy=v-one');
   assert.notEqual(one.url, two.url);
+});
+
+test('a page with prices has a copy for each currency', () => {
+  const key = (path: string, currency?: string) =>
+    cacheKey(get(path, currency ? { [CURRENCY_HEADER]: currency } : {})).url;
+  assert.equal(
+    key('/pricing', 'inr'),
+    'https://levuche.com/pricing?__currency=inr'
+  );
+  assert.equal(key('/', 'inr'), 'https://levuche.com/?__currency=inr');
+  // Dollars keep the plain address, and a page with no price has one copy.
+  assert.equal(key('/pricing', 'usd'), 'https://levuche.com/pricing');
+  assert.equal(key('/blog', 'inr'), 'https://levuche.com/blog');
+  // A link can't fill, or read, another currency's copy.
+  assert.equal(key('/pricing?__currency=inr'), 'https://levuche.com/pricing');
+  assert.equal(
+    key('/pricing?__currency=gbp&__deploy=x', 'inr'),
+    'https://levuche.com/pricing?__currency=inr'
+  );
 });
 
 test('isStorable keeps only whole HTML pages that set no cookie', () => {

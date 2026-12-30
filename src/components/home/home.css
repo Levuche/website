@@ -2436,6 +2436,14 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
     right: 4px;
   }
 }
+/* One line of a small text is still tall enough to press: 24px once the phone
+   is made smaller. The smallest phones draw it too small to type on anyway. */
+.india
+  .screen
+  [data-s='product']
+  :is([data-edit='title'], [data-edit='detail']) {
+  min-height: min(calc(24px / var(--k, 1)), 34px);
+}
 .india .rules {
   display: grid;
   gap: 14px;
