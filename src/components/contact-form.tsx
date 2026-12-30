@@ -18,11 +18,20 @@ const MESSAGES: Record<string, string> = {
   invalid_fields: 'Please add your name, a valid email and a message.',
   rate_limited: 'Too many messages just now. Please try again in a minute.',
   not_configured:
-    'The form isn’t open yet. Please email us at the address above.',
+    'The form isn’t open yet. Please email us at the address on this page.',
   captcha_failed:
     'We couldn’t check that you’re not a bot. Please try again, or email us.',
   email_refused: 'Please use a different email address.',
 };
+
+/** What to tell someone whose message didn't send, or null when none failed. */
+export function sendProblem(error: Error | null): string | null {
+  if (!error) return null;
+  return (
+    (error instanceof ApiError && MESSAGES[error.code]) ||
+    'Your message didn’t send. Please try again, or email us instead.'
+  );
+}
 
 /**
  * The contact form. It posts to /api/contact, which hands the message to
@@ -43,10 +52,7 @@ export function ContactForm() {
     );
   }
 
-  const error = send.error
-    ? ((send.error instanceof ApiError && MESSAGES[send.error.code]) ??
-      'Your message didn’t send. Please try again, or email us instead.')
-    : null;
+  const error = sendProblem(send.error);
 
   return (
     <form
