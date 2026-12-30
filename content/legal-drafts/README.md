@@ -2,16 +2,33 @@
 
 The site never reads this folder. A legal page's text lives in one place, the
 Buildbase doc `legal/<slug>` (docs/BUILDBASE.md). These are the four full texts
-for services (Levuche/app#348), goods (Levuche/app#349) and calls
-(Levuche/app#344), each made from the text that is live today with only the new
-words added. This is draft text, not legal advice.
+for services (Levuche/app#348), goods (Levuche/app#349), calls
+(Levuche/app#344) and memberships (Levuche/app#346), each made from the text
+before it with only the new words added. This is draft text, not legal advice,
+and no lawyer has read it.
 
-| File                       | Version | Goes live             | What's new                                                                                                                                                                                                                                            |
-| -------------------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `seller-terms.md`          | 1.4     | After the app release | All of 1.3 (**Goods**, **Bookings** and **Services**), and where buyers can be, by what is sold                                                                                                                                                       |
-| `buying-from-a-creator.md` | 1.4     | After the app release | All of 1.3 (parcels, calls, deposits), where buyers can be, and cancelling a service in the UK                                                                                                                                                        |
-| `privacy.md`               | 1.7     | Later: see below      | All of 1.6 (buyers' answers, delivery addresses, booking times, the record of their agreement, and how long they're kept), and what an order keeps: the buyer's country and who sold it. Also what goes and what stays when a buyer's data is deleted |
-| `cookies.md`               | 1.7     | When published        | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie                                                                                                                                             |
+| File                       | Version | Goes live                                  | What's new                                                                                                |
+| -------------------------- | ------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `seller-terms.md`          | 1.5     | Right after the app release that names 1.5 | The **Memberships** section, a line about members under refunds and one under buyers' data                |
+| `buying-from-a-creator.md` | 1.5     | With it                                    | A **Memberships** section, and members under refunds and data                                             |
+| `privacy.md`               | 1.9     | Later: see below                           | All of 1.7, and what is kept about a member                                                               |
+| `cookies.md`               | 1.7     | When published                             | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie |
+
+## Memberships: 1.5, and privacy 1.8
+
+1. The app's release brings the rows for 1.5 (`SELLER_TERMS_VERSIONS` in
+   Levuche/app) and is in effect at once. Its deploy finds both texts here, on
+   `dev`, so merge this folder first.
+2. Right after that release, publish `seller-terms.md` and
+   `buying-from-a-creator.md`. Until then nobody can agree to the Seller terms.
+3. Publish `cookies.md` (1.7) before buyers can sign in on creators' pages: it
+   names that cookie. Memberships need that sign-in.
+4. Privacy 1.7 was never published, because parts of it aren't true yet. So
+   memberships get 1.8: the live 1.5 with only the lines about members and
+   sign-in. `privacy.md` here is 1.7 with the same lines, and is 1.9 now.
+
+Everything under this heading is for memberships. The rest of this page is
+about 1.3, 1.4 and privacy 1.9 (called 1.7 there).
 
 Their hashes are in `content/legal-versions.json`, and
 `src/lib/legal-drafts.test.ts` fails when a text here changes without its
