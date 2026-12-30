@@ -247,14 +247,15 @@ blog on home).
   bio" is in its title and first line, and the title, description, canonical
   and JSON-LD stay as they were. `/index.md` says the same in plain text
   (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
-- **`/india`, `/india/hi`, `/india/gu`** (owner, 29 and 30 Dec 2026) are the
-  pages ads in India open: the home page's first screen with twelve Indian
+- **`/india`** and its languages, **`/india/hi`, `gu`, `mr`, `bn`, `ta`**
+  (owner, 29 and 30 Dec 2026), are the pages ads in India open: the home page's first screen with twelve Indian
   businesses, then what a page has, the price, a few questions and the terms
   in short. One page (`src/app/india/india-page.tsx`), and one pack of words,
   businesses and colors for each language (`src/lib/india/pack.ts`). To add
   a language, write its pack beside `hi.ts`, put it in `index.ts`, and give
   its script typefaces in `src/app/india/fonts.ts` that the app's catalogue
-  has too; `packs.test.ts` says what is missing or too long. Someone who
+  has too; `packs.test.ts` says what is missing or too long. Add its address
+  to the lists in `e2e/layout.spec.ts` and `e2e/site.spec.ts`. Someone who
   speaks it reads it before an ad opens it. Everything on it is in that
   language, in the words people use: only ₹900 and no other currency, and
   nothing about selling. The price is Buildbase's in rupees for
