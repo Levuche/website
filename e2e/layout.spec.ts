@@ -27,6 +27,8 @@ const FALLBACK = [
   '/',
   '/pricing',
   '/get-found',
+  '/tutors',
+  '/tutors/made-for-you',
   '/india',
   '/blog',
   '/docs',

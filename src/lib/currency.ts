@@ -84,7 +84,7 @@ const LIVE_HOST = 'levuche.com';
  * for each currency (page-cache.ts), so a page that starts to read
  * `pricesHere` must be added here, or one visitor would get another's price.
  */
-const PRICE_PATHS = new Set(['/', '/pricing', '/get-found']);
+const PRICE_PATHS = new Set(['/', '/pricing', '/get-found', '/tutors']);
 
 export const showsPrices = (pathname: string): boolean =>
   PRICE_PATHS.has(pathname);
