@@ -27,6 +27,7 @@ const FALLBACK = [
   '/',
   '/pricing',
   '/get-found',
+  '/india',
   '/blog',
   '/docs',
   '/contact',
@@ -65,7 +66,8 @@ async function pagesToCheck(
     if (count < 2) picked.push(path);
     seen.set(kind, count + 1);
   }
-  return picked;
+  // Opened by ads only, so not in the sitemap.
+  return [...picked, '/india'];
 }
 
 test.describe('layout', () => {

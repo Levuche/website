@@ -80,13 +80,19 @@ export function useHome(): Home {
  */
 export function HomeDemo({
   className,
+  start,
   children,
 }: {
   className?: string;
+  /**
+   * Whose page it opens on, for a page with people of its own (/india). Its
+   * server reads the address, so nothing is looked up here.
+   */
+  start?: PersonId;
   children: ReactNode;
 }) {
   const [demo, change] = useReducer(changeDemo, null, () =>
-    startDemo('baker', 'sell')
+    startDemo(start ?? 'baker', 'sell')
   );
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
@@ -100,8 +106,8 @@ export function HomeDemo({
   }, [started]);
   // Next, the list of everyone, so it opens on the first press.
   useEffect(() => {
-    if (awake) return whenIdle('idle', () => void fetchPicker());
-  }, [awake]);
+    if (awake && !start) return whenIdle('idle', () => void fetchPicker());
+  }, [awake, start]);
   const stay = useCallback(() => {
     asked.current = null;
     setComing(null);
@@ -127,6 +133,7 @@ export function HomeDemo({
   }, []);
   // An ad says who it's for in its address (src/lib/home/arrive.ts).
   useEffect(() => {
+    if (start) return;
     const { search } = window.location;
     if (!new URLSearchParams(search).has('for')) return;
     const mine: Coming = { person: '' };
@@ -150,7 +157,7 @@ export function HomeDemo({
     return () => {
       if (asked.current === mine) asked.current = null;
     };
-  }, []);
+  }, [start]);
   const value = useMemo<Home>(
     () => ({
       demo,

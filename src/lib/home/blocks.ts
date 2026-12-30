@@ -719,7 +719,9 @@ export function piecesOf(
     more,
     theme: demoStyle(demo).theme,
     words: demoWords(demo),
-    price: `$${demo.price}`,
+    price: person.money
+      ? `${person.money}${demo.price.toLocaleString('en-IN')}`
+      : `$${demo.price}`,
   };
   return sections.flatMap((id): Piece[] => {
     const hangs = id === 'gallery' && HUNG[demo.layout];
