@@ -18,7 +18,7 @@ import { SiteShell } from '@/components/site-shell';
 import { Testimonials } from '@/components/testimonials';
 import { Container } from '@/components/marketing';
 import { homeFonts } from '@/app/home-fonts';
-import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
+import { FROM_THE_BLOG, newestPosts, postsBeside } from '@/lib/blog-hubs';
 import { publicOffers } from '@/lib/billing';
 import {
   CONTENT,
@@ -160,7 +160,7 @@ export default async function HomePage() {
     question: words(faq.question),
     answer: words(faq.answer),
   }));
-  const posts = newestPosts(blog.all);
+  const posts = newestPosts(postsBeside(blog.all, currency));
   const faq = faqJsonLd(faqs);
 
   return (
