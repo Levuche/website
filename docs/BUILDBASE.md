@@ -485,6 +485,25 @@ Plans and pricing groups move to production with Environments, Changes
 (or `npx @buildbase/sdk env diff/push`); check add-ons there too. With no
 org set, `content/buildbase/billing.json` is the sample the page shows.
 
+### Prices in another currency
+
+A visitor sees our prices in their country's currency
+(`src/lib/currency.ts`, the same table as the app's
+`src/lib/place-currency.ts`), once **every** add-on has a price in it. Until
+then, and in every other country, they see US dollars. The steps to add a
+currency, and why the app's code goes first, are in Levuche/app,
+`docs/DEPLOY.md`, "Prices in another currency". It can't be taken back in
+Buildbase.
+
+- Write dollar prices in Content (FAQs, home steps) as before: `$9`, `$29`
+  and any other add-on's price change by themselves.
+- A page that shows a price reads it from `pricesHere()` and is listed in
+  `showsPrices` (`src/lib/currency.ts`), so its kept copy is one per currency.
+- The Markdown twins, `llms.txt`, posts, guides and `/affiliates` (payouts are
+  in dollars) stay in dollars.
+- On the test site, the cookie `lv-test-country` stands in for the country
+  (`IN`). Production never reads it.
+
 ## Rendering
 
 Pages that show Buildbase content render on each request

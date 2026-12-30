@@ -255,7 +255,9 @@ export async function pricingMarkdown(): Promise<string> {
     getContentTree('blogs'),
   ]);
   const plans = group.plans.filter((plan) => planOffer(plan) !== null);
-  const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
+  const planOffers = plans
+    .map((plan) => planOffer(plan))
+    .filter((o): o is Offer => o !== null);
   // Only what the page shows: extras for a bought page stay in the app
   // (publicOffers in src/lib/billing.ts), but for the own domain's row.
   const sold = addOns.flatMap((addOn) => {
