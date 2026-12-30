@@ -74,27 +74,50 @@ export function MakeIt({
     </button>
   );
 
+  const named = (
+    <input
+      aria-label="Your name or brand"
+      value={demo.name}
+      placeholder={name}
+      maxLength={28}
+      style={{ '--long': `${wide(name)}em` } as CSSProperties}
+      autoComplete="off"
+      spellCheck={false}
+      onChange={(event) =>
+        change({ type: 'type', field: 'name', text: event.target.value })
+      }
+    />
+  );
+
   return (
     <div ref={box} className="mk">
       <div className="sen">
-        <p>
-          <span>I’m </span>
-          {people ? (
-            <select
-              aria-label="What you do"
-              data-who=""
-              value={demo.person}
-              onChange={(event) =>
-                change({ type: 'person', person: event.target.value })
-              }
-            >
-              {people.map((id) => (
-                <option key={id} value={id}>
-                  {personOf(id).sentence}
-                </option>
-              ))}
-            </select>
-          ) : (
+        {people ? (
+          <>
+            <p>
+              <span>I’m </span>
+              <select
+                aria-label="What you do"
+                value={demo.person}
+                onChange={(event) =>
+                  change({ type: 'person', person: event.target.value })
+                }
+              >
+                {people.map((id) => (
+                  <option key={id} value={id}>
+                    {personOf(id).sentence}
+                  </option>
+                ))}
+              </select>
+            </p>
+            <p>
+              <span>called </span>
+              {named}
+            </p>
+          </>
+        ) : (
+          <p>
+            <span>I’m </span>
             <button
               type="button"
               className="pick"
@@ -108,21 +131,10 @@ export function MakeIt({
               <span className="sr-only">What you do: </span>
               {next ?? sentence}
             </button>
-          )}
-          <span> called </span>
-          <input
-            aria-label="Your name or brand"
-            value={demo.name}
-            placeholder={name}
-            maxLength={28}
-            style={{ '--long': `${wide(name)}em` } as CSSProperties}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) =>
-              change({ type: 'type', field: 'name', text: event.target.value })
-            }
-          />
-        </p>
+            <span> called </span>
+            {named}
+          </p>
+        )}
         {people ? null : (
           <p>
             <span>and I want to </span>

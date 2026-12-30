@@ -71,7 +71,7 @@ export function IndiaStart({
   }, [root]);
 
   return (
-    <div ref={story} className="story">
+    <div ref={story} className="story own-row">
       <section className="sec s0">
         <div className="top">
           <h1>{headline}</h1>
