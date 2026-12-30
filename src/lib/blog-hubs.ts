@@ -9,6 +9,8 @@
  * other companies' names. Those live in the posts.
  */
 
+import { DEFAULT_CURRENCY } from './currency.ts';
+
 export interface HubWords {
   /** The page's heading and its title in search, up to 50 characters. */
   title: string;
@@ -87,6 +89,22 @@ export const FROM_THE_BLOG = {
 /** The posts that block shows, from a list that is newest first. */
 export function newestPosts<T>(posts: readonly T[]): T[] {
   return posts.slice(0, FROM_THE_BLOG.count);
+}
+
+/**
+ * The posts to show beside prices in `currency`. Posts are written with
+ * dollar prices, ours and other tools', so a visitor who sees another
+ * currency gets the ones whose title and description name none. The posts
+ * themselves stay as written.
+ */
+export function postsBeside<
+  T extends { title: string; description?: string | null },
+>(posts: readonly T[], currency: string): T[] {
+  return currency === DEFAULT_CURRENCY
+    ? [...posts]
+    : posts.filter(
+        ({ title, description }) => !/\$\d/.test(`${title} ${description ?? ''}`)
+      );
 }
 
 /**

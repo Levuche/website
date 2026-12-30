@@ -17,6 +17,7 @@ import {
   publicOffers,
   type Offer,
 } from '@/lib/billing';
+import { postsBeside } from '@/lib/blog-hubs';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CONTENT, getContentTree, getFaqs } from '@/lib/content';
 import {
@@ -234,7 +235,7 @@ export default async function PricingPage() {
           )}
         </div>
       </div>
-      <FromTheBlog posts={blog.all} className="pt-0" />
+      <FromTheBlog posts={postsBeside(blog.all, currency)} className="pt-0" />
     </SiteShell>
   );
 }
