@@ -30,7 +30,7 @@ export const SELLER_FEE_LINE = `Levuche takes ${SELLER_FEE} of each sale, up to 
 export const SELLER_FEE_WITH_REFUND = `${SELLER_FEE_LINE} If you refund a sale, Levuche gives back what it took on it, and Stripe keeps its card fee.`;
 
 /** How the year works, for /fees. */
-export const SELLER_FEE_YEAR = `Your year starts with your page’s first sale. Levuche’s ${SELLER_FEE} reaches ${SELLER_FEE_LIMIT} at ${SELLER_FEE_LIMIT_SALES} of sales. On the sale that would pass it, Levuche takes only what’s left. After that its fee is ${SELLER_FEE_AFTER} until your next year starts.`;
+export const SELLER_FEE_YEAR = `Your year starts with your page’s first paid sale since the limit began. Levuche’s ${SELLER_FEE} reaches ${SELLER_FEE_LIMIT} at ${SELLER_FEE_LIMIT_SALES} of sales. On the sale that would pass it, Levuche takes only what’s left. After that its fee is ${SELLER_FEE_AFTER} until your next year starts.`;
 
 /** Right after "5%" or "5% of the sale", mid-sentence. */
 export const SELLER_FEE_UP_TO = ` (up to ${SELLER_FEE_LIMIT} a year, then ${SELLER_FEE_AFTER})`;

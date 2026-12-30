@@ -160,15 +160,11 @@ export const currencyOnSale = (
     ? currency
     : DEFAULT_CURRENCY;
 
-/** The most Levuche takes from sales in a year, in dollars (seller-fee.ts). */
-const YEARLY_LIMIT =
-  /,? \(?(?:up to|at most|never more than) \$149 a year(?: from one page)?\)?/g;
-
 /**
  * Words written with our dollar prices ("Is the $9 really paid once?") as
  * they read in `currency`. Only the price of an add-on is changed. Any other
- * amount, such as an example sale, stays as written. The yearly limit on the sales fee is set in
- * dollars alone, so it is left out elsewhere.
+ * amount, such as an example sale, stays as written, and so does the yearly
+ * limit on the sales fee ($149): it is set in dollars for everyone.
  */
 export function wordsIn(
   text: string,
@@ -190,7 +186,7 @@ export function wordsIn(
         formatPrice(here, currency)
       );
   }
-  return text.replace(YEARLY_LIMIT, '').replace(
+  return text.replace(
     /\$\d[\d,]*(?:\.\d+)?/g,
     // "$9," and "$9." in a sentence: the amount without what follows it.
     (found) => {
