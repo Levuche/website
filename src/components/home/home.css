@@ -2388,6 +2388,15 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
  * marks above and under them, so lines stand further apart and letters never
  * closer together.
  */
+.india .s0 h1 {
+  white-space: pre-line;
+}
+/* The logo, the language and Menu stay on one row on the smallest phones. */
+@media (max-width: 639px) {
+  .india header nav {
+    column-gap: 4px;
+  }
+}
 .india .lng {
   position: relative;
   display: inline-flex;

@@ -1,6 +1,6 @@
 # The typefaces of /india's languages
 
-For `src/app/india/fonts.ts`. Cut from the files in Google Fonts' repository
+For `src/app/india/fonts.ts`. Cut from Google Fonts' own files
 to basic Latin and one script each, with every layout feature kept. Each is
 under the SIL Open Font License 1.1 (the text is in `../OFL.txt`; each has its
 own copyright line):

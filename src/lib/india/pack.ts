@@ -56,6 +56,7 @@ export type IndiaPack = {
   /** What "free" is, where a price would be. */
   free: string;
   title: string;
+  /** A new line in it stays one on the page. */
   headline: string;
   line: string;
   small: string;
