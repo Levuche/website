@@ -207,6 +207,16 @@
       "sha256": "607c0b2efa29a5c46164f226635d9056417c1b7d8109d15a188a80663202aa28"
     },
     {
+      "slug": "refunds",
+      "version": "1.3",
+      "sha256": "da9295edc49192e63956a58a5fd82eb66c92e6a6afb093e4321c16e5b58287c9"
+    },
+    {
+      "slug": "refunds",
+      "version": "1.4",
+      "sha256": "c8c1c4352bafe1894aba9ca4ea241ee1c9e5e8db3c4e8a0cb595de6722208abc"
+    },
+    {
       "slug": "seller-terms",
       "version": "1.5",
       "sha256": "ea94b229b1de6d3d185fd2dca0c5ed3c0731d218baf81cf2386fdaea533f3946"
@@ -235,6 +245,21 @@
       "slug": "fees",
       "version": "1.2",
       "sha256": "a1f950106686483c90428b829ba6c4632d7d25644da7d5ccf6697db01ab86761"
+    },
+    {
+      "slug": "seller-terms",
+      "version": "1.6",
+      "sha256": "45f65ab9bd1b92b00d6b0b39ab9f4c86ea627e0e7fef29eef7e4333684ee812b"
+    },
+    {
+      "slug": "terms",
+      "version": "1.4",
+      "sha256": "7ebbc1dc17559bbbc2236557024659029c92d78bb36d9336c67b69f4f2bf642f"
+    },
+    {
+      "slug": "fees",
+      "version": "1.3",
+      "sha256": "444efdba27bc56c9a0bebe7190c057976397c8010656a102397d90365d8e3e56"
     }
   ]
 }

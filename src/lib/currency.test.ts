@@ -7,6 +7,7 @@ import {
   currencyOf,
   currencyOnSale,
   formatMajor,
+  currencyName,
   formatPrice,
   knownCurrency,
   roundRate,
@@ -57,6 +58,8 @@ test('prices read as people write them', () => {
   assert.equal(formatPrice(1250, 'usd'), '$12.50');
   assert.equal(formatPrice(90000, 'inr'), '₹900');
   assert.equal(formatPrice(1400, 'jpy'), '¥1,400');
+  assert.equal(currencyName('usd'), 'US dollars');
+  assert.equal(currencyName('inr'), 'Indian rupees');
   assert.equal(formatMajor(14400, 'inr'), '₹14,400');
 });
 
