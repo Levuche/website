@@ -1977,6 +1977,8 @@
   .dg .t {
     padding: 32px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     gap: 14px;
     align-content: center;
     line-height: 1.55;
@@ -2295,7 +2297,7 @@
       padding-bottom: 18px;
     }
     .dg {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .dg .v {
       max-height: 150px;

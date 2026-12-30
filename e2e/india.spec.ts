@@ -146,7 +146,7 @@ test('a language it doesn’t have is not found', async ({ request }) => {
     expect((await request.get(`/india/${language}`)).status()).toBe(404);
 });
 
-test('the header stays one row on a small phone, in every language', async ({
+test('the header and the keep dialog fit a small phone, in every language', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -157,5 +157,14 @@ test('the header stays one row on a small phone, in every language', async ({
       .getByRole('navigation')
       .boundingBox();
     expect(nav?.y, pack.language).toBeLessThan(40);
+    await page
+      .locator('main')
+      .getByRole('link', { name: pack.words.keep })
+      .first()
+      .click();
+    const over = await page
+      .getByRole('dialog')
+      .evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(over, pack.language).toBeLessThanOrEqual(0);
   }
 });
