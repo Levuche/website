@@ -11,12 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import {
-  CreatorPage,
-  Getting,
-  usePages,
-  wakePages,
-} from '@/components/home/creator-page';
+import { CreatorPage } from '@/components/home/creator-page';
 import {
   prefersStill,
   useDrawn,
@@ -25,6 +20,7 @@ import {
 } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { MakeIt } from '@/components/home/make-it';
+import { OnItsWay } from '@/components/home/on-its-way';
 import { PhonePage } from '@/components/home/phone-page';
 import {
   BioScreen,
@@ -33,6 +29,7 @@ import {
   FileScreen,
   MoneyScreen,
 } from '@/components/home/phone-screens';
+import { NARROW, useShot } from '@/components/home/use-shot';
 import { HERO_HEADLINE, HERO_LINE } from '@/lib/hero-copy';
 import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
@@ -64,11 +61,6 @@ const STEPS: { screen: Screen; clock: string }[] = [
   { screen: 'money', clock: '7:10' },
   { screen: 'home', clock: '8:00' },
 ];
-
-/** Below this the phone sits above the words and not beside them. */
-const NARROW = 900;
-/** The stage on a phone is drawn at this height, then made to fit. */
-const SHOT = 548;
 
 type Spot = { step: number; card: boolean };
 
@@ -147,22 +139,7 @@ export function Story({
     };
   }, [root]);
 
-  // A phone's screen shows the stage smaller, so the whole phone is in sight.
-  useEffect(() => {
-    const el = shot.current;
-    const stage = el?.parentElement;
-    if (!el || !stage) return;
-    const watch = new ResizeObserver(() => {
-      if (window.innerWidth > NARROW) el.style.removeProperty('--k');
-      else
-        el.style.setProperty(
-          '--k',
-          String(Math.min(1, stage.clientHeight / SHOT))
-        );
-    });
-    watch.observe(stage);
-    return () => watch.disconnect();
-  }, []);
+  useShot(shot);
 
   // The finger: a ring over what the buyer presses next.
   const aim = useCallback(() => {
@@ -483,52 +460,6 @@ export function Story({
           ? `Getting a page for ${coming.who}…`
           : `Showing a page for ${personOf(demo.person).sentence}.`}
       </p>
-    </div>
-  );
-}
-
-/**
- * Over the phone while a page is on its way there: someone else's, or what
- * they changed before the script that draws pages had come.
- */
-function OnItsWay() {
-  const { demo, coming, become, stay } = useHome();
-  const pages = usePages();
-  const [first] = useState(demo);
-  const waits = demo !== first && pages !== 'awake';
-  const failed = coming?.failed || (waits && pages === 'failed');
-  if (!coming && !waits) return null;
-  return (
-    <div className="wt" role={failed ? 'alert' : undefined}>
-      {failed ? (
-        <>
-          <p>That page didn’t load. Check your connection.</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              wakePages();
-              if (coming) become(coming);
-            }}
-          >
-            Try again
-          </button>
-          {coming ? (
-            <button type="button" className="more" onClick={stay}>
-              Keep this one
-            </button>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Getting />
-          <p>
-            {coming?.who
-              ? `Getting a page for ${coming.who}…`
-              : 'Getting your page…'}
-          </p>
-        </>
-      )}
     </div>
   );
 }

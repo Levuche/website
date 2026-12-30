@@ -42,6 +42,8 @@ export type Person = {
   label: string;
   /** In the sentence: "I'm a baker". */
   sentence: string;
+  /** Before their prices, where that isn't "$": "₹" on /india. */
+  money?: string;
   name: string;
   tagline: string;
   picture: Picture;

@@ -67,7 +67,15 @@ export function KeepBar() {
   );
 }
 
-export function KeepDialog() {
+export function KeepDialog({
+  page = '/',
+  price,
+}: {
+  /** The page it is on, for the goal. */
+  page?: string;
+  /** "₹900", where the page has one price to say. */
+  price?: string;
+}) {
   const { demo, address, asking, stopAsking } = useHome();
   const dialog = useRef<HTMLDialogElement>(null);
   const href = useReferralHref(keepHref(demo));
@@ -106,8 +114,9 @@ export function KeepDialog() {
               pictures and links.
             </p>
             <p>
-              You don’t need an email to try it. You only pay when you put it
-              online.
+              You don’t need an email to try it. You{' '}
+              {price ? `pay ${price} once, and only` : 'only pay'} when you put
+              it online.
             </p>
             <p>
               If that address is taken, you get one close to it and can change
@@ -119,7 +128,7 @@ export function KeepDialog() {
                 className="btn"
                 aria-busy={leaving || undefined}
                 onClick={(event) => {
-                  goal('get_started', { page: '/', example: demo.person });
+                  goal('get_started', { page, example: demo.person });
                   // In a new tab this page stays as it is.
                   if (!(event.metaKey || event.ctrlKey || event.shiftKey))
                     setLeaving(true);

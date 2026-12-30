@@ -7,12 +7,13 @@ import sharp from 'sharp';
 import { pictureFile } from '../src/lib/home/blocks.ts';
 import { meet } from '../src/lib/home/everyone.ts';
 import { made, PICTURE_COUNT } from '../src/lib/home/niche.ts';
+import { india } from '../src/lib/home/niches/india.ts';
 import { everyNiche } from '../src/lib/home/niches/load.ts';
 
 const folder = new URL('../public/home/pages/', import.meta.url);
 await mkdir(folder, { recursive: true });
 
-const people = (await everyNiche()).map(made);
+const people = [...(await everyNiche()), ...india].map(made);
 meet(people);
 const pictures = people.flatMap(([id, { draw }]) =>
   Array.from({ length: PICTURE_COUNT }, (_, n) => ({

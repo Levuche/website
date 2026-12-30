@@ -13,7 +13,7 @@ export function FaqList({
   faqs,
   openFirst = false,
 }: {
-  faqs: Faq[];
+  faqs: Pick<Faq, 'question' | 'answer'>[];
   openFirst?: boolean;
 }) {
   return (
