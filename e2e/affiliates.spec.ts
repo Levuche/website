@@ -17,6 +17,10 @@ test('the affiliate page shows what each add-on earns', async ({ page }) => {
   for (const row of await rows.all())
     await expect(row.getByRole('cell').nth(1)).toContainText('$');
   await expect(table).toContainText('Every extra we launch later');
+  // The table is in dollars for everyone, and says so.
+  await expect(page.locator('[data-affiliate-currency]')).toContainText(
+    'you earn 30% of what they paid, and we pay you in US dollars'
+  );
   // Joining happens on the app's affiliate screen.
   await expect(page.locator('[data-affiliate-join]').first()).toHaveAttribute(
     'href',

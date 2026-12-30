@@ -23,6 +23,14 @@ with the row for 1.6 (`SELLER_TERMS_VERSIONS` in Levuche/app), then publish
 Its deploy finds the text here, on `dev`. No page had agreed to 1.5 by 30
 December 2026, so nobody waits for the 30 days' email.
 
+## Prices by country: Terms 1.4 and Fees 1.3
+
+`terms.md` and `fees.md` are the live Terms 1.3 and Fees 1.2 with only these
+words added: what Levuche's own prices are in India, that a page keeps the
+currency it was first paid in, and that yearly extras don't renew by
+themselves. Read the live texts again before publishing, set the day in
+`effective`, and delete both files here once they are live.
+
 ## Memberships: 1.5, and privacy 1.8
 
 1. The app's release brings the rows for 1.5 (`SELLER_TERMS_VERSIONS` in
