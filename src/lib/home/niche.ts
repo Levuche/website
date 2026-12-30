@@ -70,7 +70,11 @@ const INDIAN: Record<string, string> = {
 };
 
 /** Typefaces for one script: `body` for the words, and one of `headings`. */
-function indian(body: string, headings: Record<string, number>) {
+function indian(
+  body: string,
+  headings: Record<string, number>,
+  nameSize = '36px'
+) {
   const stack = (name: string) =>
     `var(--font-home-${name}), system-ui, sans-serif`;
   return Object.fromEntries(
@@ -80,7 +84,7 @@ function indian(body: string, headings: Record<string, number>) {
         headingFont: stack(INDIAN[name] ?? name),
         bodyFont: stack(body),
         headingWeight,
-        nameSize: '36px',
+        nameSize,
       },
     ])
   );
@@ -141,7 +145,8 @@ const FONTS: Record<
   }),
   ...indian('hind-vadodara', { vadodara: 700, vaani: 800, gujarati: 800 }),
   ...indian('hind-siliguri', { siliguri: 700, bengali: 800 }),
-  ...indian('mukta-malar', { malar: 800, tamil: 800 }),
+  // Tamil's words are long, and one that doesn't fit is cut in two.
+  ...indian('mukta-malar', { malar: 800, tamil: 800 }, '29px'),
 };
 
 const CORNERS: Record<

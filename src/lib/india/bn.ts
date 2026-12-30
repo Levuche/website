@@ -4,7 +4,7 @@ import { businesses, type IndiaPack } from './pack.ts';
 export const bn: IndiaPack = {
   language: 'bn',
   own: 'বাংলা',
-  sky: '#ffcf5c',
+  sky: '#ffb3c4',
   free: 'ফ্রি',
   title: 'আপনার ব্যবসা এক পেজে',
   headline: 'আপনার ব্যবসা এক পেজে।\n{price}, শুধু একবার।',
