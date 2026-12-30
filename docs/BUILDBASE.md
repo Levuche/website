@@ -479,7 +479,7 @@ An add-on card shows its name, its USD price ("$9 once per page", or "once
 per site" when it grants `pages`), its badge, and
 its description one point per line. Selling is live (owner, 10 Dec 2026):
 the description says creators can sell their products and that Levuche
-takes 5% of each sale, up to $149 a year (owner, 29 Dec 2026), plus
+takes 5% of each sale, up to $149 a year and then 0% (owner, 29 Dec 2026), plus
 Stripe's card fee (owner, 10 Dec 2026).
 
 Console setup, in order (development first, then production):
