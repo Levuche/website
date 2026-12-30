@@ -515,8 +515,10 @@ key). Slugs are the contract:
   route answers 503 when its Buildbase token can't read the fee rule
   (`marketplace_settings:read`, app docs/DEPLOY.md). Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
-  plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  never more than $149 a year from one page, plus Stripe's card fee, with
+  Levuche's part given back on a refund (owner, 10 and 29 Dec 2026). Name
+  the $149 wherever the 5% is described; a worked split of one sale can
+  show the 5% alone. The home pricing section, /pricing (its description, and a
   line under "Pay once. No monthly fee." shown whatever the plans, website#501)
   and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other

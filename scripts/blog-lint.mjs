@@ -711,7 +711,7 @@ export function lintPost(text) {
       ) {
         block(
           part.line,
-          `Levuche's fee as the wrong number: it is 5% of each sale, plus Stripe's card fee. "${sentence.slice(0, 90)}".`
+          `Levuche's fee as the wrong number: it is 5% of each sale, never more than $149 a year from one page, plus Stripe's card fee. "${sentence.slice(0, 90)}".`
         );
       }
     }
