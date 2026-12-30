@@ -1667,6 +1667,10 @@
     letter-spacing: -0.07em;
     margin-bottom: 0.12em;
   }
+  /* ₹ needs a little more room than $. */
+  .big9.rs {
+    letter-spacing: -0.04em;
+  }
   .or {
     display: flex;
     gap: 16px;
@@ -1855,7 +1859,7 @@
       visibility: hidden;
     }
     > div > header nav > span:last-child > :only-child {
-      margin-right: 144px;
+      margin-right: 160px;
     }
   }
 
@@ -2011,6 +2015,10 @@
       display: flex;
       flex-direction: column;
       padding: 0;
+    }
+    /* /india: the name has a row of its own, 51px more. */
+    .story.own-row {
+      --high: clamp(180px, calc(100svh - var(--head) - 343px), 52svh);
     }
     .hold {
       display: contents;
