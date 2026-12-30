@@ -103,7 +103,8 @@ export function postsBeside<
   return currency === DEFAULT_CURRENCY
     ? [...posts]
     : posts.filter(
-        ({ title, description }) => !/\$\d/.test(`${title} ${description ?? ''}`)
+        ({ title, description }) =>
+          !/\$\d/.test(`${title} ${description ?? ''}`)
       );
 }
 
