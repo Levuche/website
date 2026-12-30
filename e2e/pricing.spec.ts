@@ -151,3 +151,62 @@ test('the price says when you get your money back, as the policy does (#392)', a
   const twin = await (await request.get('/pricing.md')).text();
   expect(twin).toContain('within 14 days of paying, for any reason');
 });
+
+// The Workers put the visitor's currency on the request (currency.ts); here
+// the header says it. A deployed site's Workers write their own.
+test.describe('from India', () => {
+  test.skip(Boolean(process.env.E2E_BASE_URL), 'the Workers set the header');
+  test.use({ extraHTTPHeaders: { 'x-levuche-currency': 'inr' } });
+
+  test('pricing shows rupees everywhere', async ({ page }) => {
+    await page.goto('/pricing');
+    const main = page.locator('main');
+    const cards = main.locator('[data-slot="card"]');
+    await expect(cards.nth(0)).toContainText(/₹900\s*once per page/);
+    await expect(cards.nth(1)).toContainText(/₹2,900\s*once per site/);
+    await expect(main.locator('[data-own-domain]')).toContainText(
+      '₹1,200 a year'
+    );
+    await expect(main).toContainText('Is the ₹900 really paid once?');
+    await expect(main).not.toContainText(/\$(9|29|12|149)\b/);
+    await expect(page).toHaveTitle(/₹900 once/);
+    const offers = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((all) =>
+        all.flatMap((one) => JSON.parse(one.textContent ?? '{}').offers ?? [])
+      );
+    expect(offers).toEqual([
+      expect.objectContaining({ price: '900', priceCurrency: 'INR' }),
+      expect.objectContaining({ price: '2900', priceCurrency: 'INR' }),
+    ]);
+  });
+
+  test('home and get-found show rupees too', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('main').first()).toContainText(
+      'Pay ₹900 once when you publish.'
+    );
+    const pricing = page.locator('#pricing');
+    await expect(pricing).toContainText(/₹900\s*Once, for one page/);
+    await expect(pricing).toContainText('Paying ₹1,200 a month now?');
+    await expect(pricing).toContainText('Put it online for ₹900');
+    await expect(pricing).not.toContainText('$');
+    await page.goto('/get-found');
+    await expect(page.locator('[data-own-domain-cost]')).toContainText(
+      '₹1,200 a year'
+    );
+  });
+});
+
+test('a currency with no price reads dollars', async ({ browser }) => {
+  test.skip(Boolean(process.env.E2E_BASE_URL), 'the Workers set the header');
+  const context = await browser.newContext({
+    extraHTTPHeaders: { 'x-levuche-currency': 'gbp' },
+  });
+  const page = await context.newPage();
+  await page.goto('http://localhost:3100/pricing');
+  await expect(page.locator('main [data-slot="card"]').first()).toContainText(
+    /\$9\s*once per page/
+  );
+  await context.close();
+});

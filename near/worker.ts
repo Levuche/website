@@ -4,6 +4,7 @@
 // of each page there. This one keeps a second copy near the visitor and asks
 // the site's Worker for everything else, so no page waits on a long trip
 // twice, and none is rendered more often than before.
+import { withCurrency } from '../src/lib/currency.ts';
 import { httpsRedirect } from '../src/lib/https-redirect.ts';
 import { lowercaseRedirect } from '../src/lib/lowercase-redirect.ts';
 import { canUseCache } from '../src/lib/page-cache.ts';
@@ -20,8 +21,10 @@ const near = {
   async fetch(request: Request, env: Env, ctx: Context) {
     const redirect = httpsRedirect(request) ?? lowercaseRedirect(request);
     if (redirect) return redirect;
-    if (!canUseCache(request)) return env.SITE.fetch(request);
-    return servePage(request, {
+    // Only here is it known where the visitor is.
+    const visit = withCurrency(request);
+    if (!canUseCache(visit)) return env.SITE.fetch(visit);
+    return servePage(visit, {
       cache: edgeCache(),
       version: deployVersion(env),
       ask: (asked) => env.SITE.fetch(asked),

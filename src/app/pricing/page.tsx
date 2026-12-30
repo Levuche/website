@@ -9,9 +9,7 @@ import { PricingPlans } from '@/components/pricing-plans';
 import { SiteShell } from '@/components/site-shell';
 import { TrackGoal } from '@/components/track-goal';
 import {
-  BILLING,
   compareRows,
-  getAddOns,
   getPlanGroup,
   hasExtras,
   ownDomainPrice,
@@ -30,6 +28,7 @@ import {
 } from '@/lib/hero-copy';
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { pageMetadata } from '@/lib/metadata';
+import { pricesHere } from '@/lib/prices-here';
 import {
   SELLER_FEE,
   SELLER_FEE_LINE,
@@ -37,12 +36,17 @@ import {
 } from '@/lib/seller-fee';
 import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/pricing',
-  title: 'Pricing: $9 once for your link in bio page',
-  image: '/og/pricing.png',
-  description: `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { words } = await pricesHere();
+  return pageMetadata({
+    path: '/pricing',
+    title: words('Pricing: $9 once for your link in bio page'),
+    image: '/og/pricing.png',
+    description: words(
+      `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`
+    ),
+  });
+}
 
 // The cards and the compare table come from Buildbase Billing (add-ons and
 // the pricing group, src/lib/billing.ts); the questions from Content, FAQs.
@@ -50,20 +54,30 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function PricingPage() {
-  const [addOns, group, questions, blog] = await Promise.all([
-    getAddOns(),
+  const [{ addOns, currency, words }, group, asked, blog] = await Promise.all([
+    pricesHere(),
     getPlanGroup(),
     getFaqs(CONTENT.faqs.pricing),
     getContentTree('blogs'),
   ]);
-  const plans = group.plans.filter((plan) => planOffer(plan) !== null);
-  const planOffers = plans.map(planOffer).filter((o): o is Offer => o !== null);
-  const offers = [...publicOffers(addOns), ...planOffers];
+  // Written with the dollar prices in Buildbase Content.
+  const questions = asked.map((faq) => ({
+    ...faq,
+    question: words(faq.question),
+    answer: words(faq.answer),
+  }));
+  const plans = group.plans.filter(
+    (plan) => planOffer(plan, currency) !== null
+  );
+  const planOffers = plans
+    .map((plan) => planOffer(plan, currency))
+    .filter((o): o is Offer => o !== null);
+  const offers = [...publicOffers(addOns, currency), ...planOffers];
   const columns = planOffers.map((o) => o.name);
   const rows = columns.length > 1 ? compareRows(plans, group.items) : [];
   const onlyOnce = offers.length > 0 && offers.every((o) => o.once);
   const extras = hasExtras(addOns);
-  const domainPrice = ownDomainPrice(addOns);
+  const domainPrice = ownDomainPrice(addOns, currency);
   const compare = rows.length > 0 && columns.length > 0;
   // Only a visitor who sent a session cookie can turn out signed in, so only
   // their header and add-on card hold places while that's checked. A hint
@@ -73,7 +87,7 @@ export default async function PricingPage() {
   );
 
   // What the page says, for search engines: the price and the questions.
-  const app = appJsonLd(offers, BILLING.currency);
+  const app = appJsonLd(offers, currency);
   const faq = faqJsonLd(questions);
 
   return (
@@ -101,7 +115,7 @@ export default async function PricingPage() {
         <PricingPlans
           offers={offers}
           maybeSignedIn={maybeSignedIn}
-          currency={BILLING.currency}
+          currency={currency}
           checkoutNote={
             <>
               {CHECKOUT_LINE} <span data-refund-line>{REFUND_LINE}</span>{' '}
@@ -139,7 +153,7 @@ export default async function PricingPage() {
                 className="text-lv-text-2 text-body m-0 leading-relaxed"
                 data-seller-fee
               >
-                {SELLER_FEE_LINE}
+                {words(SELLER_FEE_LINE)}
               </p>
               {offers.length === 0 && (
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">

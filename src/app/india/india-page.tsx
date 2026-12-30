@@ -12,11 +12,11 @@ import { KeepBar, KeepDialog } from '@/components/home/keep-page';
 import { StillHere } from '@/components/home/price';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
+import { getAddOns, pageOnce } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
-import { pagePrice } from '@/lib/country-price';
 import { fill } from '@/lib/home/words';
 import { indiaPath, PACKS } from '@/lib/india';
-import { openOn, type IndiaPack } from '@/lib/india/pack';
+import { INDIA_PRICE, openOn, type IndiaPack } from '@/lib/india/pack';
 import { pageMetadata } from '@/lib/metadata';
 import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -52,7 +52,8 @@ export async function IndiaPage({
   const maybeSignedIn = Boolean(
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
-  const price = pagePrice('IN');
+  // Rupees for everyone who opens it, wherever they are, never dollars.
+  const price = pageOnce(await getAddOns(), 'inr') || INDIA_PRICE;
   const say = (text: string) => fill(text, { price, owner: site.owner.name });
   const fonts = INDIA_FONTS[language];
   const languages = PACKS.map((one) => ({

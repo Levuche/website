@@ -104,7 +104,7 @@ test('the same things are said in every language', () => {
 });
 
 test('every price on their pages is in rupees', () => {
-  // Levuche's own price comes from country-price.ts alone.
+  // Levuche's own price comes from Buildbase, or INDIA_PRICE.
   for (const pack of PACKS)
     for (const line of linesOf({ ...pack, businesses: [] }))
       assert.doesNotMatch(line, /[$₹]|\b900\b/, line);

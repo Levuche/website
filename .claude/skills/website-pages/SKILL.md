@@ -257,8 +257,9 @@ blog on home).
   has too; `packs.test.ts` says what is missing or too long. Someone who
   speaks it reads it before an ad opens it. Everything on it is in that
   language, in the words people use: only ₹900 and no other currency, and
-  nothing about selling. The ₹900 is in `src/lib/country-price.ts` and
-  nowhere else. `?for=tuition` opens on that business, drawn by the server;
+  nothing about selling. The price is Buildbase's in rupees for
+  everyone who opens it (`pageOnce`), and `INDIA_PRICE` in `pack.ts` when
+  Buildbase has none. `?for=tuition` opens on that business, drawn by the server;
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.

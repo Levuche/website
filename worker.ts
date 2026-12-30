@@ -6,6 +6,7 @@
 // every receipt, to the order page (src/lib/order-door.ts), and a page address
 // typed with capitals to the lower-case one (src/lib/lowercase-redirect.ts).
 // Visitors reach it through a small Worker near them (near/worker.ts).
+import { withCurrency } from './src/lib/currency.ts';
 import { httpsRedirect } from './src/lib/https-redirect.ts';
 import { lowercaseRedirect } from './src/lib/lowercase-redirect.ts';
 import { orderDoor } from './src/lib/order-door.ts';
@@ -35,14 +36,15 @@ export default {
     if (toOrder) return toOrder;
     const toLower = lowercaseRedirect(request);
     if (toLower) return toLower;
-    if (!canUseCache(request)) {
-      const response = await handler.fetch(request, env, ctx);
+    const visit = withCurrency(request, { fromNear: true });
+    if (!canUseCache(visit)) {
+      const response = await handler.fetch(visit, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
-      return isCachedPath(new URL(request.url).pathname)
+      return isCachedPath(new URL(visit.url).pathname)
         ? withState(response, 'BYPASS')
         : response;
     }
-    return servePage(request, {
+    return servePage(visit, {
       cache: edgeCache(),
       version: deployVersion(env),
       ask: (asked) => handler.fetch(asked, env, ctx),
