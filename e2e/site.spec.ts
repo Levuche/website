@@ -554,8 +554,6 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     '/india',
     '/india/hi',
     '/india/gu',
-    '/tutors',
-    '/tutors/made-for-you',
     '/pricing',
     '/blog',
     '/docs',

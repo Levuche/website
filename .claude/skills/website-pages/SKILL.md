@@ -263,15 +263,6 @@ blog on home).
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.
-- **`/tutors`** and **`/tutors/made-for-you`** (owner, 30 Dec 2026) are for
-  teachers, tutors and coaches: the page they make themselves, and the one we
-  make for them. Their words are in `src/lib/tutors-copy.ts`. The page's price
-  is Buildbase's in the visitor's currency, so `/tutors` is in `PRICE_PATHS`
-  and `CACHED_PAGES`. The price of a page we make is ours, in dollars alone:
-  never pass it through `words()`, which reads "$99" as another add-on's
-  price. The answers go to the Contact form as one message
-  (`madeForYouMessage`). The sample teachers are made up and both pages say
-  so. Tested in `e2e/tutors.spec.ts`.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
