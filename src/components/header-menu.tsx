@@ -39,11 +39,14 @@ export function HeaderMenu({
   links,
   current,
   logIn,
+  label,
 }: {
   links: HeaderLink[];
   current: HeaderLink['id'] | null;
   /** The Log in item, an `<li>` or nothing (`LogInMenuItem`). */
   logIn?: ReactNode;
+  /** In place of Menu and More, on a page in another language. */
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -98,8 +101,8 @@ export function HeaderMenu({
         ) : (
           <Menu aria-hidden className="size-5 lg:hidden" />
         )}
-        <span className="max-sm:sr-only lg:hidden">Menu</span>
-        <span className="max-lg:hidden">More</span>
+        <span className="max-sm:sr-only lg:hidden">{label ?? 'Menu'}</span>
+        <span className="max-lg:hidden">{label ?? 'More'}</span>
         <ChevronDown
           aria-hidden
           className={cn('size-4 max-lg:hidden', open && 'rotate-180')}

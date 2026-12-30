@@ -17,6 +17,9 @@ export function addLooks(looks: Record<string, Look>) {
   for (const [id, look] of Object.entries(looks)) others.set(id, look);
 }
 
+/** The ones that have joined, in order. */
+export const moreLooks = (): LookId[] => [...others.keys()];
+
 export const isEditorLook = (id: LookId): id is EditorLook =>
   Object.hasOwn(LOOKS, id);
 

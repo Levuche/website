@@ -30,6 +30,8 @@ const FALLBACK = [
   '/tutors',
   '/tutors/made-for-you',
   '/india',
+  '/india/hi',
+  '/india/gu',
   '/blog',
   '/docs',
   '/contact',
@@ -69,7 +71,7 @@ async function pagesToCheck(
     seen.set(kind, count + 1);
   }
   // Opened by ads only, so not in the sitemap.
-  return [...picked, '/india'];
+  return [...picked, '/india', '/india/hi', '/india/gu'];
 }
 
 test.describe('layout', () => {

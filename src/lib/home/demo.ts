@@ -1,5 +1,6 @@
 import { startSections, type LayoutId } from './layouts.ts';
 import { personOf } from './everyone.ts';
+import { inLatin } from './latin.ts';
 import { lookOf, yourLook, type Yours } from './looks.ts';
 import type {
   Cards,
@@ -159,7 +160,7 @@ export const addressFor = (name: string) =>
  * most 30 characters.
  */
 export function handleFor(name: string): string {
-  return name
+  return inLatin(name)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

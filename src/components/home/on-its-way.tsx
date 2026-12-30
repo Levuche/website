@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { Getting, usePages, wakePages } from '@/components/home/creator-page';
 import { useHome } from '@/components/home/home-demo';
+import { fill } from '@/lib/home/words';
 
 /**
  * Over the phone while a page is on its way there: someone else's, or what
  * they changed before the script that draws pages had come.
  */
 export function OnItsWay() {
-  const { demo, coming, become, stay } = useHome();
+  const { say, demo, coming, become, stay } = useHome();
   const pages = usePages();
   const [first] = useState(demo);
   const waits = demo !== first && pages !== 'awake';
@@ -19,7 +20,7 @@ export function OnItsWay() {
     <div className="wt" role={failed ? 'alert' : undefined}>
       {failed ? (
         <>
-          <p>That page didn’t load. Check your connection.</p>
+          <p>{say.pageFailed}</p>
           <button
             type="button"
             className="btn"
@@ -28,11 +29,11 @@ export function OnItsWay() {
               if (coming) become(coming);
             }}
           >
-            Try again
+            {say.tryAgain}
           </button>
           {coming ? (
             <button type="button" className="more" onClick={stay}>
-              Keep this one
+              {say.keepThisOne}
             </button>
           ) : null}
         </>
@@ -41,8 +42,8 @@ export function OnItsWay() {
           <Getting />
           <p>
             {coming?.who
-              ? `Getting a page for ${coming.who}…`
-              : 'Getting your page…'}
+              ? fill(say.gettingFor, { who: coming.who })
+              : say.getting}
           </p>
         </>
       )}

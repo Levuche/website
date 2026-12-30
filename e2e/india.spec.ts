@@ -1,11 +1,14 @@
 import type { Page } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
-import { indiaHeadline } from '../src/lib/india-copy';
+import { fill } from '../src/lib/home/words';
+import { indiaPath, PACKS } from '../src/lib/india';
+import { en } from '../src/lib/india/en';
 
 /*
- * /india, the page ads in India open: ₹900 and no other price, nothing about
- * selling, and the business the ad was about in the phone.
+ * /india and its languages, the pages ads in India open: ₹900 and no other
+ * price, nothing about selling, the business the ad was about in the phone,
+ * and every word in the page's own language.
  */
 
 const phone = (page: Page) =>
@@ -15,7 +18,7 @@ test('opens on the business in the ad, before any script runs', async ({
   request,
 }) => {
   const html = await (await request.get('/india?for=tuition')).text();
-  expect(html).toContain(indiaHeadline('₹900'));
+  expect(html).toContain(fill(en.headline, { price: '₹900' }));
   expect(html).toContain('Mehta Maths Classes');
   expect(html).toContain('₹900');
   const other = await (await request.get('/india?for=nobody')).text();
@@ -67,4 +70,92 @@ test('a visitor makes their page and keeps it', async ({ page }) => {
   await expect(
     dialog.getByRole('link', { name: 'Start my page' })
   ).toHaveAttribute('href', /\/dashboard\?made=1.*#made=/);
+});
+
+for (const pack of PACKS.filter(({ language }) => language !== 'en')) {
+  const { language, words, businesses } = pack;
+  const path = indiaPath(language);
+  const nameOf = (kind: string) =>
+    businesses.find(({ id }) => id === `${language}-${kind}`)!.page[0];
+
+  test.describe(path, () => {
+    test('is all in its own language, from the first byte', async ({
+      page,
+      request,
+    }) => {
+      const html = await (await request.get(`${path}?for=yoga`)).text();
+      expect(html).toContain(fill(pack.headline, { price: '₹900' }));
+      expect(html).toContain(nameOf('yoga'));
+
+      await page.goto(`${path}?for=yoga`);
+      const root = page.locator('.india');
+      await expect(root).toHaveAttribute('lang', language);
+      // Brands, and numbers, are all that is in Latin letters.
+      const latin = (await root.innerText())
+        .replace(/[a-z0-9-]+\.levuche\.page/gi, '')
+        .replace(
+          /WhatsApp|Google|YouTube|[Ll]evuche|Jagodana LLC|English|QR|Drive|AM|PM/g,
+          ''
+        )
+        .match(/[A-Za-z]{2,}/g);
+      expect(latin).toBeNull();
+      await expect(page.locator('main')).toContainText('₹900');
+      expect(await root.innerText()).not.toContain('$');
+      await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+        'content',
+        /noindex/
+      );
+      await expectNoA11yViolations(page);
+    });
+
+    test('a visitor types a name in their own letters and keeps the page', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page
+        .getByLabel(words.whatYouDo, { exact: true })
+        .selectOption(`${language}-tuition`);
+      const phone = page.getByRole('group', { name: words.phone });
+      await expect(phone).toContainText(nameOf('tuition'));
+      await page.getByLabel(words.yourName).fill('આશા क्लास');
+      await expect(phone).toContainText('આશા क्लास');
+      await page
+        .locator('main')
+        .getByRole('link', { name: words.keep })
+        .first()
+        .click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText('asha-klas.levuche.page');
+      await expect(dialog).toContainText('₹900');
+      await expect(
+        dialog.getByRole('link', { name: words.start })
+      ).toHaveAttribute('href', /\/dashboard\?made=1.*#made=/);
+    });
+  });
+}
+
+test('another language opens the same business', async ({ page }) => {
+  await page.goto('/india?for=tuition');
+  await page.getByLabel('Language', { exact: true }).first().selectOption('gu');
+  await page.waitForURL('**/india/gu?for=tuition');
+  await expect(page.getByRole('main')).toContainText('મહેતા મેથ્સ ક્લાસ');
+});
+
+test('a language it doesn’t have is not found', async ({ request }) => {
+  for (const language of ['xx', 'en'])
+    expect((await request.get(`/india/${language}`)).status()).toBe(404);
+});
+
+test('the header stays one row on a small phone, in every language', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const pack of PACKS) {
+    await page.goto(indiaPath(pack.language));
+    const nav = await page
+      .getByRole('banner')
+      .getByRole('navigation')
+      .boundingBox();
+    expect(nav?.y, pack.language).toBeLessThan(40);
+  }
 });
