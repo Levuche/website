@@ -713,21 +713,52 @@ const kept = (props: Props): Props =>
 /** A section on the page, and which of the home page's it belongs to. */
 export type Piece = MadeBlock & { section: SectionId; under?: true };
 
+/** Whose page it is, with what a free tool worked out in its place. */
+function withMade({ person: id, made }: Demo): { person: Person; more: More } {
+  const person = personOf(id);
+  const more = moreOf(id);
+  if (!made) return { person, more };
+  return {
+    person: {
+      ...person,
+      booking: made.booking ?? person.booking,
+      product: {
+        ...person.product,
+        button: made.button ?? person.product.button,
+      },
+    },
+    more: made.goods
+      ? {
+          ...more,
+          goods: {
+            ...made.goods,
+            // The list shows no pictures, so any will do.
+            items: made.goods.items.map((item) => ({
+              ...item,
+              picture: person.picture,
+            })),
+          },
+        }
+      : more,
+  };
+}
+
 /** Every section of the page as the editor has it, in order. */
 export function piecesOf(
   demo: Demo,
   sections: readonly SectionId[] = demo.sections
 ): Piece[] {
-  const person = personOf(demo.person);
-  const more = moreOf(demo.person);
+  const { person, more } = withMade(demo);
   const drawn: Drawn = {
     person,
     more,
     theme: demoStyle(demo).theme,
     words: demoWords(demo),
-    price: person.money
-      ? `${person.money}${demo.price.toLocaleString('en-IN')}`
-      : `$${demo.price}`,
+    price:
+      demo.made?.price ??
+      (person.money
+        ? `${person.money}${demo.price.toLocaleString('en-IN')}`
+        : `$${demo.price}`),
   };
   return sections.flatMap((id): Piece[] => {
     const hangs = id === 'gallery' && HUNG[demo.layout];

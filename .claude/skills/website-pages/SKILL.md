@@ -39,10 +39,10 @@ below), `not-found.tsx`, `error.tsx`. APIs:
 Pages wrap content in `SiteShell` (skip link to `#main-content`, header,
 `<main>`, footer). One h1 per page.
 
-The header's links (`LINKS` in site-header.tsx), in order: How it sells
-(`/#how`), Examples, What you can add (`/components`), AI assistants,
-Showcases and Pricing on the row, then Docs, Blog, Your own domain,
-Affiliates and Contact in its menu. Each link's `row` is the width it joins
+The header's links (`LINKS` in site-header.tsx), in order: Examples, Free
+tools (`/tools`), What you can add (`/components`), AI assistants, Showcases
+and Pricing on the row, then How it sells (`/#how`), Docs, Blog, Your own
+domain, Affiliates and Contact in its menu. Each link's `row` is the width it joins
 the row at; below that it is in the menu, which reads Menu on narrow screens
 and More from `lg`. The owner asked for this on 28 Dec 2026: nobody should
 look for a page in the header, AI assistants above all, and not find it. So
@@ -50,7 +50,7 @@ never take a page out of the header, only off the row. `/components` is
 "Sections" wherever else a visitor reads its name, as in the editor; its address,
 and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). The footer is one nav with three named groups: Levuche, Help, and
+website#209; every /blog page passes `blog`). The footer is one nav with four named groups: Levuche, Help, Free tools and
 Rules and policies (website#327); a new page in `src/lib/legal.ts` gets a
 line in `LEGAL_LINKS` in `site-footer.tsx`. `SiteShell nightFooter` draws it
 in the dark colors, on home only. A new link must keep the header one row at
@@ -162,7 +162,7 @@ script; `HeaderMenu` keeps it exact with a ResizeObserver) is its height:
 below it on top of its own `scroll-mt-4`. Anything else sticky on a page
 must sit under it: `top-(--lv-header-h)` or
 `top-[calc(var(--lv-header-h)+1rem)]`, never `top-0`, and a z-index below 30. The Menu has no Get started. Pass `current` to `SiteShell`
-(`'components'`, `'examples'`, `'blog'`, `'docs'`, `'pricing'`) to mark the open page.
+(`'components'`, `'examples'`, `'tools'`, `'blog'`, `'docs'`, `'pricing'`) to mark the open page.
 
 A `data-testid` starting `gallery-` marks a section card: the gallery e2e
 counts `[data-testid^="gallery-"]`, so name any other test id differently.
@@ -263,6 +263,8 @@ blog on home).
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.
+- **The free tools** (`/tools`, `/tools/[slug]`) have a section of their own,
+  "The free tools", below.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
@@ -355,6 +357,45 @@ blog on home).
 - The pictures are drawings (`drawings.ts`, drawn into WebP files) until
   there are photos.
 - Tests: `e2e/home.spec.ts`.
+
+## The free tools (`/tools`, owner, 30 Dec 2026)
+
+People search for "cake price calculator" before they search for a page. Each
+tool answers one such question with no account, then shows the answer on a
+page they can keep. The plan is about ten new ones a week, so a tool is data
+plus a sum, never a page of its own.
+
+- **To add a price tool:** a sum in `src/lib/tools/calculators/<name>.ts`, its
+  words in `src/lib/tools/pages/<name>.ts`, a line for each in the `index.ts`
+  beside them, its test numbers in `src/lib/tools/tools.test.ts` and
+  `e2e/tools.spec.ts`, and a share picture (`PAGES` in
+  `scripts/share-images/make.py`). It is live once it is in `TOOLS`: the hub,
+  the footer (the first eight) and the sitemap read that list. `related` may
+  name a tool that isn't there yet; it is left out until it is.
+- **The sum** (`work`) is pure and runs on the server too, so the first answer
+  is in the HTML. Every field starts with a number, one per currency for
+  money. Odd input (empty, letters, less than zero, huge) counts as 0 and
+  never says NaN: `tools.test.ts` tries that on every tool by itself.
+- **The page** an answer becomes is a `Recipe`: someone from the home page
+  (`home/niches`), the sections to show, and `Demo.made`, the prices as
+  finished words in the visitor's currency. `piecesOf` puts `made` in place of
+  the made-up person's own, so the preview, and the page the app opens, are
+  the same. Show no section that still has the made-up person's dollars: the
+  test fails on one. No address can go along (the app takes none).
+- **Currency:** the sum starts in the visitor's own (`toolsHere`), on sale or
+  not, since it is what they sell. Levuche's price beside it is `pricesHere`'s.
+  So `/tools` and every tool are in `showsPrices` and have a kept copy per
+  currency.
+- **One action:** Keep this page, so a tool's page passes `getStarted={false}`
+  and has no closing band. `/tools` keeps Get started.
+- **Nothing typed leaves the browser:** not in the address, a goal
+  (`tool_used`, `tool_copied` say only which tool) or a log. On Keep it goes
+  after the `#`.
+- **Words:** for that trade, never one text with the trade's name swapped. A
+  price is a place to start: no promise of income, no tax advice. No other
+  company is named, in the words or the code.
+- **The hub** is one grid while there are few tools. Past about a dozen, group
+  it by `TOOL_GROUPS` with the side list (above) and a search, as `/examples`.
 
 ## Levuche is live, not a beta
 

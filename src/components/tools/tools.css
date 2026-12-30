@@ -1,0 +1,41 @@
+/*
+ * A visitor's page in the preview of a free tool (made-page.tsx), as the home
+ * page draws it (home.css, .pg). What is in it comes from @levuche/ui and the
+ * page's own design: style nothing in it here.
+ */
+.tool-phone {
+  --page: 390px;
+  --s: 0.625;
+  width: calc(var(--page) * var(--s));
+  height: calc(580px * var(--s));
+
+  > div {
+    width: var(--page);
+    height: 580px;
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+  }
+  .pg {
+    min-height: 100%;
+    padding: 24px 16px;
+    letter-spacing: normal;
+  }
+  .pg .blk {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+  }
+  .pg .blk > :first-child {
+    flex-grow: 1;
+  }
+  /* Under every picture until it has come. */
+  .pg img {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+@media (min-width: 640px) {
+  .tool-phone {
+    --s: 0.74;
+  }
+}

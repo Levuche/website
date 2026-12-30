@@ -9,6 +9,7 @@ export type Current =
   | 'pricing'
   | 'components'
   | 'examples'
+  | 'tools'
   | 'showcases'
   | 'agents'
   | 'blog'
@@ -22,8 +23,8 @@ export type Current =
  * may look for is in the header at every width, and the row stays one line.
  */
 const LINKS: HeaderLink[] = [
-  { href: '/#how', label: 'How it sells', row: 'lg' },
   { href: '/examples', label: 'Examples', id: 'examples', row: 'lg' },
+  { href: '/tools', label: 'Free tools', id: 'tools', row: 'lg' },
   {
     href: '/components',
     label: 'What you can add',
@@ -33,6 +34,7 @@ const LINKS: HeaderLink[] = [
   { href: '/agents', label: 'AI assistants', id: 'agents', row: 'lg' },
   { href: '/showcases', label: 'Showcases', id: 'showcases', row: 'xl' },
   { href: '/pricing', label: 'Pricing', id: 'pricing', row: 'sm' },
+  { href: '/#how', label: 'How it sells' },
   { href: '/docs', label: 'Docs', id: 'docs' },
   { href: '/blog', label: 'Blog', id: 'blog' },
   { href: '/get-found', label: 'Your own domain' },
