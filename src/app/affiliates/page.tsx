@@ -20,7 +20,7 @@ import {
   exampleCustomer,
   money,
 } from '@/lib/affiliate';
-import { BILLING, getAddOns } from '@/lib/billing';
+import { getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
 import { SELLER_FEE, SELLER_FEE_UP_TO } from '@/lib/seller-fee';
@@ -37,7 +37,8 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // The add-ons and their prices come from Buildbase Billing on each request
-// (src/lib/billing.ts), so a new add-on shows up with what it earns.
+// (src/lib/billing.ts), so a new add-on shows up with what it earns. In
+// dollars for everyone, since payouts are.
 export const dynamic = 'force-dynamic';
 
 /**
@@ -100,7 +101,7 @@ const questions: Faq[] = (
 
 export default async function AffiliatesPage() {
   const addOns = await getAddOns();
-  const rows = commissionRows(addOns, BILLING.currency);
+  const rows = commissionRows(addOns, AFFILIATE.currency);
   const example = exampleCustomer(rows);
   const maybeSignedIn = Boolean(
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
@@ -266,14 +267,14 @@ export default async function AffiliatesPage() {
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   You earn{' '}
                   <strong className="text-lv-text">
-                    {money(example.firstYear, BILLING.currency)}
+                    {money(example.firstYear, AFFILIATE.currency)}
                   </strong>{' '}
                   in their first year
                   {example.everyYear > 0 ? (
                     <>
                       , then{' '}
                       <strong className="text-lv-text">
-                        {money(example.everyYear, BILLING.currency)}
+                        {money(example.everyYear, AFFILIATE.currency)}
                       </strong>{' '}
                       every year they renew
                     </>

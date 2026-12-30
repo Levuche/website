@@ -16,7 +16,7 @@ const PLACES = [
     label: 'Sections',
     line: 'Everything a page can show',
   },
-  { href: '/pricing', label: 'Pricing', line: '$9 once for each page' },
+  { href: '/pricing', label: 'Pricing', line: 'Pay once for each page' },
   { href: '/blog', label: 'Blog', line: 'Guides and comparisons' },
   { href: '/docs', label: 'Docs', line: 'How to set up your page' },
 ];

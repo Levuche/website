@@ -23,6 +23,12 @@
           "prices": {
             "oneTime": 900
           }
+        },
+        {
+          "currency": "inr",
+          "prices": {
+            "oneTime": 90000
+          }
         }
       ]
     },
@@ -54,6 +60,12 @@
           "prices": {
             "oneTime": 2900
           }
+        },
+        {
+          "currency": "inr",
+          "prices": {
+            "oneTime": 290000
+          }
         }
       ]
     },
@@ -79,6 +91,12 @@
           "currency": "usd",
           "prices": {
             "oneTime": 1200
+          }
+        },
+        {
+          "currency": "inr",
+          "prices": {
+            "oneTime": 120000
           }
         }
       ]
@@ -106,6 +124,12 @@
           "prices": {
             "oneTime": 9900
           }
+        },
+        {
+          "currency": "inr",
+          "prices": {
+            "oneTime": 990000
+          }
         }
       ]
     },
@@ -130,6 +154,12 @@
           "currency": "usd",
           "prices": {
             "oneTime": 2000
+          }
+        },
+        {
+          "currency": "inr",
+          "prices": {
+            "oneTime": 200000
           }
         }
       ]
