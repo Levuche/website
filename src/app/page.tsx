@@ -18,7 +18,7 @@ import { Testimonials } from '@/components/testimonials';
 import { Container } from '@/components/marketing';
 import { homeFonts } from '@/app/home-fonts';
 import { FROM_THE_BLOG, newestPosts } from '@/lib/blog-hubs';
-import { getAddOns, publicOffers } from '@/lib/billing';
+import { publicOffers } from '@/lib/billing';
 import {
   CONTENT,
   getCollection,
@@ -29,21 +29,26 @@ import {
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CATEGORIES, EXAMPLES } from '@/lib/examples';
 import { GALLERY, galleryEntry } from '@/lib/gallery';
-import { HOME_DESCRIPTION } from '@/lib/hero-copy';
+import { HERO_PRICE_LINE, HOME_DESCRIPTION } from '@/lib/hero-copy';
 import { SWITCHES } from '@/lib/home/people';
+import { roundRate } from '@/lib/currency';
 import { pageMetadata } from '@/lib/metadata';
+import { pricesHere } from '@/lib/prices-here';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, site, youtubeUrl } from '@/lib/site';
 import { faqJsonLd, websiteJsonLd } from '@/lib/site-seo';
 import { cn } from '@/lib/utils';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/',
-  title: 'Levuche: Link in bio for everything you share and sell',
-  absoluteTitle: true,
-  description: HOME_DESCRIPTION,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { words } = await pricesHere();
+  return pageMetadata({
+    path: '/',
+    title: 'Levuche: Link in bio for everything you share and sell',
+    absoluteTitle: true,
+    description: words(HOME_DESCRIPTION),
+  });
+}
 
 const organization = {
   '@context': 'https://schema.org',
@@ -120,11 +125,11 @@ function Cards({
 }
 
 export default async function HomePage() {
-  const [steps, features, addOns, testimonials, faqs, showcases, blog] =
+  const [steps, features, prices, testimonials, asked, showcases, blog] =
     await Promise.all([
       getCollection<Item>(CONTENT.collections.homeSteps),
       getCollection<Item>(CONTENT.collections.homeFeatures),
-      getAddOns(),
+      pricesHere(),
       getTestimonials(),
       getFaqs(CONTENT.faqs.home),
       getShowcases(),
@@ -137,10 +142,21 @@ export default async function HomePage() {
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
   // One page, and several pages at one address (Buildbase Billing).
-  const offers = publicOffers(addOns).filter((offer) => offer.once);
+  const { addOns, currency, words } = prices;
+  const offers = publicOffers(addOns, currency).filter((offer) => offer.once);
   const one = offers.find((offer) => !offer.grants.includes('pages'));
   const several = offers.find((offer) => offer.grants.includes('pages'));
-  const once = Number(one?.once.replace(/[^\d.]/g, ''));
+  const major = (price?: string) => Number(price?.replace(/[^\d.]/g, ''));
+  const once = major(one?.once);
+  const dollars = major(
+    publicOffers(addOns).find((offer) => offer.key === one?.key)?.once
+  );
+  // Written with the dollar prices in Buildbase Content.
+  const faqs = asked.map((faq) => ({
+    ...faq,
+    question: words(faq.question),
+    answer: words(faq.answer),
+  }));
   const posts = newestPosts(blog.all);
   const faq = faqJsonLd(faqs);
 
@@ -155,6 +171,7 @@ export default async function HomePage() {
 
         <Story
           examples={EXAMPLES.length}
+          priceLine={words(HERO_PRICE_LINE)}
           kinds={CATEGORIES.map(({ id }) => ({
             href: `/examples/${id}`,
             label: KINDS[id] ?? id,
@@ -310,15 +327,25 @@ export default async function HomePage() {
                     </span>
                   </p>
                 ) : null}
-                {one && once > 0 ? <MonthlySlider once={once} /> : null}
+                {one && once > 0 ? (
+                  <MonthlySlider
+                    once={once}
+                    currency={currency}
+                    rate={roundRate(once, dollars)}
+                  />
+                ) : null}
                 <p className="small">
-                  {SELLER_FEE_LINE}{' '}
+                  {words(SELLER_FEE_LINE)}{' '}
                   <Link href="/pricing" className="more">
                     Pricing details
                   </Link>
                 </p>
               </div>
-              <StillHere steps={steps.flatMap((step) => step.title ?? [])} />
+              <StillHere
+                steps={steps.flatMap((step) =>
+                  step.title ? [words(step.title)] : []
+                )}
+              />
             </Container>
           </section>
 

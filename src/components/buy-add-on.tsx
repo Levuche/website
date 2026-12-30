@@ -92,6 +92,14 @@ function BuyWithBuildbase({
   const choices = pageChoices(workspaces, grants);
   const workspaceId = pageToBuy(choices, pickedId, currentWorkspace?._id);
   const allPaid = choices.length > 0 && workspaceId === null;
+  // A page that paid before is billed in that currency for good (Buildbase),
+  // wherever its creator is now.
+  const paysIn =
+    (payerType === 'workspace' &&
+      workspaces
+        .find((page) => page._id === workspaceId)
+        ?.billingCurrency?.toLowerCase()) ||
+    currency;
   // No page yet, or every page paid: the button opens the dashboard, where
   // a new page starts.
   const dashboardHref = useReferralHref(appUrl);
@@ -133,7 +141,7 @@ function BuyWithBuildbase({
         subject,
         `${window.location.origin}/pricing`
       );
-      await purchaseAddOn({ offerSlug: slug, currency, ...urls });
+      await purchaseAddOn({ offerSlug: slug, currency: paysIn, ...urls });
     },
   });
   const checkout = () => checkoutMutation.mutateAsync().catch(() => {});
@@ -245,6 +253,12 @@ function BuyWithBuildbase({
           </div>
         </div>
       ) : null}
+      {showPicker && workspaceId && paysIn !== currency && (
+        <p className="text-lv-text-2 text-small m-0">
+          This page paid in {paysIn.toUpperCase()} before, so it pays in{' '}
+          {paysIn.toUpperCase()} again. You see the price at checkout.
+        </p>
+      )}
       {noWorkspace || nothingToBuy ? (
         <a href={dashboardHref} className={className}>
           Open your dashboard

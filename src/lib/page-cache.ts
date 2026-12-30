@@ -38,7 +38,12 @@
  * are left out of the key and out of the page that is kept: every click
  * shares one copy. The visitor's address keeps them, and the page's script
  * reads them there.
+ *
+ * A page with Levuche's prices shows them in the visitor's currency, so it
+ * has a copy for each one (currency.ts says which pages, and puts the
+ * currency on the request before it gets here).
  */
+import { CURRENCY_HEADER, DEFAULT_CURRENCY, showsPrices } from './currency.ts';
 import { legalPages } from './legal.ts';
 
 /** Served from the copy without a new render. */
@@ -202,16 +207,24 @@ export async function renderToKeep(
 
 /** Added to the key's address to keep each deploy's copies apart. */
 export const DEPLOY_PARAM = '__deploy';
+/** The same for each currency but dollars, on a page with prices. */
+export const CURRENCY_PARAM = '__currency';
 
 /**
  * The key for the copy: the address without its fragment and tracking
  * parameters, the rest in one order, as a GET, with the deploy's version id
- * when there is one.
+ * when there is one and the currency its prices are in. Neither is ever taken
+ * from the address, so no link can fill another visitor's copy.
  */
 export function cacheKey(request: Request, version?: string): Request {
   const url = withoutTracking(request.url);
   url.hash = '';
+  url.searchParams.delete(CURRENCY_PARAM);
+  url.searchParams.delete(DEPLOY_PARAM);
   url.searchParams.sort();
+  const currency = request.headers.get(CURRENCY_HEADER);
+  if (currency && currency !== DEFAULT_CURRENCY && showsPrices(url.pathname))
+    url.searchParams.set(CURRENCY_PARAM, currency);
   if (version) url.searchParams.set(DEPLOY_PARAM, version);
   return new Request(url.toString(), { method: 'GET' });
 }
