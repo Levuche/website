@@ -80,11 +80,11 @@ test('the fee page and the home page say 5%', async ({ page }) => {
   test.skip(!standIn, 'Needs the stand-in fees doc.');
   await page.goto('/fees');
   await expect(page.locator('[data-seller-fee]')).toHaveText(
-    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top. If you refund a sale, Levuche gives back what it took on it, and Stripe keeps its card fee.'
+    'Levuche takes 5% of each sale, up to $149 a year from one page. After that it’s 0% until your next year starts. Stripe’s card fee is on top. If you refund a sale, Levuche gives back what it took on it, and Stripe keeps its card fee.'
   );
   await page.goto('/');
   await expect(page.locator('#pricing')).toContainText(
-    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
+    'Levuche takes 5% of each sale, up to $149 a year from one page. After that it’s 0% until your next year starts. Stripe’s card fee is on top.'
   );
 });
 
@@ -93,11 +93,11 @@ test('the fee page and the home page say 5%', async ({ page }) => {
 test('the pricing page and its twin say 5%', async ({ page, request }) => {
   await page.goto('/pricing');
   await expect(page.locator('main [data-seller-fee]')).toHaveText(
-    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
+    'Levuche takes 5% of each sale, up to $149 a year from one page. After that it’s 0% until your next year starts. Stripe’s card fee is on top.'
   );
   const twin = await (await request.get('/pricing.md')).text();
   expect(twin).toContain(
-    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
+    'Levuche takes 5% of each sale, up to $149 a year from one page. After that it’s 0% until your next year starts. Stripe’s card fee is on top.'
   );
 });
 
@@ -118,5 +118,7 @@ test('the pricing page links to the Selling guide', async ({
 
 test('llms.txt gives the 5% fee', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text();
-  expect(text).toContain('Levuche takes 5% of each sale');
+  expect(text).toContain(
+    'Levuche takes 5% of each sale, up to $149 a year from one page. After that it’s 0%'
+  );
 });
