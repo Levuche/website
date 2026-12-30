@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
-import { INDIA_HEADLINE } from '../src/lib/india-copy';
+import { indiaHeadline } from '../src/lib/india-copy';
 
 /*
  * /india, the page ads in India open: ₹900 and no other price, nothing about
@@ -15,7 +15,7 @@ test('opens on the business in the ad, before any script runs', async ({
   request,
 }) => {
   const html = await (await request.get('/india?for=tuition')).text();
-  expect(html).toContain(INDIA_HEADLINE);
+  expect(html).toContain(indiaHeadline('₹900'));
   expect(html).toContain('Mehta Maths Classes');
   expect(html).toContain('₹900');
   const other = await (await request.get('/india?for=nobody')).text();
@@ -31,6 +31,10 @@ test('says ₹900 and no other price, and nothing about selling', async ({
   const words = await main.innerText();
   expect(words).not.toContain('$');
   expect(words).not.toMatch(/\bsell|\bsale|Stripe|5%/i);
+  // The header leads to no other price either.
+  const header = page.locator('header');
+  await expect(header.locator('a[href="/pricing"]')).toHaveCount(0);
+  await expect(header).not.toContainText(/sell/i);
   await expectNoA11yViolations(page);
 });
 

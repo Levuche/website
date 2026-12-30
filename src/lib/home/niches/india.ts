@@ -166,8 +166,8 @@ const PAGES: readonly Omit<Niche, 'money'>[] = [
     who: 'a welder',
     page: ['Strong Gate Works', 'Gates, grills and stairs, made to measure.'],
     style: '#1E2630 #2C3743 #F6F8FA #FFB020 anton square outline',
-    layout: 'wall',
-    sections: 'gallery profile product list map',
+    layout: 'poster',
+    sections: 'profile product list gallery map',
     art: ['hammer', 'lock', 'tape measure', 'house'],
     sell: [
       'A main gate, fitted',
