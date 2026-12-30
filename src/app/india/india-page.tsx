@@ -173,6 +173,7 @@ export async function IndiaPage({
                   <p className="big9 rs">{price}</p>
                   <h2>{pack.price.title}</h2>
                   <p className="lead">{pack.price.text}</p>
+                  <p className="small">{pack.price.where}</p>
                   <p className="small">
                     <Link href="/refunds" className="more">
                       {pack.price.refunds}

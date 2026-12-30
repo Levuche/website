@@ -64,7 +64,16 @@ export type IndiaPack = {
   line: string;
   small: string;
   gives: { title: string; items: readonly Pair[] };
-  price: { title: string; text: string; refunds: string };
+  price: {
+    title: string;
+    text: string;
+    refunds: string;
+    /**
+     * Whose price it is, since checkout elsewhere charges that country's.
+     * Said to everyone: whoever checks an ad must see the page visitors see.
+     */
+    where: string;
+  };
   steps: readonly string[];
   questions: { title: string; items: readonly Pair[] };
   /** The terms in a few plain lines, and that the full ones are what counts. */
