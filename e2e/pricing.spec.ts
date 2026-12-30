@@ -194,7 +194,9 @@ test.describe('from India', () => {
     await expect(pricing).toContainText(/₹900\s*Once, for one page/);
     await expect(pricing).toContainText('Paying ₹1,200 a month now?');
     await expect(pricing).toContainText('Put it online for ₹900');
-    await expect(pricing).not.toContainText('$');
+    // The one dollar amount left is the yearly limit on the sales fee.
+    await expect(pricing).not.toContainText(/\$(?!149\b)/);
+    await expect(pricing).toContainText('up to $149 a year from one page.');
     await page.goto('/get-found');
     await expect(page.locator('[data-own-domain-cost]')).toContainText(
       '₹1,200 a year'
