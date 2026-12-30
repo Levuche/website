@@ -240,7 +240,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    `Building your page is free. $9 once for each page publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
+    `Building your page is free. $9 once for one page, or $29 once for a site with up to 10, publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,

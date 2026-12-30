@@ -23,7 +23,7 @@ import {
 import { getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { pageMetadata } from '@/lib/metadata';
-import { SELLER_FEE } from '@/lib/seller-fee';
+import { SELLER_FEE, SELLER_FEE_UP_TO } from '@/lib/seller-fee';
 import { appUrl } from '@/lib/site';
 
 const { percent, windowDays, holdDays } = AFFILIATE;
@@ -61,7 +61,7 @@ const questions: Faq[] = (
     },
     {
       question: 'Do I earn on what a creator sells from their page?',
-      answer: `No. Levuche’s ${SELLER_FEE} fee on a creator’s own sales isn’t part of the program. Your ${percent}% is on what people pay Levuche for their pages and extras.`,
+      answer: `No. Levuche’s ${SELLER_FEE} fee on a creator’s own sales${SELLER_FEE_UP_TO} isn’t part of the program. Your ${percent}% is on what people pay Levuche for their pages and extras.`,
     },
     {
       question: 'Do sales from Europe count?',
