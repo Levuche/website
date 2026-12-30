@@ -42,8 +42,9 @@ async function spamCheck(): Promise<string | undefined> {
  * also counts as a `lead`, which Tracking & tags passes to the ad tags that
  * are attached (Meta's pixel sends it as Lead), only with the visitor's yes
  * to marketing cookies. Without the Buildbase provider, `track` does nothing.
+ * `source` tells the forms that use it apart.
  */
-export function useSendContactMessage() {
+export function useSendContactMessage(source = 'contact_form') {
   const { track } = useTracking();
   return useMutation({
     mutationKey: ['contact', 'send'],
@@ -52,9 +53,9 @@ export function useSendContactMessage() {
       return postJson<{ ok: true }>('/api/contact', { ...message, captcha });
     },
     onSuccess: () => {
-      goal('contact_sent');
+      goal('contact_sent', { source });
       try {
-        track('lead', { source: 'contact_form' });
+        track('lead', { source });
       } catch {
         // A tag's error never turns a sent message into a failed one.
       }

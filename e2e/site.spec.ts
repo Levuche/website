@@ -550,6 +550,8 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
   const pages = [
     '/',
     '/india',
+    '/tutors',
+    '/tutors/made-for-you',
     '/pricing',
     '/blog',
     '/docs',
