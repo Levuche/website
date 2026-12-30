@@ -29,7 +29,11 @@ import {
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { pageMetadata } from '@/lib/metadata';
 import { pricesHere } from '@/lib/prices-here';
-import { SELLER_FEE, SELLER_FEE_LINE } from '@/lib/seller-fee';
+import {
+  SELLER_FEE,
+  SELLER_FEE_LINE,
+  SELLER_FEE_UP_TO,
+} from '@/lib/seller-fee';
 import { appJsonLd, faqJsonLd } from '@/lib/site-seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: words('Pricing: $9 once for your link in bio page'),
     image: '/og/pricing.png',
     description: words(
-      `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale, plus Stripe’s card fee.`
+      `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`
     ),
   });
 }
