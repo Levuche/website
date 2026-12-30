@@ -166,7 +166,8 @@ deploy sends the fixed pages it changed by itself
 - [ ] Answers the title in the first two lines; the In short box stands alone.
 - [ ] Every Levuche claim checked in production today. Selling, downloads,
       forms and newsletters are live: no "coming soon".
-- [ ] Levuche's fee, if named, is 5% of each sale plus Stripe's card fee;
+- [ ] Levuche's fee, if named, is 5% of each sale, up to $149 a year and then 0%, plus
+      Stripe's card fee; sums over a year stop at $149;
       prices match `/pricing` and link to it.
 - [ ] `npm run blog:lint` shows nothing to fix; each warning was looked at.
 - [ ] Title in sentence case, main keyword in the title and the first 100 words.
@@ -221,7 +222,8 @@ page: call it "your own domain", say it's bought from a company such as
 GoDaddy or Namecheap and connected in Settings, and never that it ranks a page higher, that Google
 will list a page or list it fast, or that only own domains can use Google
 Search Console. Levuche's fee
-is 5% of each sale, plus Stripe's card fee, and the 5% comes back on a
+is 5% of each sale, up to $149 a year from one page and then 0% (owner, 29 Dec 2026),
+plus Stripe's card fee, and the 5% comes back on a
 refund (owner, 10 Dec 2026); link `/fees` for worked examples. A
 feature on the dev app is not live until it is in production; the checker
 flags the usual ones.

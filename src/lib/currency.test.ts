@@ -13,6 +13,12 @@ import {
   withCurrency,
   wordsIn,
 } from './currency.ts';
+import {
+  SELLER_FEE,
+  SELLER_FEE_LINE,
+  SELLER_FEE_UP_TO,
+  SELLER_FEE_WITH_REFUND,
+} from './seller-fee.ts';
 
 /** The sample add-ons, sold in dollars and rupees. */
 const addOns = JSON.parse(
@@ -69,6 +75,18 @@ test('our own prices change in a sentence, other amounts stay', () => {
   assert.equal(rupees(sale), sale);
   assert.equal(rupees('More than $9.50, or $900'), 'More than $9.50, or $900');
   assert.equal(wordsIn('$9 once', addOns, 'usd'), '$9 once');
+});
+
+test('the yearly limit on the sales fee stays in dollars everywhere', () => {
+  for (const text of [
+    SELLER_FEE_LINE,
+    SELLER_FEE_WITH_REFUND,
+    `Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`,
+  ]) {
+    assert.ok(text.includes('$149'), text);
+    assert.equal(wordsIn(text, addOns, 'inr'), text);
+    assert.equal(wordsIn(text, addOns, 'usd'), text);
+  }
 });
 
 test('the slider’s steps stay round', () => {

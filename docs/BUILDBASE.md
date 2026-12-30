@@ -224,6 +224,7 @@ preview before setup still matches the boards.
 | `/docs`, `/docs/<folder>/<slug>`   | Content, Docs  | each page's folder and slug |
 | Home, the three steps by the price | Collection     | `home-steps`                |
 | Home, under the sections to press  | Collection     | `home-features`             |
+| Home, Know what happens            | Collection     | `home-news`, below          |
 | Home, What creators say            | Testimonials   | all published               |
 | Home, Questions                    | FAQ collection | `home-faq`                  |
 | Pricing, Questions                 | FAQ collection | `pricing-faq`               |
@@ -243,6 +244,14 @@ lists its sub-folders and posts, named as in the console. The docs side
 navigation nests the same way. Add, rename or move folders and posts in the
 console and the site follows on the next request; only published posts are
 shown, and folders with nothing published are left out.
+
+`home-news` holds the cards of "Know what happens" on the home page: `kind`
+(the drawing: `team`, `apps` or `week`, `src/lib/home/news.ts`), `title`,
+`body`, `link` (a page of this site), `link_text` and `order`. It's about the
+app's team notices, events to other apps and summary emails, which are
+switched on per environment (Levuche/app `docs/DEPLOY.md`, `TEAM_NOTICES`). So
+add a record to production only once the live app does what it says; with none,
+the whole part is left out.
 
 Search: Buildbase has no content search, so the site searches the
 published posts itself, from the same cached list reads. The search box on
@@ -329,7 +338,10 @@ failing test prints); never change the hash of a row already there.
   in the doc: the page draws it from the fee schedule (`src/lib/fees.ts`),
   the one fee rule in Buildbase (Billing, Selling, Money), read through the
   app. Levuche's fee is 5% of each sale, plus Stripe's card fee, and the
-  5% comes back on a refund (owner, 10 Dec 2026). That one sentence lives
+  5% comes back on a refund (owner, 10 Dec 2026). It's never more than $149
+  a year from one page: the sale that reaches $149 pays only what's left,
+  and later sales pay nothing until the page's next year starts (owner,
+  29 Dec 2026). That one sentence lives
   in `src/lib/seller-fee.ts` and must match the Buildbase fee rule; the
   table's cents still come only from the schedule.
 
@@ -467,7 +479,8 @@ An add-on card shows its name, its USD price ("$9 once per page", or "once
 per site" when it grants `pages`), its badge, and
 its description one point per line. Selling is live (owner, 10 Dec 2026):
 the description says creators can sell their products and that Levuche
-takes 5% of each sale, plus Stripe's card fee (owner, 10 Dec 2026).
+takes 5% of each sale, up to $149 a year and then 0% (owner, 29 Dec 2026), plus
+Stripe's card fee (owner, 10 Dec 2026).
 
 Console setup, in order (development first, then production):
 

@@ -8,6 +8,7 @@ import { AskSection } from '@/components/home/ask-section';
 import { Compare } from '@/components/home/compare';
 import { HomeDemo } from '@/components/home/home-demo';
 import { KeepBar, KeepDialog } from '@/components/home/keep-page';
+import { News } from '@/components/home/news';
 import { MonthlySlider, StillHere } from '@/components/home/price';
 import { Story } from '@/components/home/story';
 import { FaqList } from '@/components/faq-list';
@@ -30,6 +31,7 @@ import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CATEGORIES, EXAMPLES } from '@/lib/examples';
 import { GALLERY, galleryEntry } from '@/lib/gallery';
 import { HERO_PRICE_LINE, HOME_DESCRIPTION } from '@/lib/hero-copy';
+import { newsCards } from '@/lib/home/news';
 import { SWITCHES } from '@/lib/home/people';
 import { roundRate } from '@/lib/currency';
 import { pageMetadata } from '@/lib/metadata';
@@ -125,10 +127,11 @@ function Cards({
 }
 
 export default async function HomePage() {
-  const [steps, features, prices, testimonials, asked, showcases, blog] =
+  const [steps, features, news, prices, testimonials, asked, showcases, blog] =
     await Promise.all([
       getCollection<Item>(CONTENT.collections.homeSteps),
       getCollection<Item>(CONTENT.collections.homeFeatures),
+      getCollection(CONTENT.collections.homeNews).then(newsCards),
       pricesHere(),
       getTestimonials(),
       getFaqs(CONTENT.faqs.home),
@@ -247,6 +250,23 @@ export default async function HomePage() {
               </p>
             </Container>
           </section>
+
+          {/* Only where Buildbase has its words (src/lib/home/news.ts). */}
+          {news.length > 0 ? (
+            <section id="news" className="bnd tell">
+              <Container>
+                <div className="hd2">
+                  <h2>Know what happens, without checking.</h2>
+                  <p className="lead">
+                    Levuche tells you on your phone, by email or in the apps you
+                    already use. You choose what reaches you.
+                  </p>
+                </div>
+                <News cards={news} />
+                <p className="small">Samples, with made-up people.</p>
+              </Container>
+            </section>
+          ) : null}
 
           <section id="compare" className="bnd">
             <Container>

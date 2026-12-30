@@ -9,6 +9,10 @@ const STORED = `https://storage.googleapis.com/buildbase/orgs/${ORG}/assets/${FI
 test('a Buildbase upload has an address on this site, and back', () => {
   assert.equal(coverPath(STORED, ORG), `/og/covers/${FILE}`);
   assert.equal(coverSource(FILE, ORG), STORED);
+  // A development environment keeps its uploads in a folder of its own.
+  const dev = `${ORG}-abcdefgh`;
+  assert.equal(coverPath(STORED.replace(ORG, dev), dev), `/og/covers/${FILE}`);
+  assert.equal(coverSource(FILE, dev), STORED.replace(ORG, dev));
 });
 
 test('any other picture keeps its own address', () => {

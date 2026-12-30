@@ -293,6 +293,14 @@ blog on home).
 - **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
   asks for something and the page changes, marked as a sample. Each one must
   be something the agent tools can do. The first screen links to it.
+- **Know what happens** (`news.tsx`, `src/lib/home/news.ts`; owner, 29 Dec
+  2026: show the notification features on home): a notice, a sign-up in a
+  spreadsheet and the weekly email, about the page they are making. Its words
+  are the records of `home-news`, and with none it isn't there. That is the
+  switch: a website release may go live before the app's notices do, so never
+  put its words in code or its records in production before they work there.
+  The notice and the email use the app's own words (`noticeWords` and
+  `reportMessage` in Levuche/app): change them together.
 - **What the server draws:** the first phone and all the words. The other
   phone screens, the rows of pages beside it, the wide page and the
   comparison draw in the browser, once the page has loaded and the browser
@@ -350,6 +358,7 @@ key). Slugs are the contract:
 | -------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Home "Live in three steps" | Collection          | `home-steps`                                                                                                                                  |
 | Home features              | Collection          | `home-features`                                                                                                                               |
+| Home "Know what happens"   | Collection          | `home-news`                                                                                                                                   |
 | Home testimonials          | Testimonials        | all published                                                                                                                                 |
 | Home / pricing questions   | FAQ                 | `home-faq`, `pricing-faq`                                                                                                                     |
 | Blog, docs                 | Blogs, Docs         | folder tree                                                                                                                                   |
@@ -497,8 +506,10 @@ key). Slugs are the contract:
   route answers 503 when its Buildbase token can't read the fee rule
   (`marketplace_settings:read`, app docs/DEPLOY.md). Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
-  plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  up to $149 a year from one page and then 0%, plus Stripe's card fee, with
+  Levuche's part given back on a refund (owner, 10 and 29 Dec 2026). Name
+  the $149 wherever the 5% is described; a worked split of one sale can
+  show the 5% alone. The home pricing section, /pricing (its description, and a
   line under "Pay once. No monthly fee." shown whatever the plans, website#501)
   and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other

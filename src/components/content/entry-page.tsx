@@ -318,6 +318,7 @@ export function EntryPage({
           width={1200}
           height={630}
           decoding="async"
+          fetchPriority="high"
           className="rounded-card h-auto w-full"
           data-testid="page-cover"
         />

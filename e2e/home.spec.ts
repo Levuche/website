@@ -167,6 +167,22 @@ test('a press answers at once, however slow the connection', async ({
     .click();
   await expect(phone(page)).toContainText('Getting your page…');
   await page.keyboard.press('Escape');
+  // Further down, the sign turns in the middle of what shows of each page.
+  for (const box of ['.wide', '.shows > div', '.aft']) {
+    const off = await page.locator(box).evaluate((all) => {
+      // The line across the plain list hides what is before it.
+      const line = getComputedStyle(all).getPropertyValue('--x');
+      const start = (parseFloat(line) || 0) / 100;
+      const of = all.getBoundingClientRect();
+      const at = all.querySelector(':scope > .gt')!.getBoundingClientRect();
+      const across = of.x + of.width * (start + (1 - start) / 2);
+      return Math.max(
+        Math.abs(at.x + at.width / 2 - across),
+        Math.abs(at.y + at.height / 2 - (of.y + of.height / 2))
+      );
+    });
+    expect(off, box).toBeLessThan(3);
+  }
   await what.click();
   await expect(find).toContainText('Getting the list…');
   await expectNoA11yViolations(page);
@@ -646,6 +662,26 @@ test('only draws the pages beside the phone that are in sight', async ({
   });
   expect(empty).toBe(0);
   expect(waiting).toBeGreaterThan(2);
+});
+
+test('says how the owner hears about their page', async ({ page, request }) => {
+  await page.goto('/');
+  const news = page.locator('#news');
+  await news.scrollIntoViewIfNeeded();
+  await expect(
+    news.getByRole('heading', { name: 'Know what happens, without checking.' })
+  ).toBeVisible();
+  await expect(news.locator('[data-news]')).toHaveCount(3);
+  // About the page they are making, with the app's own words.
+  await expect(news.getByText('Sam published Rise & Crumb')).toBeVisible();
+  await expect(
+    news.getByRole('link', { name: 'Connect another app' })
+  ).toHaveAttribute('href', '/docs/guides/other-apps');
+  await expectNoA11yViolations(page);
+  // The same cards for assistants that ask for plain text.
+  const plain = await (await request.get('/index.md')).text();
+  expect(plain).toContain('## Know what happens, without checking');
+  expect(plain).toContain('Someone signed up');
 });
 
 test('stays still with reduced motion, and still tells the story', async ({

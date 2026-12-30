@@ -96,6 +96,7 @@ import {
   sectionHelpPath,
 } from '@/lib/section-help';
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
+import { newsCards } from '@/lib/home/news';
 import { absoluteUrl } from '@/lib/site';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
@@ -193,16 +194,16 @@ type Item = { title?: string; body?: string; order?: number };
 
 /** The home page (src/app/page.tsx). */
 export async function homeMarkdown(): Promise<string> {
-  const [steps, features, addOns, testimonials, faqs, blog] = await Promise.all(
-    [
+  const [steps, features, news, addOns, testimonials, faqs, blog] =
+    await Promise.all([
       getCollection<Item>(CONTENT.collections.homeSteps),
       getCollection<Item>(CONTENT.collections.homeFeatures),
+      getCollection(CONTENT.collections.homeNews).then(newsCards),
       getAddOns(),
       getTestimonials(),
       getFaqs(CONTENT.faqs.home),
       getContentTree('blogs'),
-    ]
-  );
+    ]);
   // The home card shows the first add-on on sale, as the page does.
   const addOn = addOns.find((item) => {
     const o = addOnOffer(item);
@@ -229,6 +230,8 @@ export async function homeMarkdown(): Promise<string> {
       features.map((feature) => `- ${titled(feature)}`).join('\n'),
     '## Or just ask for it',
     `Connect Levuche to Claude or ChatGPT and say what you want in your own words. It builds and changes the page, and nothing goes online until you say so: [connect your AI assistant](${absoluteUrl('/agents')}).`,
+    news.length > 0 && '## Know what happens, without checking',
+    news.length > 0 && news.map((card) => `- ${titled(card)}`).join('\n'),
     testimonials.length > 0 && '## What creators say',
     ...testimonials.map((item) => {
       const role = [item.position, item.company?.name]
@@ -237,7 +240,7 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    `Building your page is free. $9 once for each page publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
+    `Building your page is free. $9 once for one page, or $29 once for a site with up to 10, publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
