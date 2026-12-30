@@ -19,7 +19,6 @@ export const PICTURES = [
   '/examples/*.jpg',
   '/gallery/*.webp',
   '/home/pages/*.webp',
-  '/tutors/*.webp',
   '/gallery/*.jpg',
   '/og/*.png',
   '/og.png',

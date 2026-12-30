@@ -84,7 +84,6 @@ const CACHED_PAGES = new Set([
   '/',
   '/pricing',
   '/get-found',
-  '/tutors',
   '/affiliates',
   '/agents/tools',
   '/showcases',
