@@ -1,6 +1,8 @@
 'use client';
 
+import type { PageWordsInput } from '@levuche/ui';
 import {
+  createContext,
   lazy,
   memo,
   useSyncExternalStore,
@@ -29,6 +31,14 @@ export function themeStyle(theme: Theme): CSSProperties {
     '--br': theme.buttonRadius ?? '99px',
   } as CSSProperties;
 }
+
+/**
+ * What the editor's sections say themselves ("Get directions"), in a page's
+ * language. English where nobody gives any.
+ */
+export const SectionWords = createContext<PageWordsInput | undefined>(
+  undefined
+);
 
 /** What the phone changes in the plain page. */
 export type Parts = {
