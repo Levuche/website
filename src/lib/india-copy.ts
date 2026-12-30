@@ -4,6 +4,12 @@
  * about selling on Levuche.
  */
 
+/**
+ * What the ads say a page costs. The page shows Buildbase's rupee price and
+ * says this only when Buildbase has none or doesn't answer.
+ */
+export const INDIA_PRICE = '₹900';
+
 /** The ad said ₹900, so the first words do too. */
 export const indiaHeadline = (price: string) =>
   `Your business on one page. ${price}, once.`;

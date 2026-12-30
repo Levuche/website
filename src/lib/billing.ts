@@ -1,6 +1,7 @@
 import { environmentId, type IAddOn } from '@buildbase/sdk';
 import seed from '../../content/buildbase/billing.json';
 import { buildbase } from '@/lib/buildbase-config';
+import { DEFAULT_CURRENCY, formatPrice, wordsIn } from '@/lib/currency';
 import { renderMarkdown } from '@/lib/markdown';
 import { addOnFeatures } from '@/lib/page-choice';
 
@@ -19,9 +20,13 @@ import { addOnFeatures } from '@/lib/page-choice';
  * local run, or a preview before setup) the sample in
  * content/buildbase/billing.json stands in, so the page matches the boards.
  * The catalog itself is changed only in the console (docs/BUILDBASE.md).
+ *
+ * Each helper takes the currency to read a price in, dollars unless told. A
+ * page that shows a visitor's own gets it from `pricesHere`
+ * (src/lib/prices-here.ts); the Markdown twins, llms.txt and the affiliate
+ * page, whose payouts are in dollars, stay in dollars.
  */
 export const BILLING = {
-  currency: 'usd',
   pricingGroup: 'levuche',
 } as const;
 
@@ -86,22 +91,6 @@ type PublicPlanItem = {
   category?: { sortOrder?: number };
 };
 
-/** "$9" for whole amounts, "$12.50" otherwise. */
-export function formatPrice(minor: number, currency: string): string {
-  const code = currency.toUpperCase();
-  const decimals =
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: code,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
-  const major = minor / 10 ** decimals;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: code,
-    minimumFractionDigits: Number.isInteger(major) ? 0 : decimals,
-  }).format(major);
-}
-
 function linesHtml(text: string | undefined): string {
   const lines = (text ?? '')
     .split('\n')
@@ -156,11 +145,10 @@ async function getPublic<T>(path: string): Promise<T | null> {
   }
 }
 
+/** The add-ons on sale, each with its price in every currency it has one in. */
 export async function getAddOns(): Promise<IAddOn[]> {
   if (!isConfigured) return seed.addOns as unknown as IAddOn[];
-  const body = await getPublic<{ addOns?: IAddOn[] }>(
-    `add-ons?currency=${BILLING.currency}`
-  );
+  const body = await getPublic<{ addOns?: IAddOn[] }>('add-ons');
   return body?.addOns ?? [];
 }
 
@@ -185,10 +173,22 @@ export async function getPlanGroup(): Promise<{
  * made visitors curious and could put them off the $9 page). The own domain
  * is the one exception (`ownDomainPrice`).
  */
-export function publicOffers(addOns: IAddOn[]): Offer[] {
+export function publicOffers(
+  addOns: IAddOn[],
+  currency: string = DEFAULT_CURRENCY
+): Offer[] {
   return addOns
-    .map(addOnOffer)
+    .map((addOn) => addOnOffer(addOn, currency))
     .filter((o): o is Offer => o !== null && !o.extra);
+}
+
+/** What one page costs in `currency` ("₹900"), or empty with no price in it. */
+export function pageOnce(addOns: IAddOn[], currency: string): string {
+  return (
+    publicOffers(addOns, currency).find(
+      (offer) => offer.once && !offer.grants.includes('pages')
+    )?.once ?? ''
+  );
 }
 
 /** Whether any extra for a bought page is on sale (see publicOffers). */
@@ -201,18 +201,24 @@ export function hasExtras(addOns: IAddOn[]): boolean {
  * The one extra whose price levuche.com shows, on /pricing and /get-found
  * (owner, 26 Dec 2026).
  */
-export function ownDomainPrice(addOns: IAddOn[]): string {
+export function ownDomainPrice(
+  addOns: IAddOn[],
+  currency: string = DEFAULT_CURRENCY
+): string {
   for (const addOn of addOns) {
-    const offer = addOnOffer(addOn);
+    const offer = addOnOffer(addOn, currency);
     if (offer?.extra && offer.yearly && offer.grants.includes('domain'))
       return offer.yearly;
   }
   return '';
 }
 
-export function addOnOffer(addOn: IAddOn): Offer | null {
+export function addOnOffer(
+  addOn: IAddOn,
+  currency: string = DEFAULT_CURRENCY
+): Offer | null {
   const variant = addOn.pricingVariants.find(
-    (v) => v.currency.toLowerCase() === BILLING.currency
+    (v) => v.currency.toLowerCase() === currency
   );
   const prices = variant?.prices ?? {};
   // A time-boxed add-on of a year (the own domain) reads as a yearly price.
@@ -227,11 +233,13 @@ export function addOnOffer(addOn: IAddOn): Offer | null {
   return {
     key: `add-on-${addOn.slug}`,
     name: addOn.name,
-    featuresHtml: linesHtml(addOn.description),
+    featuresHtml: linesHtml(
+      addOn.description && wordsIn(addOn.description, [addOn], currency)
+    ),
     badge: addOn.badge ?? '',
-    once: oneTime != null ? formatPrice(oneTime, BILLING.currency) : '',
-    monthly: monthly != null ? formatPrice(monthly, BILLING.currency) : '',
-    yearly: yearly != null ? formatPrice(yearly, BILLING.currency) : '',
+    once: oneTime != null ? formatPrice(oneTime, currency) : '',
+    monthly: monthly != null ? formatPrice(monthly, currency) : '',
+    yearly: yearly != null ? formatPrice(yearly, currency) : '',
     monthlyMinor: monthly ?? null,
     yearlyMinor: yearly ?? null,
     addOnSlug: addOn.slug,
@@ -242,9 +250,12 @@ export function addOnOffer(addOn: IAddOn): Offer | null {
   };
 }
 
-export function planOffer(plan: PublicPlanVersion): Offer | null {
+export function planOffer(
+  plan: PublicPlanVersion,
+  currency: string = DEFAULT_CURRENCY
+): Offer | null {
   const variant = plan.pricingVariants?.find(
-    (v) => v.currency.toLowerCase() === BILLING.currency
+    (v) => v.currency.toLowerCase() === currency
   );
   if (!variant && !plan.isFreemium) return null;
   const monthly = variant?.basePricing?.monthly;
@@ -259,13 +270,9 @@ export function planOffer(plan: PublicPlanVersion): Offer | null {
     monthly: free
       ? 'Free'
       : monthly != null
-        ? formatPrice(monthly, BILLING.currency)
+        ? formatPrice(monthly, currency)
         : '',
-    yearly: free
-      ? 'Free'
-      : yearly != null
-        ? formatPrice(yearly, BILLING.currency)
-        : '',
+    yearly: free ? 'Free' : yearly != null ? formatPrice(yearly, currency) : '',
     monthlyMinor: monthly ?? null,
     yearlyMinor: yearly ?? null,
     addOnSlug: null,

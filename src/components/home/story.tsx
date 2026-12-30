@@ -30,7 +30,7 @@ import {
   MoneyScreen,
 } from '@/components/home/phone-screens';
 import { NARROW, useShot } from '@/components/home/use-shot';
-import { HERO_HEADLINE, HERO_LINE, HERO_PRICE_LINE } from '@/lib/hero-copy';
+import { HERO_HEADLINE, HERO_LINE } from '@/lib/hero-copy';
 import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
 import { personOf } from '@/lib/home/everyone';
@@ -70,10 +70,13 @@ type Spot = { step: number; card: boolean };
  */
 export function Story({
   examples,
+  priceLine,
   kinds,
 }: {
   /** How many example pages there are. */
   examples: number;
+  /** HERO_PRICE_LINE with the price in the visitor's currency. */
+  priceLine: string;
   /** Their categories, each with a page of its own. */
   kinds: { href: string; label: string }[];
 }) {
@@ -273,7 +276,7 @@ export function Story({
           </a>
         </div>
         <p className="small">
-          {HERO_PRICE_LINE} You can also{' '}
+          {priceLine} You can also{' '}
           <a href="#ask" className="more">
             ask Claude or ChatGPT to build it
           </a>

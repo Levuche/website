@@ -251,8 +251,9 @@ blog on home).
   the home page's first screen with twelve Indian businesses
   (`niches/india.ts`, `india-demo.tsx`), then what a page has, the price and
   a few questions. Its words are in `src/lib/india-copy.ts`: simple English,
-  only ₹900 and no other currency, and nothing about selling. The ₹900 is
-  in `src/lib/country-price.ts` and nowhere else. `/india?for=tuition`
+  only ₹900 and no other currency, and nothing about selling. The price
+  is Buildbase's in rupees for everyone who opens it (`pageOnce`), and
+  `INDIA_PRICE` there when Buildbase has none. `/india?for=tuition`
   opens on that business, drawn by the server; never rename an id, since
   an ad may use it. It is `noindex`, no page links to it, and it isn't in
   the sitemap. Tested in `e2e/india.spec.ts`.

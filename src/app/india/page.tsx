@@ -10,11 +10,12 @@ import { StillHere } from '@/components/home/price';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
-import { pagePrice } from '@/lib/country-price';
+import { getAddOns, pageOnce } from '@/lib/billing';
 import { indiaPerson } from '@/lib/home/niches/india';
 import {
   INDIA_GIVES,
   INDIA_LINE,
+  INDIA_PRICE,
   INDIA_STEPS,
   indiaFaqs,
   indiaHeadline,
@@ -49,7 +50,8 @@ export default async function IndiaPage({
   const maybeSignedIn = Boolean(
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
-  const price = pagePrice('IN');
+  // Rupees for everyone who opens it, wherever they are, never dollars.
+  const price = pageOnce(await getAddOns(), 'inr') || INDIA_PRICE;
   return (
     <IndiaDemo start={start} className={cn('lv-home', homeFonts)}>
       <SiteShell
