@@ -94,7 +94,7 @@ for (const pack of PACKS.filter(({ language }) => language !== 'en')) {
       const latin = (await root.innerText())
         .replace(/[a-z0-9-]+\.levuche\.page/gi, '')
         .replace(
-          /WhatsApp|Google|YouTube|Levuche|Jagodana LLC|English|QR|Drive|AM|PM/g,
+          /WhatsApp|Google|YouTube|[Ll]evuche|Jagodana LLC|English|QR|Drive|AM|PM/g,
           ''
         )
         .match(/[A-Za-z]{2,}/g);
