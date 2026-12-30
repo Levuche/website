@@ -189,7 +189,13 @@ test('a kept page says its language and keeps its typefaces', () => {
     const { theme } = personOf(id);
     for (const font of [theme.headingFont, theme.bodyFont])
       assert.match(appFont(font) ?? '', /^g:/, `${id}: ${font}`);
-    const made = keepHref(startDemo(id, 'sell')).split('#made=')[1];
+    const [address, made] = keepHref(startDemo(id, 'sell')).split('#made=');
+    // The app goes on in the language they came in.
+    assert.equal(
+      new URL(address, 'https://levuche.com').searchParams.get('lang'),
+      language ?? null,
+      id
+    );
     const page = JSON.parse(Buffer.from(made, 'base64url').toString());
     assert.equal(page.theme.language, language, id);
   });

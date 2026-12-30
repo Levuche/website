@@ -168,7 +168,11 @@ test.describe('from India', () => {
       '₹1,200 a year'
     );
     await expect(main).toContainText('Is the ₹900 really paid once?');
-    await expect(main).not.toContainText(/\$(9|29|12|149)\b/);
+    // Our own prices; the yearly limit on the sales fee is in dollars.
+    await expect(main).not.toContainText(/\$(9|29|12)\b/);
+    await expect(main.locator('[data-seller-fee]')).toContainText(
+      'up to $149 a year from one page. After that it’s 0%'
+    );
     await expect(page).toHaveTitle(/₹900 once/);
     const offers = await page
       .locator('script[type="application/ld+json"]')
@@ -190,7 +194,9 @@ test.describe('from India', () => {
     await expect(pricing).toContainText(/₹900\s*Once, for one page/);
     await expect(pricing).toContainText('Paying ₹1,200 a month now?');
     await expect(pricing).toContainText('Put it online for ₹900');
-    await expect(pricing).not.toContainText('$');
+    // The one dollar amount left is the yearly limit on the sales fee.
+    await expect(pricing).not.toContainText(/\$(?!149\b)/);
+    await expect(pricing).toContainText('up to $149 a year from one page.');
     await page.goto('/get-found');
     await expect(page.locator('[data-own-domain-cost]')).toContainText(
       '₹1,200 a year'

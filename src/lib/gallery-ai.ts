@@ -444,7 +444,7 @@ export function llmsTxt(): string {
     `- [What AI assistants can do](${absoluteUrl('/agents/tools')}): every tool on the MCP server, its arguments as JSON Schema and an example call.`,
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
-    `- [Pricing](${absoluteUrl('/pricing')}): $9 once for each page, with no monthly fee.`,
+    `- [Pricing](${absoluteUrl('/pricing')}): $9 once for one page, or $29 once for a site with up to 10, with no monthly fee.`,
     `- [Fees](${absoluteUrl('/fees')}): ${SELLER_FEE_WITH_REFUND}`,
     `- [Help docs](${absoluteUrl('/docs')}): how to build, publish and share a page.`,
     `- [Blog](${absoluteUrl('/blog')}): guides, use cases and product news, newest first; every post as RSS at ${absoluteUrl('/blog/rss.xml')}.`,

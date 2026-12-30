@@ -11,8 +11,16 @@ test('a name in an Indian script makes an address people can read', () => {
     ['मेहता मैथ्स', 'mehta-maiths'],
     ['પટેલ કરિયાણા', 'patel-kariyana'],
     ['નૂરની મહેંદી', 'nurni-mahendi'],
-    ['தமிழ்', 'tamil'],
-    ['ಕನ್ನಡ', 'kannad'],
+    ['தமிழ்', 'thamil'],
+    ['முருகன் ஸ்டோர்ஸ்', 'murugan-stors'],
+    ['அம்மா மெஸ்', 'amma-mes'],
+    ['பச்சை தங்கம்', 'pachai-thangam'],
+    ['மாலை டீக்கடை', 'malai-tikkadai'],
+    ['মায়ের রান্না', 'mayer-ranna'],
+    ['উৎসব', 'utsab'],
+    ['ভোরের যোগ', 'bhorer-yog'],
+    ['ॲप कॅफे', 'ap-kaphe'],
+    ['ಕನ್ನಡ', 'kannada'],
     ['ਪੰਜਾਬੀ', 'panjabi'],
   ])
     assert.equal(handleFor(name), address, name);

@@ -15,3 +15,7 @@ own copyright line):
 | `HindVadodara-400`, `-700` | Hind Vadodara           | Indian Type Foundry                 |
 | `MuktaVaani-800`           | Mukta Vaani, 800        | Ek Type (The Mukta Project Authors) |
 | `NotoSansGujarati-800`     | Noto Sans Gujarati, 800 | The Noto Project Authors            |
+| `HindSiliguri-400`, `-700` | Hind Siliguri           | Indian Type Foundry                 |
+| `NotoSansBengali-800`      | Noto Sans Bengali, 800  | The Noto Project Authors            |
+| `MuktaMalar-400`, `-800`   | Mukta Malar             | Ek Type (The Mukta Project Authors) |
+| `NotoSansTamil-800`        | Noto Sans Tamil, 800    | The Noto Project Authors            |

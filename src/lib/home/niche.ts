@@ -63,6 +63,10 @@ const INDIAN: Record<string, string> = {
   vadodara: 'hind-vadodara',
   vaani: 'mukta-vaani',
   gujarati: 'noto-gujarati',
+  siliguri: 'hind-siliguri',
+  bengali: 'noto-bengali',
+  malar: 'mukta-malar',
+  tamil: 'noto-tamil',
 };
 
 /** Typefaces for one script: `body` for the words, and one of `headings`. */
@@ -136,6 +140,8 @@ const FONTS: Record<
     poppins: 800,
   }),
   ...indian('hind-vadodara', { vadodara: 700, vaani: 800, gujarati: 800 }),
+  ...indian('hind-siliguri', { siliguri: 700, bengali: 800 }),
+  ...indian('mukta-malar', { malar: 800, tamil: 800 }),
 };
 
 const CORNERS: Record<

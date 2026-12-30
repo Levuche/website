@@ -247,14 +247,15 @@ blog on home).
   bio" is in its title and first line, and the title, description, canonical
   and JSON-LD stay as they were. `/index.md` says the same in plain text
   (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
-- **`/india`, `/india/hi`, `/india/gu`** (owner, 29 and 30 Dec 2026) are the
-  pages ads in India open: the home page's first screen with twelve Indian
+- **`/india`** and its languages, **`/india/hi`, `gu`, `mr`, `bn`, `ta`**
+  (owner, 29 and 30 Dec 2026), are the pages ads in India open: the home page's first screen with twelve Indian
   businesses, then what a page has, the price, a few questions and the terms
   in short. One page (`src/app/india/india-page.tsx`), and one pack of words,
   businesses and colors for each language (`src/lib/india/pack.ts`). To add
   a language, write its pack beside `hi.ts`, put it in `index.ts`, and give
   its script typefaces in `src/app/india/fonts.ts` that the app's catalogue
-  has too; `packs.test.ts` says what is missing or too long. Someone who
+  has too; `packs.test.ts` says what is missing or too long. Add its address
+  to the lists in `e2e/layout.spec.ts` and `e2e/site.spec.ts`. Someone who
   speaks it reads it before an ad opens it. Everything on it is in that
   language, in the words people use: only ₹900 and no other currency, and
   nothing about selling. The price is Buildbase's in rupees for
@@ -263,6 +264,15 @@ blog on home).
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.
+- **`/tutors`** and **`/tutors/made-for-you`** (owner, 30 Dec 2026) are for
+  teachers, tutors and coaches: the page they make themselves, and the one we
+  make for them. Their words are in `src/lib/tutors-copy.ts`. The page's price
+  is Buildbase's in the visitor's currency, so `/tutors` is in `PRICE_PATHS`
+  and `CACHED_PAGES`. The price of a page we make is ours, in dollars alone:
+  never pass it through `words()`, which reads "$99" as another add-on's
+  price. The answers go to the Contact form as one message
+  (`madeForYouMessage`). The sample teachers are made up and both pages say
+  so. Tested in `e2e/tutors.spec.ts`.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
@@ -522,8 +532,10 @@ key). Slugs are the contract:
   route answers 503 when its Buildbase token can't read the fee rule
   (`marketplace_settings:read`, app docs/DEPLOY.md). Above the table, /fees
   says the fee in words from `src/lib/seller-fee.ts`: 5% of each sale,
-  plus Stripe's card fee, with the 5% given back on a refund (owner,
-  10 Dec 2026). The home pricing section, /pricing (its description, and a
+  up to $149 a year from one page and then 0%, plus Stripe's card fee, with
+  Levuche's part given back on a refund (owner, 10 and 29 Dec 2026). Name
+  the $149 wherever the 5% is described; a worked split of one sale can
+  show the 5% alone. The home pricing section, /pricing (its description, and a
   line under "Pay once. No monthly fee." shown whatever the plans, website#501)
   and their Markdown twins use `SELLER_FEE_LINE` from the same file, and
   /llms.txt lists Fees with `SELLER_FEE_WITH_REFUND`; no other

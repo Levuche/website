@@ -91,6 +91,8 @@ test('/dashboard says that a page made on the home page is on its way', async ({
       '/new?showcase=example-baker&quick=1&made=1',
     ],
     ['made=1', '/new?quick=1&made=1'],
+    ['made=1&lang=hi', '/new?quick=1&made=1&lang=hi'],
+    ['made=1&lang=%2F%2Fevil', '/new?quick=1&made=1'],
     ['made=yes', '/'],
   ]) {
     const response = await request.get(`/dashboard?${asked}`, {
@@ -552,6 +554,11 @@ test.describe('every page fits phone, tablet and desktop screens', () => {
     '/india',
     '/india/hi',
     '/india/gu',
+    '/india/mr',
+    '/india/bn',
+    '/india/ta',
+    '/tutors',
+    '/tutors/made-for-you',
     '/pricing',
     '/blog',
     '/docs',
