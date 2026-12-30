@@ -22,16 +22,16 @@ type Env = {
 };
 
 const near = {
-  async fetch(asked: Request, env: Env, ctx: Context) {
-    const redirect = httpsRedirect(asked) ?? lowercaseRedirect(asked);
+  async fetch(request: Request, env: Env, ctx: Context) {
+    const redirect = httpsRedirect(request) ?? lowercaseRedirect(request);
     if (redirect) return redirect;
     // Only here is it known where the visitor is.
-    const request = withCurrency(asked, { test: Boolean(env.TEST_COUNTRY) });
-    if (!canUseCache(request)) return env.SITE.fetch(request);
-    return servePage(request, {
+    const visit = withCurrency(request, { test: Boolean(env.TEST_COUNTRY) });
+    if (!canUseCache(visit)) return env.SITE.fetch(visit);
+    return servePage(visit, {
       cache: edgeCache(),
       version: deployVersion(env),
-      ask: (page) => env.SITE.fetch(page),
+      ask: (asked) => env.SITE.fetch(asked),
       states: {
         fresh: 'NEAR-HIT',
         stale: 'NEAR-STALE',

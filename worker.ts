@@ -28,29 +28,29 @@ type Handler = {
 const handler = openNext as Handler;
 
 export default {
-  async fetch(visit: Request, env: unknown, ctx: Context) {
-    const toHttps = httpsRedirect(visit);
+  async fetch(request: Request, env: unknown, ctx: Context) {
+    const toHttps = httpsRedirect(request);
     if (toHttps) return toHttps;
     const { ORDER_PAGE, TEST_COUNTRY } = env as {
       ORDER_PAGE?: string;
       TEST_COUNTRY?: string;
     };
-    const toOrder = orderDoor(visit, ORDER_PAGE);
+    const toOrder = orderDoor(request, ORDER_PAGE);
     if (toOrder) return toOrder;
-    const toLower = lowercaseRedirect(visit);
+    const toLower = lowercaseRedirect(request);
     if (toLower) return toLower;
-    const request = withCurrency(visit, {
+    const visit = withCurrency(request, {
       test: Boolean(TEST_COUNTRY),
       fromNear: true,
     });
-    if (!canUseCache(request)) {
-      const response = await handler.fetch(request, env, ctx);
+    if (!canUseCache(visit)) {
+      const response = await handler.fetch(visit, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
-      return isCachedPath(new URL(request.url).pathname)
+      return isCachedPath(new URL(visit.url).pathname)
         ? withState(response, 'BYPASS')
         : response;
     }
-    return servePage(request, {
+    return servePage(visit, {
       cache: edgeCache(),
       version: deployVersion(env),
       ask: (asked) => handler.fetch(asked, env, ctx),
