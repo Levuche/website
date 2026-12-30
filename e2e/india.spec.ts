@@ -145,3 +145,17 @@ test('a language it doesn’t have is not found', async ({ request }) => {
   for (const language of ['xx', 'en'])
     expect((await request.get(`/india/${language}`)).status()).toBe(404);
 });
+
+test('the header stays one row on a small phone, in every language', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const pack of PACKS) {
+    await page.goto(indiaPath(pack.language));
+    const nav = await page
+      .getByRole('banner')
+      .getByRole('navigation')
+      .boundingBox();
+    expect(nav?.y, pack.language).toBeLessThan(40);
+  }
+});
