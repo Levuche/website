@@ -1,5 +1,6 @@
 import { blocksOf, placesInApp } from './blocks.ts';
 import { demoStyle, demoWords, handleFor, type Demo } from './demo.ts';
+import { personOf } from './everyone.ts';
 import { isEditorLook } from './looks.ts';
 import type { Cards, Theme } from './people.ts';
 
@@ -25,10 +26,23 @@ const APP_FONTS: Record<string, string> = {
   grotesk: 'g:space-grotesk',
   'dm-serif': 'g:dm-serif-display',
   'dm-sans': 'g:dm-sans',
+  // The Indian languages' (src/app/india/fonts.ts).
+  mukta: 'g:mukta',
+  'baloo-2': 'g:baloo-2',
+  'yatra-one': 'g:yatra-one',
+  tiro: 'g:tiro-devanagari-hindi',
+  poppins: 'g:poppins',
+  'hind-vadodara': 'g:hind-vadodara',
+  'mukta-vaani': 'g:mukta-vaani',
+  'noto-gujarati': 'g:noto-sans-gujarati',
+  'hind-siliguri': 'g:hind-siliguri',
+  'noto-bengali': 'g:noto-sans-bengali',
+  'mukta-malar': 'g:mukta-malar',
+  'noto-tamil': 'g:noto-sans-tamil',
 };
 
 export const appFont = (stack: string): string | undefined =>
-  APP_FONTS[/--font-home-([a-z-]+)/.exec(stack)?.[1] ?? ''];
+  APP_FONTS[/--font-home-([a-z0-9-]+)/.exec(stack)?.[1] ?? ''];
 
 const pixels = (size: string | undefined, or: number) =>
   Math.min(48, size ? parseInt(size, 10) : or);
@@ -70,6 +84,9 @@ export const gapOf = (demo: Demo) => (demo.layout === 'blocks' ? 0 : 16);
 export function madePage(demo: Demo) {
   const { name } = demoWords(demo);
   const { theme, cards } = demoStyle(demo);
+  // The live page says which language it is in, for screen readers and Google.
+  const { language } = personOf(demo.person);
+  const spoken = language ? { language } : {};
   return {
     v: 1,
     name,
@@ -77,8 +94,11 @@ export function madePage(demo: Demo) {
     // The address the page showed them, so they get that one if it's free.
     address: handleFor(name),
     ...(isEditorLook(demo.look)
-      ? { look: demo.look, theme: { width: WIDE, sectionGap: gapOf(demo) } }
-      : { theme: appTheme(theme, cards, gapOf(demo)) }),
+      ? {
+          look: demo.look,
+          theme: { ...spoken, width: WIDE, sectionGap: gapOf(demo) },
+        }
+      : { theme: { ...spoken, ...appTheme(theme, cards, gapOf(demo)) } }),
     blocks: blocksOf(demo),
     places: placesInApp(demo),
   };
@@ -91,6 +111,13 @@ function encode(value: unknown): string {
   return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Where Start my page goes, with the page they made. */
-export const keepHref = (demo: Demo) =>
-  `/dashboard?made=1#made=${encode(madePage(demo))}`;
+/**
+ * Where Start my page goes, with the page they made. From a page in another
+ * language the app goes on in it, where it speaks it (Levuche/app,
+ * src/lib/app-words); it ignores one it doesn't know.
+ */
+export const keepHref = (demo: Demo) => {
+  const { language } = personOf(demo.person);
+  const lang = language && language !== 'en' ? `&lang=${language}` : '';
+  return `/dashboard?made=1${lang}#made=${encode(madePage(demo))}`;
+};

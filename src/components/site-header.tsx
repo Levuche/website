@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { LevucheLogo } from '@/components/logo';
 import { AuthButtons, LogInMenuItem } from '@/components/auth-buttons';
 import { HeaderMenu, type HeaderLink } from '@/components/header-menu';
@@ -39,11 +40,16 @@ const LINKS: HeaderLink[] = [
   { href: '/contact', label: 'Contact' },
 ];
 
-/** For a page ads open: where to get help, and nothing that leads away. */
-const FEW_LINKS: HeaderLink[] = [
-  { href: '/docs', label: 'Docs', id: 'docs' },
-  { href: '/contact', label: 'Contact' },
-];
+/** A header of its own, for a page ads open (/india), in its language. */
+export type OwnHeader = {
+  /** Where to get help, and nothing that leads away. All in Menu. */
+  links: HeaderLink[];
+  menu: string;
+  logIn: string;
+  dashboard: string;
+  /** Beside Menu: the page's languages. */
+  aside?: ReactNode;
+};
 
 /** Hides a link on the row below the width it joins at. */
 const JOINS = { sm: 'max-sm:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' };
@@ -58,7 +64,7 @@ export function SiteHeader({
   current = null,
   getStarted = true,
   maybeSignedIn = true,
-  fewLinks = false,
+  own,
 }: {
   current?: Current;
   /** False when the page's own Get started is right below (home hero). */
@@ -68,10 +74,9 @@ export function SiteHeader({
    * session cookie), so the header holds the Dashboard button's place.
    */
   maybeSignedIn?: boolean;
-  /** Docs and Contact only, both in Menu (/india). */
-  fewLinks?: boolean;
+  own?: OwnHeader;
 }) {
-  const links = fewLinks ? FEW_LINKS : LINKS;
+  const links = own?.links ?? LINKS;
   const link = 'text-lv-text-2 no-underline hover:text-lv-text';
   const here =
     'text-lv-text font-semibold underline decoration-2 underline-offset-[6px]';
@@ -101,12 +106,18 @@ export function SiteHeader({
               </Link>
             );
           })}
+          {own?.aside}
           <HeaderMenu
             links={links}
             current={current}
-            logIn={<LogInMenuItem />}
+            label={own?.menu}
+            logIn={<LogInMenuItem label={own?.logIn} />}
           />
-          <AuthButtons signedOut={getStarted} maybeSignedIn={maybeSignedIn} />
+          <AuthButtons
+            signedOut={getStarted}
+            maybeSignedIn={maybeSignedIn}
+            words={own}
+          />
         </nav>
       </div>
     </header>

@@ -1,6 +1,8 @@
 'use client';
 
+import type { PageWordsInput } from '@levuche/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SectionWords } from '@/components/home/creator-page';
 import { HomeDemo, useHome } from '@/components/home/home-demo';
 import { KeepButton } from '@/components/home/keep-page';
 import { MakeIt } from '@/components/home/make-it';
@@ -10,32 +12,39 @@ import { useShot } from '@/components/home/use-shot';
 import { demoStyle } from '@/lib/home/demo';
 import { meet } from '@/lib/home/everyone';
 import { made } from '@/lib/home/niche';
-import { india } from '@/lib/home/niches/india';
+import type { IndiaPack } from '@/lib/india/pack';
 
 /*
  * What /india has of its own on its first screen: twelve businesses in India
- * in place of the home page's people, and no evening sale. The page in the
- * phone, the sentence and Keep this page are the home page's.
+ * in place of the home page's people, in the page's language, and no evening
+ * sale. The page in the phone, the sentence and Keep this page are the home
+ * page's.
  */
 
-// Before anything is drawn, on the server and in the browser.
-meet(india.map(made));
-const PEOPLE = india.map(({ id }) => id);
-
-/** HomeDemo with only these people, open on `start`. */
+/** HomeDemo with only these people and words, open on `start`. */
 export function IndiaDemo({
   start,
+  businesses,
+  words,
+  sections,
+  sky,
   className,
   children,
 }: {
   start: string;
-  className?: string;
   children: ReactNode;
-}) {
+  className?: string;
+  /** Said by the editor's sections themselves (creator-page.tsx). */
+  sections?: PageWordsInput;
+} & Pick<IndiaPack, 'businesses' | 'words' | 'sky'>) {
+  // Before anything is drawn, on the server and in the browser.
+  useState(() => meet(businesses.map(made)));
   return (
-    <HomeDemo start={start} className={className}>
-      {children}
-    </HomeDemo>
+    <SectionWords value={sections}>
+      <HomeDemo start={start} say={words} sky={sky} className={className}>
+        {children}
+      </HomeDemo>
+    </SectionWords>
   );
 }
 
@@ -44,12 +53,15 @@ export function IndiaStart({
   headline,
   line,
   small,
+  people,
 }: {
   headline: string;
   line: string;
   small: string;
+  /** Everyone there is to pick from. */
+  people: readonly string[];
 }) {
-  const { demo, root } = useHome();
+  const { say, demo, root } = useHome();
   const story = useRef<HTMLDivElement>(null);
   const shot = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
@@ -77,7 +89,7 @@ export function IndiaStart({
           <h1>{headline}</h1>
           <p className="sub">{line}</p>
         </div>
-        <MakeIt demo={demo} people={PEOPLE} />
+        <MakeIt demo={demo} people={people} />
         <div className="act">
           <KeepButton />
         </div>
@@ -93,7 +105,7 @@ export function IndiaStart({
             <div
               className="ph"
               role="group"
-              aria-label="Your page on a phone"
+              aria-label={say.phone}
               data-layout-ignore="A picture of a phone, with its page cut at the glass"
             >
               <div className="in">
@@ -116,7 +128,7 @@ export function IndiaStart({
               </div>
             </div>
             <span className="tip" aria-hidden data-off={touched || undefined}>
-              Type on it, and drag things around
+              {say.tip}
             </span>
           </div>
         </div>

@@ -13,6 +13,7 @@ import { personOf } from '@/lib/home/everyone';
 import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '@/lib/home/layouts';
 import {
   addLooks,
+  moreLooks,
   headingOf,
   HEADINGS,
   lookOf,
@@ -20,6 +21,7 @@ import {
   type Heading,
   type Yours,
 } from '@/lib/home/looks';
+import { fill, type HomeWords } from '@/lib/home/words';
 import {
   LOOK_IDS,
   WANT_IDS,
@@ -51,7 +53,7 @@ export function MakeIt({
    */
   people?: readonly PersonId[];
 }) {
-  const { change, coming, find } = useHome();
+  const { say, change, coming, find } = useHome();
   const { sentence, name } = personOf(demo.person);
   // Who they picked shows at once, while the page is on its way.
   const next = coming && !coming.failed ? (coming.who ?? null) : null;
@@ -66,7 +68,7 @@ export function MakeIt({
       className="pick pc"
       aria-expanded={open === id}
       aria-controls={open === id ? 'home-choices' : undefined}
-      aria-label={`${id === 'look' ? 'Look' : 'Layout'}: ${label}`}
+      aria-label={`${id === 'look' ? say.look : say.layout}: ${label}`}
       onClick={() => setOpen(open === id ? null : id)}
     >
       {picture}
@@ -76,7 +78,7 @@ export function MakeIt({
 
   const named = (
     <input
-      aria-label="Your name or brand"
+      aria-label={say.yourName}
       value={demo.name}
       placeholder={name}
       maxLength={28}
@@ -95,9 +97,9 @@ export function MakeIt({
         {people ? (
           <>
             <p>
-              <span>I’m </span>
+              <span>{say.im} </span>
               <select
-                aria-label="What you do"
+                aria-label={say.whatYouDo}
                 value={demo.person}
                 onChange={(event) =>
                   change({ type: 'person', person: event.target.value })
@@ -111,7 +113,7 @@ export function MakeIt({
               </select>
             </p>
             <p>
-              <span>called </span>
+              <span>{say.called} </span>
               {named}
             </p>
           </>
@@ -157,15 +159,15 @@ export function MakeIt({
         <p>
           <span className="duo">
             <span className="w" aria-hidden>
-              Look{' '}
+              {say.look}{' '}
             </span>
             {choice(
               'look',
               demo.look === 'own'
-                ? OWN
+                ? say.original
                 : demo.look === 'yours'
-                  ? YOURS
-                  : lookOf(demo.look).label,
+                  ? say.yourColors
+                  : lookName(say, demo.look),
               <Swatch theme={theme} />
             )}
           </span>
@@ -191,16 +193,16 @@ export function MakeIt({
           id="home-choices"
           className="pop"
           role="group"
-          aria-label={open === 'look' ? 'Look' : 'Layout'}
+          aria-label={open === 'look' ? say.look : say.layout}
         >
           <p className="ttl" aria-hidden>
-            {open === 'look' ? 'Look' : 'Layout'}
+            {open === 'look' ? say.look : say.layout}
           </p>
           {open === 'look' ? <Looks demo={demo} /> : <Layouts demo={demo} />}
           <button
             type="button"
             className="x"
-            aria-label="Close"
+            aria-label={say.close}
             onClick={() => {
               box.current
                 ?.querySelector<HTMLElement>('[aria-expanded="true"]')
@@ -315,12 +317,16 @@ function Layouts({ demo }: { demo: Demo }) {
   );
 }
 
-const OWN = 'Original';
-const YOURS = 'Your colors';
+/** A ready-made look's name, or its number where a language has only those. */
+const lookName = (say: HomeWords, id: LookId) => {
+  if (!say.lookNumber) return lookOf(id).label;
+  const ids: readonly LookId[] = [...LOOK_IDS, ...moreLooks()];
+  return fill(say.lookNumber, { n: String(ids.indexOf(id) + 1) });
+};
 
 /** Their own look, the editor's, all the others, and the visitor's own. */
 function Looks({ demo }: { demo: Demo }) {
-  const { change } = useHome();
+  const { say, change } = useHome();
   const [more, setMore] = useState<LookId[]>([]);
   const [slow, setSlow] = useState(false);
   const [picking, setPicking] = useState(demo.look === 'yours');
@@ -361,11 +367,11 @@ function Looks({ demo }: { demo: Demo }) {
       <div className="lkp">
         {swatch(
           'own',
-          OWN,
+          say.original,
           demoStyle({ person: demo.person, look: 'own', yours: null }).theme
         )}
         {[...LOOK_IDS, ...more].map((id) =>
-          swatch(id, lookOf(id).label, lookOf(id).theme)
+          swatch(id, lookName(say, id), lookOf(id).theme)
         )}
         {more.length || slow
           ? null
@@ -375,8 +381,8 @@ function Looks({ demo }: { demo: Demo }) {
             ))}
         <button
           type="button"
-          title={YOURS}
-          aria-label={YOURS}
+          title={say.yourColors}
+          aria-label={say.yourColors}
           aria-pressed={demo.look === 'yours'}
           onClick={() => {
             change({
@@ -395,8 +401,7 @@ function Looks({ demo }: { demo: Demo }) {
       </div>
       {slow ? (
         <p className="small" role="status">
-          The other looks didn’t load. Check your connection, then close this
-          and open it again.
+          {say.looksFailed}
         </p>
       ) : null}
     </>
@@ -405,13 +410,13 @@ function Looks({ demo }: { demo: Demo }) {
 
 /** Two colors and a typeface. Words stay readable whatever they pick. */
 function YourColors({ yours, onBack }: { yours: Yours; onBack: () => void }) {
-  const { change } = useHome();
+  const { say, change } = useHome();
   const set = (part: Partial<Yours>) =>
     change({ type: 'yours', yours: { ...yours, ...part } });
   return (
-    <div className="own" role="group" aria-label={YOURS}>
+    <div className="own" role="group" aria-label={say.yourColors}>
       <button type="button" className="chip" onClick={onBack}>
-        All looks
+        {say.allLooks}
       </button>
       <label>
         <input
@@ -419,7 +424,7 @@ function YourColors({ yours, onBack }: { yours: Yours; onBack: () => void }) {
           value={sixDigits(yours.page)}
           onChange={(event) => set({ page: event.target.value })}
         />
-        Page
+        {say.pageColor}
       </label>
       <label>
         <input
@@ -427,22 +432,27 @@ function YourColors({ yours, onBack }: { yours: Yours; onBack: () => void }) {
           value={sixDigits(yours.button)}
           onChange={(event) => set({ button: event.target.value })}
         />
-        Buttons
+        {say.buttonColor}
       </label>
-      <label>
-        Name in{' '}
-        <select
-          value={yours.heading}
-          onChange={(event) => set({ heading: event.target.value as Heading })}
-        >
-          {(Object.keys(HEADINGS) as Heading[]).map((id) => (
-            <option key={id} value={id}>
-              {HEADINGS[id][0]}
-            </option>
-          ))}
-        </select>{' '}
-        type
-      </label>
+      {/* These typefaces have no letters but Latin ones. */}
+      {say.lookNumber ? null : (
+        <label>
+          Name in{' '}
+          <select
+            value={yours.heading}
+            onChange={(event) =>
+              set({ heading: event.target.value as Heading })
+            }
+          >
+            {(Object.keys(HEADINGS) as Heading[]).map((id) => (
+              <option key={id} value={id}>
+                {HEADINGS[id][0]}
+              </option>
+            ))}
+          </select>{' '}
+          type
+        </label>
+      )}
     </div>
   );
 }

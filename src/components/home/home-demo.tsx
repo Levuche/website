@@ -10,6 +10,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type CSSProperties,
   type Dispatch,
   type ReactNode,
   type RefObject,
@@ -27,6 +28,7 @@ import { Finder, fetchPicker } from '@/components/home/finder';
 import { isKnown } from '@/lib/home/everyone';
 import type { GroupId } from '@/lib/home/niches/index';
 import type { PersonId, WantId } from '@/lib/home/people';
+import { HOME_WORDS, type HomeWords } from '@/lib/home/words';
 import { whenNear } from '@/lib/when-near';
 
 /** Who a visitor picked, while that page is on its way. */
@@ -41,6 +43,8 @@ export type Coming = {
 };
 
 type Home = {
+  /** What the first screen says itself, in the page's language. */
+  say: HomeWords;
   demo: Demo;
   change: Dispatch<DemoAction>;
   /** The address their page would get. */
@@ -81,9 +85,14 @@ export function useHome(): Home {
 export function HomeDemo({
   className,
   start,
+  say = HOME_WORDS,
+  sky,
   children,
 }: {
   className?: string;
+  say?: HomeWords;
+  /** Another color for the first screen (home.css has the home page's). */
+  sky?: string;
   /**
    * Whose page it opens on, for a page with people of its own (/india). Its
    * server reads the address, so nothing is looked up here.
@@ -160,6 +169,7 @@ export function HomeDemo({
   }, [start]);
   const value = useMemo<Home>(
     () => ({
+      say,
       demo,
       change,
       address: addressFor(demoWords(demo).name),
@@ -174,11 +184,17 @@ export function HomeDemo({
       finding,
       stopFinding: () => setFinding(false),
     }),
-    [demo, asking, finding, coming, become, stay]
+    [say, demo, asking, finding, coming, become, stay]
   );
   return (
     <HomeContext value={value}>
-      <div ref={root} data-lv="light" data-n="0" className={className}>
+      <div
+        ref={root}
+        data-lv="light"
+        data-n="0"
+        className={className}
+        style={sky ? ({ '--sky': sky } as CSSProperties) : undefined}
+      >
         {children}
         {finding ? <Finder /> : null}
       </div>

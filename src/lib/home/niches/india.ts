@@ -371,12 +371,3 @@ const PAGES: readonly Omit<Niche, 'money'>[] = [
 ];
 
 export const india: Niche[] = PAGES.map((page) => ({ ...page, money: '₹' }));
-
-/** Who the page opens on when an ad doesn't say. */
-const FIRST = 'in-restaurant';
-
-/** An ad's `?for=tuition` as one of the people above; the first for others. */
-export const indiaPerson = (asked: unknown): string => {
-  const id = `in-${typeof asked === 'string' ? asked : ''}`;
-  return india.some((niche) => niche.id === id) ? id : FIRST;
-};

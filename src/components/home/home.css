@@ -1977,6 +1977,8 @@
   .dg .t {
     padding: 32px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     gap: 14px;
     align-content: center;
     line-height: 1.55;
@@ -2295,7 +2297,7 @@
       padding-bottom: 18px;
     }
     .dg {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .dg .v {
       max-height: 150px;
@@ -2383,20 +2385,80 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
   display: none;
 }
 
-/* /india: the terms in short. */
-.lv-home .rules {
+/*
+ * /india (src/app/india), in the language its pack says. Indian letters have
+ * marks above and under them, so lines stand further apart and letters never
+ * closer together.
+ */
+.india .s0 h1 {
+  white-space: pre-line;
+}
+.india .lng {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.india .lng select {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 26px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  field-sizing: content;
+  cursor: pointer;
+}
+.india .lng svg {
+  position: absolute;
+  right: 6px;
+  pointer-events: none;
+}
+.india .lng[data-going] {
+  opacity: 0.55;
+}
+.india .lng option {
+  color: #14154a;
+}
+/* The logo, the language and Menu stay on one row on the smallest phones. */
+@media (max-width: 639px) {
+  .india header > div {
+    column-gap: 8px;
+  }
+  .india header nav {
+    flex-wrap: nowrap;
+    column-gap: 0;
+  }
+  .india header .lng select {
+    padding: 0 22px 0 4px;
+  }
+  .india header .lng svg {
+    right: 4px;
+  }
+}
+/* One line of a small text is still tall enough to press: 24px once the phone
+   is made smaller. The smallest phones draw it too small to type on anyway. */
+.india
+  .screen
+  [data-s='product']
+  :is([data-edit='title'], [data-edit='detail']) {
+  min-height: min(calc(24px / var(--k, 1)), 34px);
+}
+.india .rules {
   display: grid;
   gap: 14px;
 }
-.lv-home .rules li {
+.india .rules li {
   padding-left: 20px;
   position: relative;
   line-height: 1.6;
 }
-.lv-home .rules li + li {
+.india .rules li + li {
   margin-top: 8px;
 }
-.lv-home .rules li::before {
+.india .rules li::before {
   content: '';
   position: absolute;
   left: 2px;
@@ -2405,4 +2467,22 @@ html:has(.lv-cookie-banner--pinned) .lv-home .kb {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
+}
+.india[data-indian] .lv-home {
+  font-family: var(--india), var(--font-sora), system-ui, sans-serif;
+
+  :is(h1, h2, h3):where(:not(.pg *)) {
+    letter-spacing: 0;
+    line-height: 1.28;
+  }
+  .s0 h1 {
+    font-size: clamp(28px, min(3.2vw, 5.8vh), 46px);
+    letter-spacing: 0;
+    line-height: 1.28;
+  }
+  .sen,
+  .btn,
+  .kb .btn {
+    letter-spacing: 0;
+  }
 }

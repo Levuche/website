@@ -18,6 +18,10 @@ export type Niche = {
   who: string;
   /** Before the price of what they sell, where that isn't "$". */
   money?: string;
+  /** The language of its words, where that isn't English. */
+  language?: string;
+  /** What each of the four things in `art` is called in that language. */
+  things?: readonly string[];
   page: readonly [name: string, tagline: string];
   /** "#page #cards #words #buttons font corners cards". */
   style: string;
@@ -51,6 +55,40 @@ export type Niche = {
   place?: readonly [string, string, ...string[]];
   compare?: string;
 };
+
+/** The name each short one in a style has in the page's CSS. */
+const INDIAN: Record<string, string> = {
+  baloo: 'baloo-2',
+  yatra: 'yatra-one',
+  vadodara: 'hind-vadodara',
+  vaani: 'mukta-vaani',
+  gujarati: 'noto-gujarati',
+  siliguri: 'hind-siliguri',
+  bengali: 'noto-bengali',
+  malar: 'mukta-malar',
+  tamil: 'noto-tamil',
+};
+
+/** Typefaces for one script: `body` for the words, and one of `headings`. */
+function indian(
+  body: string,
+  headings: Record<string, number>,
+  nameSize = '36px'
+) {
+  const stack = (name: string) =>
+    `var(--font-home-${name}), system-ui, sans-serif`;
+  return Object.fromEntries(
+    Object.entries(headings).map(([name, headingWeight]) => [
+      name,
+      {
+        headingFont: stack(INDIAN[name] ?? name),
+        bodyFont: stack(body),
+        headingWeight,
+        nameSize,
+      },
+    ])
+  );
+}
 
 const FONTS: Record<
   string,
@@ -96,6 +134,19 @@ const FONTS: Record<
     headingFont: 'var(--font-home-dm-sans), system-ui, sans-serif',
     nameSize: '37px',
   },
+  // With the letters of an Indian language (src/app/india/fonts.ts). Each
+  // has Latin ones too, for a name typed in those.
+  ...indian('mukta', {
+    mukta: 700,
+    baloo: 800,
+    yatra: 400,
+    tiro: 400,
+    poppins: 800,
+  }),
+  ...indian('hind-vadodara', { vadodara: 700, vaani: 800, gujarati: 800 }),
+  ...indian('hind-siliguri', { siliguri: 700, bengali: 800 }),
+  // Tamil's words are long, and one that doesn't fit is cut in two.
+  ...indian('mukta-malar', { malar: 800, tamil: 800 }, '29px'),
 };
 
 const CORNERS: Record<
@@ -192,6 +243,7 @@ export function made(niche: Niche): readonly [string, Known] {
     label: niche.who.replace(/^(an?|in an?) /, ''),
     sentence: niche.who,
     ...(niche.money ? { money: niche.money } : {}),
+    ...(niche.language ? { language: niche.language } : {}),
     name: niche.page[0],
     tagline: niche.page[1],
     picture: pic(0),
@@ -286,7 +338,13 @@ export function made(niche: Niche): readonly [string, Known] {
       person,
       more,
       draw: (n) => drawScene(...sceneOf(niche, n), paint),
-      shows: (n) => sceneWords(sceneOf(niche, n)[0]),
+      shows: (n) =>
+        niche.things
+          ? (PICTURES[n] ?? PICTURES[0])[0]
+              .split('+')
+              .map((at) => niche.things![Number(at)])
+              .join(', ')
+          : sceneWords(sceneOf(niche, n)[0]),
     },
   ];
 }
