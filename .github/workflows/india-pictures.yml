@@ -1,0 +1,33 @@
+name: India page pictures
+
+# Only on this branch, which is never merged: pictures of /india to look at.
+on:
+  push:
+    branches: [claude/india-language-pictures]
+
+permissions:
+  contents: write
+
+jobs:
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - env:
+          E2E_STAND_IN: '1'
+        run: npx playwright test e2e/zz-india-pictures.spec.ts --project=desktop --retries=0 --workers=4
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f shots
+          git commit -m "Pictures of /india"
+          git push
