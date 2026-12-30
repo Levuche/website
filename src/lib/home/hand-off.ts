@@ -35,6 +35,10 @@ const APP_FONTS: Record<string, string> = {
   'hind-vadodara': 'g:hind-vadodara',
   'mukta-vaani': 'g:mukta-vaani',
   'noto-gujarati': 'g:noto-sans-gujarati',
+  'hind-siliguri': 'g:hind-siliguri',
+  'noto-bengali': 'g:noto-sans-bengali',
+  'mukta-malar': 'g:mukta-malar',
+  'noto-tamil': 'g:noto-sans-tamil',
 };
 
 export const appFont = (stack: string): string | undefined =>
