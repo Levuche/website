@@ -14,9 +14,11 @@ import { appUrl } from '@/lib/site';
  * example pages (app docs/SITES.md, "Permanent showcases"): the app copies
  * it at once, with no sign-in needed first. `made=1` says that the page they
  * made is after the link's `#` (src/lib/home/hand-off.ts), which the browser
- * carries over this redirect by itself.
+ * carries over this redirect by itself. `lang=hi` beside it is the language of
+ * the page they came from, which the app goes on in.
  */
 const EXAMPLE = /^[a-z]+\/[a-z0-9-]{1,80}$/;
+const LANGUAGE = /^[a-z]{2,3}$/;
 const SHOWCASE = /^example-[a-z]{1,30}$/;
 
 export function GET(request: NextRequest) {
@@ -36,6 +38,9 @@ export function GET(request: NextRequest) {
     to.pathname = '/new';
     to.searchParams.set('quick', '1');
     to.searchParams.set('made', '1');
+    const language = request.nextUrl.searchParams.get('lang');
+    if (language && LANGUAGE.test(language))
+      to.searchParams.set('lang', language);
   }
   return NextResponse.redirect(forwardReferral(request.nextUrl, to), 307);
 }

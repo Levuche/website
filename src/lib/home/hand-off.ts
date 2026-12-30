@@ -107,6 +107,13 @@ function encode(value: unknown): string {
   return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Where Start my page goes, with the page they made. */
-export const keepHref = (demo: Demo) =>
-  `/dashboard?made=1#made=${encode(madePage(demo))}`;
+/**
+ * Where Start my page goes, with the page they made. From a page in another
+ * language the app goes on in it, where it speaks it (Levuche/app,
+ * src/lib/app-words); it ignores one it doesn't know.
+ */
+export const keepHref = (demo: Demo) => {
+  const { language } = personOf(demo.person);
+  const lang = language && language !== 'en' ? `&lang=${language}` : '';
+  return `/dashboard?made=1${lang}#made=${encode(madePage(demo))}`;
+};
