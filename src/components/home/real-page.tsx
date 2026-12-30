@@ -30,10 +30,16 @@ import {
   type BlockKind,
   type SiteTheme,
 } from '@levuche/ui';
-import type { ComponentType, CSSProperties, ReactNode } from 'react';
-import type { PageProps } from '@/components/home/creator-page';
+import {
+  useContext,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { SectionWords, type PageProps } from '@/components/home/creator-page';
 import { piecesOf, placesInApp, SITE, type Piece } from '@/lib/home/blocks';
 import { demoStyle, type Demo } from '@/lib/home/demo';
+import { personOf } from '@/lib/home/everyone';
 import { appTheme, gapOf, WIDE } from '@/lib/home/hand-off';
 import { isEditorLook } from '@/lib/home/looks';
 
@@ -102,11 +108,18 @@ function drawn({ type, props }: Piece): ReactNode {
 
 /** The page's design, as the app draws it. */
 function designOf(demo: Demo): SiteTheme {
+  const { language } = personOf(demo.person);
   if (isEditorLook(demo.look))
-    return { ...lookTheme(demo.look), width: WIDE, sectionGap: gapOf(demo) };
+    return {
+      ...lookTheme(demo.look),
+      language,
+      width: WIDE,
+      sectionGap: gapOf(demo),
+    };
   const { theme, cards } = demoStyle(demo);
   return {
     ...appTheme(theme, cards, gapOf(demo)),
+    language,
     font: undefined,
     headingFont: undefined,
   };
@@ -133,6 +146,7 @@ export default function RealPage({
   wide = false,
   parts = {},
 }: PageProps) {
+  const words = useContext(SectionWords);
   const shown = parts.words ? { ...demo, ...parts.words } : demo;
   const pieces = piecesOf(shown, sections);
   const ids = pieces.map(({ section, under }) =>
@@ -141,6 +155,7 @@ export default function RealPage({
   return (
     <CreatorTheme
       theme={designOf(demo)}
+      words={words}
       style={fontsOf(demo)}
       className="pg"
       data-l={demo.layout}

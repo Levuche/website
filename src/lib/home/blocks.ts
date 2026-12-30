@@ -88,7 +88,10 @@ const pixels = (size: string | undefined, or: number) =>
  * set smaller then, down to half; the example names all fit.
  */
 function fits(name: string) {
-  const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
+  // A mark on a letter takes no room of its own.
+  const longest = Math.max(
+    ...name.split(/\s+/).map((word) => word.replace(/\p{M}/gu, '').length)
+  );
   return longest > 9 ? Math.max(0.5, 9 / longest) : 1;
 }
 
@@ -101,11 +104,11 @@ type Drawn = {
 };
 
 /** Words in the heading typeface, at a size of their own. */
-const heading = ({ theme }: Drawn, size: number) => ({
+const heading = ({ theme, person }: Drawn, size: number) => ({
   family: 'heading',
   size,
   weight: String(theme.headingWeight ?? 700),
-  lineHeight: 1.15,
+  lineHeight: person.language ? 1.35 : 1.15,
 });
 
 /** The person: their name as big as their theme sets it. */
@@ -128,7 +131,10 @@ function profile(
           ? 'rounded'
           : 'circle',
       headerStyle: { nameSize: Math.max(16, Math.round(size)) },
-      textStyles: { name: { family: 'heading', lineHeight: 1.08 } },
+      textStyles: {
+        // Indian letters have marks above and under them.
+        name: { family: 'heading', lineHeight: person.language ? 1.3 : 1.08 },
+      },
       nameWeight: weight >= 800 ? 'black' : weight >= 700 ? 'bold' : 'medium',
       nameCase: theme.nameCase === 'uppercase' ? 'upper' : 'normal',
       align: 'center',

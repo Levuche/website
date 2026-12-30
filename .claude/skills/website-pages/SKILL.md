@@ -247,15 +247,21 @@ blog on home).
   bio" is in its title and first line, and the title, description, canonical
   and JSON-LD stay as they were. `/index.md` says the same in plain text
   (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
-- **`/india`** (owner, 29 and 30 Dec 2026) is the page ads in India open:
-  the home page's first screen with twelve Indian businesses
-  (`niches/india.ts`, `india-demo.tsx`), then what a page has, the price and
-  a few questions. Its words are in `src/lib/india-copy.ts`: simple English,
-  only ₹900 and no other currency, and nothing about selling. The ₹900 is
-  in `src/lib/country-price.ts` and nowhere else. `/india?for=tuition`
-  opens on that business, drawn by the server; never rename an id, since
-  an ad may use it. It is `noindex`, no page links to it, and it isn't in
-  the sitemap. Tested in `e2e/india.spec.ts`.
+- **`/india`, `/india/hi`, `/india/gu`** (owner, 29 and 30 Dec 2026) are the
+  pages ads in India open: the home page's first screen with twelve Indian
+  businesses, then what a page has, the price, a few questions and the terms
+  in short. One page (`src/app/india/india-page.tsx`), and one pack of words,
+  businesses and colors for each language (`src/lib/india/pack.ts`). To add
+  a language, write its pack beside `hi.ts`, put it in `index.ts`, and give
+  its script typefaces in `src/app/india/fonts.ts` that the app's catalogue
+  has too; `packs.test.ts` says what is missing or too long. Someone who
+  speaks it reads it before an ad opens it. Everything on it is in that
+  language, in the words people use: only ₹900 and no other currency, and
+  nothing about selling. The ₹900 is in `src/lib/country-price.ts` and
+  nowhere else. `?for=tuition` opens on that business, drawn by the server;
+  never rename one, since an ad may use it. They are `noindex`, no other page
+  links to them, and they aren't in the sitemap. The full terms stay in
+  English, and the page says those count. Tested in `e2e/india.spec.ts`.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests

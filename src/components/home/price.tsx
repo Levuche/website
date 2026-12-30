@@ -45,14 +45,14 @@ export function MonthlySlider({ once }: { once: number }) {
 const SHOWN: SectionId[] = ['profile', 'product'];
 
 /** The page they made, still there beside the price, with what comes next. */
-export function StillHere({ steps }: { steps: string[] }) {
-  const { address } = useHome();
+export function StillHere({ steps }: { steps: readonly string[] }) {
+  const { say, address } = useHome();
   const later = useLaterDemo();
   const card = useRef<HTMLDivElement>(null);
   const near = useNear(card);
   return (
     <div ref={card} className="tick">
-      <h2>Your page is still here.</h2>
+      <h2>{say.stillHere}</h2>
       <p className="adr">{address}</p>
       {steps.length > 0 ? (
         <ol>
@@ -64,7 +64,7 @@ export function StillHere({ steps }: { steps: string[] }) {
       <div>
         <KeepButton className="btn amber" />
       </div>
-      <p className="small">You don’t need an email to start.</p>
+      <p className="small">{say.noEmail}</p>
       <div
         className="v"
         inert

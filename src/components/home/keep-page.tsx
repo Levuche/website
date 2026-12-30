@@ -7,6 +7,7 @@ import { useReferralHref } from '@/components/referral-capture';
 import { goal } from '@/lib/goals';
 import { START_HREF } from '@/lib/home/demo';
 import { keepHref } from '@/lib/home/hand-off';
+import { fill } from '@/lib/home/words';
 import { withReferral } from '@/lib/referral';
 
 /**
@@ -14,7 +15,7 @@ import { withReferral } from '@/lib/referral';
  * script; with one, it asks first and says what happens next.
  */
 export function KeepButton({ className = 'btn' }: { className?: string }) {
-  const { demo, keep } = useHome();
+  const { say, demo, keep } = useHome();
   const href = useReferralHref(START_HREF);
   return (
     <a
@@ -31,7 +32,7 @@ export function KeepButton({ className = 'btn' }: { className?: string }) {
         keep();
       }}
     >
-      Keep this page
+      {say.keep}
     </a>
   );
 }
@@ -76,7 +77,7 @@ export function KeepDialog({
   /** "₹900", where the page has one price to say. */
   price?: string;
 }) {
-  const { demo, address, asking, stopAsking } = useHome();
+  const { say, demo, address, asking, stopAsking } = useHome();
   const dialog = useRef<HTMLDialogElement>(null);
   const href = useReferralHref(keepHref(demo));
   const [leaving, setLeaving] = useState(false);
@@ -107,21 +108,11 @@ export function KeepDialog({
             <CreatorPage demo={demo} sections={['profile', 'product']} />
           </div>
           <div className="t">
-            <h2 id="keep-title">Ready to keep it?</h2>
+            <h2 id="keep-title">{say.keepTitle}</h2>
             <p className="adr">{address}</p>
-            <p>
-              The editor opens with this page as you left it. Then add your own
-              pictures and links.
-            </p>
-            <p>
-              You don’t need an email to try it. You{' '}
-              {price ? `pay ${price} once, and only` : 'only pay'} when you put
-              it online.
-            </p>
-            <p>
-              If that address is taken, you get one close to it and can change
-              it later.
-            </p>
+            <p>{say.keepOpens}</p>
+            <p>{price ? fill(say.keepPaysPrice, { price }) : say.keepPays}</p>
+            <p>{say.keepTaken}</p>
             <div className="act">
               <a
                 href={href}
@@ -136,14 +127,14 @@ export function KeepDialog({
               >
                 {leaving ? (
                   <>
-                    <Getting /> Opening the editor…
+                    <Getting /> {say.opening}
                   </>
                 ) : (
-                  'Start my page'
+                  say.start
                 )}
               </a>
               <button type="button" className="btn line" onClick={stopAsking}>
-                Go back
+                {say.goBack}
               </button>
             </div>
           </div>

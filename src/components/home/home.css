@@ -2382,3 +2382,78 @@
 html:has(.lv-cookie-banner--pinned) .lv-home .kb {
   display: none;
 }
+
+/*
+ * /india (src/app/india), in the language its pack says. Indian letters have
+ * marks above and under them, so lines stand further apart and letters never
+ * closer together.
+ */
+.india .lng {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.india .lng select {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 26px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  field-sizing: content;
+  cursor: pointer;
+}
+.india .lng svg {
+  position: absolute;
+  right: 6px;
+  pointer-events: none;
+}
+.india .lng[data-going] {
+  opacity: 0.55;
+}
+.india .lng option {
+  color: #14154a;
+}
+.india .rules {
+  display: grid;
+  gap: 14px;
+}
+.india .rules li {
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.6;
+}
+.india .rules li + li {
+  margin-top: 8px;
+}
+.india .rules li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.65em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.india[data-indian] .lv-home {
+  font-family: var(--india), var(--font-sora), system-ui, sans-serif;
+
+  :is(h1, h2, h3):where(:not(.pg *)) {
+    letter-spacing: 0;
+    line-height: 1.28;
+  }
+  .s0 h1 {
+    font-size: clamp(28px, min(3.2vw, 5.8vh), 46px);
+    letter-spacing: 0;
+    line-height: 1.28;
+  }
+  .sen,
+  .btn,
+  .kb .btn {
+    letter-spacing: 0;
+  }
+}
