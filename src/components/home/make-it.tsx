@@ -82,6 +82,7 @@ export function MakeIt({
           {people ? (
             <select
               aria-label="What you do"
+              data-who=""
               value={demo.person}
               onChange={(event) =>
                 change({ type: 'person', person: event.target.value })

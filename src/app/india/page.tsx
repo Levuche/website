@@ -14,10 +14,10 @@ import { pagePrice } from '@/lib/country-price';
 import { indiaPerson } from '@/lib/home/niches/india';
 import {
   INDIA_GIVES,
-  INDIA_HEADLINE,
   INDIA_LINE,
   INDIA_STEPS,
   indiaFaqs,
+  indiaHeadline,
 } from '@/lib/india-copy';
 import { pageMetadata } from '@/lib/metadata';
 import { cn } from '@/lib/utils';
@@ -52,11 +52,16 @@ export default async function IndiaPage({
   const price = pagePrice('IN');
   return (
     <IndiaDemo start={start} className={cn('lv-home', homeFonts)}>
-      <SiteShell getStarted={false} maybeSignedIn={maybeSignedIn} nightFooter>
+      <SiteShell
+        getStarted={false}
+        maybeSignedIn={maybeSignedIn}
+        nightFooter
+        fewLinks
+      >
         <IndiaStart
-          headline={INDIA_HEADLINE}
+          headline={indiaHeadline(price)}
           line={INDIA_LINE}
-          small={`Making it is free. You pay ${price} once, when you put it online. No monthly fee. The businesses here are made up.`}
+          small={`Making it is free. You pay when you put it online. No monthly fee. The businesses here are made up.`}
         />
 
         <div className="after">
@@ -77,7 +82,7 @@ export default async function IndiaPage({
           <section id="price" className="bnd cost">
             <Container className="g">
               <div>
-                <p className="big9">{price}</p>
+                <p className="big9 rs">{price}</p>
                 <h2>Once, for one page.</h2>
                 <p className="lead">
                   Make it and send friends a private preview for free. You pay

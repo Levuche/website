@@ -4,7 +4,9 @@
  * about selling on Levuche.
  */
 
-export const INDIA_HEADLINE = 'Your business on one page, at one link.';
+/** The ad said ₹900, so the first words do too. */
+export const indiaHeadline = (price: string) =>
+  `Your business on one page. ${price}, once.`;
 
 export const INDIA_LINE =
   'Put your photos, prices, timings and a WhatsApp button on it, and send the link to anyone.';
