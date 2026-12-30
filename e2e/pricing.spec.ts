@@ -173,6 +173,8 @@ test.describe('from India', () => {
     await expect(main.locator('[data-seller-fee]')).toContainText(
       'up to $149 a year from one page. After that it’s 0%'
     );
+    // Posts are written with dollar prices, so those that name one stay out.
+    await expect(page.locator('#blog')).not.toContainText(/\$\d/);
     await expect(page).toHaveTitle(/₹900 once/);
     const offers = await page
       .locator('script[type="application/ld+json"]')
@@ -197,6 +199,7 @@ test.describe('from India', () => {
     // The one dollar amount left is the yearly limit on the sales fee.
     await expect(pricing).not.toContainText(/\$(?!149\b)/);
     await expect(pricing).toContainText('up to $149 a year from one page.');
+    await expect(page.locator('#blog')).not.toContainText(/\$\d/);
     await page.goto('/get-found');
     await expect(page.locator('[data-own-domain-cost]')).toContainText(
       '₹1,200 a year'

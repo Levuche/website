@@ -6,6 +6,7 @@ import {
   hubWords,
   listDescription,
   newestPosts,
+  postsBeside,
 } from './blog-hubs.ts';
 
 test('every hub has its own title and description, short enough for search', () => {
@@ -44,4 +45,15 @@ test('a list’s own description names whole titles that fit', () => {
 
 test('the block of new posts shows the first three', () => {
   assert.deepEqual(newestPosts([1, 2, 3, 4]), [1, 2, 3]);
+});
+
+test('beside prices in another currency, no post names a dollar price', () => {
+  const posts = [
+    { title: 'Free and paid tools', description: 'Ours is $9 once.' },
+    { title: 'Is a $29 plan too much?', description: null },
+    { title: 'What to put on your page', description: 'In what order.' },
+    { title: 'A post with no words yet' },
+  ];
+  assert.deepEqual(postsBeside(posts, 'usd'), posts);
+  assert.deepEqual(postsBeside(posts, 'inr'), posts.slice(2));
 });
