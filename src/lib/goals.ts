@@ -19,7 +19,9 @@ export type Goal =
   | 'example_open' // an example's preview window was opened from a card
   | 'example_screen' // Phone, Tablet or Desktop was pressed on an example
   | 'example_full_screen' // an example's full-screen view was opened
-  | 'example_qr'; // an example's QR code was shown
+  | 'example_qr' // an example's QR code was shown
+  | 'tool_used' // the first number was typed in a free tool (`tool`)
+  | 'tool_copied'; // a free tool's answer was copied (`tool`)
 
 /** Counts a goal. Nothing is sent while web analytics is off. */
 export function goal(name: Goal, props?: Record<string, string>) {

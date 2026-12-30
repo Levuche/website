@@ -1,7 +1,7 @@
 /**
  * The edge copy of the pages that render per request (home, pricing, blog,
- * docs, the legal pages, showcases, affiliates, /get-found and the agent
- * tools):
+ * docs, the legal pages, showcases, affiliates, /get-found, the free tools
+ * and the agent tools):
  * worker.ts keeps the HTML a signed-out visitor gets in
  * Cloudflare's cache in each data centre, so the next visitor there skips
  * the render and the Buildbase reads behind it. near/worker.ts keeps a second
@@ -43,7 +43,12 @@
  * has a copy for each one (currency.ts says which pages, and puts the
  * currency on the request before it gets here).
  */
-import { CURRENCY_HEADER, DEFAULT_CURRENCY, showsPrices } from './currency.ts';
+import {
+  CURRENCY_HEADER,
+  DEFAULT_CURRENCY,
+  isToolsPage,
+  showsPrices,
+} from './currency.ts';
 import { legalPages } from './legal.ts';
 
 /** Served from the copy without a new render. */
@@ -96,7 +101,7 @@ const CACHED_PAGES = new Set([
  * the blog and docs pages, but not their search.
  */
 export function isCachedPath(pathname: string): boolean {
-  if (CACHED_PAGES.has(pathname)) return true;
+  if (CACHED_PAGES.has(pathname) || isToolsPage(pathname)) return true;
   if (/^\/showcases\/(?:category\/)?[^/.]+$/.test(pathname)) return true;
   const section = /^\/(blog|docs)(\/.*)?$/.exec(pathname);
   if (!section) return false;

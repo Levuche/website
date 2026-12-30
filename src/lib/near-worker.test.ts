@@ -315,6 +315,8 @@ test('a visitor can’t name a currency, and a cookie counts off the live site a
     { country: 'US', host: 'dev.levuche.com' }
   );
   assert.equal(asked(), 'inr');
+  await visit('/tools/cake-price-calculator', {}, { country: 'IN' });
+  assert.equal(asked(), 'inr');
   // A page that isn't kept, such as Next's own navigation, is told too.
   await visit('/pricing', { rsc: '1' }, { country: 'IN' });
   assert.equal(asked(), 'inr');

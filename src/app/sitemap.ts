@@ -15,6 +15,8 @@ import {
 } from '@/lib/showcase-categories';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, isIndexable } from '@/lib/site';
+import { TOOLS } from '@/lib/tools/pages';
+import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
 
 // Lists the blog posts and docs in Buildbase, so it is built per request.
 export const dynamic = 'force-dynamic';
@@ -46,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/agents/tools',
     '/components',
     '/examples',
+    TOOLS_PATH,
+    ...TOOLS.map((tool) => toolPath(tool.slug)),
     // Listed once something is published, so search engines don't find an
     // empty gallery.
     ...(showcases.length ? ['/showcases'] : []),
