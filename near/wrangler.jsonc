@@ -35,6 +35,9 @@
     "dev": {
       "name": "levuche-com-near-dev",
       "workers_dev": false,
+      // The cookie lv-test-country may stand in for the visitor's country
+      // (src/lib/currency.ts), to see its prices. Never in production.
+      "vars": { "TEST_COUNTRY": "on" },
       "services": [{ "binding": "SITE", "service": "levuche-com-dev" }],
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "routes": [

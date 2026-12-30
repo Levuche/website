@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { unstable_readConfig } from 'wrangler';
 import near from '../../near/worker.ts';
+import { CURRENCY_HEADER } from './currency.ts';
 import { FRESH_SECONDS, NOT_KEPT, STALE_SECONDS } from './page-cache.ts';
 import { servePage } from './serve-page.ts';
 
@@ -70,13 +71,26 @@ function world(t: { mock: typeof import('node:test').mock }) {
     deploy: (id: string) => (version = id),
     later: (seconds: number) => t.mock.timers.tick(seconds * 1000),
     /** A visit, with the background work done before the next one. */
-    async visit(path: string, headers: Record<string, string> = {}) {
+    async visit(
+      path: string,
+      headers: Record<string, string> = {},
+      from: { country?: string; test?: boolean } = {}
+    ) {
+      const request = new Request(`https://levuche.com${path}`, {
+        headers: { accept: 'text/html', ...headers },
+        redirect: 'manual',
+      });
+      if (from.country)
+        Object.defineProperty(request, 'cf', {
+          value: { country: from.country },
+        });
       const response = await near.fetch(
-        new Request(`https://levuche.com${path}`, {
-          headers: { accept: 'text/html', ...headers },
-          redirect: 'manual',
-        }),
-        { SITE: site, CF_VERSION_METADATA: { id: version } } as never,
+        request,
+        {
+          SITE: site,
+          CF_VERSION_METADATA: { id: version },
+          TEST_COUNTRY: from.test ? 'on' : undefined,
+        } as never,
         ctx
       );
       const text = await response.text();
@@ -260,5 +274,52 @@ test('each deploy puts the site out first, then the Worker in front', () => {
   ]) {
     assert.ok(steps.includes(site) && steps.includes(front), front);
     assert.ok(steps.indexOf(site) < steps.indexOf(front), front);
+  }
+});
+
+test('a visitor never gets the prices of another country', async (t) => {
+  const { site, visit } = world(t);
+  const asked = () => site.asked.at(-1)?.headers.get(CURRENCY_HEADER);
+  const us = await visit('/pricing', {}, { country: 'US' });
+  assert.equal(asked(), 'usd');
+  const india = await visit('/pricing', {}, { country: 'IN' });
+  assert.equal(asked(), 'inr');
+  assert.notEqual(india.text, us.text);
+  // Each then reads their own copy, and an unknown place reads dollars.
+  for (const [country, page] of [
+    ['IN', india],
+    ['US', us],
+    ['KE', us],
+    ['XX', us],
+    [undefined, us],
+  ] as const) {
+    const again = await visit('/pricing', {}, { country });
+    assert.equal(again.state, 'NEAR-HIT', country);
+    assert.equal(again.text, page.text, country);
+  }
+  // A page with no price has one copy for everyone.
+  const post = await visit('/blog', {}, { country: 'US' });
+  assert.equal((await visit('/blog', {}, { country: 'IN' })).text, post.text);
+});
+
+test('a visitor can’t name a currency, and a cookie counts on the test site alone', async (t) => {
+  const { site, visit } = world(t);
+  const asked = () => site.asked.at(-1)?.headers.get(CURRENCY_HEADER);
+  await visit('/', { [CURRENCY_HEADER]: 'inr' }, { country: 'US' });
+  assert.equal(asked(), 'usd');
+  const cookie = 'a=1; lv-test-country=IN';
+  await visit('/pricing', { cookie }, { country: 'US' });
+  assert.equal(asked(), 'usd');
+  await visit('/get-found', { cookie }, { country: 'US', test: true });
+  assert.equal(asked(), 'inr');
+  // A page that isn't kept, such as Next's own navigation, is told too.
+  await visit('/pricing', { rsc: '1' }, { country: 'IN' });
+  assert.equal(asked(), 'inr');
+});
+
+test('the test cookie is off in production', () => {
+  for (const config of ['wrangler.jsonc', 'near/wrangler.jsonc']) {
+    const live = unstable_readConfig({ config });
+    assert.equal(live.vars?.TEST_COUNTRY, undefined, config);
   }
 });

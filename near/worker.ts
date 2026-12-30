@@ -4,6 +4,7 @@
 // of each page there. This one keeps a second copy near the visitor and asks
 // the site's Worker for everything else, so no page waits on a long trip
 // twice, and none is rendered more often than before.
+import { withCurrency } from '../src/lib/currency.ts';
 import { httpsRedirect } from '../src/lib/https-redirect.ts';
 import { lowercaseRedirect } from '../src/lib/lowercase-redirect.ts';
 import { canUseCache } from '../src/lib/page-cache.ts';
@@ -14,17 +15,23 @@ import {
   servePage,
 } from '../src/lib/serve-page.ts';
 
-type Env = { SITE: { fetch(request: Request): Promise<Response> } };
+type Env = {
+  SITE: { fetch(request: Request): Promise<Response> };
+  /** Set on the test site alone: a cookie may stand in for the country. */
+  TEST_COUNTRY?: string;
+};
 
 const near = {
-  async fetch(request: Request, env: Env, ctx: Context) {
-    const redirect = httpsRedirect(request) ?? lowercaseRedirect(request);
+  async fetch(asked: Request, env: Env, ctx: Context) {
+    const redirect = httpsRedirect(asked) ?? lowercaseRedirect(asked);
     if (redirect) return redirect;
+    // Only here is it known where the visitor is.
+    const request = withCurrency(asked, { test: Boolean(env.TEST_COUNTRY) });
     if (!canUseCache(request)) return env.SITE.fetch(request);
     return servePage(request, {
       cache: edgeCache(),
       version: deployVersion(env),
-      ask: (asked) => env.SITE.fetch(asked),
+      ask: (page) => env.SITE.fetch(page),
       states: {
         fresh: 'NEAR-HIT',
         stale: 'NEAR-STALE',

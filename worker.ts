@@ -6,6 +6,7 @@
 // every receipt, to the order page (src/lib/order-door.ts), and a page address
 // typed with capitals to the lower-case one (src/lib/lowercase-redirect.ts).
 // Visitors reach it through a small Worker near them (near/worker.ts).
+import { withCurrency } from './src/lib/currency.ts';
 import { httpsRedirect } from './src/lib/https-redirect.ts';
 import { lowercaseRedirect } from './src/lib/lowercase-redirect.ts';
 import { orderDoor } from './src/lib/order-door.ts';
@@ -27,14 +28,21 @@ type Handler = {
 const handler = openNext as Handler;
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: Context) {
-    const toHttps = httpsRedirect(request);
+  async fetch(visit: Request, env: unknown, ctx: Context) {
+    const toHttps = httpsRedirect(visit);
     if (toHttps) return toHttps;
-    const { ORDER_PAGE } = env as { ORDER_PAGE?: string };
-    const toOrder = orderDoor(request, ORDER_PAGE);
+    const { ORDER_PAGE, TEST_COUNTRY } = env as {
+      ORDER_PAGE?: string;
+      TEST_COUNTRY?: string;
+    };
+    const toOrder = orderDoor(visit, ORDER_PAGE);
     if (toOrder) return toOrder;
-    const toLower = lowercaseRedirect(request);
+    const toLower = lowercaseRedirect(visit);
     if (toLower) return toLower;
+    const request = withCurrency(visit, {
+      test: Boolean(TEST_COUNTRY),
+      fromNear: true,
+    });
     if (!canUseCache(request)) {
       const response = await handler.fetch(request, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
