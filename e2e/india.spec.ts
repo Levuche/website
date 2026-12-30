@@ -32,7 +32,7 @@ test('says ₹900 and no other price, and nothing about selling', async ({
   expect(words).not.toContain('$');
   expect(words).not.toMatch(/\bsell|\bsale|Stripe|5%/i);
   // The header leads to no other price either.
-  const header = page.locator('header');
+  const header = page.getByRole('banner');
   await expect(header.locator('a[href="/pricing"]')).toHaveCount(0);
   await expect(header).not.toContainText(/sell/i);
   await expectNoA11yViolations(page);
