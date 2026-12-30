@@ -25,6 +25,7 @@ import {
   WANT_IDS,
   WANTS,
   type LookId,
+  type PersonId,
   type Theme,
   type WantId,
 } from '@/lib/home/people';
@@ -39,7 +40,17 @@ import {
 type Opened = 'look' | 'layout';
 
 /** "I'm a baker called … and I want to …", its look and its layout. */
-export function MakeIt({ demo }: { demo: Demo }) {
+export function MakeIt({
+  demo,
+  people,
+}: {
+  demo: Demo;
+  /**
+   * The only people to pick from, in a list of their own (/india). What they
+   * want and the layout are left out there, so three choices are left.
+   */
+  people?: readonly PersonId[];
+}) {
   const { change, coming, find } = useHome();
   const { sentence, name } = personOf(demo.person);
   // Who they picked shows at once, while the page is on its way.
@@ -63,55 +74,86 @@ export function MakeIt({ demo }: { demo: Demo }) {
     </button>
   );
 
+  const named = (
+    <input
+      aria-label="Your name or brand"
+      value={demo.name}
+      placeholder={name}
+      maxLength={28}
+      style={{ '--long': `${wide(name)}em` } as CSSProperties}
+      autoComplete="off"
+      spellCheck={false}
+      onChange={(event) =>
+        change({ type: 'type', field: 'name', text: event.target.value })
+      }
+    />
+  );
+
   return (
     <div ref={box} className="mk">
       <div className="sen">
-        <p>
-          <span>I’m </span>
-          <button
-            type="button"
-            className="pick"
-            aria-haspopup="dialog"
-            aria-busy={next !== null || undefined}
-            onClick={() => {
-              setOpen(null);
-              find();
-            }}
-          >
-            <span className="sr-only">What you do: </span>
-            {next ?? sentence}
-          </button>
-          <span> called </span>
-          <input
-            aria-label="Your name or brand"
-            value={demo.name}
-            placeholder={name}
-            maxLength={28}
-            style={{ '--long': `${wide(name)}em` } as CSSProperties}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) =>
-              change({ type: 'type', field: 'name', text: event.target.value })
-            }
-          />
-        </p>
-        <p>
-          <span>and I want to </span>
-          <select
-            aria-label="What you want"
-            value={demo.want}
-            onChange={(event) =>
-              change({ type: 'want', want: event.target.value as WantId })
-            }
-          >
-            {WANT_IDS.map((id) => (
-              <option key={id} value={id}>
-                {WANTS[id].sentence}
-              </option>
-            ))}
-          </select>
-          <span className="w">.</span>
-        </p>
+        {people ? (
+          <>
+            <p>
+              <span>I’m </span>
+              <select
+                aria-label="What you do"
+                value={demo.person}
+                onChange={(event) =>
+                  change({ type: 'person', person: event.target.value })
+                }
+              >
+                {people.map((id) => (
+                  <option key={id} value={id}>
+                    {personOf(id).sentence}
+                  </option>
+                ))}
+              </select>
+            </p>
+            <p>
+              <span>called </span>
+              {named}
+            </p>
+          </>
+        ) : (
+          <p>
+            <span>I’m </span>
+            <button
+              type="button"
+              className="pick"
+              aria-haspopup="dialog"
+              aria-busy={next !== null || undefined}
+              onClick={() => {
+                setOpen(null);
+                find();
+              }}
+            >
+              <span className="sr-only">What you do: </span>
+              {next ?? sentence}
+            </button>
+            <span> called </span>
+            {named}
+          </p>
+        )}
+        {people ? null : (
+          <p>
+            <span>and I want to </span>
+            <select
+              aria-label="What you want"
+              value={demo.want}
+              onChange={(event) =>
+                change({ type: 'want', want: event.target.value as WantId })
+              }
+            >
+              {WANT_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {WANTS[id].sentence}
+                </option>
+              ))}
+            </select>
+            <span className="w">.</span>
+          </p>
+        )}
         <p>
           <span className="duo">
             <span className="w" aria-hidden>
@@ -126,17 +168,22 @@ export function MakeIt({ demo }: { demo: Demo }) {
                   : lookOf(demo.look).label,
               <Swatch theme={theme} />
             )}
-          </span>{' '}
-          <span className="duo">
-            <span className="w" aria-hidden>
-              Layout{' '}
-            </span>
-            {choice(
-              'layout',
-              LAYOUTS[demo.layout].label,
-              <Thumb id={demo.layout} />
-            )}
           </span>
+          {people ? null : (
+            <>
+              {' '}
+              <span className="duo">
+                <span className="w" aria-hidden>
+                  Layout{' '}
+                </span>
+                {choice(
+                  'layout',
+                  LAYOUTS[demo.layout].label,
+                  <Thumb id={demo.layout} />
+                )}
+              </span>
+            </>
+          )}
         </p>
       </div>
       {open ? (

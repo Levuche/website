@@ -16,6 +16,8 @@ export type Niche = {
   id: string;
   /** In the sentence: "I'm a budgeting coach". */
   who: string;
+  /** Before the price of what they sell, where that isn't "$". */
+  money?: string;
   page: readonly [name: string, tagline: string];
   /** "#page #cards #words #buttons font corners cards". */
   style: string;
@@ -189,6 +191,7 @@ export function made(niche: Niche): readonly [string, Known] {
   const person: Person = {
     label: niche.who.replace(/^(an?|in an?) /, ''),
     sentence: niche.who,
+    ...(niche.money ? { money: niche.money } : {}),
     name: niche.page[0],
     tagline: niche.page[1],
     picture: pic(0),

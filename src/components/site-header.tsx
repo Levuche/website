@@ -39,6 +39,12 @@ const LINKS: HeaderLink[] = [
   { href: '/contact', label: 'Contact' },
 ];
 
+/** For a page ads open: where to get help, and nothing that leads away. */
+const FEW_LINKS: HeaderLink[] = [
+  { href: '/docs', label: 'Docs', id: 'docs' },
+  { href: '/contact', label: 'Contact' },
+];
+
 /** Hides a link on the row below the width it joins at. */
 const JOINS = { sm: 'max-sm:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' };
 
@@ -52,6 +58,7 @@ export function SiteHeader({
   current = null,
   getStarted = true,
   maybeSignedIn = true,
+  fewLinks = false,
 }: {
   current?: Current;
   /** False when the page's own Get started is right below (home hero). */
@@ -61,7 +68,10 @@ export function SiteHeader({
    * session cookie), so the header holds the Dashboard button's place.
    */
   maybeSignedIn?: boolean;
+  /** Docs and Contact only, both in Menu (/india). */
+  fewLinks?: boolean;
 }) {
+  const links = fewLinks ? FEW_LINKS : LINKS;
   const link = 'text-lv-text-2 no-underline hover:text-lv-text';
   const here =
     'text-lv-text font-semibold underline decoration-2 underline-offset-[6px]';
@@ -77,7 +87,7 @@ export function SiteHeader({
             Narrower ones keep Pricing, Log in and the one action on the row,
             and the rest in Menu. Phones keep only the action and Menu, so the
             sticky header stays one row. */}
-          {LINKS.map((item) => {
+          {links.map((item) => {
             if (!item.row) return null;
             const isHere = item.id !== undefined && item.id === current;
             return (
@@ -92,7 +102,7 @@ export function SiteHeader({
             );
           })}
           <HeaderMenu
-            links={LINKS}
+            links={links}
             current={current}
             logIn={<LogInMenuItem />}
           />
