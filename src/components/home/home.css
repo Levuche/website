@@ -2016,6 +2016,10 @@
       flex-direction: column;
       padding: 0;
     }
+    /* /india: the name has a row of its own, 51px more. */
+    .story.own-row {
+      --high: clamp(180px, calc(100svh - var(--head) - 343px), 52svh);
+    }
     .hold {
       display: contents;
     }
@@ -2106,7 +2110,7 @@
       background-position: right 10px center;
     }
     /* What they do is as wide as its words, and the name has the rest. */
-    .sen :is([aria-haspopup], select[data-who]) {
+    .sen [aria-haspopup] {
       flex: 0 1 auto;
       max-width: 62%;
     }
