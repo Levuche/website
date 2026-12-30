@@ -14,14 +14,15 @@ import {
 import { CreatorPage, usePagesAwake } from '@/components/home/creator-page';
 import { useGlide, useHome } from '@/components/home/home-demo';
 import { demoWords } from '@/lib/home/demo';
-import { sectionLabel, type SectionId } from '@/lib/home/people';
+import type { SectionId } from '@/lib/home/people';
+import { fill, type HomeWords } from '@/lib/home/words';
 
-/** The words a visitor can type on: where the editor marks each, and its name. */
+/** The words a visitor can type on: where the editor marks each, and its name in HomeWords. */
 const TYPED = [
-  ['name', 'profile', 'name', 'Name on the page'],
-  ['tagline', 'profile', 'tagline', 'Line under the name'],
-  ['title', 'product', 'title', 'What you sell'],
-  ['body', 'product', 'detail', 'About what you sell'],
+  ['name', 'profile', 'name', 'typeName'],
+  ['tagline', 'profile', 'tagline', 'typeTagline'],
+  ['title', 'product', 'title', 'typeTitle'],
+  ['body', 'product', 'detail', 'typeBody'],
 ] as const;
 type Field = (typeof TYPED)[number][0];
 
@@ -37,6 +38,7 @@ function useTyping(
   box: RefObject<HTMLDivElement | null>,
   editable: boolean,
   words: ReturnType<typeof demoWords>,
+  say: HomeWords,
   onType: (field: Field, text: string) => void
 ) {
   const [held, setHeld] = useState<Partial<Record<Field, string>>>({});
@@ -53,7 +55,7 @@ function useTyping(
       if (editable) {
         el.contentEditable = 'true';
         el.role = 'textbox';
-        el.ariaLabel = label;
+        el.ariaLabel = say[label];
         el.tabIndex = 0;
         el.spellcheck = false;
       } else
@@ -122,7 +124,7 @@ export function PhonePage({
   onBuy: () => void;
   onTouch: () => void;
 }) {
-  const { demo, change } = useHome();
+  const { say, demo, change } = useHome();
   const box = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<SectionId | null>(null);
   const [dragging, setDragging] = useState<SectionId | null>(null);
@@ -176,7 +178,7 @@ export function PhonePage({
     setDragging(section);
   };
 
-  const { held, on } = useTyping(box, editable, words, (field, text) =>
+  const { held, on } = useTyping(box, editable, words, say, (field, text) =>
     change({ type: 'type', field, text })
   );
 
@@ -216,14 +218,14 @@ export function PhonePage({
               >
                 <button
                   type="button"
-                  aria-label={`Move up: ${sectionLabel(id)}`}
+                  aria-label={fill(say.moveUp, { what: say.sections[id] })}
                   onClick={() => change({ type: 'move', section: id, by: -1 })}
                 >
                   ↑
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move down: ${sectionLabel(id)}`}
+                  aria-label={fill(say.moveDown, { what: say.sections[id] })}
                   onClick={() => change({ type: 'move', section: id, by: 1 })}
                 >
                   ↓

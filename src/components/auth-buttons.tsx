@@ -20,6 +20,10 @@ const DASHBOARD_PATH = '/dashboard';
  */
 const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
 
+/** The header's own words, for a page in another language. */
+export type AuthWords = { logIn: string; dashboard: string };
+const WORDS: AuthWords = { logIn: 'Log in', dashboard: 'Dashboard' };
+
 /**
  * The header's actions. Signed out: "Log in", for someone who already has
  * an account, and "Get started", for someone new. Both open Buildbase's
@@ -50,14 +54,16 @@ const ACTION_LABELS = ['Get started', 'Dashboard'] as const;
 export function AuthButtons({
   signedOut = true,
   maybeSignedIn = true,
+  words = WORDS,
 }: {
   signedOut?: boolean;
   maybeSignedIn?: boolean;
+  words?: AuthWords;
 }) {
   if (!isAuthConfigured) {
     return (
       <Actions
-        logIn={<LogInLink className={LOG_IN_ROW} />}
+        logIn={<LogInLink className={LOG_IN_ROW} label={words.logIn} />}
         action={
           signedOut ? (
             <GetStarted label={<ActionLabel text="Get started" />} />
@@ -67,16 +73,22 @@ export function AuthButtons({
     );
   }
   return (
-    <AuthButtonsInner signedOut={signedOut} maybeSignedIn={maybeSignedIn} />
+    <AuthButtonsInner
+      signedOut={signedOut}
+      maybeSignedIn={maybeSignedIn}
+      words={words}
+    />
   );
 }
 
 function AuthButtonsInner({
   signedOut,
   maybeSignedIn,
+  words,
 }: {
   signedOut: boolean;
   maybeSignedIn: boolean;
+  words: AuthWords;
 }) {
   const { isAuthenticated, isLoading } = useSaaSAuth();
   // An affiliate's code goes along into the app.
@@ -85,10 +97,10 @@ function AuthButtonsInner({
   if (isAuthenticated) {
     return (
       <Actions
-        logIn={<LogInPlace />}
+        logIn={<LogInPlace label={words.logIn} />}
         action={
           <a href={dashboardHref} className={buttonVariants()}>
-            <ActionLabel text="Dashboard" />
+            <ActionLabel text={words.dashboard} />
           </a>
         }
       />
@@ -97,7 +109,7 @@ function AuthButtonsInner({
   // Signed out, or not known yet (the session check, or the sign-in code
   // coming back): Log in and Get started, real links. Pressed before the
   // check answers, they go to the dashboard (website#366).
-  const logIn = <LogInLink className={LOG_IN_ROW} />;
+  const logIn = <LogInLink className={LOG_IN_ROW} label={words.logIn} />;
   if (signedOut) {
     return (
       <Actions
@@ -132,10 +144,10 @@ const LOG_IN_ROW =
  * Holds Log in's place on the row, exactly as wide, once someone is signed
  * in, so Dashboard appearing moves nothing. Hidden and not focusable.
  */
-function LogInPlace() {
+function LogInPlace({ label }: { label: string }) {
   return (
     <span aria-hidden className={cn(LOG_IN_ROW, 'invisible')}>
-      Log in
+      {label}
     </span>
   );
 }
@@ -145,20 +157,23 @@ function LogInPlace() {
  * `sm` it is on the row, in `AuthButtons`). Signed in, the Menu has no
  * Log in; pressed while sign-in is still checked, it goes to the dashboard.
  */
-export function LogInMenuItem() {
-  if (!isAuthConfigured) return <MenuItem />;
-  return <LogInMenuItemWithBuildbase />;
+export function LogInMenuItem({ label = WORDS.logIn }: { label?: string }) {
+  if (!isAuthConfigured) return <MenuItem label={label} />;
+  return <LogInMenuItemWithBuildbase label={label} />;
 }
 
-function LogInMenuItemWithBuildbase() {
+function LogInMenuItemWithBuildbase({ label }: { label: string }) {
   const { isAuthenticated } = useSaaSAuth();
-  return isAuthenticated ? null : <MenuItem />;
+  return isAuthenticated ? null : <MenuItem label={label} />;
 }
 
-function MenuItem() {
+function MenuItem({ label }: { label: string }) {
   return (
     <li className="sm:hidden">
-      <LogInLink className="text-lv-text hover:bg-lv-surface-2 rounded-tile block px-3 py-2.5 font-semibold no-underline" />
+      <LogInLink
+        label={label}
+        className="text-lv-text hover:bg-lv-surface-2 rounded-tile block px-3 py-2.5 font-semibold no-underline"
+      />
     </li>
   );
 }
@@ -170,18 +185,20 @@ function MenuItem() {
  * loaded, while sign-in is checked, and with sign-in not set up. Buildbase
  * counts the sign-in itself, so no goal is sent here.
  */
-function LogInLink({ className }: { className?: string }) {
+type LogInProps = { className?: string; label: string };
+
+function LogInLink({ className, label }: LogInProps) {
   if (!isAuthConfigured) {
     return (
       <Link href={DASHBOARD_PATH} prefetch={false} className={className}>
-        Log in
+        {label}
       </Link>
     );
   }
-  return <LogInLinkWithBuildbase className={className} />;
+  return <LogInLinkWithBuildbase className={className} label={label} />;
 }
 
-function LogInLinkWithBuildbase({ className }: { className?: string }) {
+function LogInLinkWithBuildbase({ className, label }: LogInProps) {
   const { isAuthenticated, isLoading, signIn } = useSaaSAuth();
   return (
     <a
@@ -196,7 +213,7 @@ function LogInLinkWithBuildbase({ className }: { className?: string }) {
         });
       }}
     >
-      Log in
+      {label}
     </a>
   );
 }

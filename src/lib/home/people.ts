@@ -44,6 +44,8 @@ export type Person = {
   sentence: string;
   /** Before their prices, where that isn't "$": "₹" on /india. */
   money?: string;
+  /** The language of their words, where that isn't English. */
+  language?: string;
   name: string;
   tagline: string;
   picture: Picture;
