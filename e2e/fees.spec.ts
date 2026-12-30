@@ -73,17 +73,18 @@ test('the worked examples match kit’s feeSplit for the stand-in schedule', asy
   expect(rows).toEqual(golden);
 });
 
-// Levuche's fee is 5% of each sale, plus Stripe's card fee, and the 5% comes
-// back on a refund (src/lib/seller-fee.ts).
+// Levuche's fee is 5% of each sale, never more than $149 a year from one page,
+// plus Stripe's card fee, and a refund gives back what it took
+// (src/lib/seller-fee.ts).
 test('the fee page and the home page say 5%', async ({ page }) => {
   test.skip(!standIn, 'Needs the stand-in fees doc.');
   await page.goto('/fees');
   await expect(page.locator('[data-seller-fee]')).toHaveText(
-    'Levuche takes 5% of each sale, plus Stripe’s card fee. If you refund a sale, Levuche gives back its 5%, and Stripe keeps its card fee.'
+    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top. If you refund a sale, Levuche gives back what it took on it, and Stripe keeps its card fee.'
   );
   await page.goto('/');
   await expect(page.locator('#pricing')).toContainText(
-    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
   );
 });
 
@@ -92,11 +93,11 @@ test('the fee page and the home page say 5%', async ({ page }) => {
 test('the pricing page and its twin say 5%', async ({ page, request }) => {
   await page.goto('/pricing');
   await expect(page.locator('main [data-seller-fee]')).toHaveText(
-    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
   );
   const twin = await (await request.get('/pricing.md')).text();
   expect(twin).toContain(
-    'Levuche takes 5% of each sale, plus Stripe’s card fee.'
+    'Levuche takes 5% of each sale, never more than $149 a year from one page. Stripe’s card fee is on top.'
   );
 });
 
