@@ -48,6 +48,7 @@ export const en: IndiaPack = {
     title: 'Once, for one page.',
     text: 'Make it and send friends a private preview for free. You pay when you put it online, and you can get all your money back within 14 days.',
     refunds: 'How refunds work',
+    where: 'This is the price in India.',
   },
   steps: [
     'Pick what you do and type your name',
