@@ -8,6 +8,7 @@ export function SiteShell({
   getStarted,
   maybeSignedIn,
   nightFooter,
+  fewLinks,
 }: {
   children: React.ReactNode;
   current?: Current;
@@ -17,6 +18,8 @@ export function SiteShell({
   maybeSignedIn?: boolean;
   /** The home page ends at night: its footer is dark in either theme. */
   nightFooter?: boolean;
+  /** A page ads open keeps its header short (see SiteHeader). */
+  fewLinks?: boolean;
 }) {
   return (
     <div className="bg-lv-canvas text-lv-text flex min-h-screen flex-col">
@@ -30,6 +33,7 @@ export function SiteShell({
         current={current}
         getStarted={getStarted}
         maybeSignedIn={maybeSignedIn}
+        fewLinks={fewLinks}
       />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}

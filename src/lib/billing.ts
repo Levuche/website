@@ -182,6 +182,15 @@ export function publicOffers(
     .filter((o): o is Offer => o !== null && !o.extra);
 }
 
+/** What one page costs in `currency` ("₹900"), or empty with no price in it. */
+export function pageOnce(addOns: IAddOn[], currency: string): string {
+  return (
+    publicOffers(addOns, currency).find(
+      (offer) => offer.once && !offer.grants.includes('pages')
+    )?.once ?? ''
+  );
+}
+
 /** Whether any extra for a bought page is on sale (see publicOffers). */
 export function hasExtras(addOns: IAddOn[]): boolean {
   return addOns.some((addOn) => addOnOffer(addOn)?.extra === true);
