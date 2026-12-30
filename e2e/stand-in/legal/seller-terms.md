@@ -21,6 +21,10 @@ effective: 2026-01-01
 
 [PLACEHOLDER section for selling services.]
 
+## Memberships
+
+[PLACEHOLDER section for selling memberships.]
+
 ## General
 
 [PLACEHOLDER section.]

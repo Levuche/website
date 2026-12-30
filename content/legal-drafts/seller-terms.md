@@ -1,6 +1,6 @@
 ---
-version: 1.4
-effective: 2026-12-27
+version: 1.5
+effective: 2026-12-30
 ---
 
 These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). They apply when you sell from a Levuche page. You agree to them when you tick "I'm 18 or over and agree to the Seller terms and the Levuche Terms" in Start selling. The Levuche [Terms](/terms), the [Creator rules](/creator-rules) and the [Fees page](/fees) are part of these terms.
@@ -44,12 +44,12 @@ These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). T
 - You set your refund policy and show it on your page before buyers pay. Your policy can't take away a buyer's rights under the law where they live.
 - Buyers ask you first. Answer refund requests within 7 days.
 - You refund through Levuche or your Stripe account. The refund comes out of your Stripe balance.
-- We may refund a buyer from your sale when a file can't be delivered, an order you should have sent hasn't been, a booked call didn't happen because of you, the sale breaks these terms or the Creator rules, or the law requires it. We'll tell you why by email.
+- We may refund a buyer from your sale when a file can't be delivered, an order you should have sent hasn't been, a booked call didn't happen because of you, a member paid for time they couldn't use because of you, the sale breaks these terms or the Creator rules, or the law requires it. We'll tell you why by email.
 - If a buyer disputes a payment with their bank, you answer it in your Stripe account. Stripe's dispute fee is yours.
 
 ## Your buyers' data
 
-- You get each buyer's name, email and order, the time they booked, and their address when you send them something, so you can deliver, help them and keep records.
+- You get each buyer's name, email and order, the time they booked, and their address when you send them something. For members you also get their tier, their payments, when they pay next and whether their membership is running. You get these so you can deliver, help them and keep records.
 - Use it only for that, and for marketing only where the buyer agreed to it and the law allows. Keep it safe, and delete it when you no longer need it.
 - We handle buyers' data as our [Privacy policy](/privacy) says.
 
@@ -253,3 +253,67 @@ This section covers work you do for one buyer after they order, such as a portra
 
 - Ask only for what you need to do the work. Don't ask for passwords, card or bank details, ID numbers or health details.
 - We delete buyers' answers from Levuche 180 days after you deliver or refund. Delete your own copies when you no longer need them.
+
+## Memberships
+
+This section covers a membership: a buyer pays you every month or every year, until they cancel, for what you promise its members.
+
+**What you promise**
+
+- You choose the tiers, the prices and what members get. Say it plainly on your page, and keep giving it for as long as people pay.
+- Don't promise more than you can keep up. If you stop giving something members pay for, tell them first, and refund the part they paid for and didn't get.
+- If you give less for the same price, tell your members at least 30 days before, so that they can cancel.
+
+**Prices and free trials**
+
+- Buyers see the price, how often they pay, any free trial and how to cancel before they join, and agree to it. Don't say anything different on your page.
+- If you change a price, it's for new members only. The members you have go on paying what they agreed to.
+- A free trial can be up to 30 days. The buyer gives their card when they join and pays when the trial ends, unless they cancel. Each person gets one free trial on your page.
+
+**Cancelling**
+
+- A member can cancel at any time in Levuche, without asking you. They keep the membership until the time they paid for ends, and aren't charged again. If their last payment was refused, it ends at once.
+- Don't make it harder to cancel, ask members to write to you first, or charge for it.
+- You can end someone's membership too, right away or when the time they paid for ends. If you end it right away, and they haven't broken your rules, refund the part they didn't use within 7 days. Levuche refunds a whole payment, so refund a part in your Stripe account.
+- When you take a membership off sale, you choose whether the members you have keep it, or it ends for each of them when the time they paid for ends.
+
+**Refunds**
+
+- Your refund policy must say what happens to a payment when a member cancels in the middle of a month or a year.
+- It can't take away a member's rights under the law where they live.
+- When you give back in full the payment a member joined with, or their latest month or year, their membership ends at once.
+
+**Fees**
+
+- Levuche's fee is the one on the Fees page, and is taken on every payment of a membership, renewals too. When you refund a payment, the Fees section above applies.
+
+**Payments that don't go through**
+
+- When a card is refused, we email the member a link to pay, and Stripe tries the card again. If it isn't paid within 7 days, they lose access until it is. If Stripe stops trying, their membership ends.
+- If a member disputes a payment with their bank, their membership ends when the time they paid for does. If the bank gives them the money back, it ends at once.
+
+**If your page closes**
+
+- If your page is offline for 7 days, or you delete it, your members aren't charged again, and their memberships end when the time they paid for does, even if your page comes back. Refund members for time they paid for and can't use.
+- If we take your page down because it breaks these terms or the Creator rules, we may end its memberships at once. Refund members for the time they can't use.
+
+**Emails to members**
+
+- We send your members the emails about their membership for you: when a free trial starts and before it's charged, when a payment is made or refused, before a yearly membership renews, once a year to people who pay by the month, and when it changes or ends. Members can't turn these off while they pay.
+- Use members' names and emails only to run the membership. Don't add anyone to a mailing list because they joined.
+
+**Your group or community**
+
+- If you invite members to a group outside Levuche, you run it. Levuche can't remove anyone from it when their membership ends.
+
+**What you can't sell**
+
+The Creator rules apply to what members get. You also can't sell as a membership:
+
+- trading or investment tips or signals, or a share in a business or its profits;
+- betting tips, or a chance to win a prize;
+- adult content;
+- medical care, therapy, or legal or tax advice for one person;
+- a place in a program that pays members for bringing in new members.
+
+We may stop new members joining, or pause your selling, if we think a membership breaks this section, as the Pausing and ending section says.

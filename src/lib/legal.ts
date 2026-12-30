@@ -131,6 +131,7 @@ export const SELLER_TERMS_ANCHORS = [
   'goods',
   'bookings',
   'services',
+  'memberships',
 ] as const;
 
 /** Anchors a legal page keeps without the `md-` prefix content ids get. */

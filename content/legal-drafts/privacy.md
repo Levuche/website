@@ -1,5 +1,5 @@
 ---
-version: 1.7
+version: 1.9
 effective: 2026-12-29
 ---
 
@@ -16,6 +16,8 @@ Levuche is run by Jagodana LLC, which decides how your personal data is used and
 - **If you order something that's posted:** your delivery address, shared with the creator who sends it, and the parcel's tracking. You type the address on Stripe's payment page, and it's kept with your order.
 - **If you book a call:** the time you booked and whether you came, shared with the creator. Levuche doesn't join or record the call.
 - **If you order a service:** your answers to the creator's questions, any link you send, and the file or link the creator delivers. Only the page's owner and admins see your answers. We also keep a record that you agreed to your card being charged the rest of a deposit. Stripe keeps the card itself.
+- **If you join a creator's membership:** your tier, the price, when you pay next, whether it's running, and a record that you agreed to be charged again until you cancel. The creator sees your membership and its payments. Stripe keeps your card for those payments; we never see its full number.
+- **If you sign in on a creator's page to see what you bought:** your email address, which we use to send you the sign-in link and to find your orders on that page.
 - **Messages:** what you send through the contact form or a sign-up form.
 - **Chats:** if you start a chat with us, what you write, your email if you give it, your Levuche account ID if you're signed in, and your IP address, kept by Crisp.
 - **Visits:** the pages you view, the site or campaign that sent you, your browser and device type, and your country, counted with Buildbase's web analytics. Cloudflare also counts page views and load times on levuche.com, without cookies or a visitor ID. Where you allow analytics, Ahrefs Web Analytics also counts page views on levuche.com and the site that sent you, without cookies or a visitor ID. Where you allow analytics cookies, a random visitor ID links your visits together, and to your account once you sign in; Google Analytics counts the same; and Microsoft Clarity records how you use levuche.com and the app (clicks, scrolling and mouse movement), with what you type, numbers and email addresses masked. Creators' pages on levuche.page carry none of these; how they count visits is under Visitors to Levuche pages below.
@@ -54,6 +56,7 @@ We don't sell your personal data for money. To measure our own ads, levuche.com 
 - Sales and payment records, with the buyer's country and who sold it: as long as tax law requires, usually up to 7 years. What stays of them when a buyer's data is deleted is under Your rights below.
 - Delivery addresses and bookings: with the order they belong to, as part of its sales record.
 - Your answers to a creator's questions: 180 days after the work is delivered or refunded.
+- The record that you agreed to be charged again: with the sale it belongs to.
 - Analytics cookies: the visitor ID lasts 395 days and the visit ID 30 minutes, unless you say no or clear them.
 - Analytics in Google Analytics: up to 14 months.
 - Ahrefs Web Analytics: page view counts with no visitor ID, as Ahrefs keeps them on our plan.
