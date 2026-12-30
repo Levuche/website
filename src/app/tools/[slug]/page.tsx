@@ -135,7 +135,7 @@ export default async function ToolPage({ params }: Params) {
               </Link>
             </Button>
           </div>
-          <div className="mx-auto grid w-full max-w-[320px] gap-5 min-[360px]:max-w-[640px] min-[360px]:grid-cols-2 sm:gap-6">
+          <div className="mx-auto grid w-full max-w-[320px] gap-5 min-[480px]:max-w-[640px] min-[480px]:grid-cols-2 sm:gap-6">
             {examples.map((example) => (
               <ExampleCard key={example.slug} example={exampleCard(example)} />
             ))}
