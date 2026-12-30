@@ -15,18 +15,14 @@ import {
   servePage,
 } from '../src/lib/serve-page.ts';
 
-type Env = {
-  SITE: { fetch(request: Request): Promise<Response> };
-  /** Set on the test site alone: a cookie may stand in for the country. */
-  TEST_COUNTRY?: string;
-};
+type Env = { SITE: { fetch(request: Request): Promise<Response> } };
 
 const near = {
   async fetch(request: Request, env: Env, ctx: Context) {
     const redirect = httpsRedirect(request) ?? lowercaseRedirect(request);
     if (redirect) return redirect;
     // Only here is it known where the visitor is.
-    const visit = withCurrency(request, { test: Boolean(env.TEST_COUNTRY) });
+    const visit = withCurrency(request);
     if (!canUseCache(visit)) return env.SITE.fetch(visit);
     return servePage(visit, {
       cache: edgeCache(),

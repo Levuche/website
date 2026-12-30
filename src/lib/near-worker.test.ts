@@ -74,23 +74,22 @@ function world(t: { mock: typeof import('node:test').mock }) {
     async visit(
       path: string,
       headers: Record<string, string> = {},
-      from: { country?: string; test?: boolean } = {}
+      from: { country?: string; host?: string } = {}
     ) {
-      const request = new Request(`https://levuche.com${path}`, {
-        headers: { accept: 'text/html', ...headers },
-        redirect: 'manual',
-      });
+      const request = new Request(
+        `https://${from.host ?? 'levuche.com'}${path}`,
+        {
+          headers: { accept: 'text/html', ...headers },
+          redirect: 'manual',
+        }
+      );
       if (from.country)
         Object.defineProperty(request, 'cf', {
           value: { country: from.country },
         });
       const response = await near.fetch(
         request,
-        {
-          SITE: site,
-          CF_VERSION_METADATA: { id: version },
-          TEST_COUNTRY: from.test ? 'on' : undefined,
-        } as never,
+        { SITE: site, CF_VERSION_METADATA: { id: version } } as never,
         ctx
       );
       const text = await response.text();
@@ -302,7 +301,7 @@ test('a visitor never gets the prices of another country', async (t) => {
   assert.equal((await visit('/blog', {}, { country: 'IN' })).text, post.text);
 });
 
-test('a visitor can’t name a currency, and a cookie counts on the test site alone', async (t) => {
+test('a visitor can’t name a currency, and a cookie counts off the live site alone', async (t) => {
   const { site, visit } = world(t);
   const asked = () => site.asked.at(-1)?.headers.get(CURRENCY_HEADER);
   await visit('/', { [CURRENCY_HEADER]: 'inr' }, { country: 'US' });
@@ -310,16 +309,13 @@ test('a visitor can’t name a currency, and a cookie counts on the test site al
   const cookie = 'a=1; lv-test-country=IN';
   await visit('/pricing', { cookie }, { country: 'US' });
   assert.equal(asked(), 'usd');
-  await visit('/get-found', { cookie }, { country: 'US', test: true });
+  await visit(
+    '/get-found',
+    { cookie },
+    { country: 'US', host: 'dev.levuche.com' }
+  );
   assert.equal(asked(), 'inr');
   // A page that isn't kept, such as Next's own navigation, is told too.
   await visit('/pricing', { rsc: '1' }, { country: 'IN' });
   assert.equal(asked(), 'inr');
-});
-
-test('the test cookie is off in production', () => {
-  for (const config of ['wrangler.jsonc', 'near/wrangler.jsonc']) {
-    const live = unstable_readConfig({ config });
-    assert.equal(live.vars?.TEST_COUNTRY, undefined, config);
-  }
 });

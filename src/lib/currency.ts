@@ -72,11 +72,12 @@ export const knownCurrency = (value: string | null | undefined): string =>
 export const CURRENCY_HEADER = 'x-levuche-currency';
 
 /**
- * Stands in for the visitor's country on the test site, where TEST_COUNTRY
- * is on (wrangler.jsonc, near/wrangler.jsonc): a two-letter code such as
- * "IN". Production never reads it. The app uses the same name.
+ * The live site, where only Cloudflare says which country a visitor is in.
+ * On any other address (the test site, a preview) the cookie
+ * `lv-test-country` can stand in for it, with a two-letter code such as "IN".
+ * The app uses the same name.
  */
-export const TEST_COUNTRY_COOKIE = 'lv-test-country';
+const LIVE_HOST = 'levuche.com';
 
 /**
  * The pages that draw a price in the visitor's currency. Each has a kept copy
@@ -88,13 +89,14 @@ const PRICE_PATHS = new Set(['/', '/pricing', '/get-found']);
 export const showsPrices = (pathname: string): boolean =>
   PRICE_PATHS.has(pathname);
 
-/** The visitor's country: Cloudflare's word, or the test site's cookie. */
-function countryOf(request: Request, test: boolean): unknown {
-  const cookie = test
-    ? /(?:^|;\s*)lv-test-country=([A-Za-z0-9]{2})(?:;|$)/.exec(
-        request.headers.get('cookie') ?? ''
-      )?.[1]
-    : undefined;
+/** The visitor's country: Cloudflare's word, or the test cookie. */
+function countryOf(request: Request): unknown {
+  const cookie =
+    new URL(request.url).hostname !== LIVE_HOST
+      ? /(?:^|;\s*)lv-test-country=([A-Za-z0-9]{2})(?:;|$)/.exec(
+          request.headers.get('cookie') ?? ''
+        )?.[1]
+      : undefined;
   return (
     cookie ?? (request as unknown as { cf?: { country?: unknown } }).cf?.country
   );
@@ -107,14 +109,12 @@ function countryOf(request: Request, test: boolean): unknown {
  */
 export function withCurrency(
   request: Request,
-  { test = false, fromNear = false } = {}
+  { fromNear = false } = {}
 ): Request {
   if (request.method !== 'GET' && request.method !== 'HEAD') return request;
   if (!showsPrices(new URL(request.url).pathname)) return request;
   const said = fromNear ? request.headers.get(CURRENCY_HEADER) : null;
-  const currency = said
-    ? knownCurrency(said)
-    : currencyOf(countryOf(request, test));
+  const currency = said ? knownCurrency(said) : currencyOf(countryOf(request));
   const headers = new Headers(request.headers);
   headers.set(CURRENCY_HEADER, currency);
   return new Request(request, { headers });

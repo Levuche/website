@@ -31,18 +31,12 @@ export default {
   async fetch(request: Request, env: unknown, ctx: Context) {
     const toHttps = httpsRedirect(request);
     if (toHttps) return toHttps;
-    const { ORDER_PAGE, TEST_COUNTRY } = env as {
-      ORDER_PAGE?: string;
-      TEST_COUNTRY?: string;
-    };
+    const { ORDER_PAGE } = env as { ORDER_PAGE?: string };
     const toOrder = orderDoor(request, ORDER_PAGE);
     if (toOrder) return toOrder;
     const toLower = lowercaseRedirect(request);
     if (toLower) return toLower;
-    const visit = withCurrency(request, {
-      test: Boolean(TEST_COUNTRY),
-      fromNear: true,
-    });
+    const visit = withCurrency(request, { fromNear: true });
     if (!canUseCache(visit)) {
       const response = await handler.fetch(visit, env, ctx);
       // Marked on the cached pages only, so other routes pass untouched.
