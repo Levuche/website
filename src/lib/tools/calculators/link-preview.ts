@@ -1,3 +1,4 @@
+import { escaped } from '../web-address.ts';
 import type { Answer, Calculator } from '../calculator.ts';
 import { pageAddress } from '../page-check.ts';
 
@@ -10,13 +11,6 @@ const SAMPLE = {
   text: 'Indian sweets, made to order. See the boxes and pick a day.',
   picture: '/og/examples/food/sugar-and-saffron.png',
 };
-
-const escaped = (text: string) =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 
 /** A picture's address that a preview can use, or nothing. */
 function pictureFrom(typed: string): string {

@@ -1,24 +1,34 @@
 import type { Calculator } from '../calculator.ts';
 import { artCommission } from './art-commission.ts';
 import { bioFonts } from './bio-fonts.ts';
+import { businessCard } from './business-card.ts';
+import { businessNames } from './business-names.ts';
 import { cake } from './cake.ts';
+import { campaignLinks } from './campaign-links.ts';
 import { coaching } from './coaching.ts';
+import { coursePrice } from './course-price.ts';
 import { digitalProduct } from './digital-product.ts';
+import { emailSignature } from './email-signature.ts';
+import { engagement } from './engagement.ts';
 import { etsyFees } from './etsy-fees.ts';
+import { freelanceRate } from './freelance-rate.ts';
 import { googleReview } from './google-review.ts';
 import { handmade } from './handmade.ts';
 import { instagramBio } from './instagram-bio.ts';
 import { linkChecker } from './link-checker.ts';
 import { linkPreview } from './link-preview.ts';
+import { linkQr } from './link-qr.ts';
 import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
 import { photoSession } from './photo-session.ts';
 import { podcastNames } from './podcast-names.ts';
 import { priceList } from './price-list.ts';
+import { qrMenu } from './qr-menu.ts';
 import { sellingFees } from './selling-fees.ts';
 import { tattoo } from './tattoo.ts';
 import { ugcRate } from './ugc-rate.ts';
+import { upiQr } from './upi-qr.ts';
 import { whatsappLink } from './whatsapp-link.ts';
 import { youtubeMoney } from './youtube-money.ts';
 
@@ -46,6 +56,16 @@ export const CALCULATORS = {
   'instagram-bio-generator': instagramBio,
   'google-review-link-generator': googleReview,
   'link-preview-checker': linkPreview,
+  'link-qr-code-maker': linkQr,
+  'digital-business-card-maker': businessCard,
+  'qr-code-menu-maker': qrMenu,
+  'upi-qr-code-maker': upiQr,
+  'email-signature-maker': emailSignature,
+  'campaign-link-builder': campaignLinks,
+  'engagement-rate-calculator': engagement,
+  'freelance-rate-calculator': freelanceRate,
+  'course-price-calculator': coursePrice,
+  'business-name-ideas': businessNames,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
