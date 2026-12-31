@@ -185,17 +185,21 @@ export const etsyFees: Calculator = {
     const profit = cents(kept - costs);
     const less = (amount: number) =>
       amount < 0 ? `${money(-amount)} short` : money(amount);
+    // No fee is known or typed yet, so nothing says what they keep.
+    const before = !country && !text('share') && !text('fixed');
+    const label = before ? 'Before fees' : 'You keep';
     const checked = country ? oldest([country.checked]) : '';
     return {
-      label: 'You keep',
+      label,
       big: less(kept),
-      under:
-        profit < 0
+      under: before
+        ? 'Type your fees to see what you keep'
+        : profit < 0
           ? `${money(-profit)} less than it costs you`
           : `${money(profit)} after your own costs`,
       parts: [
         {
-          label: 'You keep',
+          label,
           amount: Math.max(0, kept),
           value: less(kept),
           yours: true,
@@ -212,7 +216,7 @@ export const etsyFees: Calculator = {
       copy: [
         `Order: ${money(order)}`,
         ...fees.map(({ label, amount }) => `${label}: ${money(amount)}`),
-        `You keep: ${less(kept)}`,
+        `${label}: ${less(kept)}`,
       ].join('\n'),
       copyLabel: 'Copy the sale, line by line',
       steps: [
