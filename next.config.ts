@@ -270,5 +270,7 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-// Gives `next dev` the Cloudflare bindings from wrangler.jsonc.
-initOpenNextCloudflareForDev();
+// Gives `next dev` the Cloudflare bindings from wrangler.jsonc. Only the ones
+// that run on this computer: Workers AI (/start's photo reader) has no local
+// copy, and asking for it would need a Cloudflare token for every build.
+initOpenNextCloudflareForDev({ remoteBindings: false });

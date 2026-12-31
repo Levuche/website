@@ -190,16 +190,13 @@ test('a private link is the only address nobody else is told', () => {
   assert.equal(isPrivatePath(seePath(newName())), true);
   for (const path of ['/', '/start', '/start/gu', '/seen', null])
     assert.equal(isPrivatePath(path), false);
-  const script = newRelicBootstrap({
+  // What New Relic is told to hide, as it stands in the script.
+  const hides = newRelicBootstrap({
     accountId: '1',
     licenseKey: 'NRJS-a',
     applicationId: '2',
     region: 'us',
   });
-  const [, rule] = /new RegExp\("(.+?)",'g'\)/.exec(script) ?? [];
-  const said = `https://levuche.com${seePath(newName())}`;
-  assert.equal(
-    said.replace(new RegExp(JSON.parse(`"${rule}"`), 'g'), '/see/*'),
-    'https://levuche.com/see/*'
-  );
+  assert.ok(hides.includes(`"/see/[a-z0-9]+",'g'),replacement:"/see/*"`));
+  assert.match(seePath(newName()), /^\/see\/[a-z0-9]+$/);
 });
