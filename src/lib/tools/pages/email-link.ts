@@ -18,7 +18,7 @@ export const emailLinkPage: ToolPage = {
   },
   title: 'Email link maker (mailto) with subject and text',
   description:
-    'Make a mailto link that opens an email to you, with the subject and your questions already written. Get the link, the HTML and a QR code. Free, no account.',
+    'Make a mailto link that opens an email to you, with the subject and your questions already written. Get the link, the code for a website and a QR code.',
   lead: 'Type your address, a subject and the questions you always ask. You get a link that opens an email to you with all of it written, plus the code for a website and one to scan.',
   how: {
     title: 'How a mailto link works',
