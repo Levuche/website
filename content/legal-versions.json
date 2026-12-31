@@ -265,6 +265,11 @@
       "slug": "creator-rules",
       "version": "1.2",
       "sha256": "dc139469238f0591f189a59d1c55a0af91e6dc668d372ddd01c3cef9268d6198"
+    },
+    {
+      "slug": "terms",
+      "version": "1.5",
+      "sha256": "7ad4553c7626192fa212181434195c190857bf2738487f1b62aa561245f02bce"
     }
   ]
 }
