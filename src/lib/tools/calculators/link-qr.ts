@@ -9,7 +9,7 @@ const LEAST = 2;
 const INCH = 2.54;
 /** The white border makes the picture up to this much wider than the code. */
 const BORDER = 1.4;
-/** Across a sheet of A4 or letter paper, in cm. */
+/** How wide the picture can be on a printed sheet, inside its margins, in cm. */
 const SHEET = 17;
 
 /** A code for any link, and how big to print it. */
@@ -92,7 +92,7 @@ export const linkQr: Calculator = {
         : undefined,
       note:
         url && wide * BORDER > SHEET
-          ? 'That is wider than a sheet of paper. Save the code and have it printed at that size, or bring people closer.'
+          ? `The sheet you print here has room for a code of about ${Math.floor(SHEET / BORDER)} cm. For a bigger one, save the code and take it to a print shop, or bring people closer.`
           : href.length > 120
             ? 'This address is long, so the squares are small. A shorter one scans faster and from further away.'
             : 'The code holds the address itself, so it never runs out. To send people somewhere else later, point it at a page you can change.',
