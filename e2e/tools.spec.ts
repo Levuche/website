@@ -184,7 +184,7 @@ test('a Wi-Fi code goes on paper, with the password only if asked', async ({
 test('kind words go on the page as they were written', async ({ page }) => {
   await page.goto('/tools/testimonial-maker');
   await page
-    .getByLabel('Their words')
+    .getByLabel('Their words', { exact: true })
     .fill('“So soft! My son won’t take it off.”');
   await page.getByLabel('Who said it').fill('Meera');
   await expect(page.getByRole('region', { name: 'Your answer' })).toContainText(
