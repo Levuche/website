@@ -1,13 +1,16 @@
 'use client';
 
 import {
+  Fragment,
   useDeferredValue,
   useId,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { LinkCode, PrintLists } from '@/components/tools/answer-extras';
 import { KeepMade, MadePage, useMadePage } from '@/components/tools/made-page';
+import { RowsField } from '@/components/tools/rows-field';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -15,6 +18,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 import { goal } from '@/lib/goals';
 import {
   answerTo,
@@ -36,7 +40,7 @@ const ROW = 'mb-2.5 grid row-span-3 grid-rows-subgrid gap-1.5';
 const WIDE = 'min-[360px]:col-span-2';
 
 /**
- * A tool that answers with a price: the form, the answer and the page it
+ * A free tool: the form, the answer and the page it
  * becomes, side by side on a computer, then the sum in words. It has an
  * answer from the start, changes it with each letter, and sends nothing
  * anywhere. `once` is Levuche's own price, for a sum that needs it, and
@@ -59,15 +63,18 @@ export function ToolDesk({
   const calculator: Calculator = CALCULATORS[slug];
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [currency, setCurrency] = useState(
-    calculator.currencies ? theirs : once.currency
+    calculator.ours ? once.currency : theirs
   );
   const [name, setName] = useState('');
   const used = useRef(false);
-  const answer = answerTo(calculator, typed, currency, once);
+  const answer = answerTo(calculator, typed, currency, once, name);
   // The page is the slow part, so it follows a letter behind the answer.
   const later = useDeferredValue({ recipe: answer.page, name });
   const panel = useRef<HTMLElement>(null);
   const [ready, bring] = useMadePage(answer.page, panel);
+
+  // A list grows, so the answer and the page keep in view beside it.
+  const long = calculator.fields.some(({ kind }) => kind === 'rows');
 
   // Two to a row: with an even number before it, Currency has a row to itself.
   const alone =
@@ -85,9 +92,40 @@ export function ToolDesk({
     setTyped((was) => ({ ...was, [id]: value }));
   };
 
+  const whose = (
+    <Field
+      className={cn(
+        !calculator.nameFirst && 'border-lv-line mt-auto border-t pt-5'
+      )}
+    >
+      <FieldLabel htmlFor="made-name">{calculator.name}</FieldLabel>
+      <Input
+        id="made-name"
+        value={name}
+        maxLength={60}
+        autoComplete="organization"
+        aria-describedby={calculator.nameFirst ? undefined : 'made-about'}
+        onChange={(event) => {
+          touched();
+          setName(event.target.value);
+        }}
+      />
+      {calculator.nameFirst ? null : (
+        <FieldDescription id="made-about">
+          For the page. Leave it empty to look first.
+        </FieldDescription>
+      )}
+    </Field>
+  );
+
   return (
     <>
-      <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+      <div
+        className={cn(
+          'grid gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6',
+          long ? 'items-start' : 'items-stretch'
+        )}
+      >
         <form
           aria-label={calculator.form}
           className={cn(CARD, 'bg-lv-surface border-lv-line gap-5')}
@@ -96,10 +134,19 @@ export function ToolDesk({
           {/* On a phone the answer is further down, so it is here as well. */}
           <div className="bg-lv-surface max-md:border-lv-line max-md:rounded-t-card z-10 flex items-baseline justify-between gap-4 max-md:sticky max-md:top-[var(--lv-header-h)] max-md:-mx-5 max-md:-mt-5 max-md:border-b max-md:px-5 max-md:py-3">
             <h2 className={TITLE}>{calculator.form}</h2>
-            <span aria-hidden className="text-title font-bold md:hidden">
+            <span
+              aria-hidden
+              className={cn(
+                'md:hidden',
+                answer.words
+                  ? 'text-small min-w-0 truncate font-semibold'
+                  : 'text-title font-bold whitespace-nowrap'
+              )}
+            >
               {answer.big}
             </span>
           </div>
+          {calculator.nameFirst ? whose : null}
           {/* A row is a label, its box and its hint, so the boxes in it line up
               whatever wraps. */}
           <div className="grid gap-x-4 gap-y-1.5 min-[360px]:grid-cols-2">
@@ -133,26 +180,14 @@ export function ToolDesk({
               />
             ) : null}
           </div>
-          <Field className="border-lv-line mt-auto border-t pt-5">
-            <FieldLabel htmlFor="made-name">{calculator.name}</FieldLabel>
-            <Input
-              id="made-name"
-              value={name}
-              maxLength={60}
-              autoComplete="organization"
-              aria-describedby="made-about"
-              onChange={(event) => {
-                touched();
-                setName(event.target.value);
-              }}
-            />
-            <FieldDescription id="made-about">
-              For the page. Leave it empty to look first.
-            </FieldDescription>
-          </Field>
+          {calculator.nameFirst ? null : whose}
         </form>
 
-        <AnswerCard answer={answer} tool={slug} />
+        <AnswerCard
+          answer={answer}
+          tool={slug}
+          className={cn(long && 'md:sticky md:top-[var(--tool-top)]')}
+        />
 
         <section
           ref={panel}
@@ -160,6 +195,7 @@ export function ToolDesk({
           data-lv="light"
           className={cn(
             CARD,
+            long && 'xl:sticky xl:top-[var(--tool-top)]',
             'items-center gap-5 md:max-xl:col-span-2 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:gap-x-10'
           )}
           style={{
@@ -211,14 +247,16 @@ export function ToolDesk({
                 )}
               >
                 <span className="text-lead font-semibold">{step.title}</span>
-                <span
-                  className={cn(
-                    'font-semibold tabular-nums',
-                    last ? 'text-title' : 'text-lead'
-                  )}
-                >
-                  {step.value}
-                </span>
+                {step.value ? (
+                  <span
+                    className={cn(
+                      'font-semibold tabular-nums',
+                      last && !answer.advice ? 'text-title' : 'text-lead'
+                    )}
+                  >
+                    {step.value}
+                  </span>
+                ) : null}
                 <span className="text-body text-lv-text-2 col-start-1">
                   {step.how}
                 </span>
@@ -294,6 +332,17 @@ function ToolField({
         </FieldLabel>
       </Field>
     );
+  if (field.kind === 'rows')
+    return (
+      <RowsField
+        id={id}
+        field={field}
+        sign={sign}
+        value={value}
+        onChange={onChange}
+        className={WIDE}
+      />
+    );
   const side =
     'text-lv-text-3 text-body pointer-events-none absolute inset-y-0 flex items-center';
   return (
@@ -312,7 +361,46 @@ function ToolField({
               {label}
             </NativeSelectOption>
           ))}
+          {field.groups?.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.options.map(([option, label]) => (
+                <NativeSelectOption key={option} value={option}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </optgroup>
+          ))}
         </NativeSelect>
+      ) : field.kind === 'long' ? (
+        <div className="flex flex-col gap-2">
+          <Textarea
+            id={id}
+            rows={3}
+            value={value}
+            maxLength={field.longest}
+            aria-describedby={about}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          {field.ideas ? (
+            <ul
+              aria-label="Ready messages"
+              className="m-0 flex list-none flex-wrap gap-2 p-0"
+            >
+              {field.ideas.map((idea) => (
+                <li key={idea}>
+                  <button
+                    type="button"
+                    aria-pressed={value === idea}
+                    onClick={() => onChange(idea)}
+                    className="text-small border-lv-line-strong text-lv-text aria-pressed:bg-lv-brand-soft hover:bg-lv-surface-2 focus-visible:outline-lv-focus min-h-11 cursor-pointer rounded-full border bg-transparent px-3.5 text-left font-[inherit] focus-visible:outline-3 focus-visible:outline-offset-2"
+                  >
+                    {idea}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : (
         <div className="relative">
           {field.kind === 'money' ? (
@@ -323,8 +411,10 @@ function ToolField({
           <Input
             id={id}
             value={value}
-            maxLength={field.kind === 'words' ? 60 : 16}
-            inputMode={field.kind === 'words' ? undefined : 'decimal'}
+            maxLength={field.longest ?? (field.kind === 'words' ? 60 : 16)}
+            inputMode={
+              field.keys ?? (field.kind === 'words' ? undefined : 'decimal')
+            }
             autoComplete="off"
             aria-describedby={about}
             onChange={(event) => onChange(event.target.value)}
@@ -348,6 +438,15 @@ function ToolField({
   );
 }
 
+/** An address, that wraps after a dot or a slash when it has to. */
+const Address = ({ text }: { text: string }) =>
+  text.split(/(?<=[./?])/).map((part, at) => (
+    <Fragment key={at}>
+      {at ? <wbr /> : null}
+      {part}
+    </Fragment>
+  ));
+
 /** The bar's shades on navy, the lightest first. Theirs is the amber one. */
 const SHADES = ['bg-white', 'bg-white/70', 'bg-white/45', 'bg-white/25'];
 
@@ -359,8 +458,17 @@ function shaded(lines: readonly Line[]) {
   }));
 }
 
-function AnswerCard({ answer, tool }: { answer: Answer; tool: string }) {
+function AnswerCard({
+  answer,
+  tool,
+  className,
+}: {
+  answer: Answer;
+  tool: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState('');
+  const done = Boolean(copied) && copied === answer.copy;
   const parts = shaded(answer.parts ?? []);
   const whole = parts.reduce((sum, { amount }) => sum + amount, 0);
   const bars = shaded(answer.bars ?? []);
@@ -369,12 +477,17 @@ function AnswerCard({ answer, tool }: { answer: Answer; tool: string }) {
     <section
       aria-label="Your answer"
       data-lv="dark"
-      className={cn(CARD, 'bg-lv-brand text-white')}
+      className={cn(CARD, 'bg-lv-brand text-white', className)}
     >
       <div aria-live="polite" aria-atomic="true">
         <h2 className="text-lead m-0 font-semibold">{answer.label}</h2>
-        <p className="text-display m-0 mt-2 leading-none font-bold [overflow-wrap:anywhere] tabular-nums">
-          {answer.big}
+        <p
+          className={cn(
+            'm-0 mt-2 font-bold [overflow-wrap:anywhere] tabular-nums',
+            answer.words ? 'text-title' : 'text-display leading-none'
+          )}
+        >
+          {answer.words ? <Address text={answer.big} /> : answer.big}
         </p>
         <p className="text-lead m-0 mt-3">{answer.under}</p>
       </div>
@@ -432,6 +545,37 @@ function AnswerCard({ answer, tool }: { answer: Answer; tool: string }) {
         </ul>
       ) : null}
 
+      {answer.lists?.map(({ title, items }, at) =>
+        items.length ? (
+          <div key={title ?? at} className="mt-5 border-t border-white/25 pt-4">
+            {title ? (
+              <h3 className="text-small m-0 mb-1 font-semibold">{title}</h3>
+            ) : null}
+            <ul className="text-body m-0 list-none p-0">
+              {items.map((item, i) => (
+                <li key={i} className="flex justify-between gap-4 py-1.5">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {item.label}
+                    {item.note ? (
+                      <span className="text-small block text-white/80">
+                        {item.note}
+                      </span>
+                    ) : null}
+                  </span>
+                  {item.value ? (
+                    <span className="max-w-[60%] min-w-0 text-right font-semibold [overflow-wrap:anywhere] tabular-nums">
+                      {item.value}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null
+      )}
+
+      {answer.link ? <LinkCode {...answer.link} /> : null}
+
       {answer.rows?.length ? (
         <dl className="text-body m-0 mt-3 border-t border-white/25 pt-3">
           {answer.rows.map(({ label, value }) => (
@@ -446,8 +590,12 @@ function AnswerCard({ answer, tool }: { answer: Answer; tool: string }) {
       <p className="text-body m-0 mt-4 mb-6 border-t border-white/25 pt-4 leading-relaxed">
         {answer.note}
       </p>
+      {answer.print ? (
+        <PrintLists print={answer.print} lists={answer.lists ?? []} />
+      ) : null}
       <Button
         variant="outline"
+        disabled={!answer.copy}
         className="mt-auto w-full border-white/60 text-white hover:border-white"
         onClick={async () => {
           try {
@@ -459,10 +607,10 @@ function AnswerCard({ answer, tool }: { answer: Answer; tool: string }) {
           }
         }}
       >
-        {copied === answer.copy ? 'Copied' : answer.copyLabel}
+        {done ? 'Copied' : answer.copyLabel}
       </Button>
       <span role="status" className="sr-only">
-        {copied === answer.copy ? 'Copied' : ''}
+        {done ? 'Copied' : ''}
       </span>
     </section>
   );

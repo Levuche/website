@@ -3,8 +3,14 @@ import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
 import { fetchPage } from '../home/niches/load.ts';
-import { answerTo, type Calculator, type Once } from './calculator.ts';
+import {
+  answerTo,
+  writeRows,
+  type Calculator,
+  type Once,
+} from './calculator.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
+import { countIn, shortCount } from './calculators/media-kit.ts';
 import { demoOf } from './keep.ts';
 import {
   amountIn,
@@ -22,8 +28,9 @@ const ask = (
   slug: ToolSlug,
   typed: Record<string, string> = {},
   currency: ToolCurrency = 'usd',
-  once = ONCE
-) => answerTo(CALCULATORS[slug] as Calculator, typed, currency, once);
+  once = ONCE,
+  name = ''
+) => answerTo(CALCULATORS[slug] as Calculator, typed, currency, once, name);
 
 const valueOf = (lines: { label: string; value: string }[], label: string) =>
   lines.find((line) => line.label === label)?.value;
@@ -103,6 +110,10 @@ test('something handmade: the fees are in the price', () => {
   assert.equal(valueOf(answer.rows!, 'For a shop that sells it on'), '$37');
   assert.match(answer.steps[0].how, /1\.25 hours at \$16/);
   assert.equal(answer.steps[0].value, '$29.50');
+  // No fees: nothing is said about any.
+  const free = ask('handmade-price-calculator', { fees: '0' });
+  assert.equal(free.big, '$37');
+  assert.doesNotMatch(JSON.stringify(free), /\$0 in fees|has to grow/);
   // Fees of everything are left out, and the note says so.
   const silly = ask('handmade-price-calculator', { fees: '100' });
   assert.equal(silly.big, '$37');
@@ -127,6 +138,163 @@ test('each month beside once', () => {
   assert.match(short.note, /each month costs less/);
 });
 
+test('a price list: as typed, to copy and on the page', () => {
+  const items = writeRows([
+    { name: 'Gel manicure', price: '700' },
+    { name: ' Nail art ', price: '150', note: 'for each nail' },
+    { name: '', price: '99' },
+    { name: 'Bridal mehendi', price: '5000', from: 'yes' },
+  ]);
+  const answer = ask(
+    'price-list-maker',
+    { items },
+    'inr',
+    RUPEES,
+    'Asha Nails'
+  );
+  assert.equal(
+    answer.copy,
+    [
+      '*Asha Nails*',
+      'Gel manicure: ₹700',
+      'Nail art: ₹150 (for each nail)',
+      'Bridal mehendi: From ₹5,000',
+    ].join('\n')
+  );
+  assert.equal(answer.big, '3 prices');
+  assert.equal(answer.under, '₹150 to ₹5,000');
+  // No price is no price, never ₹0, and words stay words.
+  const words = ask('price-list-maker', {
+    items: writeRows([{ name: 'Repair' }, { name: 'Tuning', price: 'Ask me' }]),
+  });
+  assert.equal(words.copy, 'Repair\nTuning: Ask me');
+  assert.match(words.note, /One line has no price/);
+  const many = Array.from({ length: 20 }, (_, at) => ({ name: `Cut ${at}` }));
+  const most = ask('price-list-maker', { items: writeRows(many) });
+  assert.equal(most.big, '12 prices');
+  assert.equal(ask('price-list-maker', { items: '[]' }).copy, '');
+});
+
+test('a WhatsApp link: digits only, with the country’s code', () => {
+  const link = (phone: string, currency: ToolCurrency = 'inr', message = '') =>
+    ask('whatsapp-link-maker', { phone, message }, currency).copy;
+  assert.equal(
+    link('098765 43210', 'inr', 'Hi, is Saturday free?'),
+    'https://wa.me/919876543210?text=Hi%2C%20is%20Saturday%20free%3F'
+  );
+  for (const same of [
+    '98765 43210',
+    '+91 98765-43210',
+    '0091 98765 43210',
+    '919876543210',
+  ])
+    assert.equal(link(same), 'https://wa.me/919876543210', same);
+  // A number that starts with its own country's code keeps all of it.
+  assert.equal(link('91234 56789'), 'https://wa.me/919123456789');
+  assert.equal(link('07700 900123', 'gbp'), 'https://wa.me/447700900123');
+  assert.equal(link('(555) 010-1234', 'usd'), 'https://wa.me/15550101234');
+  const italy = CALCULATORS['whatsapp-link-maker'].fields[0].options!.find(
+    ([, label]) => label.startsWith('Italy')
+  )![0];
+  assert.equal(
+    ask('whatsapp-link-maker', {
+      country: italy,
+      phone: '06 1234 5678',
+      message: '',
+    }).copy,
+    'https://wa.me/390612345678'
+  );
+  for (const wrong of ['12345', 'call me', '98765x43210', '9'.repeat(16), '+'])
+    assert.equal(link(wrong), '', wrong);
+  assert.equal(
+    ask('whatsapp-link-maker', { phone: '123' }).big,
+    'Check the number'
+  );
+  assert.equal(ask('whatsapp-link-maker').link, undefined);
+});
+
+test('a page from a name and a few links', async () => {
+  const links = writeRows(
+    ['Shop', '', 'Book', 'Watch', 'Read', 'Give', 'Join', 'One too many'].map(
+      (name) => ({ name })
+    )
+  );
+  const answer = ask(
+    'link-in-bio-page-maker',
+    { links, work: 'tour-guide', look: 'night', line: 'Walks at dusk.' },
+    'usd',
+    ONCE,
+    'Asha Bakes'
+  );
+  assert.equal(answer.big, 'asha-bakes.levuche.page');
+  assert.equal(answer.page.group, 'travel');
+  await fetchPage('travel', 'tour-guide');
+  const demo = demoOf(answer.page, 'Asha Bakes');
+  assert.equal(demo.look, 'night');
+  const said = JSON.stringify(blocksOf(demo));
+  for (const word of ['Walks at dusk.', 'Shop', 'Watch', 'Give'])
+    assert.ok(said.includes(word), word);
+  assert.doesNotMatch(said, /One too many/);
+  // Any name has an address, in any script.
+  for (const name of ['आशा', 'Bernadette’s '.repeat(5), '🍰'])
+    assert.match(
+      ask('link-in-bio-page-maker', {}, 'usd', ONCE, name).big,
+      /^[a-z0-9-]+\.levuche\.page$/,
+      name
+    );
+  // Someone who isn't on the list any more.
+  assert.equal(
+    ask('link-in-bio-page-maker', { work: 'x' }).page.person,
+    'baker'
+  );
+});
+
+test('a media kit: short numbers, true prices', () => {
+  const answer = ask(
+    'media-kit-maker',
+    {
+      apps: writeRows([
+        { app: 'Instagram', count: '12,400' },
+        { app: 'YouTube', count: '3.9K' },
+      ]),
+      views: '5200',
+      month: 'January 2027',
+      packages: writeRows([
+        { name: 'One reel', price: '250' },
+        { name: 'A post' },
+      ]),
+      email: 'asha@example.com',
+    },
+    'usd',
+    ONCE,
+    'Asha'
+  );
+  assert.equal(answer.big, '16.3K');
+  const [numbers, rates] = answer.lists!;
+  assert.deepEqual(
+    numbers.items.slice(0, 3).map(({ value }) => value),
+    ['12.4K', '3.9K', '5.2K']
+  );
+  assert.deepEqual(
+    rates.items.map(({ value }) => value),
+    ['$250', 'On request']
+  );
+  assert.match(answer.copy, /Numbers from January 2027/);
+  assert.match(answer.copy, /asha@example\.com/);
+  // The address is for the paper and the copy: a page takes none.
+  const demo = demoOf({ ...answer.page, group: null, person: 'baker' }, 'Asha');
+  assert.doesNotMatch(JSON.stringify(blocksOf(demo)), /asha@example/);
+  assert.equal(shortCount(999950), '1M');
+  assert.equal(shortCount(countIn('1.2m')), '1.2M');
+  // Followers come before facts when there are more than a kit holds.
+  const full = ask('media-kit-maker', {
+    apps: writeRows(['A', 'B', 'C', 'D'].map((app) => ({ app, count: '10' }))),
+    facts: writeRows(['x', 'y', 'z'].map((label) => ({ label, value: '1%' }))),
+  });
+  assert.equal(full.lists![0].items.length, 6);
+  assert.match(full.note, /last 2 are left out/);
+});
+
 const ODD = ['', '0', 'abc', '-3', '1,284', '9'.repeat(30), '٣', '100'];
 
 for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
@@ -140,6 +308,15 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
             .map(({ id }) => [id, typed])
         );
         const each = fields.map(({ id }) => ({ [id]: typed }));
+        // And in every box of a list.
+        for (const { id, columns } of fields)
+          if (columns)
+            each.push({
+              [id]: writeRows([
+                Object.fromEntries(columns.map((one) => [one.id, typed])),
+                {},
+              ]),
+            });
         for (const one of [everywhere, ...each]) {
           const answer = ask(slug, one, currency);
           const said = JSON.stringify(answer);
@@ -159,7 +336,8 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
     if (page.group) await fetchPage(page.group, page.person);
     const demo = demoOf(page, 'Asha');
     const said = JSON.stringify(blocksOf(demo));
-    if (slug !== 'monthly-or-pay-once') assert.ok(said.includes(big), said);
+    // The others answer with a page, a list or a link, tested above.
+    if (slug.endsWith('-calculator')) assert.ok(said.includes(big), said);
     assert.ok(said.includes('Asha'));
     // Nothing on it is still in the made-up person's dollars.
     assert.doesNotMatch(said, /\$\d/);

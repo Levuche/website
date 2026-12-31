@@ -72,7 +72,9 @@ export const handmade: Calculator = {
     return {
       label: 'Charge',
       big: money(price),
-      under: `${money(left)} is left after ${money(fee)} in fees`,
+      under: fee
+        ? `${money(left)} is left after ${money(fee)} in fees`
+        : 'With no selling fees',
       parts: [
         { label: 'Materials', amount: materials, value: money(materials) },
         { label: 'Packing', amount: packing, value: money(packing) },
@@ -87,9 +89,11 @@ export const handmade: Calculator = {
       ],
       rows: [{ label: 'For a shop that sells it on', value: money(resale) }],
       note:
-        share === asked
-          ? 'The price for a shop leaves out the fees, since the shop sells it for you.'
-          : 'Fees of 100% or more leave nothing, so they are left out here. Try a smaller number.',
+        share !== asked
+          ? 'Fees of 100% or more leave nothing, so they are left out here. Try a smaller number.'
+          : fee
+            ? 'The price for a shop leaves out the fees, since the shop sells it for you.'
+            : 'If you sell on a site that takes a share, type its percentage in the form.',
       copy: money(price),
       copyLabel: 'Copy the price',
       steps: [
@@ -105,7 +109,9 @@ export const handmade: Calculator = {
         },
         {
           title: 'Selling fees',
-          how: `${writeNumber(share)}% of the price you ask, so the price has to grow to cover it.`,
+          how: share
+            ? `${writeNumber(share)}% of the price you ask, so the price has to grow to cover it.`
+            : 'None here, so nothing is added for them.',
           value: money(fee),
         },
         {

@@ -7,6 +7,7 @@ export const payOnce: Calculator = {
   preview: 'Your page, paid for once',
   name: 'Your name or your shop’s',
   currencies: false,
+  ours: true,
   panel: { ground: '#E2E2DB', ink: '#111111' },
   fields: [
     {

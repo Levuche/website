@@ -11,6 +11,10 @@ const TOOLS = [
   ['tattoo-price-calculator', '$375'],
   ['art-commission-price-calculator', '$210'],
   ['handmade-price-calculator', '$41'],
+  ['price-list-maker', '4 prices'],
+  ['whatsapp-link-maker', 'wa.me'],
+  ['link-in-bio-page-maker', '.levuche.page'],
+  ['media-kit-maker', '16.3K'],
   ['monthly-or-pay-once', '$144'],
 ] as const;
 
@@ -34,8 +38,10 @@ test('every tool is on /tools with a sample answer, and in the footer', async ({
       has: page.locator(`a[href="/tools/${slug}"]`),
     });
     await expect(card).toContainText(answer);
-    await expect(footer.locator(`a[href="/tools/${slug}"]`)).toHaveCount(1);
   }
+  // The footer has the first eight, and a link to all of them.
+  await expect(footer.locator('a[href^="/tools/"]')).toHaveCount(8);
+  await expect(footer.locator('a[href="/tools"]')).toHaveCount(1);
 });
 
 test('the header leads to the free tools at every width', async ({
@@ -136,6 +142,83 @@ test('the answer can be copied', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'Sketch: $84\nFlat color: $147\nFinished: $210'
   );
+});
+
+test('a price list grows, prints alone and goes on the page', async ({
+  page,
+}) => {
+  await page.goto('/tools/price-list-maker');
+  const form = page.locator('main form');
+  await page.getByLabel('Your business’s name').fill('Asha Nails');
+  await form.getByRole('button', { name: 'Add another' }).click();
+  // The new line's first box is ready to type in.
+  await expect(form.getByLabel('What it is').nth(4)).toBeFocused();
+  await page.keyboard.type('Gel manicure');
+  await form.getByLabel('Price').nth(4).fill('35');
+  await form.getByRole('button', { name: 'Remove Blow dry' }).click();
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('4 prices');
+  await expect(answer).toContainText('Gel manicure');
+  await expect(answer).not.toContainText('Blow dry');
+  const phone = page.locator('.tool-phone');
+  await expect(phone).toContainText('Gel manicure');
+  await expect(phone).toContainText('$35');
+  await page.emulateMedia({ media: 'print' });
+  const sheet = page.locator('.tool-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText('Asha Nails');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('a WhatsApp link can be tried, scanned and kept', async ({ page }) => {
+  await page.goto('/tools/whatsapp-link-maker');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer.getByRole('link')).toHaveCount(0);
+  await page.getByLabel('Country').selectOption({ label: 'India (+91)' });
+  await page.getByLabel('WhatsApp number').fill('098765 43210');
+  await page.getByRole('button', { name: 'Hi, how much is it?' }).click();
+  await expect(answer.getByRole('link', { name: 'Try it' })).toHaveAttribute(
+    'href',
+    'https://wa.me/919876543210?text=Hi%2C%20how%20much%20is%20it%3F'
+  );
+  await expect(answer.getByRole('img', { name: 'QR code' })).toBeVisible();
+  const keep = page.getByRole('link', { name: 'Keep this page' });
+  await expect(keep).toHaveAttribute('href', /#made=/);
+  const made = kept((await keep.getAttribute('href'))!);
+  expect(JSON.stringify(made.blocks)).toContain('+919876543210');
+  await page.getByLabel('WhatsApp number').fill('call me');
+  await expect(answer).toContainText('Check the number');
+});
+
+test('a page follows the name, the work and the links', async ({ page }) => {
+  await page.goto('/tools/link-in-bio-page-maker');
+  await page.getByLabel('Your name or brand').fill('Asha Bakes');
+  await expect(page.getByRole('region', { name: 'Your answer' })).toContainText(
+    'asha-bakes.levuche.page'
+  );
+  await page.getByLabel('Words on it').first().fill('Order a cake');
+  const phone = page.locator('.tool-phone');
+  await expect(phone).toContainText('Order a cake');
+  // Someone whose page isn't here yet: it is brought, with the same words.
+  await page.getByLabel('What you do').selectOption('tour-guide');
+  await page.getByLabel('Look', { exact: true }).selectOption('night');
+  const keep = page.getByRole('link', { name: 'Keep this page' });
+  await expect(keep).toHaveAttribute('href', /#made=/);
+  await expect(phone).toContainText('Order a cake');
+  const made = kept((await keep.getAttribute('href'))!);
+  expect(made.address).toBe('asha-bakes');
+  expect(JSON.stringify(made.blocks)).toContain('Order a cake');
+});
+
+test('a media kit has short numbers and says what it leaves out', async ({
+  page,
+}) => {
+  await page.goto('/tools/media-kit-maker');
+  await page.getByLabel('Followers').nth(1).fill('999950');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('1M');
+  await expect(answer).toContainText('On request');
+  await expect(page.locator('.tool-phone')).toContainText('On request');
 });
 
 test('a tool that isn’t there answers 404', async ({ request }) => {
