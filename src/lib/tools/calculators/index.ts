@@ -41,6 +41,16 @@ import { wordsToMinutes } from './words-to-minutes.ts';
 import { tutoringRate } from './tutoring-rate.ts';
 import { sponsoredPost } from './sponsored-post.ts';
 import { testimonial } from './testimonial.ts';
+import { markup } from './markup.ts';
+import { characterCount } from './character-count.ts';
+import { bioSymbols } from './bio-symbols.ts';
+import { productDescription } from './product-description.ts';
+import { refundPolicy } from './refund-policy.ts';
+import { aboutMe } from './about-me.ts';
+import { faqWriter } from './faq-writer.ts';
+import { salonPrice } from './salon-price.ts';
+import { gigPrice } from './gig-price.ts';
+import { artPrintPrice } from './art-print-price.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -86,6 +96,16 @@ export const CALCULATORS = {
   'tutoring-rate-calculator': tutoringRate,
   'sponsored-post-rate-calculator': sponsoredPost,
   'testimonial-maker': testimonial,
+  'markup-calculator': markup,
+  'character-counter': characterCount,
+  'symbols-for-bios': bioSymbols,
+  'product-description-writer': productDescription,
+  'refund-policy-maker': refundPolicy,
+  'about-me-writer': aboutMe,
+  'faq-writer': faqWriter,
+  'salon-price-calculator': salonPrice,
+  'gig-price-calculator': gigPrice,
+  'art-print-price-calculator': artPrintPrice,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

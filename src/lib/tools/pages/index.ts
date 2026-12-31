@@ -42,6 +42,16 @@ import { wordsToMinutesPage } from './words-to-minutes.ts';
 import { tutoringRatePage } from './tutoring-rate.ts';
 import { sponsoredPostPage } from './sponsored-post.ts';
 import { testimonialPage } from './testimonial.ts';
+import { markupPage } from './markup.ts';
+import { characterCountPage } from './character-count.ts';
+import { bioSymbolsPage } from './bio-symbols.ts';
+import { productDescriptionPage } from './product-description.ts';
+import { refundPolicyPage } from './refund-policy.ts';
+import { aboutMePage } from './about-me.ts';
+import { faqWriterPage } from './faq-writer.ts';
+import { salonPricePage } from './salon-price.ts';
+import { gigPricePage } from './gig-price.ts';
+import { artPrintPricePage } from './art-print-price.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -93,6 +103,16 @@ export const TOOLS: readonly ToolPage[] = [
   tutoringRatePage,
   sponsoredPostPage,
   testimonialPage,
+  markupPage,
+  characterCountPage,
+  bioSymbolsPage,
+  productDescriptionPage,
+  refundPolicyPage,
+  aboutMePage,
+  faqWriterPage,
+  salonPricePage,
+  gigPricePage,
+  artPrintPricePage,
 ];
 
 export const toolBySlug = (slug: string) =>
@@ -102,12 +122,12 @@ export const toolBySlug = (slug: string) =>
 const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
   food: [cakePage, qrMenuPage, priceListPage],
   fitness: [priceListPage, whatsappLinkPage, wordsToMinutesPage],
-  music: [pageMakerPage, mediaKitPage, usernamesPage],
-  art: [artCommissionPage, photoSessionPage, handmadePage, tattooPage],
-  beauty: [priceListPage, ugcRatePage, whatsappLinkPage],
+  music: [gigPricePage, pageMakerPage, mediaKitPage],
+  art: [artCommissionPage, photoSessionPage, artPrintPricePage, tattooPage],
+  beauty: [salonPricePage, priceListPage, whatsappLinkPage],
   coaching: [coachingPage, tutoringRatePage, coursePricePage],
-  digital: [digitalProductPage, coursePricePage, sellingFeesPage],
-  writers: [podcastNamesPage, mediaKitPage, linkCheckerPage],
+  digital: [digitalProductPage, refundPolicyPage, sellingFeesPage],
+  writers: [podcastNamesPage, aboutMePage, mediaKitPage],
   local: [priceListPage, googleReviewPage, linkQrPage],
   travel: [mediaKitPage, sponsoredPostPage, engagementPage],
 };

@@ -165,13 +165,21 @@ export function ToolDesk({
         >
           {/* On a phone the answer is further down, so it is here as well. */}
           <div className="bg-lv-surface max-md:border-lv-line max-md:rounded-t-card z-10 flex items-baseline justify-between gap-4 max-md:sticky max-md:top-[var(--lv-header-h)] max-md:-mx-5 max-md:-mt-5 max-md:border-b max-md:px-5 max-md:py-3">
-            <h2 className={TITLE}>{calculator.form}</h2>
+            {/* A long answer in words gets what the title leaves over. */}
+            <h2
+              className={cn(
+                TITLE,
+                answer.words && 'max-w-[70%] max-md:shrink-0 md:max-w-none'
+              )}
+            >
+              {calculator.form}
+            </h2>
             <span
               aria-hidden
               className={cn(
                 'md:hidden',
                 answer.words
-                  ? 'text-small min-w-0 truncate font-semibold'
+                  ? 'text-small min-w-0 flex-1 truncate text-right font-semibold'
                   : 'text-title font-bold whitespace-nowrap'
               )}
             >
