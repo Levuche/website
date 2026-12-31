@@ -21,7 +21,17 @@ export type Field = {
   id: string;
   label: string;
   /** `rows` is a list someone adds to, one line of `columns` each. */
-  kind: 'words' | 'long' | 'number' | 'money' | 'choice' | 'tick' | 'rows';
+  kind:
+    | 'words'
+    | 'long'
+    | 'number'
+    | 'money'
+    | 'choice'
+    | 'tick'
+    | 'rows'
+    /** "2027-12-11" and "10:00", picked in the browser's own way. */
+    | 'date'
+    | 'time';
   /** After the box: "hours", "%". */
   unit?: string;
   /** A short line under it. */

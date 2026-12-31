@@ -72,6 +72,16 @@ const TOOLS = [
   ['launch-income-planner', '$776.61'],
   ['artist-bio-writer', '4 lengths', 'Quiet songs about loud cities'],
   ['free-download-ideas', '5 for your trade', 'The five-dinner list'],
+  ['button-text-ideas', '8 to pick from', 'Get the candy box'],
+  ['email-link-maker', 'mailto:'],
+  ['call-and-text-link-maker', 'tel: and sms:'],
+  ['add-to-calendar-link-maker', 'A link and a file', 'December 11, 2027'],
+  ['newsletter-name-ideas', '10 names', 'The Small Gardens Letter'],
+  ['course-name-ideas', '10 names', 'Your First Loaf'],
+  ['video-hook-ideas', '10 first lines', 'Most people stop kneading'],
+  ['email-sign-up-notice', 'A line and a page', 'I’ll send you new pots'],
+  ['ad-and-affiliate-label-maker', 'For a post, a video, a link', 'Ad for'],
+  ['brand-pitch-email', 'An email and a reminder', 'An idea for Maple Mugs'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -213,6 +223,23 @@ test('kind words go on the page as they were written', async ({ page }) => {
   await expect(page.locator('.tool-phone')).toContainText(
     'So soft! My son won’t take it off.'
   );
+});
+
+test('a date is saved as a file for any calendar', async ({ page }) => {
+  await page.goto('/tools/add-to-calendar-link-maker');
+  await page.getByLabel('What it is').fill('Bowls & tea');
+  await page.getByLabel('Day', { exact: true }).fill('2028-02-29');
+  await page.getByLabel('Starts at').fill('18:30');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('Tuesday, February 29, 2028, 18:30');
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    answer.getByRole('button', { name: 'Save the file' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe('event.ics');
+  const text = await readFile(await file.path(), 'utf8');
+  expect(text).toContain('DTSTART:20280229T183000');
+  expect(text).toContain('SUMMARY:Bowls & tea');
 });
 
 test('a signature is copied with its looks, and as plain lines', async ({

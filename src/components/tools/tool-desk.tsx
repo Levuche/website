@@ -536,6 +536,11 @@ function ToolField({
           ) : null}
           <Input
             id={id}
+            type={
+              field.kind === 'date' || field.kind === 'time'
+                ? field.kind
+                : undefined
+            }
             value={value}
             maxLength={field.longest ?? (field.kind === 'words' ? 60 : 16)}
             inputMode={
