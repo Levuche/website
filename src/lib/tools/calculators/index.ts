@@ -90,6 +90,16 @@ import { shopNames } from './shop-names.ts';
 import { channelDescription } from './channel-description.ts';
 import { tiktokBio } from './tiktok-bio.ts';
 import { linkedinHeadline } from './linkedin-headline.ts';
+import { photoColors } from './photo-colors.ts';
+import { gridPlanner } from './grid-planner.ts';
+import { carouselSplitter } from './carousel-splitter.ts';
+import { highlightCovers } from './highlight-covers.ts';
+import { safeZones } from './safe-zones.ts';
+import { qrTester } from './qr-tester.ts';
+import { contactQr } from './contact-qr.ts';
+import { phoneMockup } from './phone-mockup.ts';
+import { postFormatter } from './post-formatter.ts';
+import { ebookRoyalty } from './ebook-royalty.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -185,6 +195,16 @@ export const CALCULATORS = {
   'youtube-channel-description-writer': channelDescription,
   'tiktok-bio-ideas': tiktokBio,
   'linkedin-headline-ideas': linkedinHeadline,
+  'color-palette-from-photo': photoColors,
+  'instagram-grid-planner': gridPlanner,
+  'carousel-splitter': carouselSplitter,
+  'highlight-cover-maker': highlightCovers,
+  'safe-zone-checker': safeZones,
+  'qr-code-tester': qrTester,
+  'contact-qr-code-maker': contactQr,
+  'phone-mockup-maker': phoneMockup,
+  'linkedin-text-formatter': postFormatter,
+  'ebook-royalty-calculator': ebookRoyalty,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
