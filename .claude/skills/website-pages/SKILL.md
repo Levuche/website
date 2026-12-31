@@ -50,8 +50,9 @@ never take a page out of the header, only off the row. `/components` is
 "Sections" wherever else a visitor reads its name, as in the editor; its address,
 and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). The footer is one nav with four named groups: Levuche, Help, Free tools and
-Rules and policies (website#327); a new page in `src/lib/legal.ts` gets a
+website#209; every /blog page passes `blog`). The footer is one nav with three named groups: Levuche, Help and
+Rules and policies (website#327), then every free tool by name across the
+whole width (owner, 31 Dec 2026); a new page in `src/lib/legal.ts` gets a
 line in `LEGAL_LINKS` in `site-footer.tsx`. `SiteShell nightFooter` draws it
 in the dark colors, on home only. A new link must keep the header one row at
 every width.
@@ -399,7 +400,7 @@ plus a sum, never a page of its own.
   structured data, sitemap entry and line in `/llms.txt` come from
   `src/lib/tools/seo.ts`; add it to a category in `FOR_CATEGORY`
   (`pages/index.ts`) when one of the example categories suits it. It is live once it is in `TOOLS`: the hub,
-  the footer (the first eight) and the sitemap read that list. `related` may
+  the footer (every one) and the sitemap read that list. `related` may
   name a tool that isn't there yet; it is left out until it is.
 - **The sum** (`work`) is pure and runs on the server too, so the first answer
   is in the HTML. Every field starts with a number, one per currency for
