@@ -1,4 +1,5 @@
 import { startDemo, type Demo } from './demo.ts';
+import { readOwn } from '../start/own.ts';
 import { isKnown } from './everyone.ts';
 import { LAYOUTS, type LayoutId } from './layouts.ts';
 import { addLooks, HEADINGS, isEditorLook, type Yours } from './looks.ts';
@@ -93,6 +94,7 @@ export async function fromSaved(text: string): Promise<Demo | null> {
   // The looks that aren't on the page from the start (looks.ts).
   if (look !== 'own' && look !== 'yours' && !isEditorLook(look))
     addLooks((await import('./more-looks.ts')).MORE_LOOKS);
+  const own = readOwn(rest.own);
   return {
     ...startDemo(person, want as WantId, typed(rest.name)),
     layout: layout as LayoutId,
@@ -103,5 +105,6 @@ export async function fromSaved(text: string): Promise<Demo | null> {
     body: typed(rest.body),
     price,
     sections: [...new Set(sections as SectionId[])],
+    ...(own ? { own } : {}),
   };
 }

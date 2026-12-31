@@ -81,7 +81,11 @@ export function appTheme(theme: Theme, cards: Cards, gap: number) {
 export const gapOf = (demo: Demo) => (demo.layout === 'blocks' ? 0 : 16);
 
 /** The page as the app reads it. */
-export function madePage(demo: Demo) {
+export function madePage(made: Demo) {
+  // A photo is far too long for a link: they add it again in the editor.
+  const demo = made.own?.photo
+    ? { ...made, own: { ...made.own, photo: undefined } }
+    : made;
   const { name } = demoWords(demo);
   const { theme, cards } = demoStyle(demo);
   // The live page says which language it is in, for screen readers and Google.

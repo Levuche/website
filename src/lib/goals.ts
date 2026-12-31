@@ -20,6 +20,10 @@ export type Goal =
   | 'example_screen' // Phone, Tablet or Desktop was pressed on an example
   | 'example_full_screen' // an example's full-screen view was opened
   | 'example_qr' // an example's QR code was shown
+  | 'start_touched' // the first press on the page or a question on /start
+  | 'start_filled' // prices were put on it (`by`: photo, site or line)
+  | 'start_number' // their number went on it
+  | 'start_link' // a private link was made
   | 'tool_used' // the first number was typed in a free tool (`tool`)
   | 'tool_copied'; // a free tool's answer was copied (`tool`)
 

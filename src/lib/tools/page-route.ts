@@ -12,7 +12,7 @@ const answer = (body: object, status = 200) =>
  * nowhere: not in a log or a cache (/privacy says so).
  */
 export const pageRoute =
-  (look: (html: string, page: string) => Record<string, string>) =>
+  (look: (html: string, page: string) => object) =>
   async (request: Request) => {
     const refused = refuseCrossSitePost(request);
     if (refused) return refused;

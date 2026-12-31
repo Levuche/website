@@ -168,6 +168,17 @@ jobs:
           E2E_BASE_URL: ${{ steps.upload.outputs.url }}
         run: npm run e2e
 
+      # What /start looks like at each step (e2e/start.spec.ts), for whoever
+      # reviews the pull request. Only made-up businesses are in them.
+      - name: Keep the pictures of /start
+        if: always() && steps.upload.outputs.url != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: start-screens
+          path: test-results/start-shots
+          if-no-files-found: ignore
+          retention-days: 5
+
   # The performance budget (#40): Lighthouse on the pages listed in
   # lighthouserc.cjs, three runs each. Fails when performance,
   # accessibility or SEO drops below 90 (lighthouserc.cjs). The scores go in

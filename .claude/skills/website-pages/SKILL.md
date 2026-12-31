@@ -255,6 +255,20 @@ blog on home).
   bio" is in its title and first line, and the title, description, canonical
   and JSON-LD stay as they were. `/index.md` says the same in plain text
   (`page-markdown.ts`): change both together. Tested in `home.spec.ts`.
+- **`/start`** and **`/start/en`, `hi`, `gu`, `mr`, `bn`, `ta`** (owner,
+  31 Dec 2026) are the page maker itself as the page an ad opens: a finished
+  page fills the window and four questions on a card make it theirs (work,
+  name, prices, number). On the dev site only until the owner says so; no page
+  links to them, and they are `noindex`. They take `/india`'s packs and the
+  home page's niches, and `?for=` as those do. The words are in
+  `src/lib/start/words.ts` and `words-india.ts`. What someone puts on it is
+  `Own` (`own.ts`): it is read back strictly from the tab and from a private
+  link (`/see/<id>`, kept 30 days in Workers KV, `shelf.ts`), so a new thing on
+  the page needs a line in `readOwn`. Work with no page of its own finds the
+  nearest one in `trades.ts` and keeps only its colors and pictures: add the
+  words people type there. A photo is read by Workers AI (`ask-ai.ts`) up to a
+  number a day, and never an Instagram or Facebook page, whose owner bars it.
+  Tested in `e2e/start.spec.ts` and `src/lib/start/start.test.ts`.
 - **`/india`** and its languages, **`/india/hi`, `gu`, `mr`, `bn`, `ta`**
   (owner, 29 and 30 Dec 2026), are the pages ads in India open: the home page's first screen with twelve Indian
   businesses, then what a page has, the price, a few questions and the terms

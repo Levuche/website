@@ -39,6 +39,8 @@ module.exports = {
         '/components',
         '/components/local-time',
         '/components/link-chip',
+        // What ads open.
+        '/start/gu?for=tiffin',
       ].map((path) => `${base}${path}`),
       numberOfRuns: 3,
       settings: {
