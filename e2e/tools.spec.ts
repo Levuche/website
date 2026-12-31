@@ -114,6 +114,20 @@ const TOOLS = [
     'With what shows beside a comment',
     'Bookkeeper for cafes',
   ],
+  ['color-palette-from-photo', '5 colors from one photo', '#E8872B'],
+  ['instagram-grid-planner', 'Up to 12 pictures', 'Pick your next pictures'],
+  ['carousel-splitter', 'One photo, 2 to 10 parts', '4 pictures'],
+  ['highlight-cover-maker', 'One color, one sign each', '4 covers'],
+  ['safe-zone-checker', 'TikTok, Reels, Shorts, stories', '38%'],
+  ['qr-code-tester', 'Before you print 500', 'Pick a picture of your code'],
+  ['contact-qr-code-maker', 'One scan, and it rings', 'Type your number'],
+  ['phone-mockup-maker', 'From a screenshot', 'Pick a screenshot'],
+  [
+    'linkedin-text-formatter',
+    'With *stars* and _lines_',
+    'of 3,000 characters',
+  ],
+  ['ebook-royalty-calculator', '$4.59'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -255,6 +269,58 @@ test('kind words go on the page as they were written', async ({ page }) => {
   await expect(page.locator('.tool-phone')).toContainText(
     'So soft! My son won’t take it off.'
   );
+});
+
+test('a photo stays in the browser, is cut in parts and saved', async ({
+  page,
+}) => {
+  await page.goto('/tools/carousel-splitter');
+  const sent: string[] = [];
+  page.on('request', (one) => {
+    if (one.method() !== 'GET') sent.push(one.postData() ?? '');
+  });
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page
+    .getByLabel('A wide photo')
+    .setInputFiles('public/og/tools/carousel-splitter.png');
+  await expect(answer.getByText('Ready to post, in this order')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Picture 1' })).toBeVisible();
+  await page.getByLabel('Parts').fill('2');
+  await expect(answer.getByText('3 pictures')).toBeVisible();
+  // Drawn: its middle has a color.
+  await expect
+    .poll(() =>
+      answer
+        .getByRole('img', { name: 'Part 1 of 2' })
+        .evaluate(
+          (one: HTMLCanvasElement) =>
+            one
+              .getContext('2d')!
+              .getImageData(one.width / 2, one.height / 2, 1, 1).data[3]
+        )
+    )
+    .toBe(255);
+  const saving = page.waitForEvent('download');
+  await answer.getByRole('button', { name: 'Save picture 2' }).click();
+  expect((await saving).suggestedFilename()).toBe('part-2.jpg');
+  expect(sent.join('')).not.toMatch(/image\//);
+});
+
+test('the code tester reads the code that the code maker saves', async ({
+  page,
+}, about) => {
+  await page.goto('/tools/link-qr-code-maker');
+  await page.getByLabel('Address the code opens').fill('example.com/menu');
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the code' }).click();
+  const file = about.outputPath('code.png');
+  await (await saving).saveAs(file);
+
+  await page.goto('/tools/qr-code-tester');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('A picture of the QR code').setInputFiles(file);
+  await expect(answer.getByText('It’s good to print')).toBeVisible();
+  await expect(answer.getByText('https://example.com/menu')).toBeVisible();
 });
 
 test('a date is saved as a file for any calendar', async ({ page }) => {

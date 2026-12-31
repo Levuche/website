@@ -21,6 +21,11 @@ import { signs } from './calculators/character-count.ts';
 import { onceCodes } from './calculators/coupon-codes.ts';
 import { asTag } from './calculators/hashtag-ideas.ts';
 import { WORK_OPTIONS } from './calculators/trades.ts';
+import { mainColors, partOf, type Seen } from './pictures.ts';
+import { contrast } from '../home/color.ts';
+import { kindle } from './calculators/ebook-royalty.ts';
+import { formatPost } from './calculators/post-formatter.ts';
+import { APPS } from './calculators/safe-zones.ts';
 import { chatName } from './calculators/chat-links.ts';
 import { channelOf, videoOf } from './calculators/youtube-links.ts';
 import { moment } from './calculators/calendar-link.ts';
@@ -1847,6 +1852,208 @@ test('headlines for LinkedIn: six, under 220, also with empty boxes', () => {
     assert.equal(items.length, 6);
     for (const { label } of items) assert.ok(label.length <= 220, label);
   }
+});
+
+const pictures = (...seen: Seen[]) => JSON.stringify(seen);
+
+test('a picture is cut to a shape from its middle, or from its top', () => {
+  assert.deepEqual(partOf({ width: 400, height: 100 }, 1), [0.375, 0, 0.25, 1]);
+  assert.deepEqual(partOf({ width: 100, height: 400 }, 1), [0, 0.375, 1, 0.25]);
+  assert.deepEqual(
+    partOf({ width: 100, height: 400 }, 1, 'top'),
+    [0, 0, 1, 0.25]
+  );
+});
+
+test('the main colors: the most first, clear parts left out', () => {
+  const dots = (color: number[], count: number) =>
+    Array.from({ length: count }, () => color).flat();
+  const data = [
+    ...dots([250, 250, 250, 255], 50),
+    ...dots([200, 30, 30, 255], 30),
+    ...dots([20, 40, 160, 255], 15),
+    ...dots([0, 255, 0, 0], 90),
+  ];
+  assert.deepEqual(mainColors(data), ['#fafafa', '#c81e1e', '#1428a0']);
+  // One color over and over is still an answer.
+  assert.deepEqual(mainColors(dots([9, 9, 9, 255], 4)), ['#090909']);
+  assert.deepEqual(mainColors([]), []);
+});
+
+test('colors from a photo: its own, on a page that can be read', () => {
+  const colors = ['#202020', '#303030', '#404040', '#505050', '#606060'];
+  const answer = ask('color-palette-from-photo', {
+    photo: pictures({ width: 10, height: 10, colors }),
+  });
+  assert.equal(answer.copy.split('\n').length, 5);
+  assert.equal(answer.sheets!.items[0].marks.length, 10);
+  assert.ok(contrast(answer.page.yours!.page, '#141414') > 7);
+  assert.match(answer.note, /close to each other/);
+  assert.match(ask('color-palette-from-photo').label, /example/);
+});
+
+test('a profile: three to a row, the middle of each picture', () => {
+  const photos = pictures(
+    ...Array.from({ length: 4 }, () => ({ width: 1600, height: 900 }))
+  );
+  const answer = ask('instagram-grid-planner', { photos });
+  const [sheet] = answer.sheets!.items;
+  assert.equal(sheet.width, 1088);
+  assert.equal(sheet.marks.filter(({ kind }) => kind === 'picture').length, 4);
+  assert.match(answer.note, /4 of them are wider/);
+  assert.equal(
+    ask('instagram-grid-planner', {
+      photos: pictures(
+        ...Array.from({ length: 12 }, () => ({ width: 3, height: 4 }))
+      ),
+    }).big,
+    '12 pictures, 4 rows'
+  );
+});
+
+test('a carousel: the parts join up and cover the photo', () => {
+  const answer = ask('carousel-splitter', {
+    photo: pictures({ width: 4000, height: 1000 }),
+    parts: '4',
+    last: '',
+  });
+  const parts = answer.sheets!.items.map(({ marks: [mark] }) => {
+    assert.ok(mark.kind === 'picture');
+    return mark.part;
+  });
+  assert.equal(parts.length, 4);
+  parts.slice(1).forEach(([left], at) => {
+    const [before, , wide] = parts[at];
+    assert.ok(Math.abs(before + wide - left) < 1e-9);
+  });
+  assert.ok(parts[0][0] >= 0 && parts[3][0] + parts[3][2] <= 1 + 1e-9);
+  assert.equal(ask('carousel-splitter', { parts: '99' }).big, '11 pictures');
+  assert.match(
+    ask('carousel-splitter', {
+      photo: pictures({ width: 900, height: 300 }),
+    }).note,
+    /too small/
+  );
+});
+
+test('covers: a letter where there is no sign, and none for an empty line', () => {
+  const answer = ask('highlight-cover-maker', {
+    covers: writeRows([
+      { name: 'dates', sign: '' },
+      { name: '', sign: '🎂' },
+      { name: ' ', sign: ' ' },
+    ]),
+  });
+  const words = answer.sheets!.items.map(
+    ({ marks }) => marks.find((mark) => mark.kind === 'words')!.text
+  );
+  assert.deepEqual(words, ['D', '🎂']);
+  assert.equal(
+    ask('highlight-cover-maker', { covers: '[]' }).sheets!.items.length,
+    0
+  );
+});
+
+test('safe zones: the red parts and the free one make the whole screen', () => {
+  for (const [app, { top, bottom, left, right }] of Object.entries(APPS)) {
+    const answer = ask('safe-zone-checker', { app });
+    const [, frame] = answer.sheets!.items;
+    const red = frame.marks
+      .flatMap((mark) => (mark.kind === 'fill' ? [mark.at] : []))
+      .reduce((sum, [, , w, h]) => sum + w * h, 0);
+    const free = (1080 - left - right) * (1920 - top - bottom);
+    assert.equal(red + free, 1080 * 1920, app);
+  }
+  assert.equal(ask('safe-zone-checker').big, '38%');
+});
+
+test('a tested code: what’s wrong with it, and no password on the screen', () => {
+  const code = {
+    text: 'https://example.com/menu',
+    squares: 25,
+    inverted: false,
+    contrast: 21,
+  };
+  const tested = (changes: Partial<typeof code>) =>
+    ask('qr-code-tester', {
+      code: pictures({
+        width: 500,
+        height: 500,
+        code: { ...code, ...changes },
+      }),
+    });
+  assert.equal(tested({}).big, 'It’s good to print');
+  assert.equal(tested({}).under, 'A web page');
+  assert.equal(
+    tested({ inverted: true, contrast: 2, text: 'http://bit.ly/x' }).big,
+    'It works, with 4 things to fix'
+  );
+  const wifi = tested({ text: 'WIFI:T:WPA;S:Kettle;P:to\\;p secret;;' });
+  assert.equal(wifi.lists![0].items[0].label, 'WIFI:T:WPA;S:Kettle;P:•••;;');
+  assert.equal(wifi.copy, '');
+  assert.equal(
+    ask('qr-code-tester', {
+      code: pictures({ width: 5, height: 5, code: null }),
+    }).big,
+    'We can’t read a code in it'
+  );
+});
+
+test('a code to call, to text and to write', () => {
+  const typed = {
+    phone: '+44 20 7946 0000',
+    email: 'me@example.com',
+    words: 'Hi! A & B?',
+  };
+  const code = (way: string) =>
+    ask('contact-qr-code-maker', { ...typed, way }).link!.href;
+  assert.equal(code('call'), 'tel:+442079460000');
+  assert.equal(code('text'), 'SMSTO:+442079460000:Hi! A & B?');
+  assert.equal(new URL(code('email')).searchParams.get('body'), 'Hi! A & B?');
+  assert.equal(ask('contact-qr-code-maker').link, undefined);
+});
+
+test('a phone: the screen has the shape of one, whatever the size', () => {
+  for (const size of ['post', 'story', 'wide']) {
+    const [sheet] = ask('phone-mockup-maker', {
+      size,
+      ground: 'none',
+      shot: pictures({ width: 1170, height: 2532 }),
+    }).sheets!.items;
+    const shot = sheet.marks.find((mark) => mark.kind === 'picture')!;
+    const [x, y, w, h] = shot.at;
+    assert.ok(Math.abs(h / w - 2.16) < 0.01, size);
+    assert.ok(x > 0 && y > 0 && x + w < sheet.width && y + h < sheet.height);
+    assert.equal(
+      sheet.marks[0].kind === 'fill' && sheet.marks[0].round! > 0,
+      true
+    );
+  }
+});
+
+test('a post: stars, lines and dashes, and nothing inside a word', () => {
+  assert.equal(formatPost('*Hi* you'), '𝗛𝗶 you');
+  assert.equal(formatPost('- one\n* two'), '• one\n• two');
+  for (const plain of ['2 * 3 * 4', 'snake_case_name', '* ', 'a*b*c', '__'])
+    assert.equal(formatPost(`x ${plain}`), `x ${plain}`.trim());
+});
+
+test('an ebook: Amazon’s two shares, its delivery and its limits', () => {
+  assert.equal(kindle(9.99, 2).high.toFixed(2), '6.69');
+  assert.equal(kindle(12.99, 1).fits, true);
+  assert.equal(kindle(13, 1).fits, false);
+  assert.equal(kindle(2.99, 0).delivery, 0.01);
+  assert.equal(
+    ask('ebook-royalty-calculator', { price: '14.99' }).big,
+    '$5.25'
+  );
+  assert.match(
+    ask('ebook-royalty-calculator', { price: '1', size: '5' }).under,
+    /from \$1\.99/
+  );
+  // A heavy file can make the smaller share the better one.
+  const heavy = kindle(2.99, 9);
+  assert.equal(heavy.best, heavy.low);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
