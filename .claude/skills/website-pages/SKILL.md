@@ -436,7 +436,11 @@ plus a sum, never a page of its own.
   to (`rows`, with its columns), a long text with ready words (`long`,
   `ideas`) and a grouped choice (`groups`). An answer can be words (`words`),
   lists (`lists`), a link with its QR code (`link`) and a sheet to print
-  (`print`: only `.tool-sheet` goes on paper). `advice` marks steps that are
+  (`print`: only `.tool-sheet` goes on paper, with a QR code when it has a
+  `code`). `link` with no `label` is only to scan, and its `file` is saved, as
+  the business card's contact is. `signature` shows an email signature, and
+  `copyHtml` copies it with its looks. An address someone types goes through
+  `webAddress` (`web-address.ts`) before it is a link or a code. `advice` marks steps that are
   no sum. A list grows, so the answer and the page stay in view beside it.
   On the page, `Made.links` names the links, and `Made.swap` puts a finished
   section, such as a media kit, in place of one of the person's own.

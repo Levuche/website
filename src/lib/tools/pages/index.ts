@@ -1,25 +1,35 @@
 import type { CategoryId } from '../../examples/types.ts';
 import { artCommissionPage } from './art-commission.ts';
 import { bioFontsPage } from './bio-fonts.ts';
+import { businessCardPage } from './business-card.ts';
+import { businessNamesPage } from './business-names.ts';
 import { cakePage } from './cake.ts';
+import { campaignLinksPage } from './campaign-links.ts';
 import { coachingPage } from './coaching.ts';
+import { coursePricePage } from './course-price.ts';
 import { digitalProductPage } from './digital-product.ts';
+import { emailSignaturePage } from './email-signature.ts';
+import { engagementPage } from './engagement.ts';
 import { etsyFeesPage } from './etsy-fees.ts';
+import { freelanceRatePage } from './freelance-rate.ts';
 import { googleReviewPage } from './google-review.ts';
 import { handmadePage } from './handmade.ts';
 import { instagramBioPage } from './instagram-bio.ts';
 import { linkCheckerPage } from './link-checker.ts';
 import { linkPreviewPage } from './link-preview.ts';
+import { linkQrPage } from './link-qr.ts';
 import { mediaKitPage } from './media-kit.ts';
 import { pageMakerPage } from './page-maker.ts';
 import { payOncePage } from './pay-once.ts';
 import { photoSessionPage } from './photo-session.ts';
 import { podcastNamesPage } from './podcast-names.ts';
 import { priceListPage } from './price-list.ts';
+import { qrMenuPage } from './qr-menu.ts';
 import { sellingFeesPage } from './selling-fees.ts';
 import { tattooPage } from './tattoo.ts';
 import type { ToolPage } from './types.ts';
 import { ugcRatePage } from './ugc-rate.ts';
+import { upiQrPage } from './upi-qr.ts';
 import { whatsappLinkPage } from './whatsapp-link.ts';
 import { youtubeMoneyPage } from './youtube-money.ts';
 
@@ -53,6 +63,16 @@ export const TOOLS: readonly ToolPage[] = [
   instagramBioPage,
   googleReviewPage,
   linkPreviewPage,
+  linkQrPage,
+  businessCardPage,
+  qrMenuPage,
+  upiQrPage,
+  emailSignaturePage,
+  campaignLinksPage,
+  engagementPage,
+  freelanceRatePage,
+  coursePricePage,
+  businessNamesPage,
 ];
 
 export const toolBySlug = (slug: string) =>
@@ -60,16 +80,16 @@ export const toolBySlug = (slug: string) =>
 
 /** The tools for each category of example pages (/examples/<category>). */
 const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
-  food: [cakePage, priceListPage],
+  food: [cakePage, qrMenuPage, priceListPage],
   fitness: [priceListPage, whatsappLinkPage],
   music: [pageMakerPage, mediaKitPage],
   art: [artCommissionPage, photoSessionPage, handmadePage, tattooPage],
   beauty: [priceListPage, ugcRatePage, whatsappLinkPage],
-  coaching: [coachingPage, priceListPage, linkCheckerPage],
-  digital: [digitalProductPage, sellingFeesPage, payOncePage],
+  coaching: [coachingPage, coursePricePage, freelanceRatePage],
+  digital: [digitalProductPage, coursePricePage, sellingFeesPage],
   writers: [podcastNamesPage, mediaKitPage, linkCheckerPage],
-  local: [priceListPage, googleReviewPage, whatsappLinkPage],
-  travel: [mediaKitPage, pageMakerPage],
+  local: [priceListPage, googleReviewPage, linkQrPage],
+  travel: [mediaKitPage, engagementPage, pageMakerPage],
 };
 export const toolsForCategory = (category: CategoryId) =>
   FOR_CATEGORY[category];

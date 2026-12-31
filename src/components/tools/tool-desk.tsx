@@ -14,6 +14,7 @@ import {
   LinkCard,
   LinkCode,
   PrintLists,
+  SignatureCard,
 } from '@/components/tools/answer-extras';
 import { KeepMade, MadePage, useMadePage } from '@/components/tools/made-page';
 import { RowsField } from '@/components/tools/rows-field';
@@ -590,9 +591,16 @@ function AnswerCard({
 }) {
   const [copied, setCopied] = useState('');
   const done = Boolean(copied) && copied === answer.copy;
-  const copy = async (text: string) => {
+  const copy = async (text: string, html?: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (html && typeof ClipboardItem !== 'undefined')
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([text], { type: 'text/plain' }),
+            'text/html': new Blob([html], { type: 'text/html' }),
+          }),
+        ]);
+      else await navigator.clipboard.writeText(text);
       setCopied(text);
       goal('tool_copied', { tool });
     } catch {
@@ -623,6 +631,7 @@ function AnswerCard({
       </div>
 
       {answer.card ? <LinkCard {...answer.card} /> : null}
+      {answer.signature ? <SignatureCard {...answer.signature} /> : null}
 
       {parts.length ? (
         <>
@@ -691,8 +700,9 @@ function AnswerCard({
                     'flex justify-between gap-4 py-1.5',
                     item.copy && 'items-center py-0.5',
                     // Lines of its own need to be told from the next one's.
-                    items.some(({ label }) => label.includes('\n')) &&
-                      'border-t border-white/25 py-3 first:border-t-0'
+                    items.some(
+                      ({ label }) => label.includes('\n') || label.length > 60
+                    ) && 'border-t border-white/25 py-3 first:border-t-0'
                   )}
                 >
                   <span className="min-w-0 [overflow-wrap:anywhere] whitespace-pre-line">
@@ -748,7 +758,7 @@ function AnswerCard({
         variant="outline"
         disabled={!answer.copy}
         className="mt-auto w-full border-white/60 text-white hover:border-white"
-        onClick={() => copy(answer.copy)}
+        onClick={() => copy(answer.copy, answer.copyHtml)}
       >
         {done ? 'Copied' : answer.copyLabel}
       </Button>

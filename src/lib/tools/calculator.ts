@@ -99,6 +99,15 @@ export type Recipe = {
   made: Made;
 };
 
+export type Signature = {
+  name: string;
+  /** Under the name: "Photographer, Asha Studio". */
+  role: string;
+  lines: { text: string; href?: string }[];
+  /** Of the bar beside it and the links. */
+  color: string;
+};
+
 export type Answer = {
   /** Over the answer: "Charge". */
   label: string;
@@ -122,13 +131,28 @@ export type Answer = {
   }[];
   /** A link as a chat shows it: a picture, a title, words and its site. */
   card?: { host: string; title: string; text: string; picture: string };
-  /** A link that is the answer: a button to try it, and its QR code. */
-  link?: { href: string; label: string; name: string };
-  /** Puts the lists on paper, under this title. */
-  print?: { title: string; line?: string };
+  /** A signature under an email, as people get it. */
+  signature?: Signature;
+  /**
+   * A link that is the answer: a button to try it, and its QR code. With no
+   * `label` it is only to scan, and `file` is saved in place of opening it.
+   */
+  link?: {
+    href: string;
+    label?: string;
+    name: string;
+    file?: { label: string; name: string; type: string; text: string };
+  };
+  /**
+   * Puts the lists on paper, under this title. `code` adds a QR code of it,
+   * `wide` cm across with its border.
+   */
+  print?: { title: string; line?: string; code?: string; wide?: number };
   note: string;
   /** What Copy takes, and what the button says. Nothing yet turns it off. */
   copy: string;
+  /** The same with its looks, for a program that takes them. */
+  copyHtml?: string;
   copyLabel: string;
   /** The sum in words, line by line, with the numbers they typed. */
   steps: { title: string; how: string; value?: string }[];

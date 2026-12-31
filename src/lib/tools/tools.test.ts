@@ -28,6 +28,7 @@ import {
 } from './facts.ts';
 import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
+import { shortAddress, webAddress } from './web-address.ts';
 import {
   amountIn,
   TOOL_CURRENCIES,
@@ -687,6 +688,215 @@ test('a link in a chat: what is missing, what is cut, and the tags', () => {
       .picture,
     ''
   );
+});
+
+test('an address as people type it, and what isn’t one', () => {
+  assert.equal(webAddress('asha.com/cakes')!.href, 'https://asha.com/cakes');
+  assert.equal(webAddress('http://asha.com')!.href, 'http://asha.com/');
+  assert.equal(shortAddress(webAddress('https://www.asha.com/')!), 'asha.com');
+  for (const wrong of [
+    '',
+    'asha',
+    'my page.com',
+    'javascript:alert(1)',
+    'https://asha@example.com',
+    'http://127.0.0.1',
+    'mailto:asha@example.com',
+  ])
+    assert.equal(webAddress(wrong), null, wrong);
+});
+
+test('a code for a link: how big, and what it holds', () => {
+  const code = (typed = {}) => ask('link-qr-code-maker', typed);
+  assert.equal(code().big, 'At least 5 cm wide');
+  assert.equal(code().link, undefined);
+  assert.equal(code({ far: '150' }).big, 'At least 15 cm wide');
+  assert.equal(code({ far: '0' }).big, 'At least 2 cm wide');
+  const mine = code({ link: 'asha.com/cakes' });
+  assert.equal(mine.link!.href, 'https://asha.com/cakes');
+  assert.equal(mine.print!.code, 'https://asha.com/cakes');
+  assert.equal(mine.print!.wide, 9);
+  const window = code({ link: 'asha.com/cakes', far: '200' });
+  assert.equal(window.print!.wide, 17);
+  assert.match(window.note, /wider than a sheet/);
+  assert.match(code({ link: 'asha' }).under, /isn’t whole/);
+});
+
+test('a business card: what a phone reads, whatever is typed', () => {
+  const card = (typed = {}, name = '') =>
+    ask('digital-business-card-maker', typed, 'usd', ONCE, name);
+  assert.equal(card().link, undefined);
+  assert.equal(card().copy, '');
+  const mine = card(
+    {
+      role: 'Cakes; bread, buns',
+      phone: '+44 (0)20 7946 0000',
+      email: 'asha@example.com',
+      site: 'asha.com',
+    },
+    'Asha Rao'
+  );
+  assert.equal(
+    mine.link!.href,
+    [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      'N:Rao;Asha;;;',
+      'FN:Asha Rao',
+      'TITLE:Cakes\\; bread\\, buns',
+      'TEL;TYPE=CELL:+4402079460000',
+      'EMAIL:asha@example.com',
+      'URL:https://asha.com/',
+      'END:VCARD',
+    ].join('\r\n')
+  );
+  // A line of its own can't be slipped in.
+  const odd = card({ role: 'a\nTEL:123' }, 'Asha');
+  assert.doesNotMatch(odd.link!.href, /\nTEL/);
+  assert.match(card({ email: 'asha@' }, 'Asha').note, /email isn’t whole/);
+});
+
+test('a menu: its parts, and no price is said', () => {
+  const menu = ask('qr-code-menu-maker');
+  assert.equal(menu.big, '6 on the menu');
+  assert.deepEqual(
+    menu.lists!.map(({ title }) => title),
+    ['Breakfast', 'Lunch', 'Drinks']
+  );
+  assert.deepEqual(menu.lists![1].items[0], {
+    label: 'Soup of the day',
+    note: 'Vegetarian',
+    value: '$8.50',
+  });
+  const dishes = writeRows([{ name: 'Tea' }, { price: '3' }]);
+  const one = ask('qr-code-menu-maker', { dishes, link: 'asha.com/menu' });
+  assert.equal(one.big, '1 on the menu');
+  assert.match(one.note, /One line has no price/);
+  assert.equal(one.print!.code, 'https://asha.com/menu');
+});
+
+test('a signature: lines that work, and nothing typed becomes code', () => {
+  const sign = (typed = {}, name = '') =>
+    ask('email-signature-maker', typed, 'usd', ONCE, name);
+  assert.equal(sign().copy, '');
+  assert.equal(sign().signature!.name, 'Asha Rao');
+  const mine = sign(
+    { role: 'Cakes', site: 'asha.com', offer: 'My "prices"', color: 'green' },
+    'Asha <b>'
+  );
+  assert.equal(mine.copy, 'Asha <b>\nCakes\nMy "prices": https://asha.com/');
+  assert.match(mine.copyHtml!, /Asha &lt;b&gt;/);
+  assert.match(
+    mine.copyHtml!,
+    /<a href="https:\/\/asha\.com\/" style="color:#0C6B48;">My &quot;prices&quot;<\/a>/
+  );
+  assert.equal(
+    sign({ site: 'javascript:alert(1)' }, 'A').signature!.lines.length,
+    0
+  );
+});
+
+test('campaign links: one for each place, always spelled the same', () => {
+  const links = (typed = {}) => ask('campaign-link-builder', typed);
+  assert.equal(links().big, '3 links');
+  assert.equal(links().copy, '');
+  const mine = links({
+    link: 'asha.com/shop?color=red&utm_source=old#new',
+    campaign: ' Spring  Sale! ',
+    places: writeRows([
+      { where: 'My Bio', kind: 'Social' },
+      { where: 'Flyer' },
+    ]),
+  });
+  assert.deepEqual(
+    mine.lists![0].items.map(({ copy }) => copy),
+    [
+      'https://asha.com/shop?color=red&utm_source=my-bio&utm_medium=social&utm_campaign=spring-sale#new',
+      'https://asha.com/shop?color=red&utm_source=flyer&utm_campaign=spring-sale#new',
+    ]
+  );
+  const same = writeRows([{ where: 'bio' }, { where: 'Bio' }]);
+  assert.match(links({ places: same }).note, /the same name/);
+});
+
+test('engagement: by followers, by views, and more than a like', () => {
+  const answer = ask('engagement-rate-calculator');
+  assert.equal(answer.big, '4.3%');
+  assert.equal(valueOf(answer.rows!, 'Counted by views'), '11.4%');
+  assert.equal(valueOf(answer.rows!, 'More than a like'), '17.6%');
+  const none = ask('engagement-rate-calculator', { followers: '0' });
+  assert.equal(none.big, '11.4%');
+  assert.match(
+    ask('engagement-rate-calculator', { followers: '100' }).note,
+    /More people did something/
+  );
+});
+
+test('a freelancer’s hour: only the paid ones count', () => {
+  const answer = ask('freelance-rate-calculator');
+  assert.equal(answer.big, '$50');
+  assert.equal(answer.under, 'For 966 paid hours a year');
+  assert.equal(valueOf(answer.rows!, 'A day of 8 hours'), '$400');
+  assert.match(answer.note, /\$30/);
+  assert.equal(ask('freelance-rate-calculator', { paid: '0' }).big, '$0');
+  assert.equal(ask('freelance-rate-calculator', { off: '60' }).big, '$0');
+});
+
+test('a course: the work shared, the help and the fees', () => {
+  const answer = ask('course-price-calculator');
+  assert.equal(answer.big, '$59');
+  assert.equal(valueOf(answer.parts!, 'Making it'), '$30');
+  assert.equal(valueOf(answer.parts!, 'Helping them'), '$20');
+  assert.equal(valueOf(answer.parts!, 'Left over'), '$3.10');
+  assert.equal(answer.under, 'It pays for making it after 55 sales');
+  // What it needs is never more than the price.
+  for (const people of ['1', '7', '33', '400'])
+    assert.ok(
+      ask('course-price-calculator', { people }).parts!.every(
+        ({ amount }) => amount >= 0
+      )
+    );
+});
+
+test('business names: ten of them, with a word or without', () => {
+  for (const trade of [
+    'bakery',
+    'food',
+    'hair',
+    'craft',
+    'photo',
+    'teach',
+    'home',
+    'pets',
+  ]) {
+    const names = (word?: string) =>
+      ask('business-name-ideas', {
+        trade,
+        ...(word === undefined ? {} : { word }),
+      }).lists![0].items;
+    assert.equal(new Set(names().map(({ label }) => label)).size, 10, trade);
+    assert.equal(names('').length, 5);
+  }
+  const [first] = ask('business-name-ideas').lists![0].items;
+  assert.equal(first.label, 'Maple Bakes');
+  assert.equal(first.note, 'maple-bakes.levuche.page');
+});
+
+test('a UPI code: whose, how much and what for', () => {
+  const pay = (typed = {}, name = 'Asha Rao') =>
+    ask('upi-qr-code-maker', typed, 'inr', RUPEES, name);
+  assert.equal(
+    pay({ id: 'asha@okbank', amount: '450.5', note: 'July & August' }).link!
+      .href,
+    'upi://pay?pa=asha@okbank&pn=Asha%20Rao&am=450.50&cu=INR&tn=July%20%26%20August'
+  );
+  assert.equal(
+    pay({ id: 'asha@okbank' }).link!.href,
+    'upi://pay?pa=asha@okbank&pn=Asha%20Rao&cu=INR'
+  );
+  assert.equal(pay({ id: 'asha@okbank' }, '').link, undefined);
+  for (const wrong of ['asha', 'asha@gmail.com', 'a b@bank', 'asha@bank&am=1'])
+    assert.equal(pay({ id: wrong }).link, undefined, wrong);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

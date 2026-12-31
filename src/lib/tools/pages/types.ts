@@ -7,7 +7,7 @@ export const TOOL_GROUPS = {
   prices: 'Prices for makers and services',
   pages: 'Pages and links',
   words: 'Words and names',
-  fees: 'Fees and what you keep',
+  fees: 'Fees and numbers',
 } as const;
 export type ToolGroup = keyof typeof TOOL_GROUPS;
 
