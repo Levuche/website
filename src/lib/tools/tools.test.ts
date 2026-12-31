@@ -18,6 +18,7 @@ import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { SYMBOLS } from './calculators/bio-symbols.ts';
 import { signs } from './calculators/character-count.ts';
+import { roughly } from './calculators/followers-needed.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
 import { asTitle } from './calculators/podcast-names.ts';
 import { lasting } from './calculators/words-to-minutes.ts';
@@ -1247,6 +1248,137 @@ test('a print: the hours shared by the edition, and half for a shop', () => {
   assert.equal(valueOf(answer.rows!, 'If a shop keeps half'), '$5.50 for you');
   const few = ask('art-print-price-calculator', { edition: '5' });
   assert.ok(amountIn(few.big) > amountIn(answer.big));
+});
+
+test('a workshop: shared by who comes, and when to go ahead', () => {
+  const answer = ask('workshop-price-calculator');
+  assert.equal(answer.big, '$55');
+  assert.equal(valueOf(answer.rows!, 'Go ahead with at least'), '7 people');
+  // At seven it pays: seven seats, less fees, clay, room and pay.
+  assert.ok(7 * (55 * 0.95 - 8) >= 300);
+  assert.ok(6 * (55 * 0.95 - 8) < 300);
+  assert.equal(
+    valueOf(answer.rows!, 'Yours if every seat is taken'),
+    '$352.50'
+  );
+  assert.match(
+    ask('workshop-price-calculator', { seats: '2', full: '100', each: '900' })
+      .big,
+    /^\$1,/
+  );
+});
+
+test('a deposit: what is bought, a part of the day, never over the price', () => {
+  const answer = ask('booking-deposit-calculator');
+  assert.equal(answer.big, '$150');
+  assert.equal(answer.under, '50% of the price');
+  assert.match(answer.copy, /\$150 now.*until 14 days before/);
+  assert.equal(
+    ask('booking-deposit-calculator', { price: '12', refill: '0' }).big,
+    '$12'
+  );
+  assert.equal(
+    ask('booking-deposit-calculator', { refill: '100', bought: '0' }).big,
+    '$0'
+  );
+});
+
+test('a club: a month, a year, and who has to join', () => {
+  const answer = ask('membership-price-calculator');
+  assert.equal(answer.big, '$8');
+  assert.equal(
+    valueOf(answer.rows!, 'A year, for the price of ten months'),
+    '$80'
+  );
+  assert.equal(valueOf(answer.rows!, 'New members a month to stay at 60'), '3');
+  assert.equal(valueOf(answer.rows!, 'Someone stays for about'), '20 months');
+});
+
+test('a newsletter: ads by opens, readers less the fees', () => {
+  const answer = ask('newsletter-income-calculator');
+  assert.equal(answer.big, '$260');
+  assert.equal(valueOf(answer.parts!, 'From ads'), '$80');
+  assert.equal(valueOf(answer.parts!, 'From readers'), '$180');
+});
+
+test('a podcast: the ads that sell, and the plays that pay for it', () => {
+  const answer = ask('podcast-income-calculator');
+  assert.equal(answer.big, '$116.80');
+  assert.equal(answer.under, '$86.80 once it’s paid for itself');
+  assert.match(
+    ask('podcast-income-calculator', { costs: '200' }).under,
+    /\$83\.20 less than it costs/
+  );
+});
+
+test('affiliate links: each step loses some, and what goes back', () => {
+  const answer = ask('affiliate-income-calculator');
+  assert.equal(answer.big, '$15.55');
+  assert.equal(valueOf(answer.rows!, 'You get for one sale'), '$4.80');
+  assert.equal(
+    valueOf(answer.rows!, 'Sales of your own $15 thing for the same'),
+    '2'
+  );
+});
+
+test('followers: backwards from the money, and a round guess', () => {
+  assert.equal(roughly(21_493), 22_000);
+  assert.equal(roughly(43), 43);
+  assert.equal(roughly(100), 100);
+  assert.equal(ask('followers-needed-calculator').big, '27,000');
+  assert.equal(
+    ask('followers-needed-calculator', { buy: '0' }).big,
+    'No answer yet'
+  );
+});
+
+test('a launch: half of them early, and a slow week', () => {
+  const answer = ask('launch-income-planner');
+  assert.equal(answer.big, '$776.61');
+  assert.equal(valueOf(answer.rows!, 'Paid by buyers'), '$943.80');
+  assert.equal(answer.bars!.length, 3);
+  const lost = ask('launch-income-planner', { costs: '5000' });
+  assert.equal(lost.big, 'A loss');
+  assert.match(lost.note, /slow week/);
+});
+
+test('an artist: four lengths, the name in each, never he or she', () => {
+  const items = ask('artist-bio-writer', {}, 'usd', ONCE, 'Asha').lists![0]
+    .items;
+  assert.equal(items.length, 4);
+  assert.equal(items[0].label, 'Asha: quiet songs about loud cities');
+  for (const { label } of items) {
+    assert.match(label, /Asha/);
+    assert.doesNotMatch(label, /\b(he|she|his|her)\b|\.\.| {2}/i);
+  }
+  const bareOne = ask('artist-bio-writer', {
+    role: '',
+    place: '',
+    work: '',
+    from: '',
+    done: '',
+    next: '',
+  });
+  assert.equal(bareOne.copy, '');
+});
+
+test('free things to give: five for each trade, all different', () => {
+  const names = new Set<string>();
+  for (const trade of [
+    'food',
+    'beauty',
+    'fitness',
+    'teach',
+    'craft',
+    'photo',
+    'music',
+    'work',
+  ]) {
+    const { items } = ask('free-download-ideas', { trade }).lists![0];
+    assert.equal(items.length, 5, trade);
+    for (const { label } of items) names.add(label);
+  }
+  assert.equal(names.size, 40);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
