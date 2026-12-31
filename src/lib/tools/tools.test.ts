@@ -614,10 +614,15 @@ test('six bios: they fit, and an empty box leaves no gap', () => {
   );
   assert.equal(bios()[2], 'Cakes for small weddings · Leeds · Order below');
   assert.equal(
-    bios({ does: 'teach', what: 'beginners to sew', where: 'online' })[5],
+    bios({ does: 'teach', what: 'beginners to sew', where: 'online' })[4],
     'Teaching beginners to sew online\nOrder below'
   );
-  assert.equal(new Set(bios()).size, 6);
+  for (const does of ['make', 'teach', 'coach', 'help'])
+    assert.equal(new Set(bios({ does })).size, 6, does);
+  const few = ask('instagram-bio-generator', { proof: '', where: '' });
+  const left = few.lists![0].items.map(({ copy }) => copy);
+  assert.equal(new Set(left).size, left.length);
+  assert.equal(few.under, 'Four bios to copy below');
   for (const bio of bios({ where: '', proof: '', ask: '' }))
     assert.doesNotMatch(bio, /^\n|\n$|\n\n|· *$|undefined| $/);
   const long = ask('instagram-bio-generator', {
