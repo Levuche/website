@@ -2018,9 +2018,20 @@
       flex-direction: column;
       padding: 0;
     }
-    /* /india: the name has a row of its own, 51px more. */
+    /* /india: the name has a row of its own, 51px more. The cookie strip
+       (below) takes its room from the phone, which is drawn smaller, so the
+       choices and Keep this page stay above it. */
     .story.own-row {
-      --high: clamp(180px, calc(100svh - var(--head) - 343px), 52svh);
+      --ask: min(140px, var(--lv-cookie-banner-space, 0px));
+      --high: clamp(
+        calc(180px - 0.7 * var(--ask)),
+        calc(100svh - var(--head) - 343px - var(--ask)),
+        52svh
+      );
+    }
+    /* The sheet with the looks opens on top of the strip, not under it. */
+    .own-row .pop {
+      bottom: max(0px, var(--ask) - 8px);
     }
     .hold {
       display: contents;
@@ -2383,6 +2394,51 @@
 }
 html:has(.lv-cookie-banner--pinned) .lv-home .kb {
   display: none;
+}
+/*
+ * /india on a phone: a card there lies over the choices and Keep this page,
+ * so the question is a strip along the bottom edge, with its three buttons in
+ * one row. Its title is only read out. Reject all and Accept all still look
+ * the same, at full height.
+ */
+@media (max-width: 900px) {
+  html:has(.india) .saas-os-ui > [role='region'].lv-cookie-banner--pinned {
+    inset-inline: 0;
+    bottom: 0;
+    width: auto;
+    gap: 8px;
+    padding: 8px var(--spacing-gutter, 16px)
+      calc(8px + env(safe-area-inset-bottom, 0px));
+    border-width: 2px 0 0;
+    border-radius: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  html:has(.india) .saas-os-ui > .lv-cookie-banner--pinned > div:first-child {
+    > p {
+      margin: 0;
+    }
+    > p:first-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  html:has(.india) .saas-os-ui > .lv-cookie-banner--pinned > div:last-child {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  html:has(.india)
+    .saas-os-ui
+    .lv-cookie-banner--pinned
+    > div:last-child
+    button {
+    padding: 4px 6px;
+  }
 }
 
 /*
