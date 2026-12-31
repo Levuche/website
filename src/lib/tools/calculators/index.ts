@@ -31,6 +31,16 @@ import { ugcRate } from './ugc-rate.ts';
 import { upiQr } from './upi-qr.ts';
 import { whatsappLink } from './whatsapp-link.ts';
 import { youtubeMoney } from './youtube-money.ts';
+import { profitMargin } from './profit-margin.ts';
+import { breakEven } from './break-even.ts';
+import { discount } from './discount.ts';
+import { wifiQr } from './wifi-qr.ts';
+import { usernames } from './usernames.ts';
+import { slogans } from './slogans.ts';
+import { wordsToMinutes } from './words-to-minutes.ts';
+import { tutoringRate } from './tutoring-rate.ts';
+import { sponsoredPost } from './sponsored-post.ts';
+import { testimonial } from './testimonial.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -66,6 +76,16 @@ export const CALCULATORS = {
   'freelance-rate-calculator': freelanceRate,
   'course-price-calculator': coursePrice,
   'business-name-ideas': businessNames,
+  'profit-margin-calculator': profitMargin,
+  'break-even-calculator': breakEven,
+  'discount-calculator': discount,
+  'wifi-qr-code-maker': wifiQr,
+  'username-ideas': usernames,
+  'slogan-ideas': slogans,
+  'words-to-minutes-calculator': wordsToMinutes,
+  'tutoring-rate-calculator': tutoringRate,
+  'sponsored-post-rate-calculator': sponsoredPost,
+  'testimonial-maker': testimonial,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
