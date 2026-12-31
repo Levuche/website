@@ -488,6 +488,59 @@ test('what a month leaves, the best first, whoever that is', () => {
   assert.doesNotMatch(now.note, /Type what you use now/);
 });
 
+test('a photo session: every hour, the gear, and two other lengths', () => {
+  const answer = ask('photo-session-price-calculator');
+  // 5 hours at $40 and $25 of costs, with 20% for the gear.
+  assert.equal(answer.big, '$270');
+  assert.equal(answer.under, 'About $13.50 a photo, for 20');
+  assert.equal(valueOf(answer.rows!, 'Half as long'), '$175');
+  assert.equal(valueOf(answer.rows!, 'Twice as long'), '$465');
+  assert.match(answer.note, /for 1 hour and work for 5\./);
+  assert.equal(ask('photo-session-price-calculator', {}, 'inr').big, '₹6,000');
+});
+
+test('coaching: a year’s needs over the sessions there are', () => {
+  const answer = ask('coaching-price-calculator');
+  // $3,200 a month over 8 sessions in each of 46 weeks.
+  assert.equal(answer.big, '$105');
+  assert.equal(answer.under, '$70 for each hour you work');
+  assert.equal(valueOf(answer.rows!, '6 sessions together'), '$570');
+  assert.match(answer.note, /\$1,610 a month/);
+  const none = ask('coaching-price-calculator', { sessions: '0' });
+  assert.equal(none.big, '$0');
+  assert.match(none.under, /^Add how many sessions/);
+  // No package: nothing is said about one.
+  const single = ask('coaching-price-calculator', { pack: '1' });
+  assert.doesNotMatch(JSON.stringify(single), /sessions together|own pace/);
+});
+
+test('a digital product: among the others, then against the hours', () => {
+  const find = (typed = {}) => ask('digital-product-price-finder', typed);
+  assert.equal(find().big, '$27');
+  assert.equal(find().under, 'Others like it cost $15 to $39');
+  assert.equal(valueOf(find().rows!, 'Sales that pay for your time'), '19');
+  assert.equal(find({ beside: 'less' }).big, '$15');
+  assert.equal(find({ beside: 'more' }).big, '$39');
+  // The boxes the wrong way round, and one of them empty.
+  assert.equal(find({ low: '39', high: '15' }).big, '$27');
+  assert.equal(find({ low: '' }).big, '$39');
+  // Nothing like it: the hours over the copies.
+  const alone = find({ low: '', high: '' });
+  assert.equal(alone.big, '$10');
+  assert.equal(alone.under, 'Enough to pay for your time');
+  assert.match(find({ copies: '10' }).note, /it needs \$50/);
+});
+
+test('videos for a brand: the work, then what they may do with it', () => {
+  const rate = (typed = {}) => ask('ugc-rate-calculator', typed);
+  assert.equal(rate().big, '$450');
+  assert.equal(rate().under, '$150 a video');
+  assert.equal(rate({ ads: 'none' }).big, '$360');
+  assert.equal(rate({ ads: 'year' }).big, '$720');
+  assert.equal(rate({ raw: 'yes', rush: 'yes' }).big, '$650');
+  assert.match(rate().copy, /^3 videos: \$450\nWith 30 days of ads$/);
+});
+
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
   for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
     assert.ok(existsSync(`public/og/tools${slug}.png`), slug);
