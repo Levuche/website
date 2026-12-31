@@ -68,6 +68,10 @@ export const ASKS_FIRST_NOTE =
 const REPEATED = [
   /\s*Only when the creator asked for it\./g,
   /\s*Depending on the creator[’']s choice in Levuche, it happens at once \(status done\) or waits for them to confirm \(status waiting_for_creator, with confirm_url to give them\)\./g,
+  // The app's words since Levuche/app#1991 (`waitingWords` in its held.ts).
+  /\s*By default it returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche\. Where the creator has chosen in Levuche to allow it without asking, it happens at once \(status done\)\./g,
+  /\s*A new request always returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche\./g,
+  /\s*It always waits for someone who may decide to confirm it in Levuche \(status waiting_for_creator, or [^)]*\)\./g,
 ];
 
 /**

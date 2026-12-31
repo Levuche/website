@@ -233,8 +233,13 @@
     },
     {
       "slug": "privacy",
-      "version": "1.9",
-      "sha256": "ca92bf98dada57701d9c59a8ce14d03882a1103fae297900d2e2bb87422a1db7"
+      "version": "2.0",
+      "sha256": "d40dcba4b32a072a84112b705ffc1770f8637b32fee7dd20d0ffc18f6f4512ca"
+    },
+    {
+      "slug": "privacy",
+      "version": "2.1",
+      "sha256": "4407f2d5314cb82486477d25f86a23c6e24b07e713866fefce950e48447ea9ef"
     },
     {
       "slug": "terms",
@@ -265,6 +270,11 @@
       "slug": "creator-rules",
       "version": "1.2",
       "sha256": "dc139469238f0591f189a59d1c55a0af91e6dc668d372ddd01c3cef9268d6198"
+    },
+    {
+      "slug": "terms",
+      "version": "1.5",
+      "sha256": "7ad4553c7626192fa212181434195c190857bf2738487f1b62aa561245f02bce"
     }
   ]
 }
