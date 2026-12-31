@@ -3,7 +3,8 @@
  * from the Buildbase collection `compare-tools` (docs/BUILDBASE.md). Other
  * companies' names and prices live only there, never in this repository,
  * and the owner wants them on that page alone, not on the home page or
- * /pricing (26 Dec 2026).
+ * /pricing (26 Dec 2026). Two free tools have records of their own, by the
+ * same rule (tools/facts.ts, 30 Dec 2026).
  *
  * Keep this file free of `@/` imports and Node-only APIs, so `node --test`
  * runs it (compare-tools.test.ts).

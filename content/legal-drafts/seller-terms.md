@@ -1,5 +1,5 @@
 ---
-version: 1.5
+version: 1.6
 effective: 2026-12-30
 ---
 
@@ -27,7 +27,7 @@ These terms are between you and Jagodana LLC, which runs Levuche ("we", "us"). T
 
 ## Fees
 
-- Levuche's fee on each sale is on the [Fees page](/fees). Stripe takes it from each sale and sends it to us. Stripe's own card fees are yours.
+- Levuche's fee on each sale is on the [Fees page](/fees), with the most we take from one page in a year. Once your page has paid that, our fee is 0% until your next year starts. Stripe takes our fee from each sale and sends it to us. Stripe's own card fees are yours.
 - When you refund a sale, we give our fee on the refunded part back to you. Stripe doesn't return its card fee.
 - We'll tell you at least 30 days before our fee changes, and a change never applies to sales made before it.
 
@@ -285,7 +285,7 @@ This section covers a membership: a buyer pays you every month or every year, un
 
 **Fees**
 
-- Levuche's fee is the one on the Fees page, and is taken on every payment of a membership, renewals too. When you refund a payment, the Fees section above applies.
+- Levuche's fee is the one on the Fees page. It is taken on every payment of a membership, renewals too, until your page has paid the yearly limit on that page. When you refund a payment, the Fees section above applies.
 
 **Payments that don't go through**
 

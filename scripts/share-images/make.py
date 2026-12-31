@@ -5,8 +5,9 @@ public/og/<name>.png, 1200x630, in the style of the brand share image
 
 Blog posts and docs pages use the thumbnail set on them in Buildbase (always
 1200x630) and fall back to the blog's or the docs' image here, so only the
-fixed pages are listed. Run it again after changing a page's title or
-description below, or adding a legal page in src/lib/legal.ts:
+fixed pages are listed. The free tools have their own, tools.mjs. Run it again
+after changing a page's title or description below, or adding a legal page in
+src/lib/legal.ts:
 
     python3 scripts/share-images/make.py
     python3 scripts/share-images/make.py fees refunds   # only these
@@ -126,8 +127,9 @@ def make(name: str, eyebrow: str, title: str, description: str) -> None:
 
     draw.text((LEFT, 556), "levuche.com", font=font(600, 28), fill=LAVENDER)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    image.save(OUT / f"{name}.png", optimize=True)
+    path = OUT / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, optimize=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,59 @@
+import type { CategoryId } from '../../examples/types.ts';
+import { artCommissionPage } from './art-commission.ts';
+import { cakePage } from './cake.ts';
+import { etsyFeesPage } from './etsy-fees.ts';
+import { handmadePage } from './handmade.ts';
+import { linkCheckerPage } from './link-checker.ts';
+import { mediaKitPage } from './media-kit.ts';
+import { pageMakerPage } from './page-maker.ts';
+import { payOncePage } from './pay-once.ts';
+import { priceListPage } from './price-list.ts';
+import { sellingFeesPage } from './selling-fees.ts';
+import { tattooPage } from './tattoo.ts';
+import type { ToolPage } from './types.ts';
+import { whatsappLinkPage } from './whatsapp-link.ts';
+
+export { TOOL_GROUPS } from './types.ts';
+export type { ToolGroup, ToolPage } from './types.ts';
+
+/**
+ * The free tools, in the order /tools and the footer list them. One that is
+ * here is live: add it once its page is ready.
+ */
+export const TOOLS: readonly ToolPage[] = [
+  cakePage,
+  tattooPage,
+  artCommissionPage,
+  handmadePage,
+  priceListPage,
+  whatsappLinkPage,
+  pageMakerPage,
+  mediaKitPage,
+  linkCheckerPage,
+  etsyFeesPage,
+  sellingFeesPage,
+  payOncePage,
+];
+
+export const toolBySlug = (slug: string) =>
+  TOOLS.find((tool) => tool.slug === slug);
+
+/** The tools for each category of example pages (/examples/<category>). */
+const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
+  food: [cakePage, priceListPage],
+  fitness: [priceListPage, whatsappLinkPage],
+  music: [pageMakerPage, mediaKitPage],
+  art: [artCommissionPage, handmadePage, tattooPage],
+  beauty: [priceListPage, whatsappLinkPage],
+  coaching: [priceListPage, linkCheckerPage],
+  digital: [sellingFeesPage, payOncePage],
+  writers: [mediaKitPage, linkCheckerPage],
+  local: [priceListPage, whatsappLinkPage],
+  travel: [mediaKitPage, pageMakerPage],
+};
+export const toolsForCategory = (category: CategoryId) =>
+  FOR_CATEGORY[category];
+
+/** Up to three others, the closest first. */
+export const relatedTools = ({ related }: ToolPage): ToolPage[] =>
+  related.flatMap((slug) => toolBySlug(slug) ?? []).slice(0, 3);

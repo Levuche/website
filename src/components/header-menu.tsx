@@ -15,6 +15,7 @@ export type HeaderLink = {
     | 'examples'
     | 'showcases'
     | 'agents'
+    | 'tools'
     | 'blog'
     | 'docs';
   /** The width it is on the header's row from. None: always in the menu. */

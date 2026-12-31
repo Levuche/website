@@ -1,10 +1,12 @@
 import { startSections, type LayoutId } from './layouts.ts';
+import type { MadeBlock } from './blocks.ts';
 import { personOf } from './everyone.ts';
 import { inLatin } from './latin.ts';
 import { lookOf, yourLook, type Yours } from './looks.ts';
 import type {
   Cards,
   LookId,
+  Person,
   PersonId,
   SectionId,
   Theme,
@@ -16,6 +18,27 @@ import type {
  * press changes it. It lives in the browser until the page is closed, or
  * until they keep it (hand-off.ts).
  */
+
+/**
+ * What a free tool worked out (src/lib/tools), shown in place of the made-up
+ * person's own: prices as finished words, so they can be in any currency.
+ */
+export type Made = {
+  /** The price of what they sell, and its button. */
+  price?: string;
+  button?: string;
+  booking?: Person['booking'];
+  /** The list, a row each with its price. */
+  goods?: {
+    title: string;
+    items: readonly { title: string; text: string; price: string }[];
+    button?: string;
+  };
+  /** Their links by name; where each leads is set in the editor. */
+  links?: readonly string[];
+  /** A finished section in place of one of the page's own. */
+  swap?: Partial<Record<SectionId, MadeBlock>>;
+};
 
 export type Demo = {
   person: PersonId;
@@ -31,6 +54,7 @@ export type Demo = {
   body: string;
   price: number;
   sections: SectionId[];
+  made?: Made;
 };
 
 export type DemoAction =

@@ -61,6 +61,13 @@
       "namespace_id": "47121",
       "simple": { "limit": 10, "period": 60 },
     },
+    // The link in bio checker, which reads a page on another site: 10 a
+    // minute per address.
+    {
+      "name": "PAGE_CHECK_LIMITER",
+      "namespace_id": "47122",
+      "simple": { "limit": 10, "period": 60 },
+    },
   ],
   // Production: levuche.com only (no workers.dev address). The levuche.com
   // zone must be on the same Cloudflare account before the first deploy.
@@ -98,6 +105,11 @@
         {
           "name": "DOCS_FEEDBACK_LIMITER",
           "namespace_id": "47221",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "PAGE_CHECK_LIMITER",
+          "namespace_id": "47222",
           "simple": { "limit": 10, "period": 60 },
         },
       ],

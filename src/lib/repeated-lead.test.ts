@@ -43,3 +43,13 @@ test('a paragraph over two lines still counts', () => {
     'Next.'
   );
 });
+
+test('curly and straight quotes say the same', () => {
+  assert.equal(
+    withoutRepeatedLead(
+      'Only the page\'s owner sees "Sales".\n\nNext.',
+      'Only the page’s owner sees “Sales”.'
+    ),
+    'Next.'
+  );
+});

@@ -1,0 +1,539 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { test } from 'node:test';
+import { blocksOf } from '../home/blocks.ts';
+import { keepHref, madePage } from '../home/hand-off.ts';
+import { fetchPage } from '../home/niches/load.ts';
+import {
+  answerTo,
+  currencyFor,
+  currencyIn,
+  withFacts,
+  writeRows,
+  type Calculator,
+  type Once,
+} from './calculator.ts';
+import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
+import { countIn, shortCount } from './calculators/media-kit.ts';
+import {
+  etsyCountries,
+  isOld,
+  NO_FACTS,
+  oldest,
+  sellingSites,
+  type Facts,
+} from './facts.ts';
+import { demoOf } from './keep.ts';
+import { PAGE_CHECKS } from './page-check.ts';
+import {
+  amountIn,
+  TOOL_CURRENCIES,
+  toolCurrency,
+  upTo,
+  writeMoney,
+  type ToolCurrency,
+} from './money.ts';
+
+const ONCE: Once = { amount: 9, text: '$9', currency: 'usd' };
+const RUPEES: Once = { amount: 900, text: '₹900', currency: 'inr' };
+
+const ask = (
+  slug: ToolSlug,
+  typed: Record<string, string> = {},
+  currency: ToolCurrency = 'usd',
+  once = ONCE,
+  name = '',
+  facts = NO_FACTS
+) => {
+  const calculator = withFacts(CALCULATORS[slug], facts);
+  return answerTo(
+    calculator,
+    typed,
+    currencyIn(calculator, typed, currencyFor(calculator, currency, once)),
+    once,
+    name,
+    facts
+  );
+};
+
+const valueOf = (lines: { label: string; value: string }[], label: string) =>
+  lines.find((line) => line.label === label)?.value;
+
+test('what someone types becomes a number, or 0', () => {
+  for (const [text, number] of [
+    ['14', 14],
+    ['$ 14.50', 14.5],
+    ['1,284', 1284],
+    ['1,28,400', 128400],
+    ['2,5', 2.5],
+    ['1,284.50', 1284.5],
+    ['', 0],
+    ['abc', 0],
+    ['-5', 0],
+    ['.', 0],
+    ['9'.repeat(40), 1e9],
+  ] as const)
+    assert.equal(amountIn(text), number, text);
+});
+
+test('money reads as each currency writes it', () => {
+  assert.equal(writeMoney(68, 'usd'), '$68');
+  assert.equal(writeMoney(5.666, 'usd'), '$5.67');
+  assert.equal(writeMoney(128400, 'inr'), '₹1,28,400');
+  assert.equal(writeMoney(1284, 'inr'), '₹1,284');
+  assert.equal(writeMoney(12.5, 'eur'), '€12.50');
+  assert.equal(writeMoney(1524157875, 'usd'), '$1.52B');
+  assert.equal(upTo(67.8), 68);
+  assert.equal(upTo(0.1 + 0.2, 0.3), 0.3);
+  assert.equal(upTo(93.75, 5), 95);
+  assert.equal(toolCurrency('inr'), 'inr');
+  assert.equal(toolCurrency('jpy'), 'usd');
+});
+
+test('a cake: what goes in, the hours and the profit', () => {
+  const answer = ask('cake-price-calculator');
+  assert.equal(answer.big, '$68');
+  assert.equal(answer.under, 'About $5.67 a serving');
+  assert.equal(valueOf(answer.parts!, 'Profit'), '$11.30');
+  assert.match(answer.steps[2].how, /\$56\.50/);
+  assert.match(answer.note, /\$22\.80/);
+  const rupees = ask('cake-price-calculator', {}, 'inr');
+  assert.equal(rupees.big, '₹1,284');
+  assert.equal(rupees.under, 'About ₹107 a serving');
+});
+
+test('a tattoo: the price, the deposit and what the artist keeps', () => {
+  const answer = ask('tattoo-price-calculator');
+  assert.equal(answer.big, '$375');
+  assert.match(answer.under, /\$95/);
+  assert.equal(valueOf(answer.parts!, 'You keep'), '$210');
+  assert.match(answer.note, /\$70 for each hour/);
+  // A quarter of an hour in all: the smallest price they take.
+  const small = ask('tattoo-price-calculator', { drawing: '0', inking: '.25' });
+  assert.equal(small.big, '$80');
+  // A deposit is never more than the price.
+  const all = ask('tattoo-price-calculator', { deposit: '900' });
+  assert.match(all.under, /\$375/);
+});
+
+test('art: three prices, and more for a business', () => {
+  const answer = ask('art-commission-price-calculator');
+  assert.equal(answer.big, '$210');
+  assert.equal(valueOf(answer.rows!, 'A sketch'), '$84');
+  assert.equal(valueOf(answer.rows!, 'Lines and flat color'), '$147');
+  assert.equal(
+    ask('art-commission-price-calculator', { business: 'yes' }).big,
+    '$315'
+  );
+});
+
+test('something handmade: the fees are in the price', () => {
+  const answer = ask('handmade-price-calculator');
+  assert.equal(answer.big, '$41');
+  assert.equal(answer.under, '$36.90 is left after $4.10 in fees');
+  assert.equal(valueOf(answer.rows!, 'For a shop that sells it on'), '$37');
+  assert.match(answer.steps[0].how, /1\.25 hours at \$16/);
+  assert.equal(answer.steps[0].value, '$29.50');
+  // No fees: nothing is said about any.
+  const free = ask('handmade-price-calculator', { fees: '0' });
+  assert.equal(free.big, '$37');
+  assert.doesNotMatch(JSON.stringify(free), /\$0 in fees|has to grow/);
+  // Fees of everything are left out, and the note says so.
+  const silly = ask('handmade-price-calculator', { fees: '100' });
+  assert.equal(silly.big, '$37');
+  assert.match(silly.note, /smaller number/);
+});
+
+test('each month beside once', () => {
+  const answer = ask('monthly-or-pay-once');
+  assert.equal(answer.big, '$144');
+  assert.equal(answer.under, '$135 more than $9 once');
+  assert.match(answer.note, /from month 1/);
+  const five = ask('monthly-or-pay-once', { monthly: '5', months: '6' });
+  assert.equal(five.under, '$21 more than $9 once');
+  assert.match(five.note, /from month 2/);
+  const rupees = ask('monthly-or-pay-once', {}, 'inr', RUPEES);
+  assert.equal(rupees.big, '₹11,988');
+  assert.equal(rupees.under, '₹11,088 more than ₹900 once');
+  const free = ask('monthly-or-pay-once', { monthly: '0' });
+  assert.match(free.note, /nothing to save/);
+  const short = ask('monthly-or-pay-once', { monthly: '3', months: '1' });
+  assert.equal(short.under, '$6 less than $9 once');
+  assert.match(short.note, /each month costs less/);
+});
+
+test('a price list: as typed, to copy and on the page', () => {
+  const items = writeRows([
+    { name: 'Gel manicure', price: '700' },
+    { name: ' Nail art ', price: '150', note: 'for each nail' },
+    { name: '', price: '99' },
+    { name: 'Bridal mehendi', price: '5000', from: 'yes' },
+  ]);
+  const answer = ask(
+    'price-list-maker',
+    { items },
+    'inr',
+    RUPEES,
+    'Asha Nails'
+  );
+  assert.equal(
+    answer.copy,
+    [
+      '*Asha Nails*',
+      'Gel manicure: ₹700',
+      'Nail art: ₹150 (for each nail)',
+      'Bridal mehendi: From ₹5,000',
+    ].join('\n')
+  );
+  assert.equal(answer.big, '3 prices');
+  assert.equal(answer.under, '₹150 to ₹5,000');
+  // No price is no price, never ₹0, and words stay words.
+  const words = ask('price-list-maker', {
+    items: writeRows([{ name: 'Repair' }, { name: 'Tuning', price: 'Ask me' }]),
+  });
+  assert.equal(words.copy, 'Repair\nTuning: Ask me');
+  assert.match(words.note, /One line has no price/);
+  const many = Array.from({ length: 20 }, (_, at) => ({ name: `Cut ${at}` }));
+  const most = ask('price-list-maker', { items: writeRows(many) });
+  assert.equal(most.big, '12 prices');
+  assert.equal(ask('price-list-maker', { items: '[]' }).copy, '');
+});
+
+test('a WhatsApp link: digits only, with the country’s code', () => {
+  const link = (phone: string, currency: ToolCurrency = 'inr', message = '') =>
+    ask('whatsapp-link-maker', { phone, message }, currency).copy;
+  assert.equal(
+    link('098765 43210', 'inr', 'Hi, is Saturday free?'),
+    'https://wa.me/919876543210?text=Hi%2C%20is%20Saturday%20free%3F'
+  );
+  for (const same of [
+    '98765 43210',
+    '+91 98765-43210',
+    '0091 98765 43210',
+    '919876543210',
+  ])
+    assert.equal(link(same), 'https://wa.me/919876543210', same);
+  // A number that starts with its own country's code keeps all of it.
+  assert.equal(link('91234 56789'), 'https://wa.me/919123456789');
+  assert.equal(link('07700 900123', 'gbp'), 'https://wa.me/447700900123');
+  assert.equal(link('(555) 010-1234', 'usd'), 'https://wa.me/15550101234');
+  const italy = CALCULATORS['whatsapp-link-maker'].fields[0].options!.find(
+    ([, label]) => label.startsWith('Italy')
+  )![0];
+  assert.equal(
+    ask('whatsapp-link-maker', {
+      country: italy,
+      phone: '06 1234 5678',
+      message: '',
+    }).copy,
+    'https://wa.me/390612345678'
+  );
+  for (const wrong of ['12345', 'call me', '98765x43210', '9'.repeat(16), '+'])
+    assert.equal(link(wrong), '', wrong);
+  assert.equal(
+    ask('whatsapp-link-maker', { phone: '123' }).big,
+    'Check the number'
+  );
+  assert.equal(ask('whatsapp-link-maker').link, undefined);
+});
+
+test('a page from a name and a few links', async () => {
+  const links = writeRows(
+    ['Shop', '', 'Book', 'Watch', 'Read', 'Give', 'Join', 'One too many'].map(
+      (name) => ({ name })
+    )
+  );
+  const answer = ask(
+    'link-in-bio-page-maker',
+    { links, work: 'tour-guide', look: 'night', line: 'Walks at dusk.' },
+    'usd',
+    ONCE,
+    'Asha Bakes'
+  );
+  assert.equal(answer.big, 'asha-bakes.levuche.page');
+  assert.equal(answer.page.group, 'travel');
+  await fetchPage('travel', 'tour-guide');
+  const demo = demoOf(answer.page, 'Asha Bakes');
+  assert.equal(demo.look, 'night');
+  const said = JSON.stringify(blocksOf(demo));
+  for (const word of ['Walks at dusk.', 'Shop', 'Watch', 'Give'])
+    assert.ok(said.includes(word), word);
+  assert.doesNotMatch(said, /One too many/);
+  // Any name has an address, in any script.
+  for (const name of ['आशा', 'Bernadette’s '.repeat(5), '🍰'])
+    assert.match(
+      ask('link-in-bio-page-maker', {}, 'usd', ONCE, name).big,
+      /^[a-z0-9-]+\.levuche\.page$/,
+      name
+    );
+  // Someone who isn't on the list any more.
+  assert.equal(
+    ask('link-in-bio-page-maker', { work: 'x' }).page.person,
+    'baker'
+  );
+});
+
+test('a media kit: short numbers, true prices', () => {
+  const answer = ask(
+    'media-kit-maker',
+    {
+      apps: writeRows([
+        { app: 'Instagram', count: '12,400' },
+        { app: 'YouTube', count: '3.9K' },
+      ]),
+      views: '5200',
+      month: 'January 2027',
+      packages: writeRows([
+        { name: 'One reel', price: '250' },
+        { name: 'A post' },
+      ]),
+      email: 'asha@example.com',
+    },
+    'usd',
+    ONCE,
+    'Asha'
+  );
+  assert.equal(answer.big, '16.3K');
+  const [numbers, rates] = answer.lists!;
+  assert.deepEqual(
+    numbers.items.slice(0, 3).map(({ value }) => value),
+    ['12.4K', '3.9K', '5.2K']
+  );
+  assert.deepEqual(
+    rates.items.map(({ value }) => value),
+    ['$250', 'On request']
+  );
+  assert.match(answer.copy, /Numbers from January 2027/);
+  assert.match(answer.copy, /asha@example\.com/);
+  // The address is for the paper and the copy: a page takes none.
+  const demo = demoOf({ ...answer.page, group: null, person: 'baker' }, 'Asha');
+  assert.doesNotMatch(JSON.stringify(blocksOf(demo)), /asha@example/);
+  assert.equal(shortCount(999950), '1M');
+  assert.equal(shortCount(countIn('1.2m')), '1.2M');
+  // Followers come before facts when there are more than a kit holds.
+  const full = ask('media-kit-maker', {
+    apps: writeRows(['A', 'B', 'C', 'D'].map((app) => ({ app, count: '10' }))),
+    facts: writeRows(['x', 'y', 'z'].map((label) => ({ label, value: '1%' }))),
+  });
+  assert.equal(full.lists![0].items.length, 6);
+  assert.match(full.note, /last 2 are left out/);
+});
+
+test('a page of links: what passes, and three things to fix', () => {
+  const answer = ask('link-in-bio-checker');
+  assert.equal(answer.big, '7 of 10');
+  assert.equal(answer.label, 'A sample page has');
+  assert.equal(answer.lists![0].items.length, 3);
+  // What can't be told from outside isn't counted.
+  const drawn = ask('link-in-bio-checker', {
+    price: 'unsure',
+    few: 'unsure',
+    share: 'yes',
+  });
+  assert.equal(drawn.big, '7 of 8');
+  assert.equal(drawn.label, 'Your page has');
+  assert.match(drawn.note, /couldn’t tell 2 of them/);
+  // What to do is about what failed, then what can't be told, and no other.
+  assert.deepEqual(
+    drawn.steps.map(({ title }) => title),
+    [
+      'Pictures have words for people who can’t see them',
+      'A price is beside what you sell',
+      'Eight links or fewer, or in groups',
+    ]
+  );
+  const all = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'yes']));
+  const good = ask('link-in-bio-checker', all);
+  assert.equal(good.big, '10 of 10');
+  assert.equal(good.under, 'Nothing to fix here');
+  assert.deepEqual(
+    good.steps.map(({ title }) => title),
+    ['All ten are there']
+  );
+  const none = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'unsure']));
+  assert.equal(ask('link-in-bio-checker', none).big, '0 of 0');
+  // The page has what was missing.
+  assert.ok(answer.page.sections.includes('product'));
+});
+
+// Made up: the real ones are in Buildbase, never here.
+const DAY = { checked: '1 January 2027' };
+const FEES: Facts = {
+  etsy: etsyCountries([
+    {
+      place: 'United States',
+      currency: 'USD',
+      listing: 0.5,
+      sale: '10',
+      payment: 4,
+      payment_fixed: 0.5,
+      ads: 20,
+      ads_less: 10,
+      ads_most: 50,
+      ...DAY,
+    },
+    {
+      place: 'India',
+      currency: 'inr',
+      listing: 40,
+      sale: 10,
+      payment: 4,
+      payment_fixed: 10,
+      operating: 1,
+      ads: 20,
+      ads_less: 10,
+      ads_most: 5000,
+      ...DAY,
+    },
+  ]),
+  sites: sellingSites([
+    { name: 'Free Shop', plan: 'Free', percent: 10, ...DAY },
+    { name: 'Studio', plan: '$25 a month', monthly: 25, ...DAY },
+    { name: 'Market', percent: 12, fixed: 0.5, cards: 'included', ...DAY },
+  ]),
+  card: { percent: 3, fixed: 0.3 },
+  old: false,
+};
+
+test('a fee that can’t be read, or has no date, leaves its record out', () => {
+  assert.equal(FEES.etsy.length, 2);
+  const [, india] = FEES.etsy;
+  for (const wrong of [
+    { ...india, checked: '' },
+    { ...india, currency: 'jpy' },
+    { ...india, sale: 'ten' },
+    { ...india, sale: '' },
+    { ...india, place: ' ' },
+  ])
+    assert.deepEqual(etsyCountries([wrong]), []);
+  assert.deepEqual(sellingSites([{ name: 'A', percent: -1, ...DAY }]), []);
+  assert.deepEqual(sellingSites([{ name: 'A', percent: 1 }]), []);
+  const now = new Date('2027-02-10T00:00:00Z');
+  assert.equal(isOld(['1 January 2027'], now), false);
+  assert.equal(isOld(['1 January 2027', '1 December 2026'], now), true);
+  assert.equal(isOld(['soon'], now), true);
+  assert.equal(
+    oldest(['1 January 2027', '30 December 2026']),
+    '30 December 2026'
+  );
+});
+
+test('one Etsy sale: each fee, to the cent, and what is left', () => {
+  const sale = (typed = {}, currency: ToolCurrency = 'usd') =>
+    ask('etsy-fee-calculator', typed, currency, ONCE, '', FEES);
+  // 35 in all, less 0.50, 3.50 and 1.40 + 0.50.
+  const answer = sale();
+  assert.equal(answer.big, '$29.10');
+  assert.equal(answer.under, '$12.10 after your own costs');
+  assert.equal(valueOf(answer.parts!, 'Taking the payment'), '$1.90');
+  assert.match(answer.note, /1 January 2027/);
+  assert.equal(sale({ ad: 'yes' }).big, '$22.10');
+  // An ad never costs more than the most it can.
+  assert.equal(
+    valueOf(sale({ ad: 'yes', price: '995' }).parts!, 'The ad'),
+    '$50'
+  );
+  // A visitor in India starts there, in rupees: 1,600 less 40, 160, 74, 16.
+  const india = sale({}, 'inr');
+  assert.equal(india.big, '₹1,310');
+  assert.equal(valueOf(india.parts!, 'Operating fee'), '₹16');
+  assert.equal(india.page.made.price, '₹1,500');
+  // Another country's money comes with the country.
+  assert.equal(sale({ country: '1' }).big, '₹1,310');
+  assert.equal(sale({ price: '1', shipping: '0' }).big, '$0.14 short');
+  assert.match(sale({ price: '0', shipping: '0' }).big, /^\$0\.50 short$/);
+  // With no fees known, they type them.
+  const typed = ask('etsy-fee-calculator', { share: '10', fixed: '1' });
+  assert.equal(typed.big, '$30.50');
+});
+
+test('what a month leaves, the best first, whoever that is', () => {
+  const month = (typed = {}, facts = FEES) =>
+    ask('selling-fees-compared', typed, 'inr', ONCE, '', facts);
+  const values = (answer: ReturnType<typeof month>) =>
+    answer.lists![0].items.map(({ label, value }) => `${label} ${value}`);
+  // $20 less 0.90 for the card; Levuche takes 1 of it until the year's limit.
+  assert.deepEqual(values(month()), [
+    'Levuche, $9 once $181',
+    'Free Shop, Free $171',
+    'Market $171',
+    'Studio, $25 a month $166',
+  ]);
+  const many = month({ sales: '40' });
+  assert.equal(values(many)[0], 'Levuche, $9 once $751.58');
+  assert.equal(month().under, 'With Levuche ($9 once)');
+  // It says so when somewhere else is better, and from when.
+  const cheap = {
+    ...FEES,
+    sites: sellingSites([{ name: 'Flat', monthly: 11, ...DAY }]),
+  };
+  assert.match(
+    month({}, cheap).note,
+    /^From 12 sales a month, Flat leaves the most/
+  );
+  assert.equal(month({ sales: '20' }, cheap).under, 'With Flat');
+  const mine = month({ monthly: '5', share: '2' }, NO_FACTS);
+  assert.ok(values(mine).some((one) => one.startsWith('What you use now')));
+});
+
+test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
+  for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
+    assert.ok(existsSync(`public/og/tools${slug}.png`), slug);
+});
+
+const ODD = ['', '0', 'abc', '-3', '1,284', '9'.repeat(30), '٣', '100'];
+
+for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
+  test(`${slug}: any input gives a calm answer in every currency`, () => {
+    for (const facts of [NO_FACTS, FEES])
+      for (const { fields } of [withFacts(CALCULATORS[slug], facts)])
+        for (const currency of Object.keys(TOOL_CURRENCIES) as ToolCurrency[])
+          for (const typed of ODD) {
+            const everywhere = Object.fromEntries(
+              fields
+                .filter(({ kind }) => kind !== 'choice' && kind !== 'tick')
+                .map(({ id }) => [id, typed])
+            );
+            const each = fields.map(({ id }) => ({ [id]: typed }));
+            // And in every box of a list.
+            for (const { id, columns } of fields)
+              if (columns)
+                each.push({
+                  [id]: writeRows([
+                    Object.fromEntries(columns.map((one) => [one.id, typed])),
+                    {},
+                  ]),
+                });
+            for (const one of [everywhere, ...each]) {
+              const answer = ask(slug, one, currency, ONCE, '', facts);
+              const said = JSON.stringify(answer);
+              assert.doesNotMatch(
+                said,
+                /NaN|Infinity|undefined|-[$€£₹]|[$€£₹]-/
+              );
+              for (const { amount } of [
+                ...(answer.parts ?? []),
+                ...(answer.bars ?? []),
+              ])
+                assert.ok(amount >= 0, `${slug} ${said}`);
+            }
+          }
+  });
+
+for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
+  test(`${slug}: the page it becomes says the answer`, async () => {
+    const { page, big } = ask(slug, {}, 'inr', RUPEES);
+    if (page.group) await fetchPage(page.group, page.person);
+    const demo = demoOf(page, 'Asha');
+    const said = JSON.stringify(blocksOf(demo));
+    // The others answer with a page, a list or a link, tested above.
+    if (slug.endsWith('-price-calculator')) assert.ok(said.includes(big), said);
+    assert.ok(said.includes('Asha'));
+    // Nothing on it is still in the made-up person's dollars.
+    if (!(CALCULATORS[slug] as Calculator).only)
+      assert.doesNotMatch(said, /\$\d/);
+    assert.equal(madePage(demo).named, true);
+    assert.equal(madePage(demo).address, 'asha');
+    // The app takes at most this many letters (its src/lib/home-start.ts).
+    assert.ok(keepHref(demo).length < 24000);
+  });

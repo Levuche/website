@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: words('Pricing: $9 once for your link in bio page'),
     image: '/og/pricing.png',
     description: words(
-      `Build for free, then pay $9 once to publish your link-in-bio page. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`
+      `Build for free, then pay $9 once to publish your link-in-bio page. No monthly fee. When you sell a product, Levuche takes ${SELLER_FEE} of the sale${SELLER_FEE_UP_TO}, plus Stripe’s card fee.`
     ),
   });
 }

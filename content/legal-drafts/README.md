@@ -9,10 +9,19 @@ and no lawyer has read it.
 
 | File                       | Version | Goes live                                  | What's new                                                                                                |
 | -------------------------- | ------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `seller-terms.md`          | 1.5     | Right after the app release that names 1.5 | The **Memberships** section, a line about members under refunds and one under buyers' data                |
+| `seller-terms.md`          | 1.6     | Right after the app release that names 1.6 | All of 1.5 (the **Memberships** section), and the yearly limit on our fee, under Fees and Memberships     |
 | `buying-from-a-creator.md` | 1.5     | With it                                    | A **Memberships** section, and members under refunds and data                                             |
 | `privacy.md`               | 1.9     | Later: see below                           | All of 1.7, and what is kept about a member                                                               |
 | `cookies.md`               | 1.7     | When published                             | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie |
+
+## The yearly limit on our fee: 1.6
+
+Only the Seller terms change: the two lines about our fee say that it stops
+for the year once a page has paid the limit on the Fees page. Release the app
+with the row for 1.6 (`SELLER_TERMS_VERSIONS` in Levuche/app), then publish
+`seller-terms.md` at once: until then nobody can agree to the Seller terms.
+Its deploy finds the text here, on `dev`. No page had agreed to 1.5 by 30
+December 2026, so nobody waits for the 30 days' email.
 
 ## Prices by country: Terms 1.4 and Fees 1.3
 
@@ -34,6 +43,8 @@ themselves. Read the live texts again before publishing, set the day in
 4. Privacy 1.7 was never published, because parts of it aren't true yet. So
    memberships get 1.8: the live 1.5 with only the lines about members and
    sign-in. `privacy.md` here is 1.7 with the same lines, and is 1.9 now.
+
+1.5 is published since 30 December 2026.
 
 Everything under this heading is for memberships. The rest of this page is
 about 1.3, 1.4 and privacy 1.9 (called 1.7 there).

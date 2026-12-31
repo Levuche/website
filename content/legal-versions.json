@@ -260,6 +260,11 @@
       "slug": "fees",
       "version": "1.3",
       "sha256": "444efdba27bc56c9a0bebe7190c057976397c8010656a102397d90365d8e3e56"
+    },
+    {
+      "slug": "creator-rules",
+      "version": "1.2",
+      "sha256": "dc139469238f0591f189a59d1c55a0af91e6dc668d372ddd01c3cef9268d6198"
     }
   ]
 }

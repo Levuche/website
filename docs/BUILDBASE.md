@@ -163,6 +163,8 @@ Goals (`src/lib/goals.ts`), sent only while analytics is on:
 | `buy_add_on`      | A Buy button for the add-on is pressed             |
 | `contact_sent`    | The contact form sends a message                   |
 | `buildbase_badge` | The footer's Built with BuildBase badge is pressed |
+| `tool_used`       | The first number is typed in a free tool           |
+| `tool_copied`     | A free tool's answer is copied                     |
 
 Sign-up, login, checkout and payment are counted by Buildbase itself.
 
@@ -218,23 +220,24 @@ page. Seed text from the design boards is in `content/buildbase/`; the home
 and pricing pages show it only while `BUILDBASE_API_TOKEN` is unset, so a
 preview before setup still matches the boards.
 
-| Where on the site                  | Buildbase      | Slug or path                |
-| ---------------------------------- | -------------- | --------------------------- |
-| `/blog`, `/blog/<folder>/<slug>`   | Content, Blogs | each post's folder and slug |
-| `/docs`, `/docs/<folder>/<slug>`   | Content, Docs  | each page's folder and slug |
-| Home, the three steps by the price | Collection     | `home-steps`                |
-| Home, under the sections to press  | Collection     | `home-features`             |
-| Home, Know what happens            | Collection     | `home-news`, below          |
-| Home, What creators say            | Testimonials   | all published               |
-| Home, Questions                    | FAQ collection | `home-faq`                  |
-| Pricing, Questions                 | FAQ collection | `pricing-faq`               |
-| Blog author role and bio           | Collection     | `blog-authors`              |
-| Legal and trust pages              | Content, Docs  | `legal/<page>`, below       |
-| Docs home cards and Start here     | Collection     | `docs-home`, below          |
-| Table of tools on `/blog/compare`  | Collection     | `compare-tools`, below      |
-| Was this helpful? on docs          | Form           | `docs-feedback`, below      |
-| `/showcases`, `/showcases/<slug>`  | Collection     | `showcases`, below          |
-| `/showcases` intro                 | Rich content   | `showcases-intro`           |
+| Where on the site                  | Buildbase      | Slug or path                                 |
+| ---------------------------------- | -------------- | -------------------------------------------- |
+| `/blog`, `/blog/<folder>/<slug>`   | Content, Blogs | each post's folder and slug                  |
+| `/docs`, `/docs/<folder>/<slug>`   | Content, Docs  | each page's folder and slug                  |
+| Home, the three steps by the price | Collection     | `home-steps`                                 |
+| Home, under the sections to press  | Collection     | `home-features`                              |
+| Home, Know what happens            | Collection     | `home-news`, below                           |
+| Home, What creators say            | Testimonials   | all published                                |
+| Home, Questions                    | FAQ collection | `home-faq`                                   |
+| Pricing, Questions                 | FAQ collection | `pricing-faq`                                |
+| Blog author role and bio           | Collection     | `blog-authors`                               |
+| Legal and trust pages              | Content, Docs  | `legal/<page>`, below                        |
+| Docs home cards and Start here     | Collection     | `docs-home`, below                           |
+| Table of tools on `/blog/compare`  | Collection     | `compare-tools`, below                       |
+| Fees for two free tools            | Collection     | `tool-etsy-fees`, `tool-selling-fees`, below |
+| Was this helpful? on docs          | Form           | `docs-feedback`, below                       |
+| `/showcases`, `/showcases/<slug>`  | Collection     | `showcases`, below                           |
+| `/showcases` intro                 | Rich content   | `showcases-intro`                            |
 
 The blog and docs follow their folder trees in Buildbase, at any depth. A
 folder's address is its parents' slugs and its own (`/docs/guides/setup`),
@@ -380,6 +383,39 @@ no name, price or check date isn't shown, and with no records the page has no
 table. Other companies' names and prices stay here and in the posts, never in
 this repository, and never on the home page or `/pricing` (owner, 26 Dec 2026).
 Read a price again before you change its date.
+
+### Fees for two free tools (`tool-etsy-fees`, `tool-selling-fees`)
+
+`/tools/etsy-fee-calculator` and `/tools/selling-fees-compared` name other
+companies and what they take (owner, 30 Dec 2026: these two tools may). The
+names and numbers are here only, never in this repository
+(`src/lib/tools/facts.ts` reads them). Every field is text or a number, and
+percentages are written as `6.5`. A record with no `checked` day, or with a fee
+that isn't a number, isn't used. When one was read more than 45 days ago the
+page says so. With no records both tools still work: they ask for the fee.
+
+`tool-etsy-fees`, one per country, in `order`:
+
+| Field           | Notes                                                               |
+| --------------- | ------------------------------------------------------------------- |
+| `place`         | `India`: said in the list of countries                              |
+| `currency`      | `usd`, `eur`, `gbp`, `inr`, `cad` or `aud`. Amounts below are in it |
+| `listing`       | For one listing                                                     |
+| `sale`          | Percent of the price and the shipping                               |
+| `payment`       | Percent for taking the payment                                      |
+| `payment_fixed` | The fixed part of it                                                |
+| `operating`     | Percent, or 0 where the country has none                            |
+| `ads`           | Percent when an ad on another site brought the buyer                |
+| `ads_less`      | The same at the lower rate                                          |
+| `ads_most`      | The most an ad costs on one sale                                    |
+| `checked`       | The day the fees were read, as `30 December 2026`                   |
+| `order`         | The first in each currency is where its visitors start              |
+
+`tool-selling-fees`, one per plan, in US dollars: `name`, `plan` (such as `Free`
+or `$12 a month`), `monthly`, `percent`, `fixed`, `cards` (`added` when the
+card fee comes on top, `included` when it's inside), `checked` and `order`.
+Levuche's own line comes from `src/lib/seller-fee.ts`, and the card fee from the
+app's fee schedule. The best is always first, even when it isn't Levuche.
 
 ### Showcases (`showcases` collection)
 

@@ -43,6 +43,7 @@ import {
   PAGE_INCLUDES,
   pricingHeading,
 } from '@/lib/hero-copy';
+import { toolLines } from '@/lib/tools/seo';
 import { oncePer } from '@/lib/page-choice';
 import {
   type Offer,
@@ -224,6 +225,9 @@ export async function homeMarkdown(): Promise<string> {
     `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE}`,
     '## Example pages to start from',
     `Search for what you do and start from a page made for it: 163 kinds of work, 20 layouts, and any colors. Pages with made-up people and shops, for food, fitness, music, coaching, shops and more: [example pages](${absoluteUrl('/examples')}).`,
+    '## Free tools',
+    `Work out what to charge, make a list or a link, with no account, and turn the answer into a page: [all the free tools](${absoluteUrl('/tools')}).`,
+    toolLines(),
     '## What you can put on it',
     `Something to sell, tips, links, videos, pictures, sign-ups and more. Each one takes your colors and type: [every section for your page](${absoluteUrl('/components')}).`,
     features.length > 0 &&
