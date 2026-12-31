@@ -21,6 +21,8 @@ const DOES: Record<string, { ing: string; people?: true }> = {
   help: { ing: 'Helping', people: true },
 };
 
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+
 const START = {
   what: 'cakes for small weddings',
   where: 'Leeds',
@@ -39,7 +41,10 @@ const placed = (where: string) =>
 const end = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
 const bare = (text: string) => text.replace(/\.+$/, '');
 
-/** The same few facts, said six ways. An empty box leaves its part out. */
+/**
+ * The same few facts, said six ways. An empty box leaves its part out, and a
+ * way that then says what an earlier one said is left out too.
+ */
 function bios({ does, what, where, proof, ask }: Record<string, string>) {
   const { ing, people } = DOES[does];
   const thing = people ? `${ing} ${what}` : big(what);
@@ -47,14 +52,19 @@ function bios({ does, what, where, proof, ask }: Record<string, string>) {
   const join = (parts: string[], by: string) => parts.filter(Boolean).join(by);
   const lines = (...parts: string[]) => join(parts, '\n');
   const mine = join([`I ${does} ${what}`, at], ' ');
-  return [
+  const ways = [
     ['As you’d say it', lines(end(mine), proof && end(proof), ask)],
     ['One thing a line', lines(thing, big(at), proof, ask)],
     ['On one line', join([thing, where && big(where), ask], ' · ')],
     ['The detail first', lines(proof && end(proof), end(mine), ask)],
     ['What you’re doing', lines(join([`${ing} ${what}`, at], ' '), ask)],
-    ['As short as it gets', lines(join([thing, at], ' '), ask)],
+    [
+      'As short as it gets',
+      lines(people ? thing : join([thing, at], ' '), ask),
+    ],
   ] as const;
+  const said = ways.map(([, bio]) => bio.replace(/[.!?…]/g, ''));
+  return ways.filter((_, way) => said.indexOf(said[way]) === way);
 }
 
 /** Six bios from four facts, each short enough to paste. */
@@ -135,13 +145,13 @@ export const instagramBio: Calculator = {
       label: 'Your first line',
       words: true,
       big: first,
-      under: 'Six bios to copy below',
+      under: `${COUNT[all.length]} bios to copy below`,
       lists: [{ title: 'Bios', items }],
       note: long
         ? `Instagram takes ${MOST} letters. Shorten what you do, or copy one of the shorter ones.`
         : `They all fit in Instagram’s ${MOST} letters. Copy one, then change a word so it sounds like you.`,
       copy: all.map(([, bio]) => bio).join('\n\n'),
-      copyLabel: 'Copy all six',
+      copyLabel: 'Copy all of them',
       advice: true,
       steps: [
         {
