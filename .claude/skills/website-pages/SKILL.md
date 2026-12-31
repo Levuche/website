@@ -1385,7 +1385,9 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   Cloudflare's isitagentready.com scores the card only on the host it
   scans, so a Link header to the app's card is not enough. `MCP_SERVER` in
   `agent-discovery.ts` mirrors the app's `MCP_SERVER`
-  (`src/lib/agent/catalog.ts`): **change the version in both**.
+  (`src/lib/agent/catalog.ts`): **change the version in both**. The card's
+  icon is `public/levuche-icon-512.png`, which the app's MCP Registry entry
+  also points at on levuche.com: don't move or rename it.
 - **Agent Skill**: `/.well-known/agent-skills/index.json` (Agent Skills
   Discovery RFC v0.2.0, `$schema` and `skills[]` with `name`, `type` (`skill-md`), `description`, `url`, `digest: sha256:<hex>`) lists one skill,
   `levuche-connect`, served at
