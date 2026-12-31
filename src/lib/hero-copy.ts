@@ -5,6 +5,9 @@
  * The owner picked this headline with the "Make it, watch it sell" design
  * (28 Dec 2026); it took the place of "One page for everything you share and
  * sell." (11 Dec 2026). It is for every platform, not only Instagram.
+ *
+ * "{price}" is what one page costs, filled in from Buildbase by `wordsIn`
+ * (src/lib/currency.ts): never type our own price here.
  */
 
 export const HERO_HEADLINE =
@@ -17,7 +20,7 @@ export const HERO_LINE =
 /** The line under it, the same for every visitor: building is free, said
  * where people decide (website#301, #393). */
 export const HERO_PRICE_LINE =
-  'Build it for free. Pay $9 once when you publish. No monthly fee.';
+  'Build it for free. Pay {price} once when you publish. No monthly fee.';
 
 /** The same on /pricing and its Markdown twin, a little fuller. */
 export const FREE_TO_BUILD_LINE =
@@ -36,7 +39,7 @@ export const SITE_DESCRIPTION =
 
 /** The home page's search description: under 160 characters. */
 export const HOME_DESCRIPTION =
-  'One page for your links and what you sell: your link in bio for Instagram, TikTok, YouTube and anywhere you post. Pay $9 once. No monthly fee.';
+  'One page for your links and what you sell: your link in bio for Instagram, TikTok, YouTube and anywhere you post. Pay {price} once. No monthly fee.';
 
 /**
  * The pricing page's heading: one card, or one page beside several pages.

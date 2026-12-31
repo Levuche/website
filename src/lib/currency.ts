@@ -139,19 +139,33 @@ export function formatPrice(minor: number, currency: string): string {
   return formatMajor(minor / 10 ** decimalsOf(currency), currency);
 }
 
-const decimalsOf = (currency: string): number =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: currency.toUpperCase(),
-  }).resolvedOptions().maximumFractionDigits ?? 2;
+/**
+ * How many digits a currency's smallest unit has when Buildbase and Stripe
+ * charge an amount. Stripe's own lists (docs.stripe.com/currencies), the same
+ * as Levuche/app's src/lib/currency.ts, and not `Intl`'s count: `Intl` shows
+ * forints with no decimals while Stripe charges them in hundredths, so a price
+ * would read a hundred times too high.
+ */
+const NO_DIGITS = new Set(
+  'BIF CLP DJF GNF JPY KMF KRW MGA PYG RWF UGX VND VUV XAF XOF XPF'.split(' ')
+);
+const THREE_DIGITS = new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
+
+const decimalsOf = (currency: string): number => {
+  const code = currency.toUpperCase();
+  return NO_DIGITS.has(code) ? 0 : THREE_DIGITS.has(code) ? 3 : 2;
+};
 
 /** The same from major units: 9 reads "$9". */
-export const formatMajor = (major: number, currency: string): string =>
-  new Intl.NumberFormat('en-US', {
+export const formatMajor = (major: number, currency: string): string => {
+  const digits = Number.isInteger(major) ? 0 : decimalsOf(currency);
+  return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: currency.toUpperCase(),
-    minimumFractionDigits: Number.isInteger(major) ? 0 : decimalsOf(currency),
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(major);
+};
 
 type Priced = Pick<IAddOn, 'pricingVariants' | 'items'>;
 
@@ -174,23 +188,58 @@ export const currencyOnSale = (
     ? currency
     : DEFAULT_CURRENCY;
 
+/** The features an add-on switches on, by slug. */
+const grantsOf = (addOn: Priced): string[] =>
+  (addOn.items ?? []).map(({ itemSlug }) => itemSlug);
+
 /**
- * Words written with our dollar prices ("Is the $9 really paid once?") as
- * they read in `currency`. Only the price of an add-on is changed. Any other
- * amount, such as an example sale, stays as written, and so does the yearly
- * limit on the sales fee ($149): it is set in dollars for everyone.
+ * Our own prices by the name copy gives them, as they read in `currency`:
+ * `{price}` is one page, `{sitePrice}` a site with several pages and
+ * `{domainPrice}` a year of an own domain. Found by what the add-on switches
+ * on, so its name and slug can change in Buildbase.
+ */
+function namedPrices(
+  addOns: readonly Priced[],
+  currency: string
+): Record<string, string | undefined> {
+  const once = (fits: (grants: string[]) => boolean) => {
+    const addOn = addOns.find((one) => fits(grantsOf(one)));
+    const minor = addOn && pricesOf(addOn, currency)?.oneTime;
+    return minor == null ? undefined : formatPrice(minor, currency);
+  };
+  return {
+    price: once((has) => has.includes('site') && !has.includes('pages')),
+    sitePrice: once((has) => has.includes('site') && has.includes('pages')),
+    domainPrice: once((has) => has.includes('domain')),
+  };
+}
+
+/**
+ * Words with our prices in them, as they read in `currency`. Copy in this repo
+ * names a price (`Pay {price} once`, see `namedPrices`), so a new price in
+ * Buildbase reaches it by itself. Words from Buildbase Content may name it too,
+ * or say it in dollars ("Is the $9 really paid once?"): then only the price of
+ * an add-on is changed. Any other amount, such as an example sale, stays as
+ * written, and so does the yearly limit on the sales fee ($149): it is set in
+ * dollars for everyone.
  */
 export function wordsIn(
   text: string,
   addOns: readonly Priced[],
   currency: string
 ): string {
-  if (currency === DEFAULT_CURRENCY) return text;
+  // The names last, so a price just filled in ("A$12") is never changed again.
+  const named = namedPrices(addOns, currency);
+  const filled = (words: string) =>
+    words.replace(/\{(\w+)\}/g, (all, name: string) =>
+      Object.hasOwn(named, name) ? (named[name] ?? all) : all
+    );
+  if (currency === DEFAULT_CURRENCY) return filled(text);
   const own = new Map<string, string>();
   for (const addOn of addOns) {
     // The upgrade to several pages is sold in the app alone, and its $20 is
     // also what our example sales cost.
-    const grants = (addOn.items ?? []).map(({ itemSlug }) => itemSlug);
+    const grants = grantsOf(addOn);
     const upgrade = grants.includes('pages') && !grants.includes('site');
     const here = pricesOf(addOn, currency)?.oneTime;
     const dollars = pricesOf(addOn, DEFAULT_CURRENCY)?.oneTime;
@@ -200,13 +249,15 @@ export function wordsIn(
         formatPrice(here, currency)
       );
   }
-  return text.replace(
-    /\$\d[\d,]*(?:\.\d+)?/g,
-    // "$9," and "$9." in a sentence: the amount without what follows it.
-    (found) => {
-      const amount = found.replace(/,$/, '');
-      return (own.get(amount) ?? amount) + found.slice(amount.length);
-    }
+  return filled(
+    text.replace(
+      /\$\d[\d,]*(?:\.\d+)?/g,
+      // "$9," and "$9." in a sentence: the amount without what follows it.
+      (found) => {
+        const amount = found.replace(/,$/, '');
+        return (own.get(amount) ?? amount) + found.slice(amount.length);
+      }
+    )
   );
 }
 

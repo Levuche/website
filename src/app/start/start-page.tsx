@@ -8,11 +8,11 @@ import { homeFonts } from '@/app/home-fonts';
 import { INDIA_FONTS } from '@/app/india/fonts';
 import { StartHome } from '@/components/start/start-home';
 import { StartMaker } from '@/components/start/start-maker';
-import { getAddOns, pageOnce } from '@/lib/billing';
+import { getAddOns, pageOnceOrSample } from '@/lib/billing';
 import { PEOPLE } from '@/lib/home/people';
 import { fill } from '@/lib/home/words';
 import { packFor } from '@/lib/india';
-import { INDIA_PRICE, openOn } from '@/lib/india/pack';
+import { openOn } from '@/lib/india/pack';
 import { pageMetadata } from '@/lib/metadata';
 import { site } from '@/lib/site';
 import { nicheOf } from '@/lib/start/meet';
@@ -75,9 +75,7 @@ export async function StartPage({
   const words = pack ? INDIA_START[pack.language] : START_WORDS;
   const wanted = word((await asked).for);
   const addOns = await getAddOns();
-  const price = pack
-    ? pageOnce(addOns, 'inr') || INDIA_PRICE
-    : pageOnce(addOns, 'usd') || '$9';
+  const price = pageOnceOrSample(addOns, pack ? 'inr' : 'usd');
   const say = (text: string) => fill(text, { price, owner: site.owner.name });
 
   // Whose pages there are to press, as data the browser can be sent.

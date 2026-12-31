@@ -281,8 +281,8 @@ blog on home).
   speaks it reads it before an ad opens it. Everything on it is in that
   language, in the words people use: only ₹900 and no other currency, and
   nothing about selling. The price is Buildbase's in rupees for
-  everyone who opens it (`pageOnce`), and `INDIA_PRICE` in `pack.ts` when
-  Buildbase has none. `?for=tuition` opens on that business, drawn by the server;
+  everyone who opens it, and the one in `content/buildbase/billing.json` when
+  Buildbase has none (`pageOnceOrSample`). `?for=tuition` opens on that business, drawn by the server;
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.
@@ -591,8 +591,9 @@ key). Slugs are the contract:
 
 ## Affiliate program page (/affiliates)
 
-- `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns `AFFILIATE.percent` (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
-- The numbers in `AFFILIATE` (percent, 30-day window, 30-day hold, US$25 minimum, PayPal and Wise) mirror the Buildbase affiliate program and the terms doc `legal/affiliate-terms` (`/affiliate-terms`). Change all three together. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
+- `/affiliates` (`src/app/affiliates/page.tsx`) is the public page of the Levuche affiliate program: anyone with an account joins free (no page needed), earns the program's rate (30%) of everything a referred customer pays Levuche, for the customer's lifetime. Its table is built from Buildbase Billing's add-ons (`commissionRows` in `src/lib/affiliate.ts`), so a new add-on appears with what it earns and no price lives in code; a last row covers add-ons launched later.
+- The rate, click window, hold, payout methods and payout currency are read from the Buildbase affiliate program on each request (`getAffiliateTerms` in `src/lib/billing.ts`, by `NEXT_PUBLIC_AFFILIATE_PROGRAM_ID`), and what an add-on earns is its price in the visitor's currency times that rate. `AFFILIATE` in `src/lib/affiliate.ts` only stands in when the program can't be read, and `MIN_PAYOUT_MINOR` (US$25) is typed because Buildbase's public answer leaves it out. The terms doc `legal/affiliate-terms` (`/affiliate-terms`) and the share picture (`scripts/share-images/make.py`) are still changed by hand, and the terms promise 30 days' notice of a new rate. `src/lib/affiliate.ts` keeps no `@/` imports so its unit test loads it.
+- Never type one of our prices in copy: write `{price}`, `{sitePrice}` or `{domainPrice}` and pass it through `words` from `pricesHere()` (docs/BUILDBASE.md, "Prices in another currency").
 - "Join free" goes to the app's `/affiliates` (`appUrl`, sign in or up first), which shipped in app#825. Payouts have no fixed day: the program pays a balance once it reaches the minimum, after each commission's hold, so the page says "once your balance reaches $25", never "monthly", unless the owner sets a payout schedule.
 - The owner's answers of 26 Dec 2026, said in the page's questions: Levuche's 5% fee on a creator's sales earns no commission (website#303), and the cookie banner doesn't ask about marketing only for referrals, so sales from the EEA, the UK and Switzerland often don't count (website#572).
 

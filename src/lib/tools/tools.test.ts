@@ -38,8 +38,18 @@ import {
   type ToolCurrency,
 } from './money.ts';
 
-const ONCE: Once = { amount: 9, text: '$9', currency: 'usd' };
-const RUPEES: Once = { amount: 900, text: '₹900', currency: 'inr' };
+const ONCE: Once = {
+  amount: 9,
+  text: '$9',
+  currency: 'usd',
+  dollars: '$9',
+};
+const RUPEES: Once = {
+  amount: 900,
+  text: '₹900',
+  currency: 'inr',
+  dollars: '$9',
+};
 
 const ask = (
   slug: ToolSlug,
