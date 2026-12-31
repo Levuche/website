@@ -96,6 +96,24 @@ const TOOLS = [
     'Part by part, in order',
     'What it is, a picture',
   ],
+  ['instagram-line-break-maker', 'For a bio or a caption', '6 lines'],
+  ['youtube-subscribe-link-maker', 'And a code to print', 'Type your @name'],
+  ['youtube-time-link-maker', 'For a message or a website', '1:35'],
+  ['map-and-directions-link-maker', 'From your address', 'Type your address'],
+  ['telegram-and-messenger-link-maker', 't.me or m.me', 't.me/'],
+  ['youtube-channel-name-ideas', 'For any topic', 'Old Bikes Made Easy'],
+  ['etsy-shop-name-ideas', 'From two words', 'FernCandles'],
+  [
+    'youtube-channel-description-writer',
+    'A short one and a long one',
+    'Fixing old bikes',
+  ],
+  ['tiktok-bio-ideas', 'With a line for your link', 'Cakes that go wrong'],
+  [
+    'linkedin-headline-ideas',
+    'With what shows beside a comment',
+    'Bookkeeper for cafes',
+  ],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */

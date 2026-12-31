@@ -82,6 +82,16 @@ import { comingSoonPage } from './coming-soon.ts';
 import { eventPagePage } from './event-page.ts';
 import { portfolioPagePage } from './portfolio-page.ts';
 import { sitePlannerPage } from './site-planner.ts';
+import { lineBreaksPage } from './line-breaks.ts';
+import { subscribeLinkPage } from './subscribe-link.ts';
+import { videoTimeLinkPage } from './video-time-link.ts';
+import { mapsLinkPage } from './maps-link.ts';
+import { chatLinksPage } from './chat-links.ts';
+import { channelNamesPage } from './channel-names.ts';
+import { shopNamesPage } from './shop-names.ts';
+import { channelDescriptionPage } from './channel-description.ts';
+import { tiktokBioPage } from './tiktok-bio.ts';
+import { linkedinHeadlinePage } from './linkedin-headline.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -173,6 +183,16 @@ export const TOOLS: readonly ToolPage[] = [
   eventPagePage,
   portfolioPagePage,
   sitePlannerPage,
+  lineBreaksPage,
+  subscribeLinkPage,
+  videoTimeLinkPage,
+  mapsLinkPage,
+  chatLinksPage,
+  channelNamesPage,
+  shopNamesPage,
+  channelDescriptionPage,
+  tiktokBioPage,
+  linkedinHeadlinePage,
 ];
 
 export const toolBySlug = (slug: string) =>
