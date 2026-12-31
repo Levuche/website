@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { test } from './fixtures';
@@ -31,6 +32,16 @@ const TOOLS = [
   ['instagram-bio-generator', '6 bios', 'Six bios to copy'],
   ['google-review-link-generator', 'Link and QR code', 'Paste your link'],
   ['link-preview-checker', 'See it as others do', 'Ready to share'],
+  ['link-qr-code-maker', 'At least 5 cm wide'],
+  ['digital-business-card-maker', 'Scan to save', 'Asha Rao'],
+  ['qr-code-menu-maker', '6 on the menu'],
+  ['upi-qr-code-maker', 'Scan and pay', 'One code, any UPI app'],
+  ['email-signature-maker', 'Paste it once', 'Three lines and one link'],
+  ['campaign-link-builder', 'One link for each', '3 links'],
+  ['engagement-rate-calculator', '4.3%'],
+  ['freelance-rate-calculator', '$50'],
+  ['course-price-calculator', '$59'],
+  ['business-name-ideas', '10 names', 'Maple Bakes'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -118,6 +129,48 @@ test.describe('with no script', () => {
         page.getByRole('link', { name: 'Keep this page' })
       ).toHaveAttribute('href', /^\/dashboard/);
     });
+});
+
+test('a card is saved as a file, and its code goes on paper', async ({
+  page,
+}) => {
+  await page.goto('/tools/digital-business-card-maker');
+  await page.getByLabel('Your name').fill('Asha Rao');
+  await page.getByLabel('Phone').fill('+44 20 7946 0000');
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save the contact file' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe('contact.vcf');
+  const text = await readFile((await file.path())!, 'utf8');
+  expect(text).toContain('FN:Asha Rao\r\nTEL;TYPE=CELL:+442079460000');
+  await page.emulateMedia({ media: 'print' });
+  const sheet = page.locator('.tool-sheet');
+  await expect(sheet).toContainText('Asha Rao');
+  await expect(sheet.locator('.tool-sheet-code svg')).toBeVisible();
+});
+
+test('a signature is copied with its looks, and as plain lines', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/tools/email-signature-maker');
+  await page.getByLabel('Your name').fill('Asha Rao');
+  await page.getByLabel('Your page or site').fill('example.com/asha');
+  await page.getByRole('button', { name: 'Copy the signature' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const [html, plain] = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    return Promise.all(
+      ['text/html', 'text/plain'].map(async (type) =>
+        (await item.getType(type)).text()
+      )
+    );
+  });
+  expect(html).toContain('href="https://example.com/asha"');
+  expect(html).toContain('Asha Rao');
+  expect(plain).toBe('Asha Rao\nexample.com/asha');
 });
 
 test('a cake’s price follows what is typed, onto the page they keep', async ({

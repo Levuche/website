@@ -3,6 +3,7 @@ import type { MadeBlock } from './blocks.ts';
 import { personOf } from './everyone.ts';
 import { inLatin } from './latin.ts';
 import { lookOf, yourLook, type Yours } from './looks.ts';
+import { placesFor, type Own } from '../start/own.ts';
 import type {
   Cards,
   LookId,
@@ -33,6 +34,8 @@ export type Made = {
     title: string;
     items: readonly { title: string; text: string; price: string }[];
     button?: string;
+    /** Only a list: no row leads anywhere. */
+    still?: true;
   };
   /** Their links by name; where each leads is set in the editor. */
   links?: readonly string[];
@@ -55,6 +58,8 @@ export type Demo = {
   price: number;
   sections: SectionId[];
   made?: Made;
+  /** What they put on it on /start: their list, number, links and photo. */
+  own?: Own;
 };
 
 export type DemoAction =
@@ -71,6 +76,10 @@ export type DemoAction =
   | { type: 'place'; section: SectionId; beside: SectionId }
   /** Near the top, right after the first section, added if it's not there. */
   | { type: 'early'; section: SectionId }
+  /** What is theirs on /start, over what was there. */
+  | { type: 'own'; own: Partial<Own> }
+  /** What was read from a photo, a line or a site: never over their own words. */
+  | { type: 'found'; name: string; tagline: string; own: Partial<Own> }
   /** As it was. */
   | { type: 'back'; to: Demo };
 
@@ -91,6 +100,12 @@ export function startDemo(person: PersonId, want: WantId, name = ''): Demo {
   };
 }
 
+/** The page with what is theirs on it, each in its place. */
+export function withTheirs(demo: Demo, own: Own | undefined): Demo {
+  if (!own) return demo;
+  return { ...demo, own, sections: placesFor(demo.sections, own) };
+}
+
 /** Their own mix in their own layout, and the layout's in any other. */
 function sectionsFor(person: PersonId, layout: LayoutId, want: WantId) {
   const { layout: theirs, sections } = personOf(person);
@@ -101,7 +116,10 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
   switch (action.type) {
     // Another person is another page, but a name they typed is theirs.
     case 'person':
-      return startDemo(action.person, action.want ?? demo.want, demo.name);
+      return withTheirs(
+        startDemo(action.person, action.want ?? demo.want, demo.name),
+        demo.own
+      );
     case 'want':
       return {
         ...demo,
@@ -145,6 +163,21 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
       sections.splice(1, 0, action.section);
       return { ...demo, sections };
     }
+    case 'own':
+      return withTheirs(demo, { ...demo.own, ...action.own });
+    case 'found': {
+      const { reach, ...own } = action.own;
+      const named = {
+        ...demo,
+        name: demo.name.trim() ? demo.name : action.name,
+        tagline: demo.tagline.trim() ? demo.tagline : action.tagline,
+      };
+      return withTheirs(named, {
+        ...demo.own,
+        ...own,
+        ...(reach && !demo.own?.reach?.href ? { reach } : {}),
+      });
+    }
     case 'back':
       return action.to;
     case 'place': {
@@ -162,8 +195,8 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
 export function demoWords(demo: Demo) {
   const person = personOf(demo.person);
   return {
-    name: demo.name.trim() || person.name,
-    tagline: demo.tagline.trim() || person.tagline,
+    name: demo.name.trim() || demo.own?.as?.name || person.name,
+    tagline: demo.tagline.trim() || demo.own?.as?.tagline || person.tagline,
     title: demo.title.trim() || person.product.title,
     body: demo.body.trim() || person.product.body,
   };

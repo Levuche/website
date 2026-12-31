@@ -4,7 +4,7 @@ import { qrEncode, qrSvg } from '@levuche/ui';
 import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import type { Answer } from '@/lib/tools/calculator';
+import type { Answer, Signature } from '@/lib/tools/calculator';
 
 const save = (blob: Blob, name: string) => {
   const href = URL.createObjectURL(blob);
@@ -67,8 +67,39 @@ export function LinkCard({
   );
 }
 
+/** A signature as it sits under an email: white, like the email. */
+export function SignatureCard({ name, role, lines, color }: Signature) {
+  return (
+    <div className="rounded-tile mt-5 bg-white p-5 text-[#141414]">
+      <div
+        className="border-l-4 pl-4 [overflow-wrap:anywhere]"
+        style={{ borderColor: color }}
+      >
+        <p className="text-body m-0 font-bold">{name}</p>
+        {role ? <p className="text-small m-0">{role}</p> : null}
+        {lines.map(({ text, href }) => (
+          <p key={text} className="text-small m-0 mt-1">
+            {href ? (
+              <span className="underline" style={{ color }}>
+                {text}
+              </span>
+            ) : (
+              text
+            )}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** A link that is the answer: a button to try it, and its code to print. */
-export function LinkCode({ href, label, name }: NonNullable<Answer['link']>) {
+export function LinkCode({
+  href,
+  label,
+  name,
+  file,
+}: NonNullable<Answer['link']>) {
   const modules = qrEncode(href);
   if (!modules.length) return null;
   const svg = qrSvg(modules);
@@ -76,16 +107,28 @@ export function LinkCode({ href, label, name }: NonNullable<Answer['link']>) {
     <div className="mt-5 flex flex-wrap items-center gap-5 border-t border-white/25 pt-5">
       <span
         role="img"
-        aria-label="QR code of this link"
+        aria-label={label ? 'QR code of this link' : 'QR code to scan'}
         className="rounded-tile block size-32 shrink-0 overflow-hidden bg-white [&>svg]:block [&>svg]:size-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <span className="flex flex-col items-start gap-1">
-        <Button asChild variant="accent">
-          <a href={href} target="_blank" rel="noopener noreferrer">
-            {label}
-          </a>
-        </Button>
+        {label ? (
+          <Button asChild variant="accent">
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
+          </Button>
+        ) : null}
+        {file ? (
+          <Button
+            variant="accent"
+            onClick={() =>
+              save(new Blob([file.text], { type: file.type }), file.name)
+            }
+          >
+            {file.label}
+          </Button>
+        ) : null}
         <Button
           variant="link"
           className="text-white"
@@ -104,12 +147,13 @@ export function LinkCode({ href, label, name }: NonNullable<Answer['link']>) {
  * screen comes along.
  */
 export function PrintLists({
-  print: { title, line },
+  print: { title, line, code, wide = 9 },
   lists,
 }: {
   print: NonNullable<Answer['print']>;
   lists: NonNullable<Answer['lists']>;
 }) {
+  const modules = code ? qrEncode(code) : [];
   const here = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -129,6 +173,13 @@ export function PrintLists({
             <div className="tool-sheet">
               <p className="tool-sheet-title">{title}</p>
               {line ? <p>{line}</p> : null}
+              {modules.length ? (
+                <div
+                  className="tool-sheet-code"
+                  style={{ width: `${wide}cm` }}
+                  dangerouslySetInnerHTML={{ __html: qrSvg(modules) }}
+                />
+              ) : null}
               {lists.map((list, at) => (
                 <table key={list.title ?? at}>
                   {list.title ? <caption>{list.title}</caption> : null}

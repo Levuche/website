@@ -20,6 +20,7 @@ import {
   changeDemo,
   demoWords,
   startDemo,
+  withTheirs,
   type Demo,
   type DemoAction,
 } from '@/lib/home/demo';
@@ -30,6 +31,7 @@ import type { GroupId } from '@/lib/home/niches/index';
 import type { PersonId, WantId } from '@/lib/home/people';
 import { fromSaved, savedAs, toSave } from '@/lib/home/saved';
 import { HOME_WORDS, type HomeWords } from '@/lib/home/words';
+import type { Own } from '@/lib/start/own';
 import { whenNear } from '@/lib/when-near';
 
 /** Who a visitor picked, while that page is on its way. */
@@ -88,6 +90,7 @@ export function HomeDemo({
   start,
   say = HOME_WORDS,
   sky,
+  own,
   children,
 }: {
   className?: string;
@@ -99,10 +102,12 @@ export function HomeDemo({
    * server reads the address, so nothing is looked up here.
    */
   start?: PersonId;
+  /** What /start has on every page from the first draw. */
+  own?: Own;
   children: ReactNode;
 }) {
   const [demo, change] = useReducer(changeDemo, null, () =>
-    startDemo(start ?? 'baker', 'sell')
+    withTheirs(startDemo(start ?? 'baker', 'sell'), own)
   );
   const [first] = useState(demo);
   const [asking, setAsking] = useState(false);
@@ -215,7 +220,8 @@ export function HomeDemo({
   );
 }
 
-const tabPlace = () =>
+/** Where this tab keeps the page of the address it is on. */
+export const tabPlace = () =>
   savedAs(window.location.pathname, window.location.search);
 
 /** A browser can be set to keep nothing: then the page is only on screen. */

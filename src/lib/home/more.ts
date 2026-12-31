@@ -12,6 +12,8 @@ export type More = {
   goods: {
     title: string;
     button?: string;
+    /** Only a list: no row leads anywhere. */
+    still?: true;
     items: readonly {
       title: string;
       text: string;

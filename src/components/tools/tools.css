@@ -69,6 +69,16 @@
       font-weight: 700;
       line-height: 1.15;
     }
+    .tool-sheet-code {
+      max-width: 100%;
+      margin: 24pt 0;
+      break-inside: avoid;
+    }
+    .tool-sheet-code svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
     table {
       width: 100%;
       margin-top: 18pt;
