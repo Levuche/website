@@ -41,7 +41,7 @@ import {
   type Line,
   type Once,
 } from '@/lib/tools/calculator';
-import { CALCULATORS, type ToolSlug } from '@/lib/tools/calculators';
+import type { ToolSlug } from '@/lib/tools/calculators';
 import type { Facts } from '@/lib/tools/facts';
 import { TOOL_CURRENCIES, type ToolCurrency } from '@/lib/tools/money';
 import { cn } from '@/lib/utils';
@@ -71,6 +71,21 @@ const withoutMoney = (
     )
   );
 
+export type DeskProps = {
+  currency: ToolCurrency;
+  once: Once;
+  /** The same as this site shows it, or empty when it isn't known. */
+  price: string;
+  facts: Facts;
+  children: ReactNode;
+};
+
+/** The form of one tool, with its sum already in it (desks.tsx). */
+export const deskOf = (slug: ToolSlug, sum: Calculator) =>
+  function Desk(desk: DeskProps) {
+    return <ToolDesk {...desk} slug={slug} sum={sum} />;
+  };
+
 /**
  * A free tool: the form, the answer and the page it
  * becomes, side by side on a computer, then the sum in words. It has an
@@ -78,26 +93,16 @@ const withoutMoney = (
  * anywhere. `once` is Levuche's own price, for a sum that needs it, and
  * `children` goes beside the sum in words.
  */
-export function ToolDesk({
+function ToolDesk({
   slug,
+  sum,
   currency: theirs,
   once,
   price,
   facts,
   children,
-}: {
-  slug: ToolSlug;
-  currency: ToolCurrency;
-  once: Once;
-  /** The same as this site shows it, or empty when it isn't known. */
-  price: string;
-  facts: Facts;
-  children: ReactNode;
-}) {
-  const calculator = useMemo(
-    () => withFacts(CALCULATORS[slug], facts),
-    [slug, facts]
-  );
+}: DeskProps & { slug: ToolSlug; sum: Calculator }) {
+  const calculator = useMemo(() => withFacts(sum, facts), [sum, facts]);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [picked, setCurrency] = useState(() =>
     currencyFor(calculator, theirs, once)
