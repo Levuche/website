@@ -16,6 +16,8 @@ import {
 import { reviewLink } from './calculators/google-review.ts';
 import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
+import { SYMBOLS } from './calculators/bio-symbols.ts';
+import { signs } from './calculators/character-count.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
 import { asTitle } from './calculators/podcast-names.ts';
 import { lasting } from './calculators/words-to-minutes.ts';
@@ -1098,6 +1100,153 @@ test('a testimonial: their words as they are, and two messages', async () => {
   const none = ask('testimonial-maker', { quote: '' });
   assert.equal(none.copy, '');
   assert.equal(none.lists!.length, 1);
+});
+
+test('markup: on top of the cost, then the tax, and the margin it makes', () => {
+  const answer = ask('markup-calculator');
+  assert.equal(answer.big, '$13.20');
+  assert.equal(valueOf(answer.rows!, 'The same as a margin of'), '54.5%');
+  assert.equal(valueOf(answer.rows!, 'Up to a rounder price'), '$13.50');
+  assert.equal(valueOf(answer.rows!, 'Left from all 24 pieces'), '$172.80');
+  const taxed = ask('markup-calculator', { markup: '100', tax: '20' });
+  assert.equal(taxed.big, '$14.40');
+  assert.equal(taxed.under, '$12 and $2.40 in tax');
+  assert.equal(valueOf(taxed.rows!, 'The same as a margin of'), '50%');
+});
+
+test('characters: a smiley is one, and what is too many for a place', () => {
+  assert.equal(signs('👩‍🍳 é'), 3);
+  const answer = ask('character-counter', { text: 'a'.repeat(151) });
+  assert.equal(answer.big, '151 characters');
+  assert.equal(answer.under, '1 too many for an Instagram bio');
+  const fits = answer.lists![0].items;
+  assert.equal(valueOf(fits, 'A bio on X'), '9 left');
+  assert.equal(valueOf(fits, 'TikTok bio'), '71 too many');
+  assert.equal(
+    ask('character-counter', { text: 'a', place: 'x-post' }).under,
+    'Fits in a post on X, with 279 left'
+  );
+  assert.equal(ask('character-counter', { text: 'a' }).big, '1 character');
+});
+
+test('symbols: all different, plain ones, and in someone’s own lines', () => {
+  const all = SYMBOLS.flatMap((set) => set.signs.map(([sign]) => sign));
+  assert.equal(new Set(all).size, 30);
+  assert.equal(
+    ask('symbols-for-bios', { kind: 'dots', two: '' }).copy,
+    '· Birthday cakes in Leeds\nPrices ↓'
+  );
+});
+
+test('a description: only what was typed, and no gap for an empty box', () => {
+  const answer = ask('product-description-writer', {
+    made: 'GOTS cotton.',
+    size: '',
+    who: '',
+  });
+  assert.match(answer.big, /Made of GOTS cotton\.$/);
+  assert.doesNotMatch(answer.copy, /Good for|\.\.| {2}/);
+  assert.equal(
+    ask('product-description-writer', {
+      item: 'Mug',
+      detail: '',
+      made: '',
+      size: '',
+      who: '',
+      price: '',
+    }).copy,
+    'Mug.'
+  );
+});
+
+test('refunds: what was promised, and always what is wrong with it', () => {
+  const answer = ask('refund-policy-maker', { days: '30', share: '80' });
+  assert.match(answer.big, /within 30 days after you buy.* 80% of what you/);
+  assert.match(
+    ask('refund-policy-maker', { kind: 'bookings', days: '1' }).big,
+    /at least 1 day before it starts/
+  );
+  for (const kind of ['files', 'goods', 'bookings', 'food'])
+    for (const days of ['0', '14']) {
+      const { copy } = ask('refund-policy-maker', { kind, days });
+      assert.match(copy, /If it’s broken/, kind);
+      assert.match(copy, /rights the law gives you/, kind);
+      if (days === '0') assert.match(copy, /I don’t give refunds/, kind);
+    }
+});
+
+test('about someone: four lengths, and nothing for an empty box', () => {
+  const texts = (typed: Record<string, string>, name = '') =>
+    ask('about-me-writer', typed, 'usd', ONCE, name).lists![0].items.map(
+      ({ label }) => label
+    );
+  const [line, bio, top, page] = texts({}, 'Asha');
+  assert.equal(line, 'Home baker in Leeds');
+  assert.equal(
+    bio,
+    'Home baker in Leeds. I bake birthday cakes for busy parents.'
+  );
+  assert.match(top, /^I’m Asha, a home baker in Leeds\. I bake/);
+  assert.match(page, /cold water\. Write to me/);
+  assert.match(texts({ role: 'Illustrator' })[2], /^I’m an illustrator/);
+  const bareOnes = texts({
+    role: 'Potter',
+    place: '',
+    does: 'I make bowls',
+    who: '',
+    why: '',
+    off: '',
+  });
+  assert.deepEqual(bareOnes.slice(0, 2), ['Potter', 'Potter. I make bowls.']);
+  for (const one of bareOnes) assert.doesNotMatch(one, /\.\.| {2}| \./);
+});
+
+test('questions: five for each way of selling, with their own rules', () => {
+  for (const kind of ['order', 'booking', 'files', 'shop'])
+    for (const days of ['0', '1', '14']) {
+      const items = ask('faq-writer', { kind, days }).lists![0].items;
+      assert.equal(items.length, 5, kind);
+      for (const { label, note } of items) {
+        assert.match(label, /\?$/, label);
+        assert.match(note!, /[.]$/, note);
+        assert.doesNotMatch(note!, /\b(0|1) days\b/, note);
+      }
+    }
+  const own = ask('faq-writer', { pay: 'By cash.', cancel: 'week' }).copy;
+  assert.match(own, /By cash\. Your date/);
+  assert.match(own, /until one week before/);
+});
+
+test('a service in a salon: the minutes, the rent and an empty chair', () => {
+  const answer = ask('salon-price-calculator');
+  assert.equal(answer.big, '$49');
+  assert.equal(valueOf(answer.parts!, 'Rent and bills'), '$10');
+  assert.equal(valueOf(answer.rows!, 'If they don’t come, you lose'), '$37.50');
+  assert.match(
+    ask('salon-price-calculator', { people: '10' }).note,
+    /rent takes more/
+  );
+});
+
+test('a gig: everybody’s day, the van, and one hour more', () => {
+  const answer = ask('gig-price-calculator');
+  assert.equal(answer.big, '$675');
+  assert.equal(answer.under, '$180 each, for 6 hours of your day');
+  assert.equal(valueOf(answer.rows!, 'Deposit to keep the date'), '$205');
+  assert.equal(valueOf(answer.rows!, 'Left to pay on the day'), '$470');
+  assert.equal(valueOf(answer.rows!, 'One hour longer, in all'), '$775');
+  // A deposit is never more than the price.
+  const all = ask('gig-price-calculator', { deposit: '900' });
+  assert.equal(valueOf(all.rows!, 'Left to pay on the day'), '$0');
+});
+
+test('a print: the hours shared by the edition, and half for a shop', () => {
+  const answer = ask('art-print-price-calculator');
+  assert.equal(answer.big, '$35');
+  assert.equal(valueOf(answer.rows!, 'Money in from all 30'), '$1,050');
+  assert.equal(valueOf(answer.rows!, 'If a shop keeps half'), '$5.50 for you');
+  const few = ask('art-print-price-calculator', { edition: '5' });
+  assert.ok(amountIn(few.big) > amountIn(answer.big));
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

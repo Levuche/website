@@ -52,6 +52,16 @@ const TOOLS = [
   ['tutoring-rate-calculator', '$50'],
   ['sponsored-post-rate-calculator', '$300'],
   ['testimonial-maker', 'Ready to show', 'The cake was gone in ten minutes'],
+  ['markup-calculator', '$13.20'],
+  ['character-counter', 'Does it fit?', '90 characters'],
+  ['symbols-for-bios', '30 symbols', '✦ Birthday cakes in Leeds'],
+  ['product-description-writer', '3 lengths', 'It smells of oats'],
+  ['refund-policy-maker', 'In plain sentences', 'Changed your mind?'],
+  ['about-me-writer', '4 lengths', 'I’m a home baker in Leeds.'],
+  ['faq-writer', '5 answers', 'How far ahead do I have to order?'],
+  ['salon-price-calculator', '$49'],
+  ['gig-price-calculator', '$675'],
+  ['art-print-price-calculator', '$35'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
