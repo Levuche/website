@@ -290,6 +290,21 @@
       "slug": "cookies",
       "version": "1.8",
       "sha256": "1ce96845f2499d9b070022d4935c3bad5c144cd48c65f04e8286cf448dbb8b25"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.4",
+      "sha256": "ea1d383c42f90aaa2b8981ab06218415fb76bcb146b2eee1bccca8966a0bfacc"
+    },
+    {
+      "slug": "security",
+      "version": "1.0",
+      "sha256": "066e9df6eb06f96b9b909da3f2634d53eb923c9ddfa12d48fd6474e8a2600fe5"
+    },
+    {
+      "slug": "accessibility",
+      "version": "1.0",
+      "sha256": "a74a1e65b0bf9e831352b5ff282c31ad1a9289339a265b55c5196a00aa47ffe2"
     }
   ]
 }

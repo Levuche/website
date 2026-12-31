@@ -32,6 +32,26 @@ import { ugcRatePage } from './ugc-rate.ts';
 import { upiQrPage } from './upi-qr.ts';
 import { whatsappLinkPage } from './whatsapp-link.ts';
 import { youtubeMoneyPage } from './youtube-money.ts';
+import { profitMarginPage } from './profit-margin.ts';
+import { breakEvenPage } from './break-even.ts';
+import { discountPage } from './discount.ts';
+import { wifiQrPage } from './wifi-qr.ts';
+import { usernamesPage } from './usernames.ts';
+import { slogansPage } from './slogans.ts';
+import { wordsToMinutesPage } from './words-to-minutes.ts';
+import { tutoringRatePage } from './tutoring-rate.ts';
+import { sponsoredPostPage } from './sponsored-post.ts';
+import { testimonialPage } from './testimonial.ts';
+import { markupPage } from './markup.ts';
+import { characterCountPage } from './character-count.ts';
+import { bioSymbolsPage } from './bio-symbols.ts';
+import { productDescriptionPage } from './product-description.ts';
+import { refundPolicyPage } from './refund-policy.ts';
+import { aboutMePage } from './about-me.ts';
+import { faqWriterPage } from './faq-writer.ts';
+import { salonPricePage } from './salon-price.ts';
+import { gigPricePage } from './gig-price.ts';
+import { artPrintPricePage } from './art-print-price.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -73,6 +93,26 @@ export const TOOLS: readonly ToolPage[] = [
   freelanceRatePage,
   coursePricePage,
   businessNamesPage,
+  profitMarginPage,
+  breakEvenPage,
+  discountPage,
+  wifiQrPage,
+  usernamesPage,
+  slogansPage,
+  wordsToMinutesPage,
+  tutoringRatePage,
+  sponsoredPostPage,
+  testimonialPage,
+  markupPage,
+  characterCountPage,
+  bioSymbolsPage,
+  productDescriptionPage,
+  refundPolicyPage,
+  aboutMePage,
+  faqWriterPage,
+  salonPricePage,
+  gigPricePage,
+  artPrintPricePage,
 ];
 
 export const toolBySlug = (slug: string) =>
@@ -81,15 +121,15 @@ export const toolBySlug = (slug: string) =>
 /** The tools for each category of example pages (/examples/<category>). */
 const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
   food: [cakePage, qrMenuPage, priceListPage],
-  fitness: [priceListPage, whatsappLinkPage],
-  music: [pageMakerPage, mediaKitPage],
-  art: [artCommissionPage, photoSessionPage, handmadePage, tattooPage],
-  beauty: [priceListPage, ugcRatePage, whatsappLinkPage],
-  coaching: [coachingPage, coursePricePage, freelanceRatePage],
-  digital: [digitalProductPage, coursePricePage, sellingFeesPage],
-  writers: [podcastNamesPage, mediaKitPage, linkCheckerPage],
+  fitness: [priceListPage, whatsappLinkPage, wordsToMinutesPage],
+  music: [gigPricePage, pageMakerPage, mediaKitPage],
+  art: [artCommissionPage, photoSessionPage, artPrintPricePage, tattooPage],
+  beauty: [salonPricePage, priceListPage, whatsappLinkPage],
+  coaching: [coachingPage, tutoringRatePage, coursePricePage],
+  digital: [digitalProductPage, refundPolicyPage, sellingFeesPage],
+  writers: [podcastNamesPage, aboutMePage, mediaKitPage],
   local: [priceListPage, googleReviewPage, linkQrPage],
-  travel: [mediaKitPage, engagementPage, pageMakerPage],
+  travel: [mediaKitPage, sponsoredPostPage, engagementPage],
 };
 export const toolsForCategory = (category: CategoryId) =>
   FOR_CATEGORY[category];

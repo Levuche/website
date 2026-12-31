@@ -42,6 +42,26 @@ const TOOLS = [
   ['freelance-rate-calculator', '$50'],
   ['course-price-calculator', '$59'],
   ['business-name-ideas', '10 names', 'Maple Bakes'],
+  ['profit-margin-calculator', '57.5%'],
+  ['break-even-calculator', '28 sales'],
+  ['discount-calculator', '$45'],
+  ['wifi-qr-code-maker', 'Scan and join', 'One scan, and they’re online'],
+  ['username-ideas', '12 usernames', 'ashacakes'],
+  ['slogan-ideas', '10 slogans', 'Baked at five. Gone by noon.'],
+  ['words-to-minutes-calculator', '5 min 21 sec'],
+  ['tutoring-rate-calculator', '$50'],
+  ['sponsored-post-rate-calculator', '$300'],
+  ['testimonial-maker', 'Ready to show', 'The cake was gone in ten minutes'],
+  ['markup-calculator', '$13.20'],
+  ['character-counter', 'Does it fit?', '90 characters'],
+  ['symbols-for-bios', '30 symbols', '✦ Birthday cakes in Leeds'],
+  ['product-description-writer', '3 lengths', 'It smells of oats'],
+  ['refund-policy-maker', 'In plain sentences', 'Changed your mind?'],
+  ['about-me-writer', '4 lengths', 'I’m a home baker in Leeds.'],
+  ['faq-writer', '5 answers', 'How far ahead do I have to order?'],
+  ['salon-price-calculator', '$49'],
+  ['gig-price-calculator', '$675'],
+  ['art-print-price-calculator', '$35'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -148,6 +168,41 @@ test('a card is saved as a file, and its code goes on paper', async ({
   const sheet = page.locator('.tool-sheet');
   await expect(sheet).toContainText('Asha Rao');
   await expect(sheet.locator('.tool-sheet-code svg')).toBeVisible();
+});
+
+test('a Wi-Fi code goes on paper, with the password only if asked', async ({
+  page,
+}) => {
+  await page.goto('/tools/wifi-qr-code-maker');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('Network name').fill('Asha Guests');
+  await expect(answer).toContainText('Now add the password');
+  await page.getByLabel('Wi-Fi password').fill('three plain words');
+  await expect(answer).toContainText('Joins Asha Guests');
+  await expect(answer.getByRole('img', { name: 'QR code' })).toBeVisible();
+  const sheet = page.locator('.tool-sheet');
+  await expect(sheet).toContainText('three plain words');
+  await page.getByLabel('Print the password under the code').uncheck();
+  await expect(sheet).not.toContainText('three plain words');
+  // Neither is on the page they keep.
+  const keep = page.getByRole('link', { name: 'Keep this page' });
+  await expect(keep).toHaveAttribute('href', /#made=/);
+  const made = kept((await keep.getAttribute('href'))!);
+  expect(JSON.stringify(made)).not.toMatch(/Asha Guests|three plain/);
+});
+
+test('kind words go on the page as they were written', async ({ page }) => {
+  await page.goto('/tools/testimonial-maker');
+  await page
+    .getByLabel('Their words', { exact: true })
+    .fill('“So soft! My son won’t take it off.”');
+  await page.getByLabel('Who said it').fill('Meera');
+  await expect(page.getByRole('region', { name: 'Your answer' })).toContainText(
+    '“So soft!”'
+  );
+  await expect(page.locator('.tool-phone')).toContainText(
+    'So soft! My son won’t take it off.'
+  );
 });
 
 test('a signature is copied with its looks, and as plain lines', async ({
