@@ -276,7 +276,9 @@ test('the checker reads one page when asked, and can be done by hand', async ({
   await expect(answer).toContainText('9 of 9');
   await expect(answer).toContainText('Your page has');
   expect(JSON.parse(sent)).toEqual({ address: 'asha.example.com' });
-  await expect(page.getByText('Couldn’t tell. Tick it if it’s true.')).toBeVisible();
+  await expect(
+    page.getByText('Couldn’t tell. Tick it if it’s true.')
+  ).toBeVisible();
   await page.getByLabel(/Pictures have words/).check();
   await expect(answer).toContainText('10 of 10');
 
