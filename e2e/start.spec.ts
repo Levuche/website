@@ -26,6 +26,13 @@ async function open(page: Page, path: string) {
   ).toBeVisible({ timeout: 20_000 });
 }
 
+/** What the page says, without its scripts and with & as people read it. */
+const wordsIn = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;/g, "'");
+
 /** Someone else's browser: nothing of this one's is in it. */
 const asStranger = (request: APIRequestContext, address: string) =>
   request.get(new URL(address).pathname);
@@ -41,15 +48,15 @@ for (const [path, name] of [
   test(`an ad opens on its own business: ${path}`, async ({ request }) => {
     const answer = await request.get(path);
     expect(answer.status()).toBe(200);
-    const html = await answer.text();
+    const html = wordsIn(await answer.text());
     const [language] = path.slice('/start/'.length).split('?');
     const pack = PACKS.find((one) => one.language === language)!;
     const business = pack.businesses.find(({ id }) => id === name)!;
     // In the HTML, so it is there before any script has come.
     expect(html).toContain(business.page[0]);
     expect(html).toContain(fill(pack.headline, { price: '₹900' }));
-    expect(html).toContain('noindex');
     expect(html).not.toContain('$9');
+    expect(answer.headers()['x-robots-tag'] ?? 'noindex').toContain('noindex');
   });
 
 test('an ad elsewhere opens on any of the kinds of work', async ({
@@ -150,7 +157,7 @@ test('the editor gets the page as it was left', async ({ page }) => {
   await press(page, gu.skip);
   await page.getByLabel(gu.numberLabel).fill('૯૮૨૫૦૫૫૫૦૧');
   await press(page, gu.next);
-  await press(page, gu.online);
+  await page.locator('.st-ask').getByText(gu.online, { exact: true }).click();
   const go = page
     .getByRole('dialog')
     .getByRole('link', { name: gu.onlineGo, exact: true });

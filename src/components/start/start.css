@@ -163,11 +163,9 @@
   text-decoration: none;
 }
 .st .st-pic {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  right: 8px;
+  align-self: center;
   min-height: 44px;
+  margin-top: 12px;
   padding: 6px 14px;
   border: 2px solid #14154a;
   border-radius: 99px;
