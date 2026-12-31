@@ -223,6 +223,7 @@ export const money: Niche[] = [
       89,
       'Join the six weeks',
     ],
+    next: 'We start on Monday. The link to join is in your email.',
     goods: [
       'Pick your pace',
       'Six weeks|Together|$89',

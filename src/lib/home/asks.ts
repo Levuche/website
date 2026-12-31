@@ -9,7 +9,7 @@ import { changeDemo } from './demo.ts';
 export type Ask = {
   id: string;
   says: string;
-  /** What the assistant answers, once it's done. */
+  /** What the assistant answers, once it's done; {price} is the new one. */
   answer: string;
   does: readonly DemoAction[];
 };
@@ -29,9 +29,10 @@ export const ASKS: readonly Ask[] = [
   },
   {
     id: 'price',
-    says: 'Put the price up to $35.',
-    answer: 'It’s $35 now.',
-    does: [{ type: 'price', price: 35 }],
+    // From what it costs now: a fixed price would put a dearer one down.
+    says: 'Put the price up by $5.',
+    answer: 'It’s ${price} now.',
+    does: [{ type: 'raise', by: 5 }],
   },
   {
     id: 'shop',
@@ -49,3 +50,7 @@ export const ASKS: readonly Ask[] = [
 
 export const askFor = (demo: Demo, ask: Ask) =>
   ask.does.reduce(changeDemo, demo);
+
+/** The answer to `ask` about the page as it was `before` it. */
+export const answerTo = (before: Demo, ask: Ask) =>
+  ask.answer.replace('{price}', String(askFor(before, ask).price));

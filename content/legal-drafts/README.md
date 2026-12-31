@@ -11,7 +11,7 @@ and no lawyer has read it.
 | -------------------------- | ------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `seller-terms.md`          | 1.6     | Right after the app release that names 1.6 | All of 1.5 (the **Memberships** section), and the yearly limit on our fee, under Fees and Memberships     |
 | `buying-from-a-creator.md` | 1.5     | With it                                    | A **Memberships** section, and members under refunds and data                                             |
-| `privacy.md`               | 1.9     | Later: see below                           | All of 1.7, and what is kept about a member                                                               |
+| `privacy.md`               | 2.1     | Later: see below                           | All of the live 2.0, with the lines of 1.7 that aren't true yet                                           |
 | `cookies.md`               | 1.7     | When published                             | The one-hour cookie that keeps what a buyer typed on a creator's buy page, and the buyer's sign-in cookie |
 
 ## The yearly limit on our fee: 1.6
@@ -22,14 +22,6 @@ with the row for 1.6 (`SELLER_TERMS_VERSIONS` in Levuche/app), then publish
 `seller-terms.md` at once: until then nobody can agree to the Seller terms.
 Its deploy finds the text here, on `dev`. No page had agreed to 1.5 by 30
 December 2026, so nobody waits for the 30 days' email.
-
-## Prices by country: Terms 1.4 and Fees 1.3
-
-`terms.md` and `fees.md` are the live Terms 1.3 and Fees 1.2 with only these
-words added: what Levuche's own prices are in India, that a page keeps the
-currency it was first paid in, and that yearly extras don't renew by
-themselves. Read the live texts again before publishing, set the day in
-`effective`, and delete both files here once they are live.
 
 ## Memberships: 1.5, and privacy 1.8
 
@@ -42,12 +34,13 @@ themselves. Read the live texts again before publishing, set the day in
    names that cookie. Memberships need that sign-in.
 4. Privacy 1.7 was never published, because parts of it aren't true yet. So
    memberships get 1.8: the live 1.5 with only the lines about members and
-   sign-in. `privacy.md` here is 1.7 with the same lines, and is 1.9 now.
+   sign-in. The live text is 2.0 since 31 December 2026, so `privacy.md` here
+   is 2.0 with the rest of 1.7's lines, and is 2.1 now.
 
 1.5 is published since 30 December 2026.
 
 Everything under this heading is for memberships. The rest of this page is
-about 1.3, 1.4 and privacy 1.9 (called 1.7 there).
+about 1.3, 1.4 and privacy 2.1 (called 1.7 there).
 
 Their hashes are in `content/legal-versions.json`, and
 `src/lib/legal-drafts.test.ts` fails when a text here changes without its

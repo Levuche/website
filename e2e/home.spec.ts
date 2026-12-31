@@ -2,6 +2,12 @@ import type { Page } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
 import { HERO_HEADLINE, HERO_LINE } from '../src/lib/hero-copy';
+import { fill } from '../src/lib/home/words';
+import { en as india } from '../src/lib/india/en';
+import {
+  NOT_IN_INDIA_YET,
+  SELLER_COUNTRIES_LINK,
+} from '../src/lib/seller-countries';
 
 /*
  * The home page: a visitor makes a page in the phone, then the same page is
@@ -339,6 +345,10 @@ test('asking for something in the sample chat changes the page', async ({
     'background-color',
     'rgb(249, 220, 143)'
   );
+  // Up from what it costs now, never to a price that could be lower.
+  await ask.getByRole('button', { name: 'Put the price up by $5.' }).click();
+  await expect(ask.getByRole('log')).toContainText('It’s $25 now.');
+  await expect(ask.locator('.pg [data-s="product"]')).toContainText('$25');
   await expect(
     ask.getByRole('link', { name: 'Connect your AI assistant' })
   ).toHaveAttribute('href', '/agents');
@@ -402,6 +412,117 @@ test('the evening goes from the bio to the money', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: /You get about \$41\.\d\d of a \$45/ })
   ).toBeVisible();
+});
+
+test('what isn’t a file never ends in a download', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?for=gym');
+  await expect(phone(page)).toContainText('Back Lot Gym');
+  await goTo(page, 4);
+  await expect(
+    page.getByRole('heading', { name: /Your thank-you goes out by itself/ })
+  ).toBeVisible();
+  const last = phone(page).locator('[data-screen="file"]');
+  await expect(last).toContainText('Show this email at your first class.');
+  await expect(last.getByRole('button', { name: 'Download' })).toHaveCount(0);
+  // It still leads on to the money.
+  await last.getByRole('button', { name: 'See your order' }).click();
+  await expect(phone(page).locator('[data-screen="money"]')).toContainText(
+    'You sold Your first month'
+  );
+  await expect(page.locator('.story')).not.toContainText('file goes out');
+});
+
+test('says who can sell, with a link to the countries', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const line = page.locator('[data-seller-countries]');
+  await expect(line).toContainText('You can sell if you’re in one of the');
+  await expect(
+    line.getByRole('link', { name: SELLER_COUNTRIES_LINK })
+  ).toHaveAttribute('href', '/pricing');
+  await expect(line).not.toContainText('India');
+  const plain = await (await request.get('/index.md')).text();
+  expect(plain).toContain(SELLER_COUNTRIES_LINK);
+});
+
+// The Workers put the visitor's currency on the request (currency.ts); here
+// the header says it. A deployed site's Workers write their own.
+test.describe('from India', () => {
+  test.skip(Boolean(process.env.E2E_BASE_URL), 'the Workers set the header');
+  test.use({ extraHTTPHeaders: { 'x-levuche-currency': 'inr' } });
+
+  test('the first words and the end of the story are India’s own', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: fill(india.headline, { price: '₹900' }),
+      })
+    ).toBeVisible();
+    await expect(page.locator('.s0 .sub')).toHaveText(india.line);
+    const line = page.locator('[data-seller-countries]');
+    await expect(line).toContainText(NOT_IN_INDIA_YET);
+    await expect(line).not.toContainText('You can sell');
+    await expectNoA11yViolations(page);
+  });
+});
+
+test('the page they made is still there after a reload, and after a Back', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const what = page.getByRole('button', { name: /^What you do: / });
+  const name = phone(page).getByLabel('Name on the page', { exact: true });
+  await what.click();
+  await page
+    .getByRole('dialog', { name: 'What do you do?' })
+    .getByRole('button', { name: 'Dog trainer', exact: true })
+    .click();
+  await expect(name).toHaveText('Good Dog, Gus');
+  await page.getByLabel('Your name or brand').fill('Bjørn Østergård');
+  await page.getByRole('button', { name: /^Look: / }).click();
+  await page.getByRole('button', { name: 'Night', exact: true }).click();
+  await page.keyboard.press('Escape');
+
+  const same = async () => {
+    await expect(name).toHaveText('Bjørn Østergård');
+    await expect(what).toHaveAccessibleName('What you do: a dog trainer');
+    await expect(page.getByLabel('Your name or brand')).toHaveValue(
+      'Bjørn Østergård'
+    );
+    await expect(phone(page).locator('.pg')).toHaveCSS(
+      'background-color',
+      'rgb(11, 16, 32)'
+    );
+  };
+  await page.reload();
+  await same();
+  await page.goto('/pricing');
+  await page.goBack();
+  await same();
+  // The address has the letters the app would give it.
+  await page.locator('.s0 [data-keep]').click();
+  await expect(
+    page.getByRole('dialog', { name: 'Ready to keep it?' })
+  ).toContainText('bjorn-ostergard.levuche.page');
+
+  // An ad still opens on the business it is about.
+  await page.goto('/?for=gym');
+  await expect(name).toHaveText('Back Lot Gym');
+  // It is this tab's alone: nowhere another tab, or our server, would see it.
+  const shared = await page.evaluate(
+    () => JSON.stringify(window.localStorage) + document.cookie
+  );
+  expect(shared).not.toMatch(/Bj(ø|%C3%B8)rn/i);
+  await page.evaluate(() => window.sessionStorage.clear());
+  await page.goto('/');
+  await expect(name).toHaveText('Rise & Crumb');
+  await expect(page.getByLabel('Your name or brand')).toHaveValue('');
 });
 
 test('on a small phone, what the buyer presses is in view', async ({

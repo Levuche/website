@@ -31,6 +31,8 @@ export type Niche = {
   /** Four things from their work, for their pictures. The first is theirs. */
   art: readonly [ObjectName, ObjectName, ObjectName, ObjectName];
   sell: readonly [title: string, body: string, price: number, button: string];
+  /** What a buyer reads after paying, when what they sell isn't a file. */
+  next?: string;
   /** A title, then four of "thing|about it|price". */
   goods: readonly [string, string, string, string, string];
   /** On each of those, when it's booked and not bought. */
@@ -252,7 +254,14 @@ export function made(niche: Niche): readonly [string, Known] {
     layout: niche.layout,
     sections: niche.sections.split(' ') as SectionId[],
     theme,
-    product: { title, body, price, button, picture: pic(1) },
+    product: {
+      title,
+      body,
+      price,
+      button,
+      picture: pic(1),
+      ...(niche.next ? { next: niche.next } : {}),
+    },
     booking: {
       title: bookTitle,
       body: bookBody,

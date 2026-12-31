@@ -30,10 +30,13 @@ import {
   MoneyScreen,
 } from '@/components/home/phone-screens';
 import { NARROW, useShot } from '@/components/home/use-shot';
-import { HERO_HEADLINE, HERO_LINE } from '@/lib/hero-copy';
 import { demoStyle, dollars, saleOf, startDemo } from '@/lib/home/demo';
 import { seeded } from '@/components/home/drawings';
 import { personOf } from '@/lib/home/everyone';
+import {
+  NOT_IN_INDIA_YET,
+  SELLER_COUNTRIES_LINK,
+} from '@/lib/seller-countries';
 import { SELLER_FEE, SELLER_FEE_UP_TO } from '@/lib/seller-fee';
 import type { GroupId } from '@/lib/home/niches/index';
 import {
@@ -69,10 +72,18 @@ type Spot = { step: number; card: boolean };
  * showing the visitor's own page being made, tapped, bought and paid for.
  */
 export function Story({
+  headline,
+  line,
+  inIndia,
   examples,
   priceLine,
   kinds,
 }: {
+  /** The first words, from page.tsx: hero-copy.ts's, or India's own. */
+  headline: string;
+  line: string;
+  /** Nobody can sell from there yet, and the end of the story says so. */
+  inIndia: boolean;
   /** How many example pages there are. */
   examples: number;
   /** HERO_PRICE_LINE with the price in the visitor's currency. */
@@ -91,6 +102,8 @@ export function Story({
   const screen: Screen = card ? 'card' : STEPS[step].screen;
   const { theme } = demoStyle(demo);
   const sale = saleOf(demo.price);
+  // Not everything someone sells is a file (people.ts).
+  const file = !personOf(demo.person).product.next;
 
   // Which step is on screen. The words pass a line; the last one above it
   // is the step. Step 3 has two screens: the buyer's details, then the card.
@@ -265,8 +278,8 @@ export function Story({
     <div ref={story} className="story">
       <section className="sec s0" data-step="0">
         <div className="top">
-          <h1>{HERO_HEADLINE}</h1>
-          <p className="sub">{HERO_LINE}</p>
+          <h1>{headline}</h1>
+          <p className="sub">{line}</p>
         </div>
         <MakeIt demo={demo} />
         <div className="act">
@@ -364,7 +377,8 @@ export function Story({
             id="home-price"
             type="range"
             min={3}
-            max={99}
+            // The sample chat can put it up past the end.
+            max={Math.max(99, demo.price)}
             value={demo.price}
             onChange={(event) =>
               change({ type: 'price', price: Number(event.target.value) })
@@ -383,10 +397,15 @@ export function Story({
       </section>
       <section className="sec" data-step="4">
         <h2>
-          <time>11:45 PM</time> The file goes out by itself.
+          <time>11:45 PM</time>{' '}
+          {file
+            ? 'The file goes out by itself.'
+            : 'Your thank-you goes out by itself.'}
         </h2>
         <p className="lead">
-          They get a download button right away, and the same link by email.
+          {file
+            ? 'They get a download button right away, and the same link by email.'
+            : 'They read what happens next right away, and get the same by email.'}{' '}
           You’re asleep.
         </p>
       </section>
@@ -400,7 +419,18 @@ export function Story({
           {SELLER_FEE_UP_TO}, Stripe takes its card fee, and there’s no monthly
           fee.
         </p>
-        <p className="small">
+        <p className="small" data-seller-countries="">
+          {inIndia ? (
+            NOT_IN_INDIA_YET
+          ) : (
+            <>
+              You can sell if you’re in one of the{' '}
+              <Link href="/pricing" className="more">
+                {SELLER_COUNTRIES_LINK}
+              </Link>
+              .
+            </>
+          )}{' '}
           An example sale to a US card. The buyer, pages and prices here are
           made up.
         </p>

@@ -204,7 +204,10 @@ Meta pixel:
 The cookie banner asks only about what is on the page: **Analytics** while
 web analytics is on or an analytics tag is attached, and **Marketing** once an
 ad pixel is. Google's tags load straight away with cookies off; every other
-tag waits for a yes. With nothing attached and analytics off, there is no
+tag waits for a yes. Until a yes, and after a no, the SDK asks Google's tag to
+put the visitor's numbers in our own links instead (`url_passthrough`, seen as
+`?_gl=`), and has no setting for it, so `src/lib/tag-links.ts` leaves that ask
+out. Look at it again when the SDK changes. With nothing attached and analytics off, there is no
 banner and no **Cookie settings** link.
 
 The Content-Security-Policy (`next.config.ts`) takes the tags' script hosts

@@ -15,6 +15,7 @@ export const fitness: Niche[] = [
       89,
       'Join a class',
     ],
+    next: 'Show this email at your first class.',
     goods: [
       'Classes',
       '6 AM strength|Mon to Fri|$15',

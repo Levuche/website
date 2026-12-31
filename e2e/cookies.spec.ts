@@ -293,6 +293,23 @@ test.describe('consent, as the Cookies policy has it', () => {
     });
   }
 
+  test('after a no, no link carries a visitor’s numbers', async ({ page }) => {
+    await visit(page, 'denied');
+    await bannerIn(page).getByRole('button', { name: 'Reject all' }).click();
+    await expect(bannerIn(page)).toBeHidden();
+    // Google's tag adds them (`_gl=`) as a link is pressed, if it was asked to.
+    const asked = await page.evaluate(() =>
+      ((window as { dataLayer?: unknown[] }).dataLayer ?? []).some(
+        (one) => (one as unknown[])[1] === 'url_passthrough'
+      )
+    );
+    expect(asked).toBe(false);
+    const keep = page.locator('.s0 [data-keep]');
+    await keep.click();
+    await page.getByRole('button', { name: 'Go back' }).click();
+    expect(await keep.getAttribute('href')).not.toContain('_gl');
+  });
+
   test('a yes can be taken back, and clearing cookies asks again', async ({
     page,
     context,

@@ -28,6 +28,7 @@ import { Finder, fetchPicker } from '@/components/home/finder';
 import { isKnown } from '@/lib/home/everyone';
 import type { GroupId } from '@/lib/home/niches/index';
 import type { PersonId, WantId } from '@/lib/home/people';
+import { fromSaved, savedAs, toSave } from '@/lib/home/saved';
 import { HOME_WORDS, type HomeWords } from '@/lib/home/words';
 import { whenNear } from '@/lib/when-near';
 
@@ -103,6 +104,7 @@ export function HomeDemo({
   const [demo, change] = useReducer(changeDemo, null, () =>
     startDemo(start ?? 'baker', 'sell')
   );
+  const [first] = useState(demo);
   const [asking, setAsking] = useState(false);
   const [finding, setFinding] = useState(false);
   const [coming, setComing] = useState<Coming | null>(null);
@@ -140,11 +142,12 @@ export function HomeDemo({
       if (asked.current === mine) setComing({ ...mine, failed: true });
     }
   }, []);
-  // An ad says who it's for in its address (src/lib/home/arrive.ts).
+  // The page they made here before a reload or a Back (src/lib/home/saved.ts),
+  // or an ad that says who it's for in its address (src/lib/home/arrive.ts).
   useEffect(() => {
-    if (start) return;
     const { search } = window.location;
-    if (!new URLSearchParams(search).has('for')) return;
+    const saved = readTab();
+    if (!saved && (start || !new URLSearchParams(search).has('for'))) return;
     const mine: Coming = { person: '' };
     asked.current = mine;
     // Unless it is here before the browser has drawn anything.
@@ -152,8 +155,14 @@ export function HomeDemo({
       if (asked.current === mine) setComing(mine);
     });
     wakePages();
-    import('@/lib/home/arrive')
-      .then(({ arrive }) => arrive(search))
+    const came = async (): Promise<DemoAction[]> => {
+      const to = saved ? await fromSaved(saved) : null;
+      if (to) return [{ type: 'back', to }];
+      if (start) return [];
+      const { arrive } = await import('@/lib/home/arrive');
+      return arrive(search);
+    };
+    came()
       // The page it starts with is still a good one.
       .catch((): DemoAction[] => [])
       .then((actions) => {
@@ -167,6 +176,10 @@ export function HomeDemo({
       if (asked.current === mine) asked.current = null;
     };
   }, [start]);
+  // Only once they have changed something.
+  useEffect(() => {
+    if (demo !== first) saveInTab(toSave(demo));
+  }, [demo, first]);
   const value = useMemo<Home>(
     () => ({
       say,
@@ -200,6 +213,26 @@ export function HomeDemo({
       </div>
     </HomeContext>
   );
+}
+
+const tabPlace = () =>
+  savedAs(window.location.pathname, window.location.search);
+
+/** A browser can be set to keep nothing: then the page is only on screen. */
+function readTab(): string | null {
+  try {
+    return window.sessionStorage.getItem(tabPlace());
+  } catch {
+    return null;
+  }
+}
+
+function saveInTab(text: string) {
+  try {
+    window.sessionStorage.setItem(tabPlace(), text);
+  } catch {
+    // Full, or not allowed.
+  }
 }
 
 /** Once the browser has shown what was just changed. */
