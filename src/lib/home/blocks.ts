@@ -236,7 +236,7 @@ function list(drawn: Drawn, look: Props = {}): MadeBlock {
       items: more.goods.items.map((item) => ({
         title: item.title,
         detail: item.text,
-        price: { value: item.price },
+        ...(item.price ? { price: { value: item.price } } : {}),
         ...LINK,
         ...(look.tone === 'plain'
           ? { surface: { fill: 'solid', color: fill, exact: true, padding: 4 } }
@@ -713,23 +713,63 @@ const kept = (props: Props): Props =>
 /** A section on the page, and which of the home page's it belongs to. */
 export type Piece = MadeBlock & { section: SectionId; under?: true };
 
+/** Whose page it is, with what a free tool worked out in its place. */
+function withMade({ person: id, made }: Demo): { person: Person; more: More } {
+  const person = personOf(id);
+  const more = moreOf(id);
+  if (!made) return { person, more };
+  return {
+    person: {
+      ...person,
+      booking: made.booking ?? person.booking,
+      product: {
+        ...person.product,
+        button: made.button ?? person.product.button,
+      },
+      links: made.links
+        ? made.links.map((title, at) => ({
+            title,
+            body: '',
+            picture: person.links[at % person.links.length].picture,
+          }))
+        : person.links,
+    },
+    more: made.goods
+      ? {
+          ...more,
+          goods: {
+            ...made.goods,
+            // The list shows no pictures, so any will do.
+            items: made.goods.items.map((item) => ({
+              ...item,
+              picture: person.picture,
+            })),
+          },
+        }
+      : more,
+  };
+}
+
 /** Every section of the page as the editor has it, in order. */
 export function piecesOf(
   demo: Demo,
   sections: readonly SectionId[] = demo.sections
 ): Piece[] {
-  const person = personOf(demo.person);
-  const more = moreOf(demo.person);
+  const { person, more } = withMade(demo);
   const drawn: Drawn = {
     person,
     more,
     theme: demoStyle(demo).theme,
     words: demoWords(demo),
-    price: person.money
-      ? `${person.money}${demo.price.toLocaleString('en-IN')}`
-      : `$${demo.price}`,
+    price:
+      demo.made?.price ??
+      (person.money
+        ? `${person.money}${demo.price.toLocaleString('en-IN')}`
+        : `$${demo.price}`),
   };
   return sections.flatMap((id): Piece[] => {
+    const swapped = demo.made?.swap?.[id];
+    if (swapped) return [{ section: id, ...swapped }];
     const hangs = id === 'gallery' && HUNG[demo.layout];
     if (hangs)
       return [
@@ -837,6 +877,8 @@ const KNOWN: Record<string, number> = {
   'event-list': 282,
   'faq-list': 90,
   'map-card': 203,
+  'media-kit': 420,
+  'message-card': 170,
   'newsletter-band': 135,
   'social-icons': 48,
   'stats-row': 97,

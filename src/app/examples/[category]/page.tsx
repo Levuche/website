@@ -31,6 +31,8 @@ import { exampleGroups } from '@/lib/examples/side';
 import { galleryEntry } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/metadata';
 import { faqJsonLd } from '@/lib/site-seo';
+import { toolsForCategory } from '@/lib/tools/pages';
+import { toolPath } from '@/lib/tools/paths';
 
 type Params = { category: string };
 
@@ -277,6 +279,14 @@ export default async function ExampleCategoryPage({
                   {words.guide.title}
                 </Link>
               </li>
+              {toolsForCategory(category.id).map((tool) => (
+                <li key={tool.slug}>
+                  <Link href={toolPath(tool.slug)} className={link}>
+                    {tool.name}
+                  </Link>
+                  . {tool.line}
+                </li>
+              ))}
               <li>
                 <Link href="/components" className={link}>
                   Every section you can add to your page

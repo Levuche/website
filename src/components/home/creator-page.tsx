@@ -70,7 +70,9 @@ const now = (next: Pages) => {
   for (const tell of listeners) tell();
 };
 
-const load = () => import('@/components/home/real-page');
+/** For made-page.tsx, whose person the server has to fetch first. */
+export const loadRealPage = () => import('@/components/home/real-page');
+const load = loadRealPage;
 
 /** Fetches the script that draws pages: once, or again after it failed. */
 export function wakePages() {

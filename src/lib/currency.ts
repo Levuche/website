@@ -86,8 +86,12 @@ const LIVE_HOST = 'levuche.com';
  */
 const PRICE_PATHS = new Set(['/', '/pricing', '/get-found', '/affiliates']);
 
+/** The free tools: their sums start in the visitor's currency, too. */
+export const isToolsPage = (pathname: string): boolean =>
+  /^\/tools(?:\/[a-z0-9-]+)?$/.test(pathname);
+
 export const showsPrices = (pathname: string): boolean =>
-  PRICE_PATHS.has(pathname);
+  PRICE_PATHS.has(pathname) || isToolsPage(pathname);
 
 /** The visitor's country: Cloudflare's word, or the test cookie. */
 function countryOf(request: Request): unknown {

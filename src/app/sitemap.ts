@@ -15,6 +15,9 @@ import {
 } from '@/lib/showcase-categories';
 import { getShowcases } from '@/lib/showcases';
 import { absoluteUrl, isIndexable } from '@/lib/site';
+import { TOOLS } from '@/lib/tools/pages';
+import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
+import { toolImage, TOOLS_IMAGE } from '@/lib/tools/seo';
 
 // Lists the blog posts and docs in Buildbase, so it is built per request.
 export const dynamic = 'force-dynamic';
@@ -34,23 +37,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAuthors(),
     getShowcases(),
   ]);
+  // These each have a share image of their own, at /og/<page>.png.
+  const pictured: MetadataRoute.Sitemap = [
+    'pricing',
+    'get-found',
+    'affiliates',
+    'blog',
+    'docs',
+    'contact',
+    'agents',
+    'components',
+    'examples',
+    ...legalPages.map((page) => page.slug),
+  ].map((page) => ({
+    url: absoluteUrl(`/${page}`),
+    images: [absoluteUrl(`/og/${page}.png`)],
+  }));
   const pages: MetadataRoute.Sitemap = [
     '/',
-    '/pricing',
-    '/get-found',
-    '/affiliates',
-    '/blog',
-    '/docs',
-    '/contact',
-    '/agents',
     '/agents/tools',
-    '/components',
-    '/examples',
     // Listed once something is published, so search engines don't find an
     // empty gallery.
     ...(showcases.length ? ['/showcases'] : []),
-    ...legalPages.map((page) => `/${page.slug}`),
   ].map((path) => ({ url: absoluteUrl(path) }));
+  // The free tools, each with its own share image.
+  const tools: MetadataRoute.Sitemap = [
+    { url: absoluteUrl(TOOLS_PATH), images: [absoluteUrl(TOOLS_IMAGE)] },
+    ...TOOLS.map((tool) => ({
+      url: absoluteUrl(toolPath(tool.slug)),
+      images: [absoluteUrl(toolImage(tool))],
+    })),
+  ];
   // Each section's page, with its own share image.
   const sections: MetadataRoute.Sitemap = GALLERY.map((entry) => ({
     url: absoluteUrl(`/components/${entry.id}`),
@@ -111,6 +128,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   return [
     ...pages,
+    ...pictured,
+    ...tools,
     ...sections,
     ...examples,
     ...showcaseCategories,

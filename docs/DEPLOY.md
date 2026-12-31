@@ -425,6 +425,7 @@ address:
 | `CONTACT_LIMITER`       | `/api/contact` and `/api/contact/challenge`     | 5 a minute each   |
 | `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`       | 20 a minute each  |
 | `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?") | 10 a minute       |
+| `PAGE_CHECK_LIMITER`    | `/api/tools/page-check` (link in bio checker)   | 10 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare
@@ -452,8 +453,8 @@ above, use 1 minute and Managed Challenge instead.
 
 ## 14. Page cache
 
-Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates`, `/get-found` and
-`/agents/tools` render per request, since they read Buildbase or the app. To
+Home, pricing, blog, docs, the legal pages, `/showcases`, `/affiliates`, `/get-found`,
+the free tools (`/tools`) and `/agents/tools` render per request, since they read Buildbase or the app. To
 save that render, `worker.ts` (the Worker's `main`) keeps the HTML a
 signed-out visitor gets in Cloudflare's cache (`caches.default`), and a small
 Worker near each visitor (below) keeps a second copy; the rules are in
@@ -480,8 +481,8 @@ Worker near each visitor (below) keeps a second copy; the rules are in
   one copy. The address keeps them for the page's script. A parameter the
   server reads must never be on that list.
 
-- **Prices by country:** `/`, `/pricing`, `/get-found` and `/affiliates` have a
-  copy for each currency (`src/lib/currency.ts`). `near/` reads the visitor's country, since
+- **Prices by country:** `/`, `/pricing`, `/get-found`, `/affiliates` and `/tools` with every
+  tool have a copy for each currency (`src/lib/currency.ts`). `near/` reads the visitor's country, since
   only it runs where they are, and passes the currency on in
   `x-levuche-currency`; it overwrites whatever a visitor sends.
 

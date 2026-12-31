@@ -636,6 +636,8 @@ test('each page has its own share image', async ({ page, request }) => {
     '/examples/food': '/og/examples-food.png',
     '/examples/food/crumb-theory': '/og/examples/food/crumb-theory.png',
     '/examples/layouts/shop-front': '/og/examples.png',
+    '/tools': '/og/tools.png',
+    '/tools/cake-price-calculator': '/og/tools/cake-price-calculator.png',
     '/terms': '/og/terms.png',
   };
   for (const [path, image] of Object.entries(pages)) {
@@ -787,8 +789,9 @@ test('every page a visitor may look for is in the header, at every width', async
   // Wide screens have most on the row and the rest in More.
   await nav.getByRole('button', { name: isMobile ? 'Menu' : 'More' }).click();
   for (const name of [
-    'How it sells',
     'Examples',
+    'Free tools',
+    'How it sells',
     'What you can add',
     'AI assistants',
     'Showcases',
@@ -833,9 +836,9 @@ test('the header stays at the top while the page scrolls', async ({
     .toBeCloseTo(0, 0);
   // A header link to a section lands the section below the header, not
   // under it.
-  if (isMobile) {
-    await header.getByRole('button', { name: 'Menu' }).click();
-  }
+  await header
+    .getByRole('button', { name: isMobile ? 'Menu' : 'More' })
+    .click();
   await page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'How it sells' })

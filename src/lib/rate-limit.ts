@@ -2,9 +2,9 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NextResponse } from 'next/server';
 
 /**
- * Per-address limits on the routes that reach Buildbase, using the Workers
+ * Per-address limits on the routes that reach Buildbase or another site, using the Workers
  * rate limiting bindings in wrangler.jsonc (CONTACT_LIMITER, AUTH_LIMITER,
- * DOCS_FEEDBACK_LIMITER).
+ * DOCS_FEEDBACK_LIMITER, PAGE_CHECK_LIMITER).
  * Counts are kept per Cloudflare location and are approximate, so this
  * slows a burst from one address down; it is not an exact quota. The
  * dashboard rule in docs/DEPLOY.md stops a flood before the Worker runs.
@@ -18,7 +18,10 @@ type Limiter = {
 };
 
 export type LimiterName =
-  'CONTACT_LIMITER' | 'AUTH_LIMITER' | 'DOCS_FEEDBACK_LIMITER';
+  | 'CONTACT_LIMITER'
+  | 'AUTH_LIMITER'
+  | 'DOCS_FEEDBACK_LIMITER'
+  | 'PAGE_CHECK_LIMITER';
 
 function limiter(name: LimiterName): Limiter | null {
   try {

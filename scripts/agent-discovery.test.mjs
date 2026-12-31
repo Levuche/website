@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { AI_BOT_USER_AGENTS } from '@buildbase/sdk';
 import {
@@ -182,6 +183,25 @@ describe('the server card and the Agent Skill', () => {
     assert.equal(card.serverInfo.name, 'levuche');
     assert.equal(card.serverInfo.version, MCP_SERVER.version);
     assert.equal(card.transport.endpoint, `${appUrl}/mcp`);
+  });
+
+  test('the server card has the name and icon directories show', () => {
+    const card = mcpServerCard({ siteUrl, appUrl });
+    assert.equal(card.title, 'Levuche');
+    assert.deepEqual(card.icons, [
+      {
+        src: `${siteUrl}${MCP_SERVER.iconPath}`,
+        mimeType: 'image/png',
+        sizes: ['512x512'],
+      },
+    ]);
+    // The app's MCP Registry entry points at this file on levuche.com.
+    const png = readFileSync(
+      new URL(`../public${MCP_SERVER.iconPath}`, import.meta.url)
+    );
+    assert.equal(png.toString('latin1', 1, 4), 'PNG');
+    assert.equal(png.readUInt32BE(16), 512);
+    assert.equal(png.readUInt32BE(20), 512);
   });
 
   test('the skills index lists the skill with the digest of its SKILL.md', async () => {

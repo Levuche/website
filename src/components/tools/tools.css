@@ -1,0 +1,106 @@
+/*
+ * A visitor's page in the preview of a free tool (made-page.tsx), as the home
+ * page draws it (home.css, .pg). What is in it comes from @levuche/ui and the
+ * page's own design: style nothing in it here.
+ */
+.tool-phone {
+  --page: 390px;
+  --s: 0.625;
+  width: calc(var(--page) * var(--s));
+  height: calc(580px * var(--s));
+
+  > div {
+    width: var(--page);
+    height: 580px;
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+  }
+  .pg {
+    min-height: 100%;
+    padding: 24px 16px;
+    letter-spacing: normal;
+  }
+  .pg .blk {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+  }
+  .pg .blk > :first-child {
+    flex-grow: 1;
+  }
+  /* Under every picture until it has come. */
+  .pg img {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+@media (min-width: 640px) {
+  .tool-phone {
+    --s: 0.74;
+  }
+}
+
+/* Where the answer stays while a long form goes by: under the header. */
+:root {
+  --tool-top: calc(var(--lv-header-h) + 1rem);
+}
+
+/* What a tool prints (answer-extras.tsx): this sheet and nothing else. */
+.tool-sheet {
+  display: none;
+}
+@media print {
+  body:has(> .tool-sheet) > :not(.tool-sheet) {
+    display: none !important;
+  }
+  .tool-sheet {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-size: 12pt;
+    line-height: 1.45;
+
+    p {
+      margin: 0 0 6pt;
+      overflow-wrap: anywhere;
+    }
+    .tool-sheet-title {
+      font-size: 24pt;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    table {
+      width: 100%;
+      margin-top: 18pt;
+      border-collapse: collapse;
+    }
+    caption {
+      padding-bottom: 6pt;
+      font-weight: 700;
+      text-align: left;
+    }
+    tr {
+      break-inside: avoid;
+    }
+    td {
+      padding: 7pt 0;
+      border-top: 0.75pt solid #999;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    td:last-child {
+      padding-left: 18pt;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+    small {
+      display: block;
+      font-size: 10pt;
+    }
+    .tool-sheet-foot {
+      margin-top: 24pt;
+      font-size: 9pt;
+    }
+  }
+}
