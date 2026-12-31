@@ -93,7 +93,7 @@ export const handmade: Calculator = {
           ? 'Fees of 100% or more leave nothing, so they are left out here. Try a smaller number.'
           : fee
             ? 'The price for a shop leaves out the fees, since the shop sells it for you.'
-            : 'If you sell on a site that takes a share, put it under Selling fees.',
+            : 'If you sell on a site that takes a share, type its percentage in the form.',
       copy: money(price),
       copyLabel: 'Copy the price',
       steps: [
