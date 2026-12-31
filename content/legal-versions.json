@@ -292,14 +292,19 @@
       "sha256": "1ce96845f2499d9b070022d4935c3bad5c144cd48c65f04e8286cf448dbb8b25"
     },
     {
+      "slug": "subprocessors",
+      "version": "1.4",
+      "sha256": "ea1d383c42f90aaa2b8981ab06218415fb76bcb146b2eee1bccca8966a0bfacc"
+    },
+    {
       "slug": "privacy",
       "version": "2.3",
       "sha256": "d9a0dc5d43f7d8a9a2640bb817db1ed96d220d468eefda8b7c25e56942d48db3"
     },
     {
       "slug": "subprocessors",
-      "version": "1.3",
-      "sha256": "375de7b3ba755c5277c4e89ebbe82d1cf72057bd66b193b0a4aac907cf3225f6"
+      "version": "1.5",
+      "sha256": "e4b68f9276621c2d1f916fd30d8a0c03fe90ad171278f7ae022d665be96fd2e1"
     }
   ]
 }
