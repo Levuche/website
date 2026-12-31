@@ -337,6 +337,43 @@ test.describe('consent, as the Cookies policy has it', () => {
   });
 });
 
+/*
+ * Looks at the page itself for whether anything asks about cookies, so it
+ * also runs where the tests aren't told that analytics is on.
+ */
+test('Global Privacy Control is a no, until the visitor says otherwise', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {
+      get: () => true,
+    })
+  );
+  await page.goto('/');
+  const settings = page
+    .getByRole('navigation', { name: 'Footer' })
+    .getByRole('button', { name: 'Cookie settings' });
+  const asks = await settings
+    .waitFor({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+  test.skip(!asks, 'Nothing on this build asks about cookies.');
+
+  const answer = async () =>
+    (await context.cookies()).find(({ name }) => name === 'bb_consent')?.value;
+  await expect.poll(answer).toBe('v1.a0.m0');
+  await expect(bannerIn(page)).toBeHidden();
+
+  // Their own yes stands on the next page.
+  await settings.click();
+  await bannerIn(page).getByRole('button', { name: 'Accept all' }).click();
+  await expect.poll(answer).toMatch(/^v1\.a1\./);
+  await page.goto('/pricing');
+  await expect(settings).toBeVisible();
+  expect(await answer()).toMatch(/^v1\.a1\./);
+});
+
 test('no cookie banner while web analytics is off', async ({ page }) => {
   test.skip(analyticsOn && signInSetUp, 'Web analytics is on for this build.');
   await page.goto('/');

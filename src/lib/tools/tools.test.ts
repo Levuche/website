@@ -13,8 +13,11 @@ import {
   type Calculator,
   type Once,
 } from './calculator.ts';
+import { reviewLink } from './calculators/google-review.ts';
+import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
+import { asTitle } from './calculators/podcast-names.ts';
 import {
   etsyCountries,
   isOld,
@@ -486,6 +489,204 @@ test('what a month leaves, the best first, whoever that is', () => {
   assert.equal(now.label, 'Most left from 10 sales a month');
   assert.equal(now.under, 'With what you use now');
   assert.doesNotMatch(now.note, /Type what you use now/);
+});
+
+test('a photo session: every hour, the gear, and two other lengths', () => {
+  const answer = ask('photo-session-price-calculator');
+  // 5 hours at $40 and $25 of costs, with 20% for the gear.
+  assert.equal(answer.big, '$270');
+  assert.equal(answer.under, 'About $13.50 a photo, for 20');
+  assert.equal(valueOf(answer.rows!, 'Half as long'), '$175');
+  assert.equal(valueOf(answer.rows!, 'Twice as long'), '$465');
+  assert.match(answer.note, /for 1 hour and work for 5\./);
+  assert.equal(ask('photo-session-price-calculator', {}, 'inr').big, '₹6,000');
+});
+
+test('coaching: a year’s needs over the sessions there are', () => {
+  const answer = ask('coaching-price-calculator');
+  // $3,200 a month over 8 sessions in each of 46 weeks.
+  assert.equal(answer.big, '$105');
+  assert.equal(answer.under, '$70 for each hour you work');
+  assert.equal(valueOf(answer.rows!, '6 sessions together'), '$570');
+  assert.match(answer.note, /\$1,610 a month/);
+  const none = ask('coaching-price-calculator', { sessions: '0' });
+  assert.equal(none.big, '$0');
+  assert.match(none.under, /^Add how many sessions/);
+  // No package: nothing is said about one.
+  const single = ask('coaching-price-calculator', { pack: '1' });
+  assert.doesNotMatch(JSON.stringify(single), /sessions together|own pace/);
+});
+
+test('a digital product: among the others, then against the hours', () => {
+  const find = (typed = {}) => ask('digital-product-price-finder', typed);
+  assert.equal(find().big, '$27');
+  assert.equal(find().under, 'Others like it cost $15 to $39');
+  assert.equal(valueOf(find().rows!, 'Sales that pay for your time'), '19');
+  assert.equal(find({ beside: 'less' }).big, '$15');
+  assert.equal(find({ beside: 'more' }).big, '$39');
+  // The boxes the wrong way round, and one of them empty.
+  assert.equal(find({ low: '39', high: '15' }).big, '$27');
+  assert.equal(find({ low: '' }).big, '$39');
+  // Nothing like it: the hours over the copies.
+  const alone = find({ low: '', high: '' });
+  assert.equal(alone.big, '$10');
+  assert.equal(alone.under, 'Enough to pay for your time');
+  assert.match(find({ copies: '10' }).note, /it needs \$50/);
+});
+
+test('videos for a brand: the work, then what they may do with it', () => {
+  const rate = (typed = {}) => ask('ugc-rate-calculator', typed);
+  assert.equal(rate().big, '$450');
+  assert.equal(rate().under, '$150 a video');
+  assert.equal(rate({ ads: 'none' }).big, '$360');
+  assert.equal(rate({ ads: 'year' }).big, '$720');
+  assert.equal(rate({ raw: 'yes', rush: 'yes' }).big, '$650');
+  assert.match(rate().copy, /^3 videos: \$450\nWith 30 days of ads$/);
+});
+
+test('bio fonts: each style, and what has none', () => {
+  const style = (name: string, text: string) =>
+    STYLES.find(([one]) => one === name)![1](text);
+  assert.equal(style('Bold', 'Az 09'), '𝗔𝘇 𝟬𝟵');
+  assert.equal(style('Outlined', 'CHNPQRZ a1'), 'ℂℍℕℙℚℝℤ 𝕒𝟙');
+  assert.equal(style('Small capitals', 'Hey'), 'ʜᴇʏ');
+  assert.equal(style('In circles', 'a01'), 'ⓐ⓪①');
+  assert.equal(style('Wide', 'a b'), 'ａ\u3000ｂ');
+  assert.equal(style('Crossed out', 'ab'), 'a\u0336b\u0336');
+  for (const [name, write] of STYLES) {
+    assert.equal(
+      write('é ñ ह 😀')
+        .replace(/[\u3000\u0336]/g, ' ')
+        .replace(/ +/g, ' '),
+      'é ñ ह 😀',
+      name
+    );
+    // Every letter and number comes out as something, and none is a gap.
+    assert.doesNotMatch(
+      write('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'),
+      /\p{Cn}/u,
+      name
+    );
+  }
+  assert.match(ask('bio-fonts', { words: 'Café' }).note, /stay plain/);
+  assert.doesNotMatch(ask('bio-fonts').note, /stay plain/);
+});
+
+test('podcast names: ten, all different, with the topic as a title', () => {
+  assert.equal(asTitle('the art of  sourdough'), 'The Art of Sourdough');
+  assert.equal(asTitle('F1 and me'), 'F1 and Me');
+  for (const kind of ['clear', 'playful', 'story']) {
+    const [names, hosted] = ask('podcast-name-ideas', { kind }).lists!;
+    assert.equal(new Set(names.items.map(({ label }) => label)).size, 10);
+    assert.ok(names.items.every(({ label }) => label.includes('Gardening')));
+    assert.equal(hosted.items.length, 0);
+  }
+  const mine = ask('podcast-name-ideas', { host: 'asha', topic: 'tea' });
+  assert.equal(mine.lists![1].items[0].label, 'Tea With Asha');
+  assert.equal(mine.under, 'And 12 more below');
+  // Which ones a phone cuts.
+  const long = ask('podcast-name-ideas', { topic: 'competitive dog grooming' });
+  assert.match(long.lists![0].items[0].note!, /letters, so it’s cut/);
+});
+
+test('a month of YouTube ads, and the sales that match it', () => {
+  const pay = (typed = {}) => ask('youtube-money-calculator', typed);
+  assert.equal(pay().big, '$155');
+  assert.equal(valueOf(pay().rows!, 'In a year'), '$1,860');
+  assert.equal(valueOf(pay().rows!, 'Sales a month at $19 to match'), '9');
+  assert.match(pay().note, /one sale in every 16,666 views/);
+  assert.equal(pay({ shorts: '' }).big, '$150');
+  assert.equal(pay({ shorts: '' }).parts!.length, 1);
+  assert.equal(
+    valueOf(pay({ price: '0' }).rows!, 'Sales a month at $0 to match'),
+    'None yet'
+  );
+});
+
+test('six bios: they fit, and an empty box leaves no gap', () => {
+  const bios = (typed = {}) =>
+    ask('instagram-bio-generator', typed).lists![0].items.map(
+      ({ label }) => label
+    );
+  assert.equal(
+    bios()[0],
+    'I make cakes for small weddings in Leeds.\nBaked the same morning.\nOrder below'
+  );
+  assert.equal(bios()[2], 'Cakes for small weddings · Leeds · Order below');
+  assert.equal(
+    bios({ does: 'teach', what: 'beginners to sew', where: 'online' })[4],
+    'Teaching beginners to sew online\nOrder below'
+  );
+  for (const does of ['make', 'teach', 'coach', 'help'])
+    assert.equal(new Set(bios({ does })).size, 6, does);
+  const few = ask('instagram-bio-generator', { proof: '', where: '' });
+  const left = few.lists![0].items.map(({ copy }) => copy);
+  assert.equal(new Set(left).size, left.length);
+  assert.equal(few.under, 'Four bios to copy below');
+  for (const bio of bios({ where: '', proof: '', ask: '' }))
+    assert.doesNotMatch(bio, /^\n|\n$|\n\n|· *$|undefined| $/);
+  const long = ask('instagram-bio-generator', {
+    what: 'c'.repeat(70),
+    where: 'w'.repeat(40),
+    proof: 'p'.repeat(60),
+  });
+  assert.match(long.lists![0].items[0].note!, /too many$/);
+  assert.match(long.note, /takes 150 letters/);
+});
+
+test('a Google review link: only Google’s own, and whether it opens the box', () => {
+  const id = 'ChIJgUbEo8cfqokR5lP9_Wh_DaM';
+  const box = `https://search.google.com/local/writereview?placeid=${id}`;
+  for (const same of [id, ` ${id} `, box, box.replace('https://', '')])
+    assert.deepEqual(reviewLink(same), { href: box, writes: true }, same);
+  const short = 'https://g.page/r/CabcD_12-x/review';
+  for (const same of [short, 'g.page/r/CabcD_12-x', `${short.slice(0, -6)}`])
+    assert.deepEqual(reviewLink(same), { href: short, writes: true }, same);
+  assert.equal(reviewLink('https://maps.app.goo.gl/abc')!.writes, false);
+  for (const wrong of [
+    'hello',
+    'https://example.com/g.page/r/x/review',
+    'https://g.page.example.com/r/x/review',
+    'https://www.google.com/url?q=https://example.com',
+    'https://google.com@example.com/maps/x',
+    'javascript:alert(1)',
+    'https://g.page/',
+  ])
+    assert.equal(reviewLink(wrong), null, wrong);
+  const answer = ask('google-review-link-generator', { link: id });
+  assert.equal(answer.link!.href, box);
+  assert.ok(answer.copy.endsWith(`\n${box}`));
+  assert.equal(ask('google-review-link-generator').link, undefined);
+  assert.equal(
+    ask('google-review-link-generator', { link: 'x' }).big,
+    'That isn’t a review link'
+  );
+});
+
+test('a link in a chat: what is missing, what is cut, and the tags', () => {
+  const see = (typed = {}) => ask('link-preview-checker', typed);
+  assert.equal(see().big, 'Ready to share');
+  assert.match(see().label, /sample/);
+  assert.doesNotMatch(see().copy, /og:image/);
+  const mine = see({
+    address: 'https://www.asha.example.com/cakes',
+    title: 'Tea & "cake"',
+    text: 'Made on Fridays.',
+    picture: 'https://asha.example.com/a.png',
+  });
+  assert.equal(mine.big, 'Ready to share');
+  assert.equal(mine.label, 'Your link');
+  assert.equal(mine.card!.host, 'asha.example.com');
+  assert.match(mine.copy, /content="Tea &amp; &quot;cake&quot;"/);
+  assert.match(mine.copy, /og:image" content="https:\/\/asha/);
+  const none = see({ title: '', text: '', picture: '' });
+  assert.equal(none.big, '3 things to fix');
+  assert.equal(none.copy, '');
+  assert.equal(
+    see({ title: 'a'.repeat(61), picture: 'javascript:alert(1)' }).card!
+      .picture,
+    ''
+  );
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

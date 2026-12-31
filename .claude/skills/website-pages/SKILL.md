@@ -50,8 +50,9 @@ never take a page out of the header, only off the row. `/components` is
 "Sections" wherever else a visitor reads its name, as in the editor; its address,
 and `/components.json` for agents, keep the old word (website#369). A page marks
 its own with `SiteShell current=` (every /docs page passes `docs`,
-website#209; every /blog page passes `blog`). The footer is one nav with four named groups: Levuche, Help, Free tools and
-Rules and policies (website#327); a new page in `src/lib/legal.ts` gets a
+website#209; every /blog page passes `blog`). The footer is one nav with three named groups: Levuche, Help and
+Rules and policies (website#327), then every free tool by name across the
+whole width (owner, 31 Dec 2026); a new page in `src/lib/legal.ts` gets a
 line in `LEGAL_LINKS` in `site-footer.tsx`. `SiteShell nightFooter` draws it
 in the dark colors, on home only. A new link must keep the header one row at
 every width.
@@ -399,7 +400,7 @@ plus a sum, never a page of its own.
   structured data, sitemap entry and line in `/llms.txt` come from
   `src/lib/tools/seo.ts`; add it to a category in `FOR_CATEGORY`
   (`pages/index.ts`) when one of the example categories suits it. It is live once it is in `TOOLS`: the hub,
-  the footer (the first eight) and the sitemap read that list. `related` may
+  the footer (every one) and the sitemap read that list. `related` may
   name a tool that isn't there yet; it is left out until it is.
 - **The sum** (`work`) is pure and runs on the server too, so the first answer
   is in the HTML. Every field starts with a number, one per currency for
@@ -422,13 +423,15 @@ plus a sum, never a page of its own.
   after the `#`.
 - **Words:** for that trade, never one text with the trade's name swapped. A
   price is a place to start: no promise of income, no tax advice. No other
-  company is named, in the words or the code, but for Etsy in its own tool and
-  WhatsApp in its. Their fees, and every other company's name, are Buildbase
+  company is named, in the words or the code, but for Etsy, WhatsApp,
+  YouTube, Instagram and Google, each in its own tool (owner, 31 Dec 2026). Their fees, and every other company's name, are Buildbase
   records (docs/BUILDBASE.md, owner, 30 Dec 2026).
 - **A tool can need facts** from there: `factsFor` reads them, `given` changes
   the form once they're known, and with none it asks. `reads` fills a form in
-  by asking this site, only on a press: the link in bio checker reads one page
-  (`page-check.ts`, `read-page.ts`), keeps nothing, and /privacy says so.
+  by asking this site, only on a press: the link in bio checker
+  (`page-check.ts`) and the link preview checker (`link-preview.ts`) read one
+  page (`page-route.ts`, `read-page.ts`) and keep nothing. /privacy has to say
+  so for both.
 - **More than a price** (31 Dec 2026): a form can also hold a list someone adds
   to (`rows`, with its columns), a long text with ready words (`long`,
   `ideas`) and a grouped choice (`groups`). An answer can be words (`words`),
@@ -439,8 +442,8 @@ plus a sum, never a page of its own.
   section, such as a media kit, in place of one of the person's own.
 - **What a page leaves out is said** where someone types it: an email for
   brands stays in the tool, because the app takes no real address.
-- **The hub** has a grid for each of `TOOL_GROUPS`. Past about twenty tools,
-  add the side list (above) and a search, as `/examples`.
+- **The hub** has a grid for each of `TOOL_GROUPS` beside the `SideList`
+  (31 Dec 2026), which leads to each group and finds a tool by its name.
 
 ## Levuche is live, not a beta
 

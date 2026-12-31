@@ -1,16 +1,26 @@
 import type { Calculator } from '../calculator.ts';
 import { artCommission } from './art-commission.ts';
+import { bioFonts } from './bio-fonts.ts';
 import { cake } from './cake.ts';
+import { coaching } from './coaching.ts';
+import { digitalProduct } from './digital-product.ts';
 import { etsyFees } from './etsy-fees.ts';
+import { googleReview } from './google-review.ts';
 import { handmade } from './handmade.ts';
+import { instagramBio } from './instagram-bio.ts';
 import { linkChecker } from './link-checker.ts';
+import { linkPreview } from './link-preview.ts';
 import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
+import { photoSession } from './photo-session.ts';
+import { podcastNames } from './podcast-names.ts';
 import { priceList } from './price-list.ts';
 import { sellingFees } from './selling-fees.ts';
 import { tattoo } from './tattoo.ts';
+import { ugcRate } from './ugc-rate.ts';
 import { whatsappLink } from './whatsapp-link.ts';
+import { youtubeMoney } from './youtube-money.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -26,6 +36,16 @@ export const CALCULATORS = {
   'link-in-bio-checker': linkChecker,
   'etsy-fee-calculator': etsyFees,
   'selling-fees-compared': sellingFees,
+  'photo-session-price-calculator': photoSession,
+  'coaching-price-calculator': coaching,
+  'digital-product-price-finder': digitalProduct,
+  'ugc-rate-calculator': ugcRate,
+  'podcast-name-ideas': podcastNames,
+  'bio-fonts': bioFonts,
+  'youtube-money-calculator': youtubeMoney,
+  'instagram-bio-generator': instagramBio,
+  'google-review-link-generator': googleReview,
+  'link-preview-checker': linkPreview,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

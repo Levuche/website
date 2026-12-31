@@ -117,8 +117,11 @@ export type Answer = {
   /** Lists that are the answer: what someone charges, their numbers. */
   lists?: {
     title?: string;
-    items: { label: string; note?: string; value: string }[];
+    /** `copy` gives a line a button of its own. Its note names it. */
+    items: { label: string; note?: string; value: string; copy?: string }[];
   }[];
+  /** A link as a chat shows it: a picture, a title, words and its site. */
+  card?: { host: string; title: string; text: string; picture: string };
   /** A link that is the answer: a button to try it, and its QR code. */
   link?: { href: string; label: string; name: string };
   /** Puts the lists on paper, under this title. */
@@ -175,7 +178,15 @@ export type Calculator = {
    * Fills in the form by asking this site: what is in `field` goes to
    * `from`, and nothing else does. `note` says so beside the button.
    */
-  reads?: { field: string; from: string; button: string; note: string };
+  reads?: {
+    field: string;
+    from: string;
+    button: string;
+    note: string;
+    /** What to do when a page can't be read, and once it is. */
+    byHand: string;
+    done: string;
+  };
   /** What changes once the facts it needs are known. */
   given?: (facts: Facts) => Partial<Calculator>;
   /** The preview's ground and the words on it, from that person's page. */

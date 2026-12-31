@@ -420,12 +420,12 @@ call Buildbase.
 limiting bindings (three with the docs feedback), and `src/lib/rate-limit.ts` checks them by the visitor's
 address:
 
-| Binding                 | Routes                                          | Limit per address |
-| ----------------------- | ----------------------------------------------- | ----------------- |
-| `CONTACT_LIMITER`       | `/api/contact` and `/api/contact/challenge`     | 5 a minute each   |
-| `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`       | 20 a minute each  |
-| `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?") | 10 a minute       |
-| `PAGE_CHECK_LIMITER`    | `/api/tools/page-check` (link in bio checker)   | 10 a minute       |
+| Binding                 | Routes                                                | Limit per address |
+| ----------------------- | ----------------------------------------------------- | ----------------- |
+| `CONTACT_LIMITER`       | `/api/contact` and `/api/contact/challenge`           | 5 a minute each   |
+| `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`             | 20 a minute each  |
+| `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?")       | 10 a minute       |
+| `PAGE_CHECK_LIMITER`    | `/api/tools/page-check` and `/api/tools/link-preview` | 10 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare
