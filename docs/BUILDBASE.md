@@ -145,8 +145,15 @@ bottom of the window with Accept all and Reject all alike, styled in
 `src/components/cookie-banner.tsx`. Before an answer, the default for the visitor's region applies (set
 on the sign-in client's **Consent** block in the console): in the EEA, the UK
 and Switzerland a visit is counted without an ID or cookie until they say yes.
-Saying no deletes `bb_vid` and `bb_sid`. The cookies to list on the Cookies
-page:
+Saying no deletes `bb_vid` and `bb_sid`.
+
+A browser that sends Global Privacy Control is answered with Reject all
+(`src/lib/privacy-signal.ts`), unless the visitor has already answered: no ad
+or analytics cookies, and no banner. **Cookie settings** still turns them on.
+The app shares the `bb_consent` cookie, so the no goes with them, but the app
+doesn't look at the signal itself.
+
+The cookies to list on the Cookies page:
 
 | Cookie       | What it does                       | How long            |
 | ------------ | ---------------------------------- | ------------------- |
