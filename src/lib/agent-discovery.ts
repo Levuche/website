@@ -228,13 +228,16 @@ export const MARKDOWN_ACCEPT = '.*text/(?:x-)?markdown.*';
 /**
  * The app's MCP server as it names itself (the app's MCP_SERVER in
  * src/lib/agent/catalog.ts): this site's copy of the server card says the
- * same. Change both together.
+ * same. Change both together. The icon is this site's own file, and the
+ * app's MCP Registry entry points at it on levuche.com: keep it in public/.
  */
 export const MCP_SERVER = {
   name: 'levuche',
-  version: '0.1.0',
+  title: 'Levuche',
+  version: '0.1.1',
   description:
     'Build and edit your Levuche creator page. Changes stay in your draft until you press Publish.',
+  iconPath: '/levuche-icon-512.png',
 } as const;
 
 /** Where checkers and agents look for a site's MCP server card (SEP-1649). */
@@ -256,12 +259,19 @@ export function mcpServerCard({
   return mcpServerCardJson({
     name: MCP_SERVER.name,
     version: MCP_SERVER.version,
-    title: 'Levuche',
+    title: MCP_SERVER.title,
     description: MCP_SERVER.description,
     endpoint: mcpUrl(appUrl),
     capabilities: { tools: true, prompts: true },
     documentationUrl: `${siteUrl}/agents`,
     websiteUrl: siteUrl,
+    icons: [
+      {
+        src: `${siteUrl}${MCP_SERVER.iconPath}`,
+        mimeType: 'image/png',
+        sizes: ['512x512'],
+      },
+    ],
   });
 }
 
