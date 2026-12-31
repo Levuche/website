@@ -233,8 +233,13 @@
     },
     {
       "slug": "privacy",
-      "version": "1.9",
-      "sha256": "ca92bf98dada57701d9c59a8ce14d03882a1103fae297900d2e2bb87422a1db7"
+      "version": "2.0",
+      "sha256": "d40dcba4b32a072a84112b705ffc1770f8637b32fee7dd20d0ffc18f6f4512ca"
+    },
+    {
+      "slug": "privacy",
+      "version": "2.1",
+      "sha256": "6ac96aeaff55a2e6dbab9dd2efd73d42ed2e3d04b4bc580bfe1a6eb791964771"
     },
     {
       "slug": "terms",
