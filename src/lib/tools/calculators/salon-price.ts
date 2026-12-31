@@ -124,14 +124,14 @@ export const salonPrice: Calculator = {
           value: money(time),
         },
         {
-          title: 'Products and rent',
+          title: 'With products and rent',
           how: people
             ? `${money(products)} used up, and ${money(rent)} shared by ${writeNumber(people)} people.`
             : `${money(products)} used up. Add how many people you see to share the rent.`,
           value: money(cost),
         },
         {
-          title: 'Profit',
+          title: 'With your profit',
           how: `${writeNumber(number('profit'))}% on top, then up to a round price.`,
           value: money(price),
         },

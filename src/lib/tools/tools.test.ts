@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
@@ -18,6 +18,9 @@ import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { SYMBOLS } from './calculators/bio-symbols.ts';
 import { signs } from './calculators/character-count.ts';
+import { moment } from './calculators/calendar-link.ts';
+import { COUNTRIES } from './calculators/whatsapp-link.ts';
+import { roughly } from './calculators/followers-needed.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
 import { asTitle } from './calculators/podcast-names.ts';
 import { lasting } from './calculators/words-to-minutes.ts';
@@ -31,6 +34,8 @@ import {
 } from './facts.ts';
 import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
+import { TOOL_NAMES } from './names.ts';
+import { TOOLS } from './pages/index.ts';
 import { shortAddress, webAddress } from './web-address.ts';
 import {
   amountIn,
@@ -1247,6 +1252,306 @@ test('a print: the hours shared by the edition, and half for a shop', () => {
   assert.equal(valueOf(answer.rows!, 'If a shop keeps half'), '$5.50 for you');
   const few = ask('art-print-price-calculator', { edition: '5' });
   assert.ok(amountIn(few.big) > amountIn(answer.big));
+});
+
+test('a workshop: shared by who comes, and when to go ahead', () => {
+  const answer = ask('workshop-price-calculator');
+  assert.equal(answer.big, '$55');
+  assert.equal(valueOf(answer.rows!, 'Go ahead with at least'), '7 people');
+  // At seven it pays: seven seats, less fees, clay, room and pay.
+  assert.ok(7 * (55 * 0.95 - 8) >= 300);
+  assert.ok(6 * (55 * 0.95 - 8) < 300);
+  assert.equal(
+    valueOf(answer.rows!, 'Yours if every seat is taken'),
+    '$352.50'
+  );
+  assert.match(
+    ask('workshop-price-calculator', { seats: '2', full: '100', each: '900' })
+      .big,
+    /^\$1,/
+  );
+});
+
+test('a deposit: what is bought, a part of the day, never over the price', () => {
+  const answer = ask('booking-deposit-calculator');
+  assert.equal(answer.big, '$150');
+  assert.equal(answer.under, '50% of the price');
+  assert.match(answer.copy, /\$150 now.*until 14 days before/);
+  assert.equal(
+    ask('booking-deposit-calculator', { price: '12', refill: '0' }).big,
+    '$12'
+  );
+  assert.equal(
+    ask('booking-deposit-calculator', { refill: '100', bought: '0' }).big,
+    '$0'
+  );
+});
+
+test('a club: a month, a year, and who has to join', () => {
+  const answer = ask('membership-price-calculator');
+  assert.equal(answer.big, '$8');
+  assert.equal(
+    valueOf(answer.rows!, 'A year, for the price of ten months'),
+    '$80'
+  );
+  assert.equal(valueOf(answer.rows!, 'New members a month to stay at 60'), '3');
+  assert.equal(valueOf(answer.rows!, 'Someone stays for about'), '20 months');
+});
+
+test('a newsletter: ads by opens, readers less the fees', () => {
+  const answer = ask('newsletter-income-calculator');
+  assert.equal(answer.big, '$260');
+  assert.equal(valueOf(answer.parts!, 'From ads'), '$80');
+  assert.equal(valueOf(answer.parts!, 'From readers'), '$180');
+});
+
+test('a podcast: the ads that sell, and the plays that pay for it', () => {
+  const answer = ask('podcast-income-calculator');
+  assert.equal(answer.big, '$116.80');
+  assert.equal(answer.under, '$86.80 once it’s paid for itself');
+  assert.match(
+    ask('podcast-income-calculator', { costs: '200' }).under,
+    /\$83\.20 less than it costs/
+  );
+});
+
+test('affiliate links: each step loses some, and what goes back', () => {
+  const answer = ask('affiliate-income-calculator');
+  assert.equal(answer.big, '$15.55');
+  assert.equal(valueOf(answer.rows!, 'You get for one sale'), '$4.80');
+  assert.equal(
+    valueOf(answer.rows!, 'Sales of your own $15 thing for the same'),
+    '2'
+  );
+});
+
+test('followers: backwards from the money, and a round guess', () => {
+  assert.equal(roughly(21_493), 22_000);
+  assert.equal(roughly(43), 43);
+  assert.equal(roughly(100), 100);
+  assert.equal(ask('followers-needed-calculator').big, '27,000');
+  assert.equal(
+    ask('followers-needed-calculator', { buy: '0' }).big,
+    'No answer yet'
+  );
+});
+
+test('a launch: half of them early, and a slow week', () => {
+  const answer = ask('launch-income-planner');
+  assert.equal(answer.big, '$776.61');
+  assert.equal(valueOf(answer.rows!, 'Paid by buyers'), '$943.80');
+  assert.equal(answer.bars!.length, 3);
+  const lost = ask('launch-income-planner', { costs: '5000' });
+  assert.equal(lost.big, 'A loss');
+  assert.match(lost.note, /slow week/);
+});
+
+test('an artist: four lengths, the name in each, never he or she', () => {
+  const items = ask('artist-bio-writer', {}, 'usd', ONCE, 'Asha').lists![0]
+    .items;
+  assert.equal(items.length, 4);
+  assert.equal(items[0].label, 'Asha: quiet songs about loud cities');
+  for (const { label } of items) {
+    assert.match(label, /Asha/);
+    assert.doesNotMatch(label, /\b(he|she|his|her)\b|\.\.| {2}/i);
+  }
+  const bareOne = ask('artist-bio-writer', {
+    role: '',
+    place: '',
+    work: '',
+    from: '',
+    done: '',
+    next: '',
+  });
+  assert.equal(bareOne.copy, '');
+});
+
+test('free things to give: five for each trade, all different', () => {
+  const names = new Set<string>();
+  for (const trade of [
+    'food',
+    'beauty',
+    'fitness',
+    'teach',
+    'craft',
+    'photo',
+    'music',
+    'work',
+  ]) {
+    const { items } = ask('free-download-ideas', { trade }).lists![0];
+    assert.equal(items.length, 5, trade);
+    for (const { label } of items) names.add(label);
+  }
+  assert.equal(names.size, 40);
+});
+
+test('words for a button: someone’s own, with no gap for an empty box', () => {
+  for (const goal of ['buy', 'book', 'join', 'write', 'look'])
+    for (const thing of ['', 'the candy box.']) {
+      const { items } = ask('button-text-ideas', { goal, thing, price: '' })
+        .lists![0];
+      assert.ok(items.length >= 5, goal);
+      for (const { label } of items)
+        assert.doesNotMatch(label, / {2}|the the|\.$|the$/, label);
+    }
+  assert.equal(ask('button-text-ideas').big, 'Get the candy box');
+});
+
+test('an email link: spaces, lines and marks arrive as typed', () => {
+  assert.equal(ask('email-link-maker').copy, '');
+  const { copy, lists } = ask('email-link-maker', {
+    to: 'asha@example.com',
+    subject: 'Cake & tea?',
+    body: 'My date:\nHow many:',
+    label: '<Write>',
+  });
+  assert.equal(
+    copy,
+    'mailto:asha@example.com?subject=Cake%20%26%20tea%3F&body=My%20date%3A%0D%0AHow%20many%3A'
+  );
+  assert.equal(new URL(copy).searchParams.get('subject'), 'Cake & tea?');
+  assert.match(lists![0].items[1].copy!, /&amp;body=.*>&lt;Write&gt;<\/a>$/);
+  assert.equal(ask('email-link-maker', { to: 'a@b"><x.com' }).copy, '');
+});
+
+test('a call and a text: the same number, with its country', () => {
+  const answer = ask('call-and-text-link-maker', {
+    country: String(COUNTRIES.findIndex(([, name]) => name === 'India')),
+    phone: '098765 43210',
+    message: 'Hi! Free?',
+  });
+  assert.equal(answer.copy, 'tel:+919876543210');
+  assert.equal(
+    answer.lists![0].items[1].copy,
+    'sms:+919876543210?&body=Hi!%20Free%3F'
+  );
+  assert.equal(ask('call-and-text-link-maker').link, undefined);
+});
+
+test('a date for a calendar: the clock there, or the world’s', () => {
+  const at = (day: string, clock: string, zone: string) =>
+    moment(day, clock, zone)?.toISOString();
+  assert.equal(at('2027-12-11', '10:00', ''), '2027-12-11T10:00:00.000Z');
+  assert.equal(
+    at('2027-01-11', '10:00', 'America/New_York'),
+    '2027-01-11T15:00:00.000Z'
+  );
+  assert.equal(
+    at('2027-07-11', '10:00', 'America/New_York'),
+    '2027-07-11T14:00:00.000Z'
+  );
+  assert.equal(
+    at('2027-07-11', '00:15', 'Asia/Kolkata'),
+    '2027-07-10T18:45:00.000Z'
+  );
+  // The evening of the day the clocks change, and a day that isn't there.
+  assert.equal(
+    at('2027-03-14', '20:00', 'America/New_York'),
+    '2027-03-15T00:00:00.000Z'
+  );
+  assert.equal(at('2027-02-30', '10:00', ''), undefined);
+
+  const answer = ask('add-to-calendar-link-maker', {
+    title: 'Tea, cake; talk',
+    notes: `${'Bring a very long note. '.repeat(6)}\nAnd a cup.`,
+    place: '',
+  });
+  assert.equal(answer.big, 'Saturday, December 11, 2027, 10:00');
+  assert.match(answer.copy, /dates=20271211T100000%2F20271211T140000/);
+  const file = answer.link!.file!.text;
+  assert.match(file, /DTSTART:20271211T100000\r\n/);
+  assert.match(file, /SUMMARY:Tea\\, cake\\; talk\r\n/);
+  assert.doesNotMatch(file, /LOCATION/);
+  for (const line of file.split('\r\n'))
+    assert.ok(Buffer.byteLength(line) <= 75, line);
+  assert.match(file.replace(/\r\n /g, ''), /note\. \\nAnd a cup\./);
+  const online = ask('add-to-calendar-link-maker', { zone: 'Asia/Kolkata' });
+  assert.match(online.copy, /dates=20271211T043000Z%2F/);
+  assert.equal(
+    ask('add-to-calendar-link-maker', { day: '' }).big,
+    'Pick a day and a time'
+  );
+});
+
+test('names for a letter and a course: ten, all different', () => {
+  for (const kind of ['plain', 'warm', 'odd'])
+    for (const place of ['', 'pune']) {
+      const names = ask('newsletter-name-ideas', { kind, place }).copy;
+      assert.equal(new Set(names.split('\n')).size, 10, kind);
+    }
+  assert.match(
+    ask('newsletter-name-ideas', {}, 'usd', ONCE, 'Asha Rao').copy,
+    /Asha’s Small Gardens Letter/
+  );
+  for (const typed of [
+    {} as Record<string, string>,
+    { result: '', time: '', who: '' },
+  ]) {
+    const names = ask('course-name-ideas', typed).copy.split('\n');
+    assert.equal(new Set(names).size, 10);
+    for (const one of names) assert.doesNotMatch(one, / {2}| $|in$|for$/, one);
+  }
+  assert.match(ask('course-name-ideas').copy, /First Loaf in a Weekend/);
+});
+
+test('first lines for a video: ten, whatever is left empty', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { who: '', wrong: '', offer: '' },
+  ]) {
+    const [first, last] = ask('video-hook-ideas', typed).lists!;
+    assert.equal(first.items.length, 10);
+    assert.equal(last.items.length, 2);
+    for (const { label } of [...first.items, ...last.items])
+      assert.match(label, /^[A-Z].*[.?]$/, label);
+  }
+});
+
+test('a notice for a list: what was said, and how to leave', () => {
+  const answer = ask('email-sign-up-notice', {
+    often: 'week',
+    tool: 'Mailbird',
+    count: 'no',
+  });
+  assert.match(answer.big, /once a week/);
+  assert.match(answer.copy, /Mailbird/);
+  assert.match(answer.copy, /link to leave/);
+  assert.doesNotMatch(answer.copy, /who opened/);
+});
+
+test('a label for a post: the money comes first', () => {
+  assert.equal(ask('ad-and-affiliate-label-maker').big, 'Ad for Maple Mugs.');
+  for (const kind of ['paid', 'gift', 'links', 'mine'])
+    assert.equal(
+      ask('ad-and-affiliate-label-maker', { kind, brand: '' }).lists![0].items
+        .length,
+      4
+    );
+});
+
+test('an email to a brand: short, and nothing for an empty box', () => {
+  const answer = ask('brand-pitch-email', {}, 'usd', ONCE, 'Asha');
+  assert.match(answer.copy, /I’m Asha and I film/);
+  const bareOne = ask('brand-pitch-email', {
+    brand: '',
+    make: '',
+    proof: '',
+    idea: '',
+  }).copy;
+  assert.doesNotMatch(bareOne, /My idea|\.\.|\n{3}| {2}/);
+  assert.ok(answer.copy.split(/\s+/).length < 100);
+});
+
+test('the footer names each tool, without the words of its page', () => {
+  assert.deepEqual(
+    TOOL_NAMES,
+    TOOLS.map(({ slug, name }) => [slug, name])
+  );
+  // The footer is on the error page, so what it imports is on every page.
+  assert.doesNotMatch(
+    readFileSync('src/components/site-footer.tsx', 'utf8'),
+    /lib\/tools\/(pages|calculators)/
+  );
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
