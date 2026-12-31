@@ -20,9 +20,10 @@ import {
   exampleCustomer,
   money,
 } from '@/lib/affiliate';
-import { getAddOns } from '@/lib/billing';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
+import { currencyName, DEFAULT_CURRENCY } from '@/lib/currency';
 import { pageMetadata } from '@/lib/metadata';
+import { pricesHere } from '@/lib/prices-here';
 import { SELLER_FEE, SELLER_FEE_UP_TO } from '@/lib/seller-fee';
 import { appUrl } from '@/lib/site';
 
@@ -100,8 +101,9 @@ const questions: Faq[] = (
 })) as unknown as Faq[];
 
 export default async function AffiliatesPage() {
-  const addOns = await getAddOns();
-  const rows = commissionRows(addOns, AFFILIATE.currency);
+  // In the visitor's currency, as the people they bring from the same place pay.
+  const { addOns, currency } = await pricesHere();
+  const rows = commissionRows(addOns, currency);
   const example = exampleCustomer(rows);
   const maybeSignedIn = Boolean(
     (await cookies()).get(SESSION_COOKIE_NAME)?.value
@@ -182,6 +184,16 @@ export default async function AffiliatesPage() {
               <p className="text-lv-text-2 text-lead m-0">
                 Every extra Levuche sells pays you {percent}%, including the
                 ones we add later. This list is read from what’s on sale today.
+              </p>
+              <p
+                className="text-lv-text-2 text-body m-0"
+                data-affiliate-currency
+              >
+                {currency === DEFAULT_CURRENCY
+                  ? 'These prices are in US dollars. Some people pay in another currency, such as rupees in India.'
+                  : `These prices are in ${currencyName(currency)}, as people in your country pay them. Most people elsewhere pay in US dollars.`}{' '}
+                You earn {percent}% of what they paid, and we pay you in US
+                dollars.
               </p>
             </div>
             <div className="bg-lv-surface border-lv-line rounded-card overflow-x-auto border">
@@ -267,14 +279,14 @@ export default async function AffiliatesPage() {
                 <p className="text-lv-text-2 text-body m-0 leading-relaxed">
                   You earn{' '}
                   <strong className="text-lv-text">
-                    {money(example.firstYear, AFFILIATE.currency)}
+                    {money(example.firstYear, currency)}
                   </strong>{' '}
                   in their first year
                   {example.everyYear > 0 ? (
                     <>
                       , then{' '}
                       <strong className="text-lv-text">
-                        {money(example.everyYear, AFFILIATE.currency)}
+                        {money(example.everyYear, currency)}
                       </strong>{' '}
                       every year they renew
                     </>
