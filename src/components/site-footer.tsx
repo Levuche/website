@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ChevronRightIcon } from 'lucide-react';
 import { ChatButton } from '@/components/chat-button';
 import { BuildbaseBadge } from '@/components/buildbase-badge';
 import { CookieSettings } from '@/components/cookie-settings';
@@ -32,11 +33,10 @@ const HELP_LINKS: Links = [
   ['/contact', 'Contact'],
 ];
 
-/** The first of the free tools, then all of them (/tools). */
-const TOOL_LINKS: Links = [
-  ...TOOLS.slice(0, 8).map(({ slug, name }) => [toolPath(slug), name] as const),
-  [TOOLS_PATH, 'All free tools'],
-];
+/** Every free tool, so each has a link from every page (owner, 31 Dec 2026). */
+const TOOL_LINKS: Links = TOOLS.map(
+  ({ slug, name }) => [toolPath(slug), name] as const
+);
 
 /** Every legal and trust page (src/lib/legal.ts), by its short name. */
 const LEGAL_LINKS: Links = [
@@ -64,19 +64,20 @@ function Group({
 }: {
   title: string;
   links: Links;
-  /** In two columns: always, or on a phone only. */
-  wide?: boolean | 'phone';
+  wide?: boolean;
   /** Links and buttons that aren't pages of this site, each in its `<li>`. */
   children?: ReactNode;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3', wide && 'max-md:col-span-2')}>
+    <div
+      className={cn('flex flex-col gap-3', wide && 'col-span-2 lg:col-span-2')}
+    >
       <p className="text-lv-text m-0 font-bold">{title}</p>
       <ul
-        className={cn('m-0 grid list-none gap-x-6 gap-y-1.5 p-0', {
-          'grid-cols-2': wide,
-          'md:grid-cols-1': wide === 'phone',
-        })}
+        className={cn(
+          'm-0 grid list-none gap-x-6 gap-y-1.5 p-0',
+          wide && 'grid-cols-2'
+        )}
       >
         {links.map(([href, name]) => (
           <li key={href}>
@@ -92,9 +93,9 @@ function Group({
 }
 
 /**
- * Footer: four named groups of links in one nav (28 Dec 2026; before it,
- * 27 links in two rows; the free tools since 30 Dec), then the ownership line ("operated by", the legal
- * pages' words, website#295) and the tracked Built with BuildBase badge,
+ * Footer: three named groups of links in one nav (28 Dec 2026; before it,
+ * 27 links in two rows), then every free tool across the whole width (31 Dec),
+ * then the ownership line ("operated by", the legal pages' words, website#295) and the tracked Built with BuildBase badge,
  * outside the Footer nav, so the nav holds only this site's own pages.
  * Every legal page is one press from anywhere (website#327).
  */
@@ -107,7 +108,7 @@ export function SiteFooter({ night }: { night?: boolean }) {
       <div className="text-lv-text-3 max-w-layout px-gutter text-small mx-auto flex flex-col gap-8 py-10">
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1fr_1fr_1.4fr_2fr]"
+          className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4"
         >
           <Group title="Levuche" links={SITE_LINKS} />
           <Group title="Help" links={HELP_LINKS}>
@@ -125,12 +126,31 @@ export function SiteFooter({ night }: { night?: boolean }) {
               <ChatButton />
             </li>
           </Group>
-          <Group title="Free tools" links={TOOL_LINKS} wide="phone" />
           <Group title="Rules and policies" links={LEGAL_LINKS} wide>
             <li>
               <CookieSettings />
             </li>
           </Group>
+          <div className="border-lv-line col-span-full flex flex-col gap-4 border-t pt-8">
+            <p className="m-0">
+              <Link
+                href={TOOLS_PATH}
+                className="text-lv-text inline-flex min-h-6 items-center gap-1.5 font-bold no-underline hover:underline"
+              >
+                Free tools
+                <ChevronRightIcon aria-hidden className="size-4" />
+              </Link>
+            </p>
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-1.5 p-0 md:grid-cols-3 lg:grid-cols-4">
+              {TOOL_LINKS.map(([href, name]) => (
+                <li key={href}>
+                  <Link href={href} className={LINK}>
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
         <div className="border-lv-line flex flex-wrap items-center justify-between gap-4 border-t pt-6">
           <p className="m-0">
