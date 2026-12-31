@@ -88,6 +88,19 @@ test('what every such tool repeats is said once, not on each', () => {
   );
 });
 
+test('each way the app says that a tool waits counts as asking first', () => {
+  for (const waiting of [
+    "Only when the creator asked for it. Depending on the creator's choice in Levuche, it happens at once (status done) or waits for them to confirm (status waiting_for_creator, with confirm_url to give them).",
+    'By default it returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche. Where the creator has chosen in Levuche to allow it without asking, it happens at once (status done).',
+    'A new request always returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche.',
+    'It always waits for someone who may decide to confirm it in Levuche (status waiting_for_creator, or waiting_for_owner or waiting_for_owner_or_admin when that is someone else, with confirm_url and waiting_on).',
+  ])
+    assert.deepEqual(
+      toolWords({ name: 'a_tool', description: `Does it. ${waiting}` }),
+      { description: 'Does it.', asksFirst: true }
+    );
+});
+
 test('what only the agent needs is left out, without saying it asks', () => {
   assert.deepEqual(
     toolWords({
