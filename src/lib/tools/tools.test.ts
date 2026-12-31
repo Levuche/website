@@ -718,7 +718,7 @@ test('a code for a link: how big, and what it holds', () => {
   assert.equal(mine.print!.wide, 9);
   const window = code({ link: 'asha.com/cakes', far: '200' });
   assert.equal(window.print!.wide, 17);
-  assert.match(window.note, /wider than a sheet/);
+  assert.match(window.note, /room for a code of about 12 cm/);
   assert.match(code({ link: 'asha' }).under, /isn’t whole/);
 });
 
