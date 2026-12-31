@@ -15,6 +15,7 @@ export const local: Niche[] = [
       35,
       'Buy the card',
     ],
+    next: 'Show it at the counter, or send it to a friend.',
     goods: [
       'Today',
       'Flat white|Double|$4.50',
@@ -110,6 +111,7 @@ export const local: Niche[] = [
       24,
       'Get a surprise',
     ],
+    next: 'Reply with three books you loved, and we post the fourth.',
     goods: [
       'We’re pushing',
       'A quiet novel|Paper|$17',
@@ -142,6 +144,7 @@ export const local: Niche[] = [
       90,
       'Give a dinner',
     ],
+    next: 'Send it to someone, or bring it to dinner yourself.',
     goods: [
       'Tonight',
       'Whole fish|For two|$44',

@@ -103,19 +103,23 @@ export function CardScreen({ demo, onNext }: ScreenProps) {
   );
 }
 
+/** The buyer's thank-you: the file, or what happens next without one. */
 export function FileScreen({ demo, onNext }: ScreenProps) {
+  const { next, picture } = personOf(demo.person).product;
   return (
     <div className="buy" style={themeStyle(demoStyle(demo).theme)}>
       <p className="h big">Thank you, Sam.</p>
       <span className="by">
-        It’s ready. We also sent the link to sam@example.com.
+        {next
+          ? `${next} We also sent this to sam@example.com.`
+          : 'It’s ready. We also sent the link to sam@example.com.'}
       </span>
       <div className="pic tall">
-        <Drawing picture={personOf(demo.person).product.picture} />
+        <Drawing picture={picture} />
       </div>
       <b>{demoWords(demo).title}</b>
       <button type="button" className="b" data-tap="" onClick={onNext}>
-        Download
+        {next ? 'See your order' : 'Download'}
       </button>
     </div>
   );

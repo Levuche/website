@@ -70,6 +70,10 @@ test('a visitor makes their page and keeps it', async ({ page }) => {
   await expect(
     dialog.getByRole('link', { name: 'Start my page' })
   ).toHaveAttribute('href', /\/dashboard\?made=1.*#made=/);
+  // Loading the page again doesn't lose it.
+  await page.reload();
+  await expect(phone(page)).toContainText('Asha Yoga');
+  await expect(page.getByLabel('What you do')).toHaveValue('in-yoga');
 });
 
 for (const pack of PACKS.filter(({ language }) => language !== 'en')) {
@@ -209,9 +213,12 @@ test('the cookie question leaves the choices and Keep this page in view on a pho
       // A strip along the bottom edge, its three buttons in one row.
       const strip = (await banner.boundingBox())!;
       expect(strip.x, at).toBe(0);
-      // As wide as the page: a computer's window has a scrollbar beside it.
+      // As wide as the page, which leaves room for a scrollbar beside it. Not
+      // clientWidth: with scrollbars hidden, as here, it counts that room too.
       expect(strip.width, at).toBe(
-        await page.evaluate(() => document.documentElement.clientWidth)
+        await page.evaluate(
+          () => document.documentElement.getBoundingClientRect().width
+        )
       );
       expect(strip.height, at).toBeLessThanOrEqual(140);
       const [reject, choose, accept] = await Promise.all(

@@ -62,6 +62,11 @@ export type Person = {
     price: number;
     button: string;
     picture: Picture;
+    /**
+     * What a buyer reads right after paying, where they don't get a file: the
+     * gym's first month. The end of the sale story goes by it.
+     */
+    next?: string;
     onPicture?: string;
     onPictureColor?: string;
   };

@@ -2,10 +2,12 @@
 
 import { ApiVersion } from '@buildbase/sdk';
 import { SaaSOSProvider } from '@buildbase/sdk/react';
+import { useEffect } from 'react';
 import { CookieBanner } from '@/components/cookie-banner';
 import { NewRelicUser } from '@/components/new-relic-user';
 import { useConsentCategories } from '@/hooks/use-consent-categories';
 import { buildbase, isAuthConfigured } from '@/lib/buildbase-config';
+import { keepNumbersOutOfLinks, type Tagged } from '@/lib/tag-links';
 
 /**
  * The Buildbase provider, as `npx @buildbase/sdk init` writes it: sign-in
@@ -76,11 +78,21 @@ export function SaaSProvider({ children }: { children: React.ReactNode }) {
         },
       }}
     >
+      <PlainLinks />
       {children}
       <ConsentBanner />
       <NewRelicUser />
     </SaaSOSProvider>
   );
+}
+
+/**
+ * Inside the provider, so it runs before the provider's own effects, and
+ * long before the tags have come.
+ */
+function PlainLinks() {
+  useEffect(() => keepNumbersOutOfLinks(window as Tagged), []);
+  return null;
 }
 
 /**

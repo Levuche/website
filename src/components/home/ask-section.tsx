@@ -8,7 +8,7 @@ import {
   useLaterDemo,
   useNear,
 } from '@/components/home/home-demo';
-import { ASKS, type Ask } from '@/lib/home/asks';
+import { answerTo, ASKS, type Ask } from '@/lib/home/asks';
 import type { Demo } from '@/lib/home/demo';
 
 /**
@@ -29,7 +29,7 @@ export function AskSection() {
       <div className="talk">
         <div className="log" role="log" aria-label="Sample chat">
           <p className="ai">What should I change on your page?</p>
-          {chat.slice(-2).map(({ ask }, i, two) => (
+          {chat.slice(-2).map(({ ask, before }, i, two) => (
             <div key={chat.length - two.length + i}>
               <p className="me">
                 <span className="sr-only">You: </span>
@@ -37,7 +37,7 @@ export function AskSection() {
               </p>
               <p className="ai">
                 <span className="sr-only">Assistant: </span>
-                {ask.answer}
+                {answerTo(before, ask)}
               </p>
             </div>
           ))}

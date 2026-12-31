@@ -30,9 +30,16 @@ import {
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { CATEGORIES, EXAMPLES } from '@/lib/examples';
 import { GALLERY, galleryEntry } from '@/lib/gallery';
-import { HERO_PRICE_LINE, HOME_DESCRIPTION } from '@/lib/hero-copy';
+import {
+  HERO_HEADLINE,
+  HERO_LINE,
+  HERO_PRICE_LINE,
+  HOME_DESCRIPTION,
+} from '@/lib/hero-copy';
 import { newsCards } from '@/lib/home/news';
 import { SWITCHES } from '@/lib/home/people';
+import { fill } from '@/lib/home/words';
+import { en as india } from '@/lib/india/en';
 import { roundRate } from '@/lib/currency';
 import { pageMetadata } from '@/lib/metadata';
 import { pricesHere } from '@/lib/prices-here';
@@ -154,6 +161,10 @@ export default async function HomePage() {
   const dollars = major(
     publicOffers(addOns).find((offer) => offer.key === one?.key)?.once
   );
+  // People in India can't sell from here yet, so the first words are about
+  // the page, as /india has them (seller-countries.ts has the last).
+  const inIndia = currency === 'inr';
+  const rupees = inIndia && one?.once;
   // Written with the dollar prices in Buildbase Content.
   const faqs = asked.map((faq) => ({
     ...faq,
@@ -173,6 +184,11 @@ export default async function HomePage() {
         {faq ? <JsonLd data={faq} /> : null}
 
         <Story
+          headline={
+            rupees ? fill(india.headline, { price: rupees }) : HERO_HEADLINE
+          }
+          line={rupees ? india.line : HERO_LINE}
+          inIndia={inIndia}
           examples={EXAMPLES.length}
           priceLine={words(HERO_PRICE_LINE)}
           kinds={CATEGORIES.map(({ id }) => ({

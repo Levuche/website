@@ -99,6 +99,7 @@ import {
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { newsCards } from '@/lib/home/news';
 import { absoluteUrl } from '@/lib/site';
+import { SELLER_COUNTRIES_LINK } from '@/lib/seller-countries';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
 /** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
@@ -222,7 +223,7 @@ export async function homeMarkdown(): Promise<string> {
     steps.length > 0 &&
       steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
     '## What a sale looks like',
-    `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE}`,
+    `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE} You can sell if you’re in one of the [${SELLER_COUNTRIES_LINK}](${absoluteUrl('/pricing')}).`,
     '## Example pages to start from',
     `Search for what you do and start from a page made for it: 163 kinds of work, 20 layouts, and any colors. Pages with made-up people and shops, for food, fitness, music, coaching, shops and more: [example pages](${absoluteUrl('/examples')}).`,
     '## Free tools',
