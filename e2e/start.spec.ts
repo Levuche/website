@@ -74,9 +74,7 @@ test('four answers make a page, with no account', async ({
   baseURL,
 }) => {
   await open(page, '/start/en');
-  await press(page, 'home food maker').catch(() => {});
-  if (await page.getByRole('heading', { name: en.work }).isVisible())
-    await page.locator('.st-chips button').nth(3).click();
+  await page.locator('.st-chips button').nth(3).click();
 
   // Its name shows on the page and in its address as it is typed.
   await page.getByLabel(en.nameLabel).fill('Asha Tiffin');
@@ -171,9 +169,7 @@ test('the editor gets the page as it was left', async ({ page }) => {
 
 test('work nobody listed still gets its own page', async ({ page }) => {
   await open(page, '/start/en');
-  await press(page, `+${en.workOther}`).catch(() =>
-    page.locator('.st-other').click()
-  );
+  await press(page, en.workOther);
   await page.getByLabel(en.workType).fill('snake charmer');
   await press(page, en.workFor);
   await expect(pageOf(page)).toContainText('Snake charmer');
@@ -312,7 +308,9 @@ test('what it asks of the server is checked there', async ({ request }) => {
   expect((await read({ photo: 'https://example.com/a.png' })).status()).toBe(
     400
   );
-  expect((await read({ site: 'https://127.0.0.1/' })).status()).toBe(422);
+  const site = (address: string) =>
+    request.post('/api/start/site', { data: { address } });
+  expect((await site('https://127.0.0.1/')).status()).toBe(400);
   const link = (data: object) => request.post('/api/start/link', { data });
   expect((await link({ page: '{}', language: 'en' })).status()).toBe(400);
   expect((await link({ id: '../x', key: 'y' })).status()).toBe(400);
@@ -325,14 +323,13 @@ test('nothing on it stands in the way of anyone', async ({ page }) => {
   await expectNoA11yViolations(page);
 });
 
-test('screens to look at', async ({ page, isMobile }, testInfo) => {
+test('screens to look at', async ({ page, isMobile }) => {
   test.skip(!process.env.CI, 'Pictures for the pull request.');
   test.setTimeout(150_000);
   const shot = (name: string) =>
     page.screenshot({
       path: `test-results/start-shots/${isMobile ? 'phone' : 'wide'}-${name}.png`,
     });
-  void testInfo;
   await open(page, '/start/gu?for=tiffin');
   await shot('1-gu-first');
   await open(page, '/start/en');

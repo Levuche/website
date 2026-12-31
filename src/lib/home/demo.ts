@@ -78,6 +78,8 @@ export type DemoAction =
   | { type: 'early'; section: SectionId }
   /** What is theirs on /start, over what was there. */
   | { type: 'own'; own: Partial<Own> }
+  /** What was read from a photo, a line or a site: never over their own words. */
+  | { type: 'found'; name: string; tagline: string; own: Partial<Own> }
   /** As it was. */
   | { type: 'back'; to: Demo };
 
@@ -163,6 +165,19 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
     }
     case 'own':
       return withTheirs(demo, { ...demo.own, ...action.own });
+    case 'found': {
+      const { reach, ...own } = action.own;
+      const named = {
+        ...demo,
+        name: demo.name.trim() ? demo.name : action.name,
+        tagline: demo.tagline.trim() ? demo.tagline : action.tagline,
+      };
+      return withTheirs(named, {
+        ...demo.own,
+        ...own,
+        ...(reach && !demo.own?.reach?.href ? { reach } : {}),
+      });
+    }
     case 'back':
       return action.to;
     case 'place': {

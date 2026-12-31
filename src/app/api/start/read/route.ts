@@ -2,13 +2,11 @@ import { refuseCrossSitePost } from '@levuche/kit/server';
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/rate-limit';
 import { askAi, type Told } from '@/lib/start/ask-ai';
-import { siteOf } from '@/lib/start/read-site';
-import { readPage } from '@/lib/tools/read-page';
 
 /*
  * Fills in a page on /start from one thing a visitor gave: a photo of their
- * prices, a sentence, or their own website, once, because they pressed a
- * button. Nothing of it is kept or logged.
+ * prices or a sentence, once, because they pressed a button. Nothing of it is
+ * kept or logged. Their own website is read by ../site.
  */
 const MOST = 1_500_000;
 const PHOTO = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -53,13 +51,5 @@ export async function POST(request: Request) {
       : answer({ error: 'request' }, 400);
   }
 
-  if (typeof asked.site === 'string') {
-    const page = await readPage(asked.site);
-    if ('error' in page) return answer({ error: 'site' }, 422);
-    const site = siteOf(page.html);
-    return site.name || site.items.length || site.phone || site.chat
-      ? answer(site)
-      : answer({ error: 'nothing' }, 422);
-  }
   return answer({ error: 'request' }, 400);
 }

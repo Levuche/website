@@ -28,10 +28,15 @@ import { keepHref } from '@/lib/home/hand-off';
 import { lookOf } from '@/lib/home/looks';
 import { toSave } from '@/lib/home/saved';
 import { fill } from '@/lib/home/words';
-import { line as tidy, MOST_ITEMS, type Item, type Own } from '@/lib/start/own';
+import {
+  line as tidy,
+  MOST_ITEMS,
+  type Item,
+  type Own,
+  type Reach,
+} from '@/lib/start/own';
 import { readLine } from '@/lib/start/prices';
 import { callHref, chatHref, readLink, readNumber } from '@/lib/start/reach';
-import type { Site } from '@/lib/start/read-site';
 import { isName, seePath } from '@/lib/start/shared';
 import type { Told } from '@/lib/start/ask-ai';
 import type { StartWords } from '@/lib/start/words';
@@ -58,6 +63,9 @@ type Filling =
   | { kind: 'line'; why?: string }
   | { kind: 'reading'; say: string }
   | { kind: 'check'; back: Demo };
+
+/** What a photo, a line or a website had on it. */
+type Found = Partial<Told> & { items: Item[]; chat?: string };
 
 type Link = { id: string; key: string; page: string };
 type Trip = { step: number; link?: Link };
@@ -155,17 +163,7 @@ export function StartMaker({
   const [colors, setColors] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [fresh, setFresh] = useState(false);
-  const picker = useRef<HTMLInputElement>(null);
-  const picking = useRef<'show' | 'read'>('show');
-  const card = useRef<HTMLDivElement>(null);
-  const view = useRef<HTMLDivElement>(null);
   const own = demo.own ?? {};
-  // What was read comes back seconds later: it goes on the page as it is then.
-  const now = useRef(demo);
-  useEffect(() => {
-    now.current = demo;
-  }, [demo]);
-
   // The step they were on before a reload or a Back; HomeDemo has the page.
   useEffect(() => {
     const trip = readTrip();
@@ -213,8 +211,8 @@ export function StartMaker({
   const ready = () =>
     requestAnimationFrame(() => {
       if (window.matchMedia('(pointer: fine)').matches)
-        card.current
-          ?.querySelector<HTMLElement>('input:not([type=file]), textarea')
+        document
+          .querySelector<HTMLElement>('.st-ask :is(input, textarea)')
           ?.focus({ preventScroll: true });
     });
   const go = (to: number) => {
@@ -226,7 +224,7 @@ export function StartMaker({
   };
   const look = (section: string) =>
     requestAnimationFrame(() =>
-      view.current?.querySelector(`[data-s='${section}']`)?.scrollIntoView({
+      document.querySelector(`.st-view [data-s='${section}']`)?.scrollIntoView({
         block: 'center',
         behavior: prefersStill() ? 'auto' : 'smooth',
       })
@@ -270,68 +268,58 @@ export function StartMaker({
 
   /* ---------- 3: prices ---------- */
 
-  const putNumber = (typed: string): boolean => {
+  const reachOf = (typed: string): Reach | undefined => {
     const number = readNumber(typed, india);
-    if (!number) return false;
-    change({
-      type: 'own',
-      own: {
-        reach: {
+    return number
+      ? {
           title: words.reachTitle,
           detail: number.shown,
           button: words.reachButton,
           href: india ? chatHref(number.digits) : callHref(number.digits),
-        },
-      },
-    });
-    return true;
+        }
+      : undefined;
   };
 
   /** Puts what was read on the page, and keeps what was there to go back. */
-  const put = (
-    found: Partial<Told> & { items: Item[]; chat?: string },
-    by: string
-  ) => {
-    const back = now.current;
-    if (!back.name.trim() && found.name)
-      change({ type: 'type', field: 'name', text: found.name });
-    if (!back.tagline.trim() && found.tagline)
-      change({ type: 'type', field: 'tagline', text: found.tagline });
-    if (!back.own?.reach?.href)
-      void (
-        (found.chat && putNumber(`+${found.chat}`)) ||
-        (found.phone && putNumber(found.phone))
-      );
-    if (found.items.length)
-      change({
-        type: 'own',
-        own: {
-          goods: {
-            title: found.listTitle || goodsOf(back).title,
-            items: found.items,
-          },
-        },
-      });
+  const put = (found: Found, by: string) => {
+    const { items } = found;
+    const reach =
+      (found.chat ? reachOf(`+${found.chat}`) : undefined) ??
+      (found.phone ? reachOf(found.phone) : undefined);
+    change({
+      type: 'found',
+      name: found.name ?? '',
+      tagline: found.tagline ?? '',
+      own: {
+        ...(reach ? { reach } : {}),
+        ...(items.length
+          ? {
+              goods: { title: found.listTitle || goodsOf(demo).title, items },
+            }
+          : {}),
+      },
+    });
     goal('start_filled', { page, by });
-    setFilling({ kind: 'check', back });
+    setFilling({ kind: 'check', back: demo });
     setFresh(true);
     setTimeout(() => setFresh(false), 1600);
-    look(found.items.length ? 'list' : 'profile');
+    look(items.length ? 'list' : 'profile');
   };
 
   const readWith = async (
+    path: 'read' | 'site',
     asking: Record<string, string>,
     say: string,
     by: string,
-    otherwise: () => void
+    /** What was read here already, for when nobody better answers. */
+    spare?: Found
   ) => {
     setFilling({ kind: 'reading', say });
     try {
-      const { ok, status, said } = await post('/api/start/read', {
-        ...asking,
-        money,
-      });
-      if (ok) return put(said as unknown as Told & Site, by);
+      const { ok, status, said } = await post(`/api/start/${path}`, asking);
+      const found = (said.checks ?? said) as unknown as Found;
+      if (ok && Array.isArray(found.items)) return put(found, by);
+      if (spare?.items.length) return put(spare, by);
       setFilling({
         kind: 'line',
         why:
@@ -341,10 +329,9 @@ export function StartMaker({
               ? words.noSite
               : words.noPrices,
       });
-      if (by === 'line') otherwise();
     } catch {
+      if (spare?.items.length) return put(spare, by);
       setFilling({ kind: 'line', why: words.noPrices });
-      if (by === 'line') otherwise();
     }
     ready();
   };
@@ -358,7 +345,7 @@ export function StartMaker({
       setFilling({ kind: 'photo', wrong: words.badPhoto });
       return;
     }
-    await readWith({ photo }, words.readingPhoto, 'photo', () => {});
+    await readWith('read', { photo, money }, words.readingPhoto, 'photo');
   };
 
   const showPhoto = async (file: File) => {
@@ -373,17 +360,24 @@ export function StartMaker({
 
   const pick = (why: 'show' | 'read') => {
     touch();
-    picking.current = why;
-    picker.current?.click();
+    const input = document.querySelector<HTMLInputElement>('.st-pick');
+    if (!input) return;
+    input.dataset.why = why;
+    input.click();
   };
 
   const readWords = (typed: string) => {
     const read = readLine(typed, money);
-    const useOwn = () => {
-      if (read.items.length) put({ items: read.items }, 'line');
-    };
-    if (read.sure) useOwn();
-    else void readWith({ words: typed }, words.readingLine, 'line', useOwn);
+    const spare = { items: read.items };
+    if (read.sure) put(spare, 'line');
+    else
+      void readWith(
+        'read',
+        { words: typed, money },
+        words.readingLine,
+        'line',
+        spare
+      );
   };
 
   const addLink = (typed: string): boolean => {
@@ -423,23 +417,6 @@ export function StartMaker({
     goodsOf(demo).items.some((item) => item.sample) ||
     !own.reach?.href;
 
-  const question = (
-    title: string,
-    body: ReactNode,
-    skip?: { label: string; act: () => void }
-  ) => (
-    <>
-      <div className="st-q">
-        <h2>{title}</h2>
-        {skip ? (
-          <button type="button" className="st-skip" onClick={skip.act}>
-            {skip.label}
-          </button>
-        ) : null}
-      </div>
-      {body}
-    </>
-  );
   const skipTo = (to: number) => ({ label: words.skip, act: () => go(to) });
   const back = { label: words.back, act: () => setFilling({ kind: 'ask' }) };
 
@@ -471,7 +448,7 @@ export function StartMaker({
           <h1>{headline}</h1>
           <p>{words.sub}</p>
         </div>
-        <section ref={card} className="st-ask" aria-live="polite">
+        <section className="st-ask" aria-live="polite">
           {step < READY ? (
             <p className="st-dots">
               <span className="sr-only">
@@ -548,7 +525,9 @@ export function StartMaker({
                   words={words}
                   start={own.reach?.href ? own.reach.detail : ''}
                   onNumber={(typed) => {
-                    if (!putNumber(typed)) return false;
+                    const reach = reachOf(typed);
+                    if (!reach) return false;
+                    change({ type: 'own', own: { reach } });
                     goal('start_number', { page });
                     go(READY);
                     look('tips');
@@ -561,7 +540,7 @@ export function StartMaker({
           {step === READY ? finish() : null}
         </section>
       </div>
-      <div ref={view} className="st-view" data-fresh={fresh || undefined}>
+      <div className="st-view" data-fresh={fresh || undefined}>
         <StartView
           words={words}
           onTouch={touch}
@@ -573,7 +552,7 @@ export function StartMaker({
         />
       </div>
       <input
-        ref={picker}
+        className="st-pick"
         type="file"
         accept="image/*"
         hidden
@@ -582,7 +561,7 @@ export function StartMaker({
           const file = target.files?.[0];
           target.value = '';
           if (file)
-            void (picking.current === 'read' ? readPhoto : showPhoto)(file);
+            void (target.dataset.why === 'read' ? readPhoto : showPhoto)(file);
         }}
       />
       <LinkSheet
@@ -734,10 +713,10 @@ export function StartMaker({
                 onClick={() => {
                   onlyLink();
                   void readWith(
-                    { site: href },
-                    fill(words.readingSite, { site }),
                     'site',
-                    () => {}
+                    { address: href },
+                    fill(words.readingSite, { site }),
+                    'site'
                   );
                 }}
               >
@@ -869,6 +848,25 @@ export function StartMaker({
     );
   }
 }
+
+/** A question, what answers it, and the way past it. */
+const question = (
+  title: string,
+  body: ReactNode,
+  skip?: { label: string; act: () => void }
+) => (
+  <>
+    <div className="st-q">
+      <h2>{title}</h2>
+      {skip ? (
+        <button type="button" className="st-skip" onClick={skip.act}>
+          {skip.label}
+        </button>
+      ) : null}
+    </div>
+    {body}
+  </>
+);
 
 const valueIn = (event: FormEvent<HTMLFormElement>) =>
   String(new FormData(event.currentTarget).get('typed') ?? '');
