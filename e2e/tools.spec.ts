@@ -128,6 +128,11 @@ const TOOLS = [
     'of 3,000 characters',
   ],
   ['ebook-royalty-calculator', '$4.59'],
+  ['sales-page-checker', '7 of 10'],
+  ['where-does-this-link-go', 'Before you press it', 'bakery.example'],
+  ['tiktok-money-calculator', '$80 to $200'],
+  ['twitch-income-calculator', '$218.55'],
+  ['link-in-bio-importer', 'All your links in one go', '3 links'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -622,12 +627,65 @@ test('the checker reads one page when asked, and can be done by hand', async ({
   await expect(page.getByText('That isn’t a page’s address')).toBeVisible();
 });
 
+test('a link is followed when asked, and its way is shown', async ({
+  page,
+}) => {
+  await page.route('**/api/tools/link-way', (route) =>
+    route.fulfill({
+      json: {
+        checks: {
+          way: '["https://a.example/x","https://shop.example/tea?utm_source=b"]',
+          end: 'page',
+          title: 'Tea',
+        },
+      },
+    })
+  );
+  await page.goto('/tools/where-does-this-link-go');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('The link you got').fill('a.example/x');
+  await page.getByRole('button', { name: 'See where it goes' }).click();
+  await expect(answer).toContainText('shop.example');
+  await expect(answer).toContainText('1 step on the way');
+  await expect(
+    answer.getByRole('button', { name: 'Copy it without those parts' })
+  ).toBeVisible();
+  // What was found isn't a box to fill in.
+  await expect(page.getByLabel('The way')).toHaveCount(0);
+});
+
+test('links are brought from an old page, names and all', async ({ page }) => {
+  await page.route('**/api/tools/link-import', (route) =>
+    route.fulfill({
+      json: {
+        checks: {
+          links: '[{"label":"Order","url":"https://shop.example.com/a"}]',
+          about: 'Cakes in Leeds',
+        },
+      },
+    })
+  );
+  await page.goto('/tools/link-in-bio-importer');
+  await page
+    .getByLabel('Address of the page you have')
+    .fill('links.example.com/asha');
+  await page.getByRole('button', { name: 'Bring my links' }).click();
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('1 link');
+  await expect(page.getByLabel('What people read')).toHaveValue('Order');
+});
+
 test('a page of another site can’t ask for a check', async ({ request }) => {
-  const answer = await request.post('/api/tools/page-check', {
-    headers: { Origin: 'https://example.com', 'Sec-Fetch-Site': 'cross-site' },
-    data: { address: 'example.com' },
-  });
-  expect(answer.status()).toBe(403);
+  for (const tool of ['page-check', 'sales-check', 'link-way', 'link-import']) {
+    const answer = await request.post(`/api/tools/${tool}`, {
+      headers: {
+        Origin: 'https://example.com',
+        'Sec-Fetch-Site': 'cross-site',
+      },
+      data: { address: 'example.com' },
+    });
+    expect(answer.status(), tool).toBe(403);
+  }
 });
 
 test('each tool tells search what it is, with its own picture', async ({

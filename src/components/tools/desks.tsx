@@ -521,6 +521,31 @@ const DESKS: Record<ToolSlug, ComponentType<DeskProps>> = {
       deskOf('ebook-royalty-calculator', all.ebookRoyalty)
     )
   ),
+  'sales-page-checker': dynamic(() =>
+    import('@/lib/tools/calculators/sales-checker').then((all) =>
+      deskOf('sales-page-checker', all.salesChecker)
+    )
+  ),
+  'where-does-this-link-go': dynamic(() =>
+    import('@/lib/tools/calculators/link-way').then((all) =>
+      deskOf('where-does-this-link-go', all.linkWay)
+    )
+  ),
+  'tiktok-money-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/tiktok-money').then((all) =>
+      deskOf('tiktok-money-calculator', all.tiktokMoney)
+    )
+  ),
+  'twitch-income-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/twitch-income').then((all) =>
+      deskOf('twitch-income-calculator', all.twitchIncome)
+    )
+  ),
+  'link-in-bio-importer': dynamic(() =>
+    import('@/lib/tools/calculators/link-import').then((all) =>
+      deskOf('link-in-bio-importer', all.linkImport)
+    )
+  ),
 };
 
 /** A tool's form, its answer and its page (tool-desk.tsx). */

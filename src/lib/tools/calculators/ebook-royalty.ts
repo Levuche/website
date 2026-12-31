@@ -3,7 +3,7 @@ import { writeNumber } from '../money.ts';
 
 /*
  * What Amazon pays for a Kindle book sold on Amazon.com, from its own help
- * pages, read in December 2026. Since July 7, 2026 the 70% goes up to $12.99.
+ * pages, read in October 2026. Since July 7, 2026 the 70% goes up to $12.99.
  */
 export const KDP = {
   high: { share: 0.7, least: 2.99, most: 12.99 },
@@ -90,7 +90,7 @@ export const ebookRoyalty: Calculator = {
           value: `${money(Math.max(0, more))} more`,
         },
       ],
-      note: `Amazon’s rules for Amazon.com as of December 2026, before tax. The 70% is for prices from ${money(KDP.high.least)} to ${money(KDP.high.most)} and for buyers in the countries on Amazon’s list. Elsewhere it’s 35%. On your own page a card costs about 3% and 30 cents.${once.currency === 'usd' ? ` A Levuche page is ${once.text} once.` : ''}`,
+      note: `Amazon’s rules for Amazon.com as of October 2026, before tax. The 70% is for prices from ${money(KDP.high.least)} to ${money(KDP.high.most)} and for buyers in the countries on Amazon’s list. Elsewhere it’s 35%. On your own page a card costs about 3% and 30 cents.${once.currency === 'usd' ? ` A Levuche page is ${once.text} once.` : ''}`,
       copy: taken
         ? ''
         : `A ${money(price)} ebook leaves ${money(best)} on Kindle and ${money(direct)} on my own page.`,
