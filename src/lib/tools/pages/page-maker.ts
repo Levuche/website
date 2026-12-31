@@ -64,7 +64,7 @@ export const pageMakerPage: ToolPage = {
       {
         question: 'Do I need an account?',
         answer:
-          'Not to make the page here. You need one to keep it, so your page has somewhere to be saved.',
+          'Not to make it here, and not to try it in the editor. You add your email when you want to save the page or publish it.',
       },
       {
         question: 'Is the address mine?',

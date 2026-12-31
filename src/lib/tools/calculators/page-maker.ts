@@ -103,7 +103,7 @@ export const pageMaker: Calculator = {
         },
         {
           title: 'Keep it',
-          how: 'It opens in the editor just as you see it. You sign up there, not before.',
+          how: 'It opens in the editor just as you see it. You can try it there without an email.',
         },
         {
           title: 'Finish it',

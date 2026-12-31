@@ -366,7 +366,7 @@ tool answers one such question with no account, then shows the answer on a
 page they can keep. The plan is about ten new ones a week, so a tool is data
 plus a sum, never a page of its own.
 
-- **To add a price tool:** a sum in `src/lib/tools/calculators/<name>.ts`, its
+- **To add a tool:** a sum in `src/lib/tools/calculators/<name>.ts`, its
   words in `src/lib/tools/pages/<name>.ts`, a line for each in the `index.ts`
   beside them, its test numbers in `src/lib/tools/tools.test.ts` and
   `e2e/tools.spec.ts`, and a share picture (`PAGES` in
@@ -395,8 +395,18 @@ plus a sum, never a page of its own.
 - **Words:** for that trade, never one text with the trade's name swapped. A
   price is a place to start: no promise of income, no tax advice. No other
   company is named, in the words or the code.
-- **The hub** is one grid while there are few tools. Past about a dozen, group
-  it by `TOOL_GROUPS` with the side list (above) and a search, as `/examples`.
+- **More than a price** (31 Dec 2026): a form can also hold a list someone adds
+  to (`rows`, with its columns), a long text with ready words (`long`,
+  `ideas`) and a grouped choice (`groups`). An answer can be words (`words`),
+  lists (`lists`), a link with its QR code (`link`) and a sheet to print
+  (`print`: only `.tool-sheet` goes on paper). `advice` marks steps that are
+  no sum. A list grows, so the answer and the page stay in view beside it.
+  On the page, `Made.links` names the links, and `Made.swap` puts a finished
+  section, such as a media kit, in place of one of the person's own.
+- **What a page leaves out is said** where someone types it: an email for
+  brands stays in the tool, because the app takes no real address.
+- **The hub** has a grid for each of `TOOL_GROUPS`. Past about twenty tools,
+  add the side list (above) and a search, as `/examples`.
 
 ## Levuche is live, not a beta
 

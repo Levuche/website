@@ -110,6 +110,10 @@ test('something handmade: the fees are in the price', () => {
   assert.equal(valueOf(answer.rows!, 'For a shop that sells it on'), '$37');
   assert.match(answer.steps[0].how, /1\.25 hours at \$16/);
   assert.equal(answer.steps[0].value, '$29.50');
+  // No fees: nothing is said about any.
+  const free = ask('handmade-price-calculator', { fees: '0' });
+  assert.equal(free.big, '$37');
+  assert.doesNotMatch(JSON.stringify(free), /\$0 in fees|has to grow/);
   // Fees of everything are left out, and the note says so.
   const silly = ask('handmade-price-calculator', { fees: '100' });
   assert.equal(silly.big, '$37');
