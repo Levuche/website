@@ -18,6 +18,9 @@ import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { SYMBOLS } from './calculators/bio-symbols.ts';
 import { signs } from './calculators/character-count.ts';
+import { onceCodes } from './calculators/coupon-codes.ts';
+import { asTag } from './calculators/hashtag-ideas.ts';
+import { WORK_OPTIONS } from './calculators/trades.ts';
 import { moment } from './calculators/calendar-link.ts';
 import { COUNTRIES } from './calculators/whatsapp-link.ts';
 import { roughly } from './calculators/followers-needed.ts';
@@ -1552,6 +1555,140 @@ test('the footer names each tool, without the words of its page', () => {
     readFileSync('src/components/site-footer.tsx', 'utf8'),
     /lib\/tools\/(pages|calculators)/
   );
+});
+
+test('coupon codes: easy to say, and ten that can’t be misread', () => {
+  const answer = ask('coupon-code-maker', { word: 'Café Olé!', off: '20' });
+  assert.equal(answer.big, 'CAFEOLE20');
+  const [spoken, once] = answer.lists!;
+  assert.equal(new Set(spoken.items.map(({ label }) => label)).size, 8);
+  assert.equal(new Set(once.items.map(({ label }) => label)).size, 10);
+  for (const { label } of once.items)
+    assert.match(label, /^[AC-HJ-NP-RT-Y34679]{4}-[AC-HJ-NP-RT-Y34679]{4}$/);
+  assert.deepEqual(onceCodes('A', 10), onceCodes('A', 10));
+  assert.notDeepEqual(onceCodes('A', 10), onceCodes('B', 10));
+  assert.equal(
+    answer.lists![2].items[0].label,
+    '20% off with the code CAFEOLE20, until Sunday night.'
+  );
+});
+
+test('answers for buyers: seven, with their price, days and link', () => {
+  const answer = ask('quick-replies-for-sellers', {
+    link: 'example.com/shop',
+    days: '1',
+  });
+  assert.equal(answer.lists![0].items.length, 7);
+  assert.match(answer.copy, /example\.com\/shop/);
+  assert.match(answer.copy, /about 1 day\b/);
+  const bareOne = ask('quick-replies-for-sellers', {
+    thing: '',
+    price: '',
+    days: '0',
+  }).copy;
+  assert.doesNotMatch(bareOne, /\$|0 day| {2}/);
+});
+
+test('a week of posts: seven for each kind of work, all different', () => {
+  const seen = new Set<string>();
+  for (const [work] of WORK_OPTIONS) {
+    const { items } = ask('post-ideas-for-small-businesses', { work })
+      .lists![0];
+    assert.equal(items.length, 7, work);
+    for (const { label } of items) {
+      assert.match(label, /^[A-Z].*[.?]$/, label);
+      seen.add(label);
+    }
+  }
+  assert.equal(seen.size, 7 * WORK_OPTIONS.length);
+});
+
+test('captions: six, whatever is left empty, each with an ending', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { see: '', know: '', thing: '' },
+  ])
+    for (const end of ['link', 'ask', 'save', 'send']) {
+      const { items } = ask('caption-ideas', { ...typed, end }).lists![0];
+      assert.equal(new Set(items.map(({ copy }) => copy)).size, 6);
+      for (const { copy } of items) assert.match(copy!, /^[A-Z].*\n\n[A-Z]/);
+    }
+});
+
+test('hashtags: five, letters of any alphabet, never a number alone', () => {
+  assert.equal(asTag('Lemon & cake!'), '#lemoncake');
+  assert.equal(asTag('केक'), '#केक');
+  assert.equal(asTag('2027'), '');
+  const answer = ask('hashtag-ideas');
+  assert.equal(answer.copy.split(' ').length, 5);
+  assert.match(answer.copy, /^#leedsbakery #lemoncakeleeds/);
+  for (const [work] of WORK_OPTIONS)
+    for (const { items } of ask('hashtag-ideas', { work }).lists!.slice(1))
+      for (const { label } of items)
+        assert.match(label, /^#[\p{L}\p{M}\p{N}]+$/u);
+  assert.ok(ask('hashtag-ideas', { thing: '', town: '' }).copy);
+});
+
+test('YouTube titles: ten, with their length, none too long', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { result: '', who: '', count: '0' },
+  ]) {
+    const { items } = ask('youtube-title-ideas', typed).lists![0];
+    assert.equal(items.length, 10);
+    for (const { label } of items) assert.ok(label.length <= 100, label);
+  }
+  assert.equal(
+    ask('youtube-title-ideas', { topic: 'How to fix a bike' }).big,
+    'How to Fix a Bike'
+  );
+});
+
+test('something new: with a day or without one', () => {
+  assert.equal(
+    ask('coming-soon-page-maker').big,
+    'A small bakery on Mill Road, from December 1'
+  );
+  const soon = ask('coming-soon-page-maker', { day: '', why: '' });
+  assert.equal(soon.big, 'A small bakery on Mill Road, soon');
+  assert.doesNotMatch(soon.copy, / {2}|you get|on \./);
+});
+
+test('an event: the invitation line by line, and a free one', () => {
+  const answer = ask('event-page-maker');
+  assert.equal(answer.big, 'Thursday, November 18, 19:30');
+  assert.equal(valueOf(answer.rows!, 'If all of them are sold'), '$320');
+  assert.match(answer.copy, /\$8 a ticket, 40 seats/);
+  const free = ask('event-page-maker', { price: '0', seats: '0', know: '' });
+  assert.match(free.copy, /Mill Road\nFree\n$/);
+  assert.equal(
+    ask('event-page-maker', { day: '' }).big,
+    'Pick a day and a time'
+  );
+});
+
+test('a portfolio: the works as typed, and none is fine', () => {
+  const answer = ask('portfolio-page-maker', {}, 'usd', ONCE, 'Asha');
+  assert.match(answer.copy, /I’m Asha, an illustrator in Leeds\./);
+  assert.equal(answer.lists![1].items.length, 3);
+  const none = ask('portfolio-page-maker', {
+    works: writeRows([{ title: ' ' }]),
+    role: '',
+    place: '',
+    want: '',
+  });
+  assert.equal(none.copy, '');
+  assert.equal(none.under, 'Add your best work');
+});
+
+test('a plan for one page: six or more parts, in order', () => {
+  for (const kind of ['shop', 'book', 'local', 'teach', 'follow', 'work']) {
+    const { items } = ask('one-page-website-planner', { kind }).lists![0];
+    assert.ok(items.length >= 6, kind);
+    items.forEach(({ label }, at) =>
+      assert.ok(label.startsWith(`${at + 1}. `))
+    );
+  }
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
