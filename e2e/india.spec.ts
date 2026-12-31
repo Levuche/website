@@ -70,6 +70,10 @@ test('a visitor makes their page and keeps it', async ({ page }) => {
   await expect(
     dialog.getByRole('link', { name: 'Start my page' })
   ).toHaveAttribute('href', /\/dashboard\?made=1.*#made=/);
+  // Loading the page again doesn't lose it.
+  await page.reload();
+  await expect(phone(page)).toContainText('Asha Yoga');
+  await expect(page.getByLabel('What you do')).toHaveValue('in-yoga');
 });
 
 for (const pack of PACKS.filter(({ language }) => language !== 'en')) {

@@ -15,8 +15,8 @@ import type {
 
 /*
  * The page a visitor makes on the home page: what it holds and how each
- * press changes it. It lives in the browser until the page is closed, or
- * until they keep it (hand-off.ts).
+ * press changes it. It lives in the browser tab (saved.ts) until that is
+ * closed, or until they keep it (hand-off.ts).
  */
 
 /**
@@ -65,6 +65,7 @@ export type DemoAction =
   | { type: 'layout'; layout: LayoutId }
   | { type: 'type'; field: 'name' | 'tagline' | 'title' | 'body'; text: string }
   | { type: 'price'; price: number }
+  | { type: 'raise'; by: number }
   | { type: 'switch'; section: SectionId }
   | { type: 'move'; section: SectionId; by: -1 | 1 }
   | { type: 'place'; section: SectionId; beside: SectionId }
@@ -122,6 +123,8 @@ export function changeDemo(demo: Demo, action: DemoAction): Demo {
       return { ...demo, [action.field]: action.text.slice(0, 80) };
     case 'price':
       return { ...demo, price: action.price };
+    case 'raise':
+      return { ...demo, price: demo.price + action.by };
     case 'switch':
       return {
         ...demo,
@@ -180,14 +183,31 @@ export const addressFor = (name: string) =>
   `${handleFor(name) || 'yourname'}.levuche.page`;
 
 /**
+ * Letters with no accent to drop, as they're written without one. The app has
+ * the same (Levuche/app, src/lib/handle.ts): change the two together.
+ */
+const PLAIN_LETTERS: Readonly<Record<string, string>> = {
+  ß: 'ss',
+  æ: 'ae',
+  œ: 'oe',
+  ø: 'o',
+  ł: 'l',
+  đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ı: 'i',
+};
+
+/**
  * Its first part, by the app's rules: a to z, 0 to 9 and single hyphens, at
  * most 30 characters.
  */
 export function handleFor(name: string): string {
   return inLatin(name)
+    .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[ßæœøłđðþı]/g, (letter) => PLAIN_LETTERS[letter])
     .replace(/&/g, ' and ')
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9]+/g, '-')

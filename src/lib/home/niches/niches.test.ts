@@ -154,3 +154,25 @@ test('a kept page fits what the app reads', () => {
     assert.ok(made.length <= 24_000, id);
   });
 });
+
+test('who sells no file says what the buyer gets instead', () => {
+  const others = niches.filter(({ next }) => next).map(({ id }) => id);
+  assert.deepEqual(others.sort(), [
+    'bookstore',
+    'cafe',
+    'career-coach',
+    'gym',
+    'restaurant',
+  ]);
+  each(({ id, next = '' }) => {
+    assert.equal(personOf(id).product.next ?? '', next, id);
+    // Two short lines on the phone, and never a file.
+    assert.ok(next.length <= 60, `${id}: ${next}`);
+    assert.doesNotMatch(next, /download|file/i, id);
+  });
+  // A place, a visit or something in the post is never a download.
+  each(({ id, sell, next }) => {
+    if (/gift|we post|any day|someone checking/i.test(sell[1]))
+      assert.ok(next, `${id} sells no file: say what comes next`);
+  });
+});

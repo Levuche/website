@@ -210,7 +210,14 @@ blog on home).
   `src/lib/hero-copy.ts`, read by `page.tsx`, `/index.md`,
   `site.description` and the e2e tests. Keep "link in bio" in the line and
   the title, since people search for it, and never frame Levuche as only for
-  Instagram. The headline is one fixed `h1`.
+  Instagram. The headline is one fixed `h1`. In India (prices in rupees) the
+  headline and line are `/india`'s own (`src/lib/india/en.ts`).
+- **Who can sell** (website#736): sellers can be in 38 countries, and India
+  isn't one. The end of the sale story and `/index.md` say so with a link to
+  /pricing, and in India the story says selling isn't open there yet
+  (`src/lib/seller-countries.ts`). The list itself is the pricing question
+  "Where can I sell from?" in Buildbase: change the number with it. Wherever a
+  page says that people can sell, say who can.
 - **Every press answers at once** (owner, 28 Dec 2026: "as soon as user
   clicks something, the output should be there", or a loader that says so).
   A pop-up closes on the press and not when its result has come; what was
@@ -275,13 +282,19 @@ blog on home).
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the
   visitor's page for the whole home page; `changeDemo` in
   `src/lib/home/demo.ts` is the only way to change it, with its unit tests
-  beside it. The seven made-up people the page starts with, their looks and
+  beside it. What a visitor made is kept in their own tab (session storage,
+  `src/lib/home/saved.ts`), so a reload or a Back from the editor doesn't lose
+  it; each ad address has a place of its own, and nothing in it is sent
+  anywhere. A new field on `Demo` goes into `fromSaved` too, and up goes
+  `VERSION` when an old saved page would be wrong. The seven made-up people the page starts with, their looks and
   sections are in `src/lib/home/people.ts`, what fills the rest of their
   sections in `more.ts`. Everyone there is made up, and the page says so.
 - **Everyone else** (owner, 28 Dec 2026: "Add all 162", and a gym owner since):
   156 more kinds of work are in `src/lib/home/niches/`, one short entry each, and the search
   (`people-picker.tsx`) lists all 163 with other words for them
-  (`niches/index.ts`). `niche.ts` makes an entry into a whole person;
+  (`niches/index.ts`). Someone who sells no file (a month at the gym, a gift
+  card, a book by post) has `next`, what the buyer reads after paying, and the
+  end of the sale story says that and never "Download". `niche.ts` makes an entry into a whole person;
   `everyone.ts` knows the ones a visitor has met. Their pages, drawings
   (`objects.ts`, `scene.ts`) and search load only when someone opens it, so
   the first screen stays as fast as with seven: import none of them from a
@@ -317,7 +330,9 @@ blog on home).
   clip and song, `https://example.com/your-link`, accounts named `example`.
 - **The sample chat** (`ask-section.tsx`, `src/lib/home/asks.ts`): a press
   asks for something and the page changes, marked as a sample. Each one must
-  be something the agent tools can do. The first screen links to it.
+  be something the agent tools can do. One that changes a number goes from the
+  number that's there (`raise`): "up to $35" put an $89 price down. The first
+  screen links to it.
 - **Know what happens** (`news.tsx`, `src/lib/home/news.ts`; owner, 29 Dec
   2026: show the notification features on home): a notice, a sign-up in a
   spreadsheet and the weekly email, about the page they are making. Its words
@@ -341,6 +356,9 @@ blog on home).
 - **Styles** are nested under `.lv-home` in `home.css`, so they reach no
   other page. The phone's fonts are woff2 files in `src/fonts/home`
   (`font-src 'self'`), loaded with `next/font/local`, not preloaded.
+- **Their address** (`handleFor` in `demo.ts`) is spelled as the app does
+  (`handleFrom` in its `src/lib/handle.ts`), with ø as o and ß as ss: change
+  the two together.
 - **Money:** `saleOf` uses the same 5% and card fee as `/fees`; "you get
   about" is for a US card.
 - **Keep this page** (`data-keep`) opens a window that says what comes next,

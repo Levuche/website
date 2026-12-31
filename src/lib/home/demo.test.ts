@@ -8,7 +8,7 @@ import {
   saleOf,
   startDemo,
 } from './demo.ts';
-import { ASKS, askFor } from './asks.ts';
+import { answerTo, ASKS, askFor } from './asks.ts';
 import { piecesOf, placesInApp, tallIn, tallOf } from './blocks.ts';
 import {
   GAP,
@@ -34,6 +34,17 @@ test('a name becomes an address the app would give', () => {
     addressFor("Ana's Café & Bäckerei 24"),
     'anas-cafe-and-backerei-24.levuche.page'
   );
+  // Letters with no accent to drop are written as people write them without.
+  for (const [name, address] of [
+    ['Bjørn Østergård', 'bjorn-ostergard'],
+    ['Łukasz Żółty', 'lukasz-zolty'],
+    ['Straße & Œuvre', 'strasse-and-oeuvre'],
+    ['Þórður Æði', 'thordur-aedi'],
+    ['Ilgın Işık', 'ilgin-isik'],
+    ['Đorđe', 'dorde'],
+    ['Studio ﬁne', 'studio-fine'],
+  ])
+    assert.equal(addressFor(name), `${address}.levuche.page`);
   assert.equal(addressFor('   '), 'yourname.levuche.page');
   assert.equal(addressFor('日本'), 'yourname.levuche.page');
   assert.ok(addressFor('a '.repeat(60)).length <= 30 + '.levuche.page'.length);
@@ -171,4 +182,16 @@ test('each thing to ask for changes the page, and can be undone', () => {
     assert.equal(after.name, 'Ana');
     assert.equal(changeDemo(after, { type: 'back', to: demo }), demo);
   }
+});
+
+test('the sample chat puts any price up, and says the new one', () => {
+  const ask = ASKS.find(({ id }) => id === 'price')!;
+  for (const price of [3, 20, 89, 99]) {
+    const demo = { ...startDemo('baker', 'sell'), price };
+    assert.equal(askFor(demo, ask).price, price + 5);
+    assert.equal(answerTo(demo, ask), `It’s $${price + 5} now.`);
+  }
+  // Nothing is left to fill in, in any of them.
+  for (const one of ASKS)
+    assert.doesNotMatch(answerTo(startDemo('coach', 'sell'), one), /[{}]/);
 });
