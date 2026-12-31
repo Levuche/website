@@ -299,11 +299,17 @@ export function StartMaker({
           : {}),
       },
     });
+    // A name or a number and no prices: the examples aren't theirs to check.
+    if (!items.length) {
+      setFilling({ kind: 'line', why: words.noPrices });
+      ready();
+      return;
+    }
     goal('start_filled', { page, by });
     setFilling({ kind: 'check', back: demo });
     setFresh(true);
     setTimeout(() => setFresh(false), 1600);
-    look(items.length ? 'list' : 'profile');
+    look('list');
   };
 
   const readWith = async (

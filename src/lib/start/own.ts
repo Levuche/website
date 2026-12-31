@@ -159,11 +159,12 @@ export function withOwn(made: Made | undefined, own: Own | undefined) {
       type: 'link-list',
       props: {
         marker: 'arrow',
-        links: own.links.map(({ label, href }) => ({
-          label,
-          href,
-          detail: href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''),
-        })),
+        links: own.links.map(({ label, href }) => {
+          const detail = href
+            .replace(/^https:\/\/(www\.)?/, '')
+            .replace(/\/$/, '');
+          return { label, href, ...(detail === label ? {} : { detail }) };
+        }),
       },
     };
   return {

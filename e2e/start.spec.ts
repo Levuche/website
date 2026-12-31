@@ -262,6 +262,28 @@ test('an Instagram link goes on the page and is never read', async ({
   expect(asked).toEqual([]);
 });
 
+test('a website without prices never passes off the examples as theirs', async ({
+  page,
+}) => {
+  await page.route('**/api/start/site', (route) =>
+    route.fulfill({
+      json: {
+        checks: { name: '', tagline: 'Rugs, washed by hand', items: [] },
+      },
+    })
+  );
+  await open(page, '/start/en?for=cafe');
+  await page.locator('.st-chips button').first().click();
+  await press(page, en.skip);
+  await press(page, en.byLink);
+  await page.getByLabel(en.linkLabel).fill('example.org');
+  await press(page, en.linkAdd);
+  await press(page, en.siteYes);
+  await expect(page.getByText(en.noPrices)).toBeVisible();
+  await expect(pageOf(page)).toContainText('Rugs, washed by hand');
+  await expect(page.getByRole('heading', { name: en.right })).toHaveCount(0);
+});
+
 test('a photo of a menu fills the page, or asks for the prices', async ({
   page,
 }) => {
