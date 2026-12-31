@@ -277,7 +277,7 @@ export function ToolDesk({
               <li
                 key={step.title}
                 className={cn(
-                  'border-lv-line grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-4',
+                  'border-lv-line grid grid-cols-[minmax(0,1fr)_fit-content(55%)] gap-x-6 gap-y-1 py-4',
                   !last && 'border-b'
                 )}
               >
@@ -293,7 +293,7 @@ export function ToolDesk({
                     {step.value}
                   </span>
                 ) : null}
-                <span className="text-body text-lv-text-2 col-start-1">
+                <span className="text-body text-lv-text-2 col-start-1 max-sm:col-span-2">
                   {step.how}
                 </span>
               </li>
