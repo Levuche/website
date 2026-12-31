@@ -5,7 +5,7 @@ import { ChatButton } from '@/components/chat-button';
 import { BuildbaseBadge } from '@/components/buildbase-badge';
 import { CookieSettings } from '@/components/cookie-settings';
 import { site, statusUrl, youtubeUrl } from '@/lib/site';
-import { TOOLS } from '@/lib/tools/pages';
+import { TOOL_NAMES } from '@/lib/tools/names';
 import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
 import { cn } from '@/lib/utils';
 
@@ -34,8 +34,8 @@ const HELP_LINKS: Links = [
 ];
 
 /** Every free tool, so each has a link from every page (owner, 31 Dec 2026). */
-const TOOL_LINKS: Links = TOOLS.map(
-  ({ slug, name }) => [toolPath(slug), name] as const
+const TOOL_LINKS: Links = TOOL_NAMES.map(
+  ([slug, name]) => [toolPath(slug), name] as const
 );
 
 /** Every legal and trust page (src/lib/legal.ts), by its short name. */

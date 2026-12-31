@@ -133,7 +133,7 @@ export const workshopPrice: Calculator = {
           value: money(time),
         },
         {
-          title: 'And the room',
+          title: 'With the room',
           how: 'The same whether two come or ten.',
           value: money(fixed),
         },
@@ -143,7 +143,7 @@ export const workshopPrice: Calculator = {
           value: money(cents(fixed / come + each)),
         },
         {
-          title: 'Fees, and a round price',
+          title: 'With fees, to a round price',
           how: `So that ${writeNumber(fee * 100)}% can go off it.`,
           value: money(price),
         },

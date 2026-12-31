@@ -129,12 +129,12 @@ export const gigPrice: Calculator = {
           value: money(wages),
         },
         {
-          title: 'Getting there',
+          title: 'With getting there',
           how: 'Fuel, something to eat and a room if it’s late.',
           value: money(cents(wages + costs)),
         },
         {
-          title: 'Strings, cables, repairs',
+          title: 'With strings, cables, repairs',
           how: `${writeNumber(number('gear'))}% of the pay, then up to the next ${writeNumber(step)}.`,
           value: money(price),
         },

@@ -137,12 +137,12 @@ export const artPrintPrice: Calculator = {
           value: money(goods),
         },
         {
-          title: 'A part of the picture',
+          title: 'With a part of the picture',
           how: `${writeNumber(hours)} hours at ${money(pay)}, shared by ${writeNumber(edition)} prints, and ${writeNumber(packing)} min to pack.`,
           value: money(cost),
         },
         {
-          title: 'Profit and fees',
+          title: 'With profit and fees',
           how: `${writeNumber(number('profit'))}% on top, and enough that ${writeNumber(fee * 100)}% in fees doesn’t come out of your part.`,
           value: money(price),
         },

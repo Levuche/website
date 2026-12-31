@@ -141,7 +141,7 @@ export const membershipPrice: Calculator = {
           value: money(each),
         },
         {
-          title: 'Profit and fees',
+          title: 'With profit and fees',
           how: `${writeNumber(number('profit'))}% on top, and enough that ${writeNumber(fee * 100)}% can go off it.`,
           value: money(price),
         },

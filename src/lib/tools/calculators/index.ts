@@ -61,6 +61,16 @@ import { followersNeeded } from './followers-needed.ts';
 import { launchIncome } from './launch-income.ts';
 import { artistBio } from './artist-bio.ts';
 import { freebieIdeas } from './freebie-ideas.ts';
+import { buttonText } from './button-text.ts';
+import { emailLink } from './email-link.ts';
+import { callLink } from './call-link.ts';
+import { calendarLink } from './calendar-link.ts';
+import { newsletterNames } from './newsletter-names.ts';
+import { courseNames } from './course-names.ts';
+import { videoHooks } from './video-hooks.ts';
+import { signupNotice } from './signup-notice.ts';
+import { adLabel } from './ad-label.ts';
+import { brandPitch } from './brand-pitch.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -126,6 +136,16 @@ export const CALCULATORS = {
   'launch-income-planner': launchIncome,
   'artist-bio-writer': artistBio,
   'free-download-ideas': freebieIdeas,
+  'button-text-ideas': buttonText,
+  'email-link-maker': emailLink,
+  'call-and-text-link-maker': callLink,
+  'add-to-calendar-link-maker': calendarLink,
+  'newsletter-name-ideas': newsletterNames,
+  'course-name-ideas': courseNames,
+  'video-hook-ideas': videoHooks,
+  'email-sign-up-notice': signupNotice,
+  'ad-and-affiliate-label-maker': adLabel,
+  'brand-pitch-email': brandPitch,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

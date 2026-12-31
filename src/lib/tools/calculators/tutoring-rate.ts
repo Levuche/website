@@ -142,12 +142,12 @@ export const tutoringRate: Calculator = {
           value: money(time),
         },
         {
-          title: 'Books and copies',
+          title: 'With books and copies',
           how: 'What one lesson uses up.',
           value: money(time + costs),
         },
         {
-          title: 'Canceled lessons',
+          title: 'With canceled lessons in it',
           how: `${writeNumber(missed * 100)}% of them, so the others pay for those. Then up to the next ${STEP}.`,
           value: money(price),
         },
