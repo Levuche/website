@@ -5,8 +5,9 @@ public/og/<name>.png, 1200x630, in the style of the brand share image
 
 Blog posts and docs pages use the thumbnail set on them in Buildbase (always
 1200x630) and fall back to the blog's or the docs' image here, so only the
-fixed pages are listed. Run it again after changing a page's title or
-description below, or adding a legal page in src/lib/legal.ts:
+fixed pages are listed. The free tools have their own, tools.mjs. Run it again
+after changing a page's title or description below, or adding a legal page in
+src/lib/legal.ts:
 
     python3 scripts/share-images/make.py
     python3 scripts/share-images/make.py fees refunds   # only these
@@ -50,16 +51,6 @@ PAGES = [
     ("examples-local", "Example pages", "Small business link in bio templates", "For cafés, salons, studios, shops and small venues. Menus, bookings, opening hours and directions."),
     ("examples-travel", "Example pages", "Travel creator link in bio templates", "For travel creators, guides, vloggers and lifestyle creators. Guides, itineraries, tours and gear lists."),
     ("agents", "AI agents", "Build your page with Claude or ChatGPT", "Your AI edits the draft. You approve anything that goes live."),
-    ("tools", "Free tools", "Free tools for people who sell from one link", "Price calculators, a price list maker, a WhatsApp link maker and more. No account."),
-    ("tools/cake-price-calculator", "Free tool", "Cake price calculator", "Ingredients, your hours, then profit. Get a price, and a page to take orders on."),
-    ("tools/tattoo-price-calculator", "Free tool", "Tattoo price calculator", "The price, the deposit, and what you keep after the shop's share."),
-    ("tools/art-commission-price-calculator", "Free tool", "Art commission price calculator", "Three prices from your hours: a sketch, flat color and a finished piece."),
-    ("tools/handmade-price-calculator", "Free tool", "Handmade price calculator", "Materials, your hours, profit and selling fees, all in one price."),
-    ("tools/price-list-maker", "Free tool", "Price list maker", "Type what you do and what it costs. Print it, send it or put it on a page."),
-    ("tools/whatsapp-link-maker", "Free tool", "WhatsApp link maker", "A link that opens a chat with you, with the first message written."),
-    ("tools/link-in-bio-page-maker", "Free tool", "Link in bio page maker", "Your name, what you do and your links. See the page before any account."),
-    ("tools/media-kit-maker", "Free tool", "Media kit maker", "Followers, views and what a brand can book, on one page to print or send."),
-    ("tools/monthly-or-pay-once", "Free tool", "Monthly tool or pay once", "What a monthly page adds up to in a year, beside paying once."),
     ("get-found", "Your own domain", "Be found on Google under your own name", "Every Levuche page is ready for Google. Add your own domain and the address is yours too."),
     ("affiliates", "Affiliate program", "Earn 30% of every purchase by the people you bring", "Join free, share your link, and earn on every Levuche purchase your customers make."),
     ("contact", "Contact", "Questions about Levuche, your site or your data?", "Write to us."),

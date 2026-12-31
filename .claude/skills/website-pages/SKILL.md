@@ -369,8 +369,12 @@ plus a sum, never a page of its own.
 - **To add a tool:** a sum in `src/lib/tools/calculators/<name>.ts`, its
   words in `src/lib/tools/pages/<name>.ts`, a line for each in the `index.ts`
   beside them, its test numbers in `src/lib/tools/tools.test.ts` and
-  `e2e/tools.spec.ts`, and a share picture (`PAGES` in
-  `scripts/share-images/make.py`). It is live once it is in `TOOLS`: the hub,
+  `e2e/tools.spec.ts`, and a share picture
+  (`node scripts/share-images/tools.mjs <slug>`, which draws it from the
+  tool's own name, line and art, and needs no running site). Its title,
+  structured data, sitemap entry and line in `/llms.txt` come from
+  `src/lib/tools/seo.ts`; add it to a category in `FOR_CATEGORY`
+  (`pages/index.ts`) when one of the example categories suits it. It is live once it is in `TOOLS`: the hub,
   the footer (the first eight) and the sitemap read that list. `related` may
   name a tool that isn't there yet; it is left out until it is.
 - **The sum** (`work`) is pure and runs on the server too, so the first answer
@@ -394,7 +398,13 @@ plus a sum, never a page of its own.
   after the `#`.
 - **Words:** for that trade, never one text with the trade's name swapped. A
   price is a place to start: no promise of income, no tax advice. No other
-  company is named, in the words or the code.
+  company is named, in the words or the code, but for Etsy in its own tool and
+  WhatsApp in its. Their fees, and every other company's name, are Buildbase
+  records (docs/BUILDBASE.md, owner, 30 Dec 2026).
+- **A tool can need facts** from there: `factsFor` reads them, `given` changes
+  the form once they're known, and with none it asks. `reads` fills a form in
+  by asking this site, only on a press: the link in bio checker reads one page
+  (`page-check.ts`, `read-page.ts`), keeps nothing, and /privacy says so.
 - **More than a price** (31 Dec 2026): a form can also hold a list someone adds
   to (`rows`, with its columns), a long text with ready words (`long`,
   `ideas`) and a grouped choice (`groups`). An answer can be words (`words`),
@@ -1137,7 +1147,7 @@ inside the form finds nothing once the form is gone.
   thanks page and wins over the catch-all.
 - Rate-limit `namespace_id`s are unique across the Cloudflare account; the
   app's Worker uses 47103-47105 and 47203-47205, this one 47101-47102,
-  47121 and 47201-47202, 47221.
+  47121, 47122 and 47201-47202, 47221, 47222.
 
 ## Contact addresses
 
@@ -1278,8 +1288,9 @@ chrome-headless-shell@131.0.6778.85` (a pinned version: `@stable` looks
   If a section's pull request is merged without its picture, CI fails on
   `dev` on the same test and `Deploy the dev site` is skipped for every
   later merge too, until the picture is on `dev` (website#623, Dec 2026).
-- Sitemap is dynamic (pages, legal, blog and docs), with each section
-  page's share image as its image. No priority or change frequency, and a
+- Sitemap is dynamic (pages, legal, blog and docs), with each page's own
+  share image as its image: fixed pages, legal pages, free tools, sections,
+  categories and examples. A page that shares another's image has none. No priority or change frequency, and a
   date only where the content has a real one (website#343).
 - A post's or doc's own cover is its image in the sitemap, and its `alt` on
   the page is "Cover picture for “<title>”"; on a card it stays empty, since

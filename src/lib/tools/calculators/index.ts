@@ -1,11 +1,14 @@
 import type { Calculator } from '../calculator.ts';
 import { artCommission } from './art-commission.ts';
 import { cake } from './cake.ts';
+import { etsyFees } from './etsy-fees.ts';
 import { handmade } from './handmade.ts';
+import { linkChecker } from './link-checker.ts';
 import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
 import { priceList } from './price-list.ts';
+import { sellingFees } from './selling-fees.ts';
 import { tattoo } from './tattoo.ts';
 import { whatsappLink } from './whatsapp-link.ts';
 
@@ -20,6 +23,9 @@ export const CALCULATORS = {
   'whatsapp-link-maker': whatsappLink,
   'link-in-bio-page-maker': pageMaker,
   'media-kit-maker': mediaKit,
+  'link-in-bio-checker': linkChecker,
+  'etsy-fee-calculator': etsyFees,
+  'selling-fees-compared': sellingFees,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

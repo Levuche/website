@@ -1,17 +1,30 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
 import { fetchPage } from '../home/niches/load.ts';
 import {
   answerTo,
+  currencyFor,
+  currencyIn,
+  withFacts,
   writeRows,
   type Calculator,
   type Once,
 } from './calculator.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
+import {
+  etsyCountries,
+  isOld,
+  NO_FACTS,
+  oldest,
+  sellingSites,
+  type Facts,
+} from './facts.ts';
 import { demoOf } from './keep.ts';
+import { PAGE_CHECKS } from './page-check.ts';
 import {
   amountIn,
   TOOL_CURRENCIES,
@@ -29,8 +42,19 @@ const ask = (
   typed: Record<string, string> = {},
   currency: ToolCurrency = 'usd',
   once = ONCE,
-  name = ''
-) => answerTo(CALCULATORS[slug] as Calculator, typed, currency, once, name);
+  name = '',
+  facts = NO_FACTS
+) => {
+  const calculator = withFacts(CALCULATORS[slug], facts);
+  return answerTo(
+    calculator,
+    typed,
+    currencyIn(calculator, typed, currencyFor(calculator, currency, once)),
+    once,
+    name,
+    facts
+  );
+};
 
 const valueOf = (lines: { label: string; value: string }[], label: string) =>
   lines.find((line) => line.label === label)?.value;
@@ -295,39 +319,205 @@ test('a media kit: short numbers, true prices', () => {
   assert.match(full.note, /last 2 are left out/);
 });
 
+test('a page of links: what passes, and three things to fix', () => {
+  const answer = ask('link-in-bio-checker');
+  assert.equal(answer.big, '7 of 10');
+  assert.equal(answer.label, 'A sample page has');
+  assert.equal(answer.lists![0].items.length, 3);
+  // What can't be told from outside isn't counted.
+  const drawn = ask('link-in-bio-checker', {
+    price: 'unsure',
+    few: 'unsure',
+    share: 'yes',
+  });
+  assert.equal(drawn.big, '7 of 8');
+  assert.equal(drawn.label, 'Your page has');
+  assert.match(drawn.note, /couldn’t tell 2 of them/);
+  // What to do is about what failed, then what can't be told, and no other.
+  assert.deepEqual(
+    drawn.steps.map(({ title }) => title),
+    [
+      'Pictures have words for people who can’t see them',
+      'A price is beside what you sell',
+      'Eight links or fewer, or in groups',
+    ]
+  );
+  const all = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'yes']));
+  const good = ask('link-in-bio-checker', all);
+  assert.equal(good.big, '10 of 10');
+  assert.equal(good.under, 'Nothing to fix here');
+  assert.deepEqual(
+    good.steps.map(({ title }) => title),
+    ['All ten are there']
+  );
+  const none = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'unsure']));
+  assert.equal(ask('link-in-bio-checker', none).big, '0 of 0');
+  // The page has what was missing.
+  assert.ok(answer.page.sections.includes('product'));
+});
+
+// Made up: the real ones are in Buildbase, never here.
+const DAY = { checked: '1 January 2027' };
+const FEES: Facts = {
+  etsy: etsyCountries([
+    {
+      place: 'United States',
+      currency: 'USD',
+      listing: 0.5,
+      sale: '10',
+      payment: 4,
+      payment_fixed: 0.5,
+      ads: 20,
+      ads_less: 10,
+      ads_most: 50,
+      ...DAY,
+    },
+    {
+      place: 'India',
+      currency: 'inr',
+      listing: 40,
+      sale: 10,
+      payment: 4,
+      payment_fixed: 10,
+      operating: 1,
+      ads: 20,
+      ads_less: 10,
+      ads_most: 5000,
+      ...DAY,
+    },
+  ]),
+  sites: sellingSites([
+    { name: 'Free Shop', plan: 'Free', percent: 10, ...DAY },
+    { name: 'Studio', plan: '$25 a month', monthly: 25, ...DAY },
+    { name: 'Market', percent: 12, fixed: 0.5, cards: 'included', ...DAY },
+  ]),
+  card: { percent: 3, fixed: 0.3 },
+  old: false,
+};
+
+test('a fee that can’t be read, or has no date, leaves its record out', () => {
+  assert.equal(FEES.etsy.length, 2);
+  const [, india] = FEES.etsy;
+  for (const wrong of [
+    { ...india, checked: '' },
+    { ...india, currency: 'jpy' },
+    { ...india, sale: 'ten' },
+    { ...india, sale: '' },
+    { ...india, place: ' ' },
+  ])
+    assert.deepEqual(etsyCountries([wrong]), []);
+  assert.deepEqual(sellingSites([{ name: 'A', percent: -1, ...DAY }]), []);
+  assert.deepEqual(sellingSites([{ name: 'A', percent: 1 }]), []);
+  const now = new Date('2027-02-10T00:00:00Z');
+  assert.equal(isOld(['1 January 2027'], now), false);
+  assert.equal(isOld(['1 January 2027', '1 December 2026'], now), true);
+  assert.equal(isOld(['soon'], now), true);
+  assert.equal(
+    oldest(['1 January 2027', '30 December 2026']),
+    '30 December 2026'
+  );
+});
+
+test('one Etsy sale: each fee, to the cent, and what is left', () => {
+  const sale = (typed = {}, currency: ToolCurrency = 'usd') =>
+    ask('etsy-fee-calculator', typed, currency, ONCE, '', FEES);
+  // 35 in all, less 0.50, 3.50 and 1.40 + 0.50.
+  const answer = sale();
+  assert.equal(answer.big, '$29.10');
+  assert.equal(answer.under, '$12.10 after your own costs');
+  assert.equal(valueOf(answer.parts!, 'Taking the payment'), '$1.90');
+  assert.match(answer.note, /1 January 2027/);
+  assert.equal(sale({ ad: 'yes' }).big, '$22.10');
+  // An ad never costs more than the most it can.
+  assert.equal(
+    valueOf(sale({ ad: 'yes', price: '995' }).parts!, 'The ad'),
+    '$50'
+  );
+  // A visitor in India starts there, in rupees: 1,600 less 40, 160, 74, 16.
+  const india = sale({}, 'inr');
+  assert.equal(india.big, '₹1,310');
+  assert.equal(valueOf(india.parts!, 'Operating fee'), '₹16');
+  assert.equal(india.page.made.price, '₹1,500');
+  // Another country's money comes with the country.
+  assert.equal(sale({ country: '1' }).big, '₹1,310');
+  assert.equal(sale({ price: '1', shipping: '0' }).big, '$0.14 short');
+  assert.match(sale({ price: '0', shipping: '0' }).big, /^\$0\.50 short$/);
+  // With no fees known, they type them.
+  const typed = ask('etsy-fee-calculator', { share: '10', fixed: '1' });
+  assert.equal(typed.big, '$30.50');
+});
+
+test('what a month leaves, the best first, whoever that is', () => {
+  const month = (typed = {}, facts = FEES) =>
+    ask('selling-fees-compared', typed, 'inr', ONCE, '', facts);
+  const values = (answer: ReturnType<typeof month>) =>
+    answer.lists![0].items.map(({ label, value }) => `${label} ${value}`);
+  // $20 less 0.90 for the card; Levuche takes 1 of it until the year's limit.
+  assert.deepEqual(values(month()), [
+    'Levuche, $9 once $181',
+    'Free Shop, Free $171',
+    'Market $171',
+    'Studio, $25 a month $166',
+  ]);
+  const many = month({ sales: '40' });
+  assert.equal(values(many)[0], 'Levuche, $9 once $751.58');
+  assert.equal(month().under, 'With Levuche ($9 once)');
+  // It says so when somewhere else is better, and from when.
+  const cheap = {
+    ...FEES,
+    sites: sellingSites([{ name: 'Flat', monthly: 11, ...DAY }]),
+  };
+  assert.match(
+    month({}, cheap).note,
+    /^From 12 sales a month, Flat leaves the most/
+  );
+  assert.equal(month({ sales: '20' }, cheap).under, 'With Flat');
+  const mine = month({ monthly: '5', share: '2' }, NO_FACTS);
+  assert.ok(values(mine).some((one) => one.startsWith('What you use now')));
+});
+
+test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
+  for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
+    assert.ok(existsSync(`public/og/tools${slug}.png`), slug);
+});
+
 const ODD = ['', '0', 'abc', '-3', '1,284', '9'.repeat(30), '٣', '100'];
 
 for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
   test(`${slug}: any input gives a calm answer in every currency`, () => {
-    const { fields } = CALCULATORS[slug] as Calculator;
-    for (const currency of Object.keys(TOOL_CURRENCIES) as ToolCurrency[])
-      for (const typed of ODD) {
-        const everywhere = Object.fromEntries(
-          fields
-            .filter(({ kind }) => kind !== 'choice' && kind !== 'tick')
-            .map(({ id }) => [id, typed])
-        );
-        const each = fields.map(({ id }) => ({ [id]: typed }));
-        // And in every box of a list.
-        for (const { id, columns } of fields)
-          if (columns)
-            each.push({
-              [id]: writeRows([
-                Object.fromEntries(columns.map((one) => [one.id, typed])),
-                {},
-              ]),
-            });
-        for (const one of [everywhere, ...each]) {
-          const answer = ask(slug, one, currency);
-          const said = JSON.stringify(answer);
-          assert.doesNotMatch(said, /NaN|Infinity|undefined|-[$€£₹]|[$€£₹]-/);
-          for (const { amount } of [
-            ...(answer.parts ?? []),
-            ...(answer.bars ?? []),
-          ])
-            assert.ok(amount >= 0, `${slug} ${said}`);
-        }
-      }
+    for (const facts of [NO_FACTS, FEES])
+      for (const { fields } of [withFacts(CALCULATORS[slug], facts)])
+        for (const currency of Object.keys(TOOL_CURRENCIES) as ToolCurrency[])
+          for (const typed of ODD) {
+            const everywhere = Object.fromEntries(
+              fields
+                .filter(({ kind }) => kind !== 'choice' && kind !== 'tick')
+                .map(({ id }) => [id, typed])
+            );
+            const each = fields.map(({ id }) => ({ [id]: typed }));
+            // And in every box of a list.
+            for (const { id, columns } of fields)
+              if (columns)
+                each.push({
+                  [id]: writeRows([
+                    Object.fromEntries(columns.map((one) => [one.id, typed])),
+                    {},
+                  ]),
+                });
+            for (const one of [everywhere, ...each]) {
+              const answer = ask(slug, one, currency, ONCE, '', facts);
+              const said = JSON.stringify(answer);
+              assert.doesNotMatch(
+                said,
+                /NaN|Infinity|undefined|-[$€£₹]|[$€£₹]-/
+              );
+              for (const { amount } of [
+                ...(answer.parts ?? []),
+                ...(answer.bars ?? []),
+              ])
+                assert.ok(amount >= 0, `${slug} ${said}`);
+            }
+          }
   });
 
 for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
@@ -337,10 +527,11 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
     const demo = demoOf(page, 'Asha');
     const said = JSON.stringify(blocksOf(demo));
     // The others answer with a page, a list or a link, tested above.
-    if (slug.endsWith('-calculator')) assert.ok(said.includes(big), said);
+    if (slug.endsWith('-price-calculator')) assert.ok(said.includes(big), said);
     assert.ok(said.includes('Asha'));
     // Nothing on it is still in the made-up person's dollars.
-    assert.doesNotMatch(said, /\$\d/);
+    if (!(CALCULATORS[slug] as Calculator).only)
+      assert.doesNotMatch(said, /\$\d/);
     assert.equal(madePage(demo).named, true);
     assert.equal(madePage(demo).address, 'asha');
     // The app takes at most this many letters (its src/lib/home-start.ts).
