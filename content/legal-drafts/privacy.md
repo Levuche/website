@@ -76,7 +76,7 @@ If you connect an app or an AI assistant, such as Claude or ChatGPT, to your Lev
 ## Who we share it with
 
 - The creator you bought from, so they can deliver your order and help you.
-- The services listed on the [subprocessors page](/subprocessors). They handle it to do their job for us. A few of them, such as Stripe, Microsoft and Meta, also use some of it for their own purposes, as their own privacy policies say.
+- The [companies we use](/subprocessors). They handle it to do their job for us. A few of them, such as Stripe, Microsoft and Meta, also use some of it for their own purposes, as their own privacy policies say.
 - Authorities, when the law requires it.
 
 We don't sell your personal data for money. To measure our own ads, levuche.com and the Levuche app use the Meta Pixel and Meta's Conversions API. They can learn that you visited, signed up or bought, and which ad brought you. In the EEA, the UK and Switzerland they run only after you allow marketing, and elsewhere they run until you say no. You can say no to marketing at any time with **Cookie settings** at the bottom of every page. Creators' pages on levuche.page carry none of these.
@@ -123,8 +123,8 @@ People in Brazil have these rights under the LGPD, and people in India under the
 Some states have their own privacy laws. We give the same rights to everyone in the US:
 
 - **What we collect:** names and email addresses, account and order details, messages, pages viewed, device and browser details, and your country. We don't ask for sensitive details, such as health or government ID numbers.
-- **Who gets it:** the services on the [subprocessors page](/subprocessors), and the creator you buy from.
-- **Selling and sharing:** we don't sell your data for money. We use the Meta Pixel and Meta's Conversions API to measure our own ads, and some state laws call that "sharing", "selling" or "targeted advertising". To opt out, say no to marketing with **Cookie settings** at the bottom of every page.
+- **Who gets it:** the [companies we use](/subprocessors), and the creator you buy from.
+- **Selling and sharing:** we don't sell your data for money. We use Meta's tools, named above, to measure our own ads, and some state laws call that "sharing", "selling" or "targeted advertising". To opt out, say no to marketing with **Cookie settings** at the bottom of every page.
 - **Your rights:** you can see, correct, delete and get a copy of your data, and opt out as above. Someone you choose can ask for you. We won't treat you worse for asking. If we say no, you can ask us to look again, as Your rights above says. If we still say no, you can complain to your state's attorney general.
 - **Browser privacy signals:** creators' pages on levuche.page don't count your visits when your browser sends Global Privacy Control or Do Not Track. levuche.com and the Levuche app don't act on these signals yet, so please use **Cookie settings** there.
 
