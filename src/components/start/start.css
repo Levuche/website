@@ -193,6 +193,8 @@
   max-height: calc(100dvh - 80px - var(--st-kb, 0px));
   padding: 14px 16px 16px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b9bce0 transparent;
   border-radius: var(--card);
   background: #fff;
   box-shadow:
@@ -630,6 +632,24 @@ html:has(.st)
   .st .st-chips button {
     width: auto;
     overflow-wrap: anywhere;
+  }
+  .st-chips b {
+    padding-inline: 4px;
+  }
+  /* Their own words are a way of their own, not one more kind of work. */
+  .st .st-chips .st-other {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    font-size: 15px;
+  }
+  .st-chips .st-other span {
+    width: 48px;
+    height: 44px;
+    margin: 0;
+    font-size: 24px;
   }
   .st-chips img,
   .st-other span {
