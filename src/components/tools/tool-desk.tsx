@@ -140,7 +140,7 @@ export function ToolDesk({
                 'md:hidden',
                 answer.words
                   ? 'text-small min-w-0 truncate font-semibold'
-                  : 'text-title font-bold'
+                  : 'text-title font-bold whitespace-nowrap'
               )}
             >
               {answer.big}

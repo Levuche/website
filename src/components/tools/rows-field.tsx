@@ -52,7 +52,7 @@ export function RowsField({
             <div
               className={cn(
                 'grid min-w-0 items-end gap-2.5',
-                columns.length > 1 && 'grid-cols-2'
+                columns.length > 1 && 'min-[360px]:grid-cols-2'
               )}
             >
               {columns.map((column) => {

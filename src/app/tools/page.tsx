@@ -89,7 +89,7 @@ export default async function ToolsPage() {
                       <p className="text-body text-lv-text-2 m-0 mb-3">
                         {tool.line}
                       </p>
-                      <p className="text-body border-lv-line mt-auto mb-0 flex justify-between gap-4 border-t pt-3">
+                      <p className="text-body border-lv-line mt-auto mb-0 flex flex-wrap justify-between gap-x-4 border-t pt-3">
                         <span className="text-lv-text-2">{tool.sample}</span>
                         <span className="font-semibold tabular-nums">
                           {calculator.sample ?? big}
