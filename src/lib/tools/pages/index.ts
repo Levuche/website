@@ -102,6 +102,13 @@ import { contactQrPage } from './contact-qr.ts';
 import { phoneMockupPage } from './phone-mockup.ts';
 import { postFormatterPage } from './post-formatter.ts';
 import { ebookRoyaltyPage } from './ebook-royalty.ts';
+import { salesCheckerPage } from './sales-checker.ts';
+import { linkWayPage } from './link-way.ts';
+import { stripeFeesPage } from './stripe-fees.ts';
+import { paypalFeesPage } from './paypal-fees.ts';
+import { tiktokMoneyPage } from './tiktok-money.ts';
+import { twitchIncomePage } from './twitch-income.ts';
+import { linkImportPage } from './link-import.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -213,6 +220,13 @@ export const TOOLS: readonly ToolPage[] = [
   phoneMockupPage,
   postFormatterPage,
   ebookRoyaltyPage,
+  salesCheckerPage,
+  linkWayPage,
+  stripeFeesPage,
+  paypalFeesPage,
+  tiktokMoneyPage,
+  twitchIncomePage,
+  linkImportPage,
 ];
 
 export const toolBySlug = (slug: string) =>

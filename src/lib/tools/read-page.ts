@@ -41,13 +41,17 @@ async function upTo(answer: Response): Promise<string> {
 
 export async function readPage(
   typed: string,
-  ask: typeof fetch = fetch
+  ask: typeof fetch = fetch,
+  /** Gets each address on the way, the refused one too, for the link tool. */
+  way: string[] = [],
+  most = REDIRECTS
 ): Promise<ReadPage> {
   let url = pageAddress(typed);
   if (!url) return { error: 'address' };
+  way.push(url.href);
   const signal = AbortSignal.timeout(SECONDS * 1000);
   try {
-    for (let turn = 0; turn <= REDIRECTS; turn++) {
+    for (let turn = 0; turn <= most; turn++) {
       const answer: Response = await ask(url, {
         headers: HEADERS,
         redirect: 'manual',
@@ -56,7 +60,9 @@ export async function readPage(
       if (answer.status >= 300 && answer.status < 400) {
         const next = answer.headers.get('location');
         await answer.body?.cancel();
-        url = next ? pageAddress(new URL(next, url).href) : null;
+        const to = next ? new URL(next, url).href : '';
+        if (to) way.push(to);
+        url = pageAddress(to);
         if (!url) return { error: 'refused' };
         continue;
       }

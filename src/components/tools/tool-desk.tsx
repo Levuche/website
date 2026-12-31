@@ -471,6 +471,7 @@ function ToolField({
   const about =
     [field.unit && unit, field.hint && hint].filter(Boolean).join(' ') ||
     undefined;
+  if (field.kind === 'found') return null;
   if (field.kind === 'tick')
     return (
       <Field orientation="horizontal" className={cn('gap-3', WIDE)}>

@@ -21,6 +21,8 @@ import { signs } from './calculators/character-count.ts';
 import { onceCodes } from './calculators/coupon-codes.ts';
 import { asTag } from './calculators/hashtag-ideas.ts';
 import { WORK_OPTIONS } from './calculators/trades.ts';
+import { SALES_CHECKS } from './sales-check.ts';
+import { askFor, feeOf } from './calculators/card-fees.ts';
 import { mainColors, partOf, type Seen } from './pictures.ts';
 import { contrast } from '../home/color.ts';
 import { kindle } from './calculators/ebook-royalty.ts';
@@ -2056,6 +2058,115 @@ test('an ebook: Amazon’s two shares, its delivery and its limits', () => {
   assert.equal(heavy.best, heavy.low);
 });
 
+test('a card fee: each place’s own, and the price that covers it', () => {
+  const stripe = (typed: Record<string, string>) =>
+    ask('stripe-fee-calculator', { amount: '100', ...typed }).big;
+  assert.equal(stripe({}), '$96.80');
+  assert.equal(stripe({ buyer: 'away' }), '$95.30');
+  assert.equal(stripe({ buyer: 'away', convert: 'yes' }), '$94.30');
+  assert.equal(stripe({ place: 'uk' }), '£98.30');
+  assert.equal(stripe({ place: 'eu', buyer: 'away' }), '€96.60');
+  assert.equal(stripe({ place: 'in', amount: '1000' }), '₹980');
+  for (const rate of [
+    [2.9, 0.3],
+    [3.49, 0.49],
+    [2, 0],
+  ] as const)
+    for (const keep of [1, 19, 49.99, 1200]) {
+      const price = askFor(keep, rate);
+      const left = price - feeOf(price, rate);
+      assert.ok(left >= keep - 1e-9 && left < keep + 0.02, `${keep}`);
+    }
+  assert.equal(feeOf(0.1, [2.9, 0.3]), 0.1);
+  assert.equal(askFor(0, [2.9, 0.3]), 0);
+});
+
+test('PayPal: by the way it’s paid, and small ones by code in the UK', () => {
+  const paypal = (typed: Record<string, string>) =>
+    ask('paypal-fee-calculator', typed).under;
+  assert.equal(paypal({}), 'The fee is $3.98');
+  assert.equal(paypal({ way: 'goods' }), 'The fee is $2.99');
+  assert.equal(paypal({ buyer: 'away' }), 'The fee is $5.48');
+  assert.equal(paypal({ place: 'uk' }), 'The fee is £3.20');
+  assert.equal(paypal({ place: 'uk', buyer: 'europe' }), 'The fee is £4.49');
+  assert.equal(
+    paypal({ place: 'uk', way: 'code', amount: '10' }),
+    'The fee is £0.25'
+  );
+});
+
+test('TikTok: a range, or their own number, and never more than all views', () => {
+  assert.equal(ask('tiktok-money-calculator').big, '$80 to $200');
+  assert.equal(ask('tiktok-money-calculator', { pay: '0.80' }).big, '$160');
+  assert.equal(
+    ask('tiktok-money-calculator', { part: '300', pay: '1' }).big,
+    '$400'
+  );
+  assert.ok(ask('tiktok-money-calculator', { views: '', price: '' }).big);
+});
+
+test('Twitch: subs at each share, and the rest as it is', () => {
+  const only = { prime: '0', bits: '0', ads: '0', tips: '0', subs: '100' };
+  const twitch = (typed: Record<string, string>) =>
+    ask('twitch-income-calculator', { ...only, ...typed }).big;
+  assert.equal(twitch({}), '$299.50');
+  assert.equal(twitch({ share: '70' }), '$419.30');
+  assert.equal(twitch({ subs: '0', prime: '4', bits: '150' }), '$10.50');
+  assert.match(
+    ask('twitch-income-calculator', { ...only, hours: '0' }).under,
+    /tax/
+  );
+});
+
+test('a link’s end: its name, and what to look twice at', () => {
+  const way = (...all: string[]) => ({ way: JSON.stringify(all), end: 'page' });
+  const answer = ask('where-does-this-link-go', {
+    ...way('https://a.co/x', 'http://www.xn--pypal-4ve.com/?gclid=1'),
+    title: 'Sign in',
+  });
+  assert.equal(answer.big, 'xn--pypal-4ve.com');
+  assert.equal(answer.lists![1].items.length, 2);
+  assert.equal(answer.copy, 'http://www.xn--pypal-4ve.com/');
+  assert.equal(
+    ask('where-does-this-link-go', way('https://a.co/x')).lists![0].title,
+    'It goes straight there'
+  );
+  assert.match(ask('where-does-this-link-go').label, /example/);
+  assert.ok(ask('where-does-this-link-go', { way: '[1,{}]' }).big);
+});
+
+test('the sales page checker asks what its route answers', () => {
+  const ids = CALCULATORS['sales-page-checker'].fields
+    .map(({ id }) => id)
+    .filter((id) => id !== 'address');
+  assert.deepEqual([...ids].sort(), [...SALES_CHECKS].sort());
+  assert.equal(ask('sales-page-checker').big, '7 of 10');
+  assert.equal(
+    ask(
+      'sales-page-checker',
+      Object.fromEntries(ids.map((id) => [id, 'unsure']))
+    ).under,
+    'Tick what’s true to get an answer'
+  );
+});
+
+test('moved links: their names and addresses are on the page', () => {
+  const links = writeRows([
+    { label: 'Order', url: 'shop.example.com/a?b=1' },
+    { label: '', url: 'example.com' },
+    { label: 'Odd', url: 'javascript:alert(1)' },
+  ]);
+  const answer = ask('link-in-bio-importer', { links, about: 'Cakes' });
+  assert.equal(answer.big, '1 link');
+  assert.equal(answer.copy, 'Order: https://shop.example.com/a?b=1');
+  assert.match(
+    JSON.stringify(answer.page.made.swap),
+    /https:\/\/shop\.example\.com\/a\?b=1/
+  );
+  assert.equal(answer.page.tagline, 'Cakes');
+  assert.equal(ask('link-in-bio-importer', { links: '[]' }).copy, '');
+});
+
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
   for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
     assert.ok(existsSync(`public/og/tools${slug}.png`), slug);
@@ -2109,9 +2220,10 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
     // The others answer with a page, a list or a link, tested above.
     if (slug.endsWith('-price-calculator')) assert.ok(said.includes(big), said);
     assert.ok(said.includes('Asha'));
-    // Nothing on it is still in the made-up person's dollars.
-    if (!(CALCULATORS[slug] as Calculator).only)
-      assert.doesNotMatch(said, /\$\d/);
+    // Nothing on it is still in the made-up person's dollars, unless the tool
+    // says which money it is in.
+    const { only, currencyOf } = CALCULATORS[slug] as Calculator;
+    if (!only && !currencyOf) assert.doesNotMatch(said, /\$\d/);
     assert.equal(madePage(demo).named, true);
     assert.equal(madePage(demo).address, 'asha');
     // The app takes at most this many letters (its src/lib/home-start.ts).

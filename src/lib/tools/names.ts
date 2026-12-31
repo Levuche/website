@@ -109,4 +109,11 @@ export const TOOL_NAMES: readonly (readonly [slug: string, name: string])[] = [
   ['phone-mockup-maker', 'Phone mockup maker'],
   ['linkedin-text-formatter', 'LinkedIn text formatter'],
   ['ebook-royalty-calculator', 'Ebook royalty calculator'],
+  ['sales-page-checker', 'Sales page checker'],
+  ['where-does-this-link-go', 'Where does this link go?'],
+  ['stripe-fee-calculator', 'Stripe fee calculator'],
+  ['paypal-fee-calculator', 'PayPal fee calculator'],
+  ['tiktok-money-calculator', 'TikTok money calculator'],
+  ['twitch-income-calculator', 'Twitch income calculator'],
+  ['link-in-bio-importer', 'Link in bio importer'],
 ];

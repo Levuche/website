@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { previewOf } from './link-preview.ts';
+import { readRows, writeRows } from './calculator.ts';
+import { importOf } from './link-import.ts';
+import { withoutFollowers, wayOf } from './link-way.ts';
+import { checkSales, SALES_CHECKS } from './sales-check.ts';
 import { checkPage, PAGE_CHECKS, pageAddress } from './page-check.ts';
 import { readPage } from './read-page.ts';
 
@@ -182,4 +186,101 @@ test('a link’s preview: its own tags first, and only a public picture', () => 
     own(`<meta name="description" content="${'a'.repeat(900)}">`).text.length,
     500
   );
+});
+
+test('a sales page: what is there, what isn’t and what can’t be told', () => {
+  const good = `<html><head><meta name="viewport" content="width=device-width"></head><body>
+<h1>Sell your first ten cakes this month</h1>
+<p>A course for people who bake at home and want to be paid for it.</p>
+<ul><li>Six short lessons on video</li><li>A price sheet to fill in</li><li>One call with me</li></ul>
+<p>Only $49, once.</p><a href="/buy">Get the course</a>
+<blockquote>I sold out on the second Saturday. Meera, Leeds</blockquote>
+<h2>How long do I have it?</h2><p>For good.</p>
+<h2>What if it isn’t for me?</h2><p>Write within 14 days and you get a refund.</p>
+<a href="mailto:asha@example.com">Ask me first</a></body></html>`;
+  assert.deepEqual(
+    Object.entries(checkSales(good)).filter(([, one]) => one !== 'yes'),
+    []
+  );
+  assert.deepEqual(
+    Object.keys(checkSales(good)).sort(),
+    [...SALES_CHECKS].sort()
+  );
+  const poor = `<body><h1>Welcome</h1><p>${'We make many different things and we love it. '.repeat(8)}</p><a href="/x">Click here</a></body>`;
+  assert.ok(Object.values(checkSales(poor)).every((one) => one === 'no'));
+  const empty = checkSales('<body><div id="root"></div></body>');
+  assert.equal(empty.price, 'unsure');
+  assert.equal(empty.phone, 'no');
+});
+
+test('a link’s way: each stop, the refused one too, and no more than asked', async () => {
+  const site = (answers: Response[]) =>
+    (() => Promise.resolve(answers.shift()!)) as unknown as typeof fetch;
+  const way: string[] = [];
+  const read = await readPage(
+    'a.com/x',
+    site([
+      moved('http://b.com/y'),
+      moved('/z?utm_source=q'),
+      page('<title>Tea</title>'),
+    ]),
+    way,
+    8
+  );
+  assert.deepEqual(way, [
+    'https://a.com/x',
+    'http://b.com/y',
+    'https://b.com/z?utm_source=q',
+  ]);
+  assert.deepEqual(wayOf(way, read), {
+    way: JSON.stringify(way),
+    end: 'page',
+    title: 'Tea',
+  });
+  const stopped: string[] = [];
+  const refused = await readPage(
+    'a.com',
+    site([moved('https://127.0.0.1/')]),
+    stopped,
+    8
+  );
+  assert.deepEqual(stopped, ['https://a.com/', 'https://127.0.0.1/']);
+  assert.equal(wayOf(stopped, refused).end, 'refused');
+  const round = Array.from({ length: 20 }, () => moved('/again'));
+  await readPage('a.com', site(round), [], 8);
+  assert.equal(round.length, 11);
+});
+
+test('an address without what follows people, and the rest as it was', () => {
+  assert.deepEqual(
+    withoutFollowers('https://a.com/?id=7&utm_source=x&fbclid=1#top'),
+    { clean: 'https://a.com/?id=7#top', count: 2 }
+  );
+  const plain = 'https://a.com/?q=a%20b';
+  assert.deepEqual(withoutFollowers(plain), { clean: plain, count: 0 });
+  assert.deepEqual(withoutFollowers('nothing'), { clean: 'nothing', count: 0 });
+});
+
+test('someone’s links: theirs, once each, without the maker’s own', () => {
+  const html = `<head><meta property="og:description" content="Eggless cakes in Leeds"></head><body>
+<nav><a href="https://other.com/menu">Menu</a></nav>
+<a href="http://shop.com/cake?a=1&amp;b=2"><b>Order</b> a cake</a>
+<a href="http://shop.com/cake?a=1&amp;b=2">Order again</a>
+<a href="https://www.youtube.com/@asha" aria-label="YouTube"><svg></svg></a>
+<a href="/signup">Make your own page</a><a href="https://help.links.com/x">Support</a>
+<a href="https://a.com/privacy">Privacy</a><a href="javascript:alert(1)">Odd</a>
+<a href="mailto:a@b.com">Write</a><a href="https://c.com"></a></body>`;
+  assert.deepEqual(importOf(html, 'https://links.com/asha'), {
+    links: writeRows([
+      { label: 'Order a cake', url: 'https://shop.com/cake?a=1&b=2' },
+      { label: 'YouTube', url: 'https://www.youtube.com/@asha' },
+    ]),
+    about: 'Eggless cakes in Leeds',
+  });
+  const many = Array.from(
+    { length: 80 },
+    (_, at) => `<a href="https://a.com/${at}">L${at}</a>`
+  );
+  const { links } = importOf(many.join(''), 'https://links.com/');
+  assert.equal(readRows(links).length, 30);
 });
