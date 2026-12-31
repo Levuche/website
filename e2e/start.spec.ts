@@ -156,7 +156,7 @@ test('the editor gets the page as it was left', async ({ page }) => {
   await page.getByLabel(gu.nameLabel).fill('આશા મહેંદી');
   await press(page, gu.next);
   await press(page, gu.skip);
-  await page.getByLabel(gu.numberLabel).fill('૯૮૨૫૦૫૫૫૦૧');
+  await page.getByLabel(gu.numberLabel).fill('૯૮૭૬૫૪૩૨૧૦');
   await press(page, gu.next);
   await page.locator('.st-ask').getByText(gu.online, { exact: true }).click();
   const go = page
@@ -192,7 +192,7 @@ test('the photo button stands by the photo on every screen', async ({
   for (const width of [390, 820, 1100, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
     await open(page, '/start/gu?for=tiffin');
-    const name = pageOf(page).locator('[data-s="profile"] [data-edit="name"]');
+    const name = page.locator('.st-page [data-edit="name"]');
     const under = async () => {
       const at = await name.boundingBox();
       const button = await page.locator('.st-pic').boundingBox();
@@ -200,9 +200,14 @@ test('the photo button stands by the photo on every screen', async ({
     };
     // Two columns once put it at the foot of the page on a computer.
     await expect.poll(under, { message: `${width} wide` }).toBeLessThan(160);
-    // Accounts nobody gave would lead nowhere.
-    await expect(pageOf(page).locator('a[href*="/example"]')).toHaveCount(0);
   }
+  // Accounts nobody gave would lead nowhere. This page has them on the home page.
+  await open(page, '/start?for=baker');
+  await expect(
+    page.locator(
+      '.st-page a[href*="instagram.com"], .st-page a[href^="mailto:"]'
+    )
+  ).toHaveCount(0);
 });
 
 test('outside India a plumber finds a page, in dollars', async ({ page }) => {
