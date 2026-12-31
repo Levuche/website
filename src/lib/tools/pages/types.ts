@@ -6,6 +6,7 @@ import type { ToolSlug } from '../calculators/index.ts';
 export const TOOL_GROUPS = {
   prices: 'Prices for makers and services',
   pages: 'Pages and links',
+  words: 'Words and names',
   fees: 'Fees and what you keep',
 } as const;
 export type ToolGroup = keyof typeof TOOL_GROUPS;

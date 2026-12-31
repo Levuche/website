@@ -1,21 +1,27 @@
 import type { CategoryId } from '../../examples/types.ts';
 import { artCommissionPage } from './art-commission.ts';
+import { bioFontsPage } from './bio-fonts.ts';
 import { cakePage } from './cake.ts';
 import { coachingPage } from './coaching.ts';
 import { digitalProductPage } from './digital-product.ts';
 import { etsyFeesPage } from './etsy-fees.ts';
+import { googleReviewPage } from './google-review.ts';
 import { handmadePage } from './handmade.ts';
+import { instagramBioPage } from './instagram-bio.ts';
 import { linkCheckerPage } from './link-checker.ts';
+import { linkPreviewPage } from './link-preview.ts';
 import { mediaKitPage } from './media-kit.ts';
 import { pageMakerPage } from './page-maker.ts';
 import { payOncePage } from './pay-once.ts';
 import { photoSessionPage } from './photo-session.ts';
+import { podcastNamesPage } from './podcast-names.ts';
 import { priceListPage } from './price-list.ts';
 import { sellingFeesPage } from './selling-fees.ts';
 import { tattooPage } from './tattoo.ts';
 import type { ToolPage } from './types.ts';
 import { ugcRatePage } from './ugc-rate.ts';
 import { whatsappLinkPage } from './whatsapp-link.ts';
+import { youtubeMoneyPage } from './youtube-money.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -41,6 +47,12 @@ export const TOOLS: readonly ToolPage[] = [
   coachingPage,
   digitalProductPage,
   ugcRatePage,
+  podcastNamesPage,
+  bioFontsPage,
+  youtubeMoneyPage,
+  instagramBioPage,
+  googleReviewPage,
+  linkPreviewPage,
 ];
 
 export const toolBySlug = (slug: string) =>
@@ -55,8 +67,8 @@ const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
   beauty: [priceListPage, ugcRatePage, whatsappLinkPage],
   coaching: [coachingPage, priceListPage, linkCheckerPage],
   digital: [digitalProductPage, sellingFeesPage, payOncePage],
-  writers: [mediaKitPage, linkCheckerPage],
-  local: [priceListPage, whatsappLinkPage],
+  writers: [podcastNamesPage, mediaKitPage, linkCheckerPage],
+  local: [priceListPage, googleReviewPage, whatsappLinkPage],
   travel: [mediaKitPage, pageMakerPage],
 };
 export const toolsForCategory = (category: CategoryId) =>

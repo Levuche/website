@@ -127,6 +127,8 @@ export const linkChecker: Calculator = {
     from: '/api/tools/page-check',
     button: 'Check this page',
     note: 'We read this one page once and keep nothing.',
+    byHand: 'Tick what’s true below.',
+    done: 'Done. Change a tick if we got it wrong.',
   },
   fields: [
     {

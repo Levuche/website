@@ -1,7 +1,7 @@
 'use client';
 
 import { qrEncode, qrSvg } from '@levuche/ui';
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import type { Answer } from '@/lib/tools/calculator';
@@ -28,6 +28,43 @@ async function savePicture(svg: string, name: string) {
   brush.imageSmoothingEnabled = false;
   brush.drawImage(picture, 0, 0, 1024, 1024);
   canvas.toBlob((blob) => blob && save(blob, `${name}.png`), 'image/png');
+}
+
+/** A link as a chat shows it. Two lines of each, as on most phones. */
+export function LinkCard({
+  host,
+  title,
+  text,
+  picture,
+}: NonNullable<Answer['card']>) {
+  // The one that didn't come, so another one gets its own try.
+  const [missing, setMissing] = useState('');
+  return (
+    <div className="rounded-tile mt-5 overflow-hidden border-4 border-white bg-white text-[#141414]">
+      {picture && missing !== picture ? (
+        // Any site's picture, so it can't go through this site's own.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={picture}
+          alt="The picture of this link"
+          referrerPolicy="no-referrer"
+          onError={() => setMissing(picture)}
+          className="block aspect-[1200/630] w-full bg-[#E4E4E4] object-cover"
+        />
+      ) : (
+        <p className="text-body m-0 flex aspect-[1200/630] items-center justify-center bg-[#E4E4E4] p-4 text-center">
+          {picture ? 'The picture didn’t open' : 'No picture'}
+        </p>
+      )}
+      <div className="flex flex-col gap-1 p-4 [overflow-wrap:anywhere]">
+        <p className="text-body m-0 line-clamp-2 font-semibold">
+          {title || host}
+        </p>
+        {text ? <p className="text-small m-0 line-clamp-2">{text}</p> : null}
+        <p className="text-small m-0 text-[#555]">{host}</p>
+      </div>
+    </div>
+  );
 }
 
 /** A link that is the answer: a button to try it, and its code to print. */

@@ -165,11 +165,12 @@ const PRICE =
 const REACH =
   /\b(book|contact|message|e-?mail|call|whatsapp|write to|chat|get in touch|enquire|inquire)\b/i;
 
-export function checkPage(html: string): CheckAnswers {
-  const page = without(
-    withoutNotes(html),
-    'script|style|noscript|template|svg'
-  );
+const readable = (html: string) =>
+  without(withoutNotes(html), 'script|style|noscript|template|svg');
+
+/** What a page says of itself: its title, and each meta tag by name. */
+export function headOf(html: string) {
+  const page = readable(html);
   const metas = [...page.matchAll(/<meta\b[^<>]*>/gi)].map(([tag]) => tag);
   const meta = (name: string) => {
     const tag = metas.find(
@@ -182,7 +183,12 @@ export function checkPage(html: string): CheckAnswers {
     );
     return tag ? (attribute(tag, 'content') ?? '') : '';
   };
-  const title = plain(pieces(page, 'title')[0]?.text ?? '');
+  return { title: plain(pieces(page, 'title')[0]?.text ?? ''), meta };
+}
+
+export function checkPage(html: string): CheckAnswers {
+  const page = readable(html);
+  const { title, meta } = headOf(html);
   const body = without(page, 'head|title');
   const said = plain(body);
   const first = pieces(body, 'h1')[0];

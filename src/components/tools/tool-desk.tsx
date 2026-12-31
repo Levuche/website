@@ -10,7 +10,11 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { LinkCode, PrintLists } from '@/components/tools/answer-extras';
+import {
+  LinkCard,
+  LinkCode,
+  PrintLists,
+} from '@/components/tools/answer-extras';
 import { KeepMade, MadePage, useMadePage } from '@/components/tools/made-page';
 import { RowsField } from '@/components/tools/rows-field';
 import { Button } from '@/components/ui/button';
@@ -305,17 +309,22 @@ export function ToolDesk({
   );
 }
 
+/** Why a page wasn't read. What to do instead is the tool's own (byHand). */
 const NOT_READ: Record<string, string> = {
   address: 'That isn’t a page’s address. It looks like yourname.example.com.',
-  refused: 'That site doesn’t let us read the page. Tick what’s true below.',
+  refused: 'That site doesn’t let us read the page.',
   rate_limited: 'That’s a lot of pages. Try again in a minute.',
 };
+
+const UNREADABLE = 'We couldn’t read that page.';
 
 /** Asks this site to read a page and fill in the form (Calculator.reads). */
 function ReadIt({
   from,
   button,
   note,
+  byHand,
+  done,
   typed,
   press,
   onRead,
@@ -342,11 +351,12 @@ function ReadIt({
       setState(
         checks
           ? 'read'
-          : (NOT_READ[error ?? ''] ??
-              'We couldn’t read that page. Tick what’s true below.')
+          : error === 'refused' || !NOT_READ[error ?? '']
+            ? `${NOT_READ[error ?? ''] ?? UNREADABLE} ${byHand}`
+            : NOT_READ[error ?? '']
       );
     } catch {
-      setState('We couldn’t read that page. Tick what’s true below.');
+      setState(`${UNREADABLE} ${byHand}`);
     }
   };
   return (
@@ -361,11 +371,7 @@ function ReadIt({
       </Button>
       <p className="text-small text-lv-text-2 m-0">{note}</p>
       <p role="status" className="text-small m-0 font-semibold empty:hidden">
-        {state === 'read'
-          ? 'Done. Change a tick if we got it wrong.'
-          : state === 'reading'
-            ? ''
-            : state}
+        {state === 'read' ? done : state === 'reading' ? '' : state}
       </p>
     </div>
   );
@@ -584,6 +590,15 @@ function AnswerCard({
 }) {
   const [copied, setCopied] = useState('');
   const done = Boolean(copied) && copied === answer.copy;
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(text);
+      goal('tool_copied', { tool });
+    } catch {
+      // Copying is not allowed here: the answer is still on screen.
+    }
+  };
   const parts = shaded(answer.parts ?? []);
   const whole = parts.reduce((sum, { amount }) => sum + amount, 0);
   const bars = shaded(answer.bars ?? []);
@@ -606,6 +621,8 @@ function AnswerCard({
         </p>
         <p className="text-lead m-0 mt-3">{answer.under}</p>
       </div>
+
+      {answer.card ? <LinkCard {...answer.card} /> : null}
 
       {parts.length ? (
         <>
@@ -668,8 +685,17 @@ function AnswerCard({
             ) : null}
             <ul className="text-body m-0 list-none p-0">
               {items.map((item, i) => (
-                <li key={i} className="flex justify-between gap-4 py-1.5">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                <li
+                  key={i}
+                  className={cn(
+                    'flex justify-between gap-4 py-1.5',
+                    item.copy && 'items-center py-0.5',
+                    // Lines of its own need to be told from the next one's.
+                    items.some(({ label }) => label.includes('\n')) &&
+                      'border-t border-white/25 py-3 first:border-t-0'
+                  )}
+                >
+                  <span className="min-w-0 [overflow-wrap:anywhere] whitespace-pre-line">
                     {item.label}
                     {item.note ? (
                       <span className="text-small block text-white/80">
@@ -681,6 +707,16 @@ function AnswerCard({
                     <span className="max-w-[60%] min-w-0 text-right font-semibold [overflow-wrap:anywhere] tabular-nums">
                       {item.value}
                     </span>
+                  ) : null}
+                  {item.copy ? (
+                    <button
+                      type="button"
+                      className="min-h-11 shrink-0 cursor-pointer px-2 font-semibold underline underline-offset-4"
+                      aria-label={`Copy: ${item.note ?? item.label}`}
+                      onClick={() => copy(item.copy ?? '')}
+                    >
+                      {copied === item.copy ? 'Copied' : 'Copy'}
+                    </button>
                   ) : null}
                 </li>
               ))}
@@ -712,20 +748,12 @@ function AnswerCard({
         variant="outline"
         disabled={!answer.copy}
         className="mt-auto w-full border-white/60 text-white hover:border-white"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(answer.copy);
-            setCopied(answer.copy);
-            goal('tool_copied', { tool });
-          } catch {
-            // Copying is not allowed here: the answer is still on screen.
-          }
-        }}
+        onClick={() => copy(answer.copy)}
       >
         {done ? 'Copied' : answer.copyLabel}
       </Button>
       <span role="status" className="sr-only">
-        {done ? 'Copied' : ''}
+        {copied ? 'Copied' : ''}
       </span>
     </section>
   );
