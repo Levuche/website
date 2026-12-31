@@ -10,7 +10,7 @@ import { absoluteUrl } from '@/lib/site';
 import { answerTo, type Calculator } from '@/lib/tools/calculator';
 import { CALCULATORS } from '@/lib/tools/calculators';
 import { toolsHere } from '@/lib/tools/here';
-import { TOOLS } from '@/lib/tools/pages';
+import { TOOL_GROUPS, TOOLS, type ToolGroup } from '@/lib/tools/pages';
 import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
 
 const TITLE = 'Free tools for people who sell from one link';
@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
   path: TOOLS_PATH,
   title: TITLE,
   description:
-    'Free price calculators for bakers, tattoo artists, illustrators and makers. No account. Turn any answer into a page people can order from.',
+    'Free price calculators, a price list maker, a WhatsApp link maker and more. No account. Turn any answer into a page people can order from.',
   image: '/og/tools.png',
 });
 
@@ -49,44 +49,59 @@ export default async function ToolsPage() {
         <div className="flex flex-col gap-4">
           <h1 className="text-display m-0 max-w-[20ch]">{TITLE}</h1>
           <p className="text-lead text-lv-text-2 max-w-measure m-0">
-            Work out a price before someone asks for it. You don’t need an
-            account, and you can turn any answer into a page of your own.
+            Work out a price, make a list or a link, and send it today. You
+            don’t need an account, and any answer can become a page of your own.
           </p>
         </div>
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
-          {TOOLS.map((tool) => {
-            const calculator: Calculator = CALCULATORS[tool.slug];
-            const { big } = answerTo(
-              calculator,
-              {},
-              calculator.currencies ? currency : once.currency,
-              once
-            );
-            return (
-              <li
-                key={tool.slug}
-                className="group bg-lv-surface border-lv-line rounded-card hover:shadow-lift relative flex flex-col overflow-hidden border transition-shadow"
-              >
-                <ToolPicture tool={tool} className="aspect-[2/1]" />
-                <div className="flex flex-1 flex-col gap-1 p-5">
-                  <h2 className="text-lead m-0 font-semibold">
-                    <Link
-                      href={toolPath(tool.slug)}
-                      className="text-lv-text no-underline group-hover:underline after:absolute after:inset-0"
-                    >
-                      {tool.name}
-                    </Link>
-                  </h2>
-                  <p className="text-body text-lv-text-2 m-0">{tool.line}</p>
-                  <p className="text-body border-lv-line mt-auto mb-0 flex justify-between gap-4 border-t pt-3">
-                    <span className="text-lv-text-2">{tool.sample}</span>
-                    <span className="font-semibold tabular-nums">{big}</span>
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        {(Object.keys(TOOL_GROUPS) as ToolGroup[]).map((group) => (
+          <section
+            key={group}
+            aria-labelledby={`tools-${group}`}
+            className="flex flex-col gap-5"
+          >
+            <h2 id={`tools-${group}`} className="text-title m-0">
+              {TOOL_GROUPS[group]}
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
+              {TOOLS.filter((tool) => tool.group === group).map((tool) => {
+                const calculator: Calculator = CALCULATORS[tool.slug];
+                const { big } = answerTo(
+                  calculator,
+                  {},
+                  calculator.ours ? once.currency : currency,
+                  once
+                );
+                return (
+                  <li
+                    key={tool.slug}
+                    className="group bg-lv-surface border-lv-line rounded-card hover:shadow-lift relative flex flex-col overflow-hidden border transition-shadow"
+                  >
+                    <ToolPicture tool={tool} className="aspect-[2/1]" />
+                    <div className="flex flex-1 flex-col gap-1 p-5">
+                      <h3 className="text-lead m-0 font-semibold">
+                        <Link
+                          href={toolPath(tool.slug)}
+                          className="text-lv-text no-underline group-hover:underline after:absolute after:inset-0"
+                        >
+                          {tool.name}
+                        </Link>
+                      </h3>
+                      <p className="text-body text-lv-text-2 m-0 mb-3">
+                        {tool.line}
+                      </p>
+                      <p className="text-body border-lv-line mt-auto mb-0 flex justify-between gap-4 border-t pt-3">
+                        <span className="text-lv-text-2">{tool.sample}</span>
+                        <span className="font-semibold tabular-nums">
+                          {calculator.sample ?? big}
+                        </span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
         <p className="text-lead text-lv-text-2 max-w-measure m-0">
           Any answer can become a page of your own.{' '}
           {price

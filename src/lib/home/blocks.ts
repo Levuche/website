@@ -236,7 +236,7 @@ function list(drawn: Drawn, look: Props = {}): MadeBlock {
       items: more.goods.items.map((item) => ({
         title: item.title,
         detail: item.text,
-        price: { value: item.price },
+        ...(item.price ? { price: { value: item.price } } : {}),
         ...LINK,
         ...(look.tone === 'plain'
           ? { surface: { fill: 'solid', color: fill, exact: true, padding: 4 } }
@@ -726,6 +726,13 @@ function withMade({ person: id, made }: Demo): { person: Person; more: More } {
         ...person.product,
         button: made.button ?? person.product.button,
       },
+      links: made.links
+        ? made.links.map((title, at) => ({
+            title,
+            body: '',
+            picture: person.links[at % person.links.length].picture,
+          }))
+        : person.links,
     },
     more: made.goods
       ? {
@@ -761,6 +768,8 @@ export function piecesOf(
         : `$${demo.price}`),
   };
   return sections.flatMap((id): Piece[] => {
+    const swapped = demo.made?.swap?.[id];
+    if (swapped) return [{ section: id, ...swapped }];
     const hangs = id === 'gallery' && HUNG[demo.layout];
     if (hangs)
       return [
@@ -868,6 +877,8 @@ const KNOWN: Record<string, number> = {
   'event-list': 282,
   'faq-list': 90,
   'map-card': 203,
+  'media-kit': 420,
+  'message-card': 170,
   'newsletter-band': 135,
   'social-icons': 48,
   'stats-row': 97,

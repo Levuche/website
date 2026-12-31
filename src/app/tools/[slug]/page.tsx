@@ -153,7 +153,7 @@ export default async function ToolPage({ params }: Params) {
           </section>
           <section aria-labelledby="more-tools" className="flex flex-col gap-6">
             <h2 id="more-tools" className="text-title m-0">
-              Work out something else
+              More free tools
             </h2>
             <ul className="m-0 flex list-none flex-col gap-5 p-0">
               {related.map((other) => (

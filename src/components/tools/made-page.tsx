@@ -35,6 +35,8 @@ const meetFor = async ({ group, person }: Recipe) => {
   if (group) await fetchPage(group, person);
 };
 
+const hasMet = ({ group, person }: Recipe) => group === null || isKnown(person);
+
 /**
  * Whether the page can be drawn in the browser, and what brings its script:
  * the first change someone makes, or `box` coming near once the tool itself
@@ -42,13 +44,14 @@ const meetFor = async ({ group, person }: Recipe) => {
  */
 export function useMadePage(recipe: Recipe, box: RefObject<Element | null>) {
   const { group, person } = recipe;
-  const [here, setHere] = useState(group === null);
+  // Everyone fetched is known from then on; this only says "look again".
+  const [, setMet] = useState(0);
   const awake = usePagesAwake();
   const bring = useCallback(() => {
     wakePages();
     if (group)
       fetchPage(group, person).then(
-        () => setHere(true),
+        () => setMet((met) => met + 1),
         // The page from the server stays, and Keep tries again.
         () => {}
       );
@@ -62,7 +65,11 @@ export function useMadePage(recipe: Recipe, box: RefObject<Element | null>) {
       else setTimeout(bring, 200);
     });
   }, [box, bring]);
-  return [here && awake, bring] as const;
+  // Someone else was picked, once pages are drawn here: bring them too.
+  useEffect(() => {
+    if (awake) bring();
+  }, [awake, bring]);
+  return [awake && hasMet(recipe), bring] as const;
 }
 
 type Shown = { recipe: Recipe; name: string };
@@ -103,11 +110,17 @@ export function MadePage({
     () => true
   );
   const [served] = useState(opened);
+  // The last page that could be drawn stays while the next person's comes.
+  const [last, setLast] = useState<Shown | null>(null);
+  const able = ready && hasMet(recipe);
+  if (able && (last?.recipe !== recipe || last.name !== name))
+    setLast({ recipe, name });
+  const shown = able ? { recipe, name } : last;
   return (
     <div className="tool-phone relative overflow-hidden" inert aria-hidden>
       <div>
-        {ready ? (
-          <CreatorPage demo={demoOf(recipe, name)} />
+        {shown ? (
+          <CreatorPage demo={demoOf(shown.recipe, shown.name)} />
         ) : !served ? (
           <div className="grid h-full place-items-center">
             <Spinner />

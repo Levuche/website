@@ -12,6 +12,7 @@ export function demoOf(recipe: Recipe, name: string): Demo {
   return {
     ...start,
     layout: recipe.layout ?? start.layout,
+    look: recipe.look ?? start.look,
     sections: [...sections],
     tagline,
     title: title.slice(0, 80),

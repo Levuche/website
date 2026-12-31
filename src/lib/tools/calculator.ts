@@ -1,7 +1,7 @@
 import type { GroupId } from '../home/niches/index.ts';
 import type { Made } from '../home/demo.ts';
 import type { LayoutId } from '../home/layouts.ts';
-import type { PersonId, SectionId } from '../home/people.ts';
+import type { LookId, PersonId, SectionId } from '../home/people.ts';
 import {
   amountIn,
   TOOL_CURRENCIES,
@@ -10,8 +10,8 @@ import {
 } from './money.ts';
 
 /*
- * A free tool that answers with a price: what it asks, the sum, and the page
- * the answer becomes. Everything runs in the visitor's browser and nothing
+ * A free tool: what it asks, what it answers, and the page the answer
+ * becomes. Everything runs in the visitor's browser and nothing
  * they type is sent anywhere. Pure code only, so the server writes the first
  * answer into the page, the browser carries on, and the tests check both.
  */
@@ -19,7 +19,8 @@ import {
 export type Field = {
   id: string;
   label: string;
-  kind: 'words' | 'number' | 'money' | 'choice' | 'tick';
+  /** `rows` is a list someone adds to, one line of `columns` each. */
+  kind: 'words' | 'long' | 'number' | 'money' | 'choice' | 'tick' | 'rows';
   /** After the box: "hours", "%". */
   unit?: string;
   /** A short line under it. */
@@ -28,9 +29,46 @@ export type Field = {
   start: string | Record<ToolCurrency, string>;
   /** For a choice: each value and its words. */
   options?: readonly (readonly [value: string, label: string])[];
+  /** Choices in named groups, for a long list. */
+  groups?: readonly {
+    label: string;
+    options: readonly (readonly [value: string, label: string])[];
+  }[];
+  /** Ready words to start from, one press each. */
+  ideas?: readonly string[];
+  /** For rows: what each one has, how many at most, and the words to add. */
+  columns?: readonly Column[];
+  max?: number;
+  add?: string;
+  /** The keys a phone shows, when not letters. */
+  keys?: 'tel' | 'email';
+  /** What someone may type at most. */
+  longest?: number;
   /** The whole width of the form. The others go two to a row. */
   wide?: boolean;
 };
+
+export type Column = {
+  id: string;
+  label: string;
+  kind: 'words' | 'number' | 'money' | 'tick';
+  longest?: number;
+  /** A line to itself. The others go two to a line. */
+  wide?: boolean;
+};
+/** One line of a list, by its columns. */
+export type Row = Readonly<Record<string, string>>;
+
+/** A list is kept as text, like every other field. */
+export const writeRows = (rows: readonly Row[]): string => JSON.stringify(rows);
+export function readRows(text: string): Row[] {
+  try {
+    const rows: unknown = JSON.parse(text);
+    return Array.isArray(rows) ? (rows as Row[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 /** Levuche's price for one page, as this visitor is asked to pay it. */
 export type Once = { amount: number; text: string; currency: ToolCurrency };
@@ -51,6 +89,8 @@ export type Recipe = {
   person: PersonId;
   /** How it is put together, when not as that person's own. */
   layout?: LayoutId;
+  /** One of the looks a visitor can pick (home/looks.ts). */
+  look?: LookId;
   sections: readonly SectionId[];
   tagline: string;
   title?: string;
@@ -71,12 +111,25 @@ export type Answer = {
   bars?: Line[];
   /** More to know, each on a line. */
   rows?: { label: string; value: string }[];
+  /** An answer in words, not a number: set smaller, and it can wrap. */
+  words?: boolean;
+  /** Lists that are the answer: what someone charges, their numbers. */
+  lists?: {
+    title?: string;
+    items: { label: string; note?: string; value: string }[];
+  }[];
+  /** A link that is the answer: a button to try it, and its QR code. */
+  link?: { href: string; label: string; name: string };
+  /** Puts the lists on paper, under this title. */
+  print?: { title: string; line?: string };
   note: string;
-  /** What Copy takes, and what the button says. */
+  /** What Copy takes, and what the button says. Nothing yet turns it off. */
   copy: string;
   copyLabel: string;
   /** The sum in words, line by line, with the numbers they typed. */
-  steps: { title: string; how: string; value: string }[];
+  steps: { title: string; how: string; value?: string }[];
+  /** The steps are what to do, not a sum: the last one is no total. */
+  advice?: true;
   page: Recipe;
 };
 
@@ -85,6 +138,9 @@ export type Input = {
   text: (id: string) => string;
   number: (id: string) => number;
   on: (id: string) => boolean;
+  rows: (id: string) => Row[];
+  /** What they called themselves, or empty. */
+  name: string;
   money: (amount: number) => string;
   currency: ToolCurrency;
   once: Once;
@@ -97,9 +153,15 @@ export type Calculator = {
   preview: string;
   /** What the visitor's own name is for: "Your bakery’s name". */
   name: string;
+  /** The answer needs that name, so it is asked first. */
+  nameFirst?: boolean;
+  /** On /tools, in place of the first answer. */
+  sample?: string;
   fields: readonly Field[];
-  /** False when it only works in the currency of Levuche's own price. */
+  /** Whether someone picks a currency. It starts in the visitor's own. */
   currencies: boolean;
+  /** Works in the currency of Levuche's own price instead. */
+  ours?: true;
   /** The preview's ground and the words on it, from that person's page. */
   panel: { ground: string; ink: string };
   work: (input: Input) => Answer;
@@ -113,7 +175,8 @@ export function answerTo(
   { fields, work }: Calculator,
   typed: Readonly<Record<string, string>>,
   currency: ToolCurrency,
-  once: Once
+  once: Once,
+  name = ''
 ): Answer {
   const text = (id: string) => {
     const field = fields.find((one) => one.id === id);
@@ -124,6 +187,8 @@ export function answerTo(
     text: (id) => text(id).trim(),
     number: (id) => amountIn(text(id)),
     on: (id) => text(id) === 'yes',
+    rows: (id) => readRows(text(id)),
+    name: name.trim(),
     money: (amount) => writeMoney(amount, currency),
     currency,
     once,

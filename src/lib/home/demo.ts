@@ -1,4 +1,5 @@
 import { startSections, type LayoutId } from './layouts.ts';
+import type { MadeBlock } from './blocks.ts';
 import { personOf } from './everyone.ts';
 import { inLatin } from './latin.ts';
 import { lookOf, yourLook, type Yours } from './looks.ts';
@@ -33,6 +34,10 @@ export type Made = {
     items: readonly { title: string; text: string; price: string }[];
     button?: string;
   };
+  /** Their links by name; where each leads is set in the editor. */
+  links?: readonly string[];
+  /** A finished section in place of one of the page's own. */
+  swap?: Partial<Record<SectionId, MadeBlock>>;
 };
 
 export type Demo = {

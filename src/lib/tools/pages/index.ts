@@ -1,9 +1,13 @@
 import { artCommissionPage } from './art-commission.ts';
 import { cakePage } from './cake.ts';
 import { handmadePage } from './handmade.ts';
+import { mediaKitPage } from './media-kit.ts';
+import { pageMakerPage } from './page-maker.ts';
 import { payOncePage } from './pay-once.ts';
+import { priceListPage } from './price-list.ts';
 import { tattooPage } from './tattoo.ts';
 import type { ToolPage } from './types.ts';
+import { whatsappLinkPage } from './whatsapp-link.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -17,6 +21,10 @@ export const TOOLS: readonly ToolPage[] = [
   tattooPage,
   artCommissionPage,
   handmadePage,
+  priceListPage,
+  whatsappLinkPage,
+  pageMakerPage,
+  mediaKitPage,
   payOncePage,
 ];
 

@@ -2,8 +2,12 @@ import type { Calculator } from '../calculator.ts';
 import { artCommission } from './art-commission.ts';
 import { cake } from './cake.ts';
 import { handmade } from './handmade.ts';
+import { mediaKit } from './media-kit.ts';
+import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
+import { priceList } from './price-list.ts';
 import { tattoo } from './tattoo.ts';
+import { whatsappLink } from './whatsapp-link.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -12,6 +16,10 @@ export const CALCULATORS = {
   'art-commission-price-calculator': artCommission,
   'handmade-price-calculator': handmade,
   'monthly-or-pay-once': payOnce,
+  'price-list-maker': priceList,
+  'whatsapp-link-maker': whatsappLink,
+  'link-in-bio-page-maker': pageMaker,
+  'media-kit-maker': mediaKit,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
