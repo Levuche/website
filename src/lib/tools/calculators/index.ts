@@ -9,6 +9,7 @@ import { googleReview } from './google-review.ts';
 import { handmade } from './handmade.ts';
 import { instagramBio } from './instagram-bio.ts';
 import { linkChecker } from './link-checker.ts';
+import { linkPreview } from './link-preview.ts';
 import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
@@ -44,6 +45,7 @@ export const CALCULATORS = {
   'youtube-money-calculator': youtubeMoney,
   'instagram-bio-generator': instagramBio,
   'google-review-link-generator': googleReview,
+  'link-preview-checker': linkPreview,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

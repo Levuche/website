@@ -9,6 +9,7 @@ import { googleReviewPage } from './google-review.ts';
 import { handmadePage } from './handmade.ts';
 import { instagramBioPage } from './instagram-bio.ts';
 import { linkCheckerPage } from './link-checker.ts';
+import { linkPreviewPage } from './link-preview.ts';
 import { mediaKitPage } from './media-kit.ts';
 import { pageMakerPage } from './page-maker.ts';
 import { payOncePage } from './pay-once.ts';
@@ -51,6 +52,7 @@ export const TOOLS: readonly ToolPage[] = [
   youtubeMoneyPage,
   instagramBioPage,
   googleReviewPage,
+  linkPreviewPage,
 ];
 
 export const toolBySlug = (slug: string) =>

@@ -658,6 +658,32 @@ test('a Google review link: only Google’s own, and whether it opens the box', 
   );
 });
 
+test('a link in a chat: what is missing, what is cut, and the tags', () => {
+  const see = (typed = {}) => ask('link-preview-checker', typed);
+  assert.equal(see().big, 'Ready to share');
+  assert.match(see().label, /sample/);
+  assert.doesNotMatch(see().copy, /og:image/);
+  const mine = see({
+    address: 'https://www.asha.example.com/cakes',
+    title: 'Tea & "cake"',
+    text: 'Made on Fridays.',
+    picture: 'https://asha.example.com/a.png',
+  });
+  assert.equal(mine.big, 'Ready to share');
+  assert.equal(mine.label, 'Your link');
+  assert.equal(mine.card!.host, 'asha.example.com');
+  assert.match(mine.copy, /content="Tea &amp; &quot;cake&quot;"/);
+  assert.match(mine.copy, /og:image" content="https:\/\/asha/);
+  const none = see({ title: '', text: '', picture: '' });
+  assert.equal(none.big, '3 things to fix');
+  assert.equal(none.copy, '');
+  assert.equal(
+    see({ title: 'a'.repeat(61), picture: 'javascript:alert(1)' }).card!
+      .picture,
+    ''
+  );
+});
+
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
   for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
     assert.ok(existsSync(`public/og/tools${slug}.png`), slug);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { previewOf } from './link-preview.ts';
 import { checkPage, PAGE_CHECKS, pageAddress } from './page-check.ts';
 import { readPage } from './read-page.ts';
 
@@ -128,7 +129,7 @@ test('a page is read once, with each redirect checked again', async () => {
 
   assert.deepEqual(
     await readPage('example.com', site([moved('/asha'), page('Hi')])),
-    { html: 'Hi' }
+    { html: 'Hi', url: 'https://example.com/asha' }
   );
   assert.deepEqual(asked, ['https://example.com/', 'https://example.com/asha']);
 
@@ -155,4 +156,30 @@ test('a page is read once, with each redirect checked again', async () => {
   // Never more than about a megabyte.
   const big = await readPage('example.com', site([page('a'.repeat(3e6))]));
   assert.ok('html' in big && big.html.length < 3e6);
+});
+
+test('a link’s preview: its own tags first, and only a public picture', () => {
+  const at = 'https://example.com/shop/';
+  assert.deepEqual(previewOf(GOOD, at), {
+    title: 'Asha Bakes',
+    text: 'Eggless cakes in Leeds, made to order.',
+    picture: 'https://example.com/cake.png',
+  });
+  const own = (tags: string) =>
+    previewOf(`<head><title>Home</title>${tags}</head>`, at);
+  assert.equal(
+    own('<meta property="og:title" content="Tea &amp; cake">').title,
+    'Tea & cake'
+  );
+  const picture = (to: string) =>
+    own(`<meta property="og:image" content="${to}">`).picture;
+  assert.equal(picture('/a.png'), 'https://example.com/a.png');
+  assert.equal(picture('a.png'), 'https://example.com/shop/a.png');
+  for (const wrong of ['http://example.com/a.png', 'javascript:x', 'data:,x'])
+    assert.equal(picture(wrong), '', wrong);
+  assert.deepEqual(previewOf('', at), { title: '', text: '', picture: '' });
+  assert.equal(
+    own(`<meta name="description" content="${'a'.repeat(900)}">`).text.length,
+    500
+  );
 });

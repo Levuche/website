@@ -1,7 +1,7 @@
 import { pageAddress } from './page-check.ts';
 
 /*
- * Reads one public page for the link in bio checker, once, because the
+ * Reads one public page for a tool that checks one (page-route.ts), once, because the
  * person who typed its address asked. Everything that could make this a way
  * to reach something else is refused: only https, only a normal name and
  * port, each redirect checked again, a few seconds, a megabyte, HTML only.
@@ -14,13 +14,13 @@ const REDIRECTS = 3;
 
 /** So a site's owner can see who is reading, and why. */
 const HEADERS = {
-  'User-Agent':
-    'LevuchePageCheck/1.0 (+https://levuche.com/tools/link-in-bio-checker)',
+  'User-Agent': 'LevuchePageCheck/1.0 (+https://levuche.com/tools)',
   Accept: 'text/html,application/xhtml+xml',
 };
 
 export type ReadPage =
-  { html: string } | { error: 'address' | 'refused' | 'unreadable' };
+  | { html: string; /** Where it was, after any redirect. */ url: string }
+  | { error: 'address' | 'refused' | 'unreadable' };
 
 /** The page's text up to a megabyte. The rest is never asked for. */
 async function upTo(answer: Response): Promise<string> {
@@ -65,7 +65,7 @@ export async function readPage(
         await answer.body?.cancel();
         return { error: answer.ok ? 'unreadable' : 'refused' };
       }
-      return { html: await upTo(answer) };
+      return { html: await upTo(answer), url: url.href };
     }
     return { error: 'refused' };
   } catch {

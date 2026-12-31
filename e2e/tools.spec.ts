@@ -30,6 +30,7 @@ const TOOLS = [
   ['youtube-money-calculator', '$155'],
   ['instagram-bio-generator', '6 bios', 'Six bios to copy'],
   ['google-review-link-generator', 'Link and QR code', 'Paste your link'],
+  ['link-preview-checker', 'See it as others do', 'Ready to share'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -57,6 +58,37 @@ test('every tool is on /tools with a sample answer, and in the footer', async ({
   // The footer has the first eight, and a link to all of them.
   await expect(footer.locator('a[href^="/tools/"]')).toHaveCount(8);
   await expect(footer.locator('a[href="/tools"]')).toHaveCount(1);
+});
+
+test('the side list finds a tool and leads to each kind', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/tools');
+  if (isMobile) await page.getByTestId('side-list-button').click();
+  await page
+    .getByRole('searchbox', { name: 'Find a tool' })
+    .filter({ visible: true })
+    .fill('qr');
+  await page
+    .getByRole('link', { name: 'Google review link and QR code' })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/tools\/google-review-link-generator$/);
+
+  await page.goto('/tools');
+  const kinds = page
+    .getByRole('navigation', { name: 'Kinds of tools' })
+    .filter({ visible: true });
+  if (isMobile) {
+    await page.getByTestId('side-list-button').click();
+    await kinds.getByRole('button', { name: /Words and names/ }).click();
+  }
+  await kinds.getByRole('link', { name: /Words and names/ }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Words and names' })
+  ).toBeInViewport();
 });
 
 test('the header leads to the free tools at every width', async ({
@@ -131,6 +163,36 @@ test('a pasted review link becomes a code, a message and a button to try', async
   await expect(
     answer.getByRole('img', { name: 'QR code of this link' })
   ).toBeVisible();
+});
+
+test('a link’s preview is read once, and changes with the words', async ({
+  page,
+}) => {
+  let sent = '';
+  await page.route('**/api/tools/link-preview', async (route) => {
+    sent = route.request().postData() ?? '';
+    await route.fulfill({
+      json: { checks: { title: 'Home', text: '', picture: '' } },
+    });
+  });
+  await page.goto('/tools/link-preview-checker');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('A sample link');
+  await expect(answer.getByRole('img')).toBeVisible();
+  await page.getByLabel('Address of the page').fill('asha.example.com');
+  expect(sent).toBe('');
+  await page.getByRole('button', { name: 'Show its preview' }).click();
+  await expect(answer).toContainText('2 things to fix');
+  await expect(answer).toContainText('No picture');
+  await expect(answer).toContainText('asha.example.com');
+  expect(JSON.parse(sent)).toEqual({ address: 'asha.example.com' });
+  await page.getByLabel('Words under it').fill('Cakes for Saturdays in Leeds.');
+  await expect(answer).toContainText('One thing to fix');
+
+  await page.unroute('**/api/tools/link-preview');
+  await page.getByLabel('Address of the page').fill('127.0.0.1');
+  await page.getByRole('button', { name: 'Show its preview' }).click();
+  await expect(page.getByText('That isn’t a page’s address')).toBeVisible();
 });
 
 test('odd numbers still get a calm answer', async ({ page }) => {
