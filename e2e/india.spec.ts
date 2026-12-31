@@ -209,7 +209,10 @@ test('the cookie question leaves the choices and Keep this page in view on a pho
       // A strip along the bottom edge, its three buttons in one row.
       const strip = (await banner.boundingBox())!;
       expect(strip.x, at).toBe(0);
-      expect(strip.width, at).toBe(width);
+      // As wide as the page: a computer's window has a scrollbar beside it.
+      expect(strip.width, at).toBe(
+        await page.evaluate(() => document.documentElement.clientWidth)
+      );
       expect(strip.height, at).toBeLessThanOrEqual(140);
       const [reject, choose, accept] = await Promise.all(
         ['Reject all', 'Choose', 'Accept all'].map(
