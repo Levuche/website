@@ -325,6 +325,59 @@ test('what it asks of the server is checked there', async ({ request }) => {
   expect((await request.get(`/see/${'a'.repeat(20)}`)).status()).toBe(404);
 });
 
+test('on a small phone the page, its name and the question are all in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The card stands beside the page on a computer.');
+  test.setTimeout(90_000);
+  // Phones as Facebook's and Instagram's own browsers leave them: their bars
+  // take about 110 px of the screen.
+  for (const [width, height] of [
+    [360, 560],
+    [390, 664],
+    [412, 780],
+  ])
+    for (const path of ['/start/en?for=tiffin', '/start/ta?for=shop']) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await page.evaluate(() => sessionStorage.clear());
+      await open(page, path);
+      const seen = await page.evaluate(() => {
+        const box = (at: string) => {
+          const el = document.querySelector(at);
+          if (!el) return null;
+          const { top, bottom, left, right } = el.getBoundingClientRect();
+          return [top, bottom, left, right].map(Math.round);
+        };
+        return {
+          head: box('.st-head h1'),
+          view: box('.st-view'),
+          avatar: box('.st-page [data-s="profile"] img'),
+          name: box('.st-page [data-edit="name"]'),
+          card: box('.st-ask'),
+          chips: box('.st-chips'),
+          high: window.innerHeight,
+          wide: document.documentElement.scrollWidth,
+        };
+      });
+      console.log(`start ${width}x${height} ${path}`, JSON.stringify(seen));
+      const [cardTop, cardBottom] = seen.card!;
+      expect(cardBottom).toBeLessThanOrEqual(seen.high);
+      expect(seen.wide).toBeLessThanOrEqual(width);
+      // Some of the finished page shows between the promise and the card.
+      expect(cardTop - seen.view![0]).toBeGreaterThan(70);
+      // Every step's card stays inside the window.
+      await page.locator('.st-chips button').first().click();
+      for (let step = 1; step < 4; step++) {
+        const card = (await page.locator('.st-ask').boundingBox())!;
+        expect(card.y).toBeGreaterThanOrEqual(56);
+        expect(card.y + card.height).toBeLessThanOrEqual(height);
+        await page.locator('.st-ask .st-skip').click();
+      }
+    }
+});
+
 test('nothing on it stands in the way of anyone', async ({ page }) => {
   await open(page, '/start/en?for=tiffin');
   await expectNoA11yViolations(page);
