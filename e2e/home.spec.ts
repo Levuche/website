@@ -514,11 +514,15 @@ test('the page they made is still there after a reload, and after a Back', async
   // An ad still opens on the business it is about.
   await page.goto('/?for=gym');
   await expect(name).toHaveText('Back Lot Gym');
-  // Another tab starts fresh, and nothing they typed is in an address.
-  const other = await page.context().newPage();
-  await other.goto('/');
-  await expect(other.getByLabel('Your name or brand')).toHaveValue('');
-  await other.close();
+  // It is this tab's alone: nowhere another tab, or our server, would see it.
+  const shared = await page.evaluate(
+    () => JSON.stringify(window.localStorage) + document.cookie
+  );
+  expect(shared).not.toMatch(/Bj(ø|%C3%B8)rn/i);
+  await page.evaluate(() => window.sessionStorage.clear());
+  await page.goto('/');
+  await expect(name).toHaveText('Rise & Crumb');
+  await expect(page.getByLabel('Your name or brand')).toHaveValue('');
 });
 
 test('on a small phone, what the buyer presses is in view', async ({
