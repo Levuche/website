@@ -66,6 +66,9 @@ export const CONTENT = {
     docsHome: 'docs-home',
     /** The table of tools on /blog/compare (src/lib/compare-tools.ts). */
     compareTools: 'compare-tools',
+    /** Fees for two free tools (src/lib/tools/facts.ts). */
+    toolEtsyFees: 'tool-etsy-fees',
+    toolSellingFees: 'tool-selling-fees',
     /** The /showcases case studies (src/lib/showcases.ts). */
     showcases: 'showcases',
   },

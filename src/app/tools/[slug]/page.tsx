@@ -17,6 +17,7 @@ import { exampleBySlug } from '@/lib/examples';
 import { exampleCard } from '@/lib/examples/cards';
 import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/metadata';
 import { faqJsonLd } from '@/lib/site-seo';
+import { factsFor } from '@/lib/tools/facts-here';
 import { toolsHere } from '@/lib/tools/here';
 import { relatedTools, TOOL_GROUPS, toolBySlug } from '@/lib/tools/pages';
 import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
@@ -44,7 +45,10 @@ const link = 'text-lv-link underline underline-offset-4';
 export default async function ToolPage({ params }: Params) {
   const tool = toolBySlug((await params).slug);
   if (!tool) notFound();
-  const { currency, once, price } = await toolsHere();
+  const [{ currency, once, price }, facts] = await Promise.all([
+    toolsHere(),
+    factsFor(tool.slug),
+  ]);
   const examples = tool.examples.pages.flatMap((page) => {
     const [category, slug] = page.split('/');
     return exampleBySlug(category, slug) ?? [];
@@ -85,6 +89,7 @@ export default async function ToolPage({ params }: Params) {
           currency={currency}
           once={once}
           price={price}
+          facts={facts}
         >
           <div className="flex flex-col gap-4">
             <h2 className="text-title m-0">{tool.how.title}</h2>

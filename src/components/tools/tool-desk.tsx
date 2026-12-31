@@ -4,6 +4,7 @@ import {
   Fragment,
   useDeferredValue,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -22,6 +23,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { goal } from '@/lib/goals';
 import {
   answerTo,
+  currencyFor,
+  currencyIn,
+  withFacts,
   startOf,
   type Answer,
   type Calculator,
@@ -30,6 +34,7 @@ import {
   type Once,
 } from '@/lib/tools/calculator';
 import { CALCULATORS, type ToolSlug } from '@/lib/tools/calculators';
+import type { Facts } from '@/lib/tools/facts';
 import { TOOL_CURRENCIES, type ToolCurrency } from '@/lib/tools/money';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +43,17 @@ const CARD =
 const TITLE = 'text-title m-0';
 const ROW = 'mb-2.5 grid row-span-3 grid-rows-subgrid gap-1.5';
 const WIDE = 'min-[360px]:col-span-2';
+
+/** An amount in one currency means nothing in another. */
+const withoutMoney = (
+  { fields }: Calculator,
+  typed: Readonly<Record<string, string>>
+) =>
+  Object.fromEntries(
+    Object.entries(typed).filter(
+      ([id]) => fields.find((one) => one.id === id)?.kind !== 'money'
+    )
+  );
 
 /**
  * A free tool: the form, the answer and the page it
@@ -51,6 +67,7 @@ export function ToolDesk({
   currency: theirs,
   once,
   price,
+  facts,
   children,
 }: {
   slug: ToolSlug;
@@ -58,16 +75,21 @@ export function ToolDesk({
   once: Once;
   /** The same as this site shows it, or empty when it isn't known. */
   price: string;
+  facts: Facts;
   children: ReactNode;
 }) {
-  const calculator: Calculator = CALCULATORS[slug];
-  const [typed, setTyped] = useState<Record<string, string>>({});
-  const [currency, setCurrency] = useState(
-    calculator.ours ? once.currency : theirs
+  const calculator = useMemo(
+    () => withFacts(CALCULATORS[slug], facts),
+    [slug, facts]
   );
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const [picked, setCurrency] = useState(() =>
+    currencyFor(calculator, theirs, once)
+  );
+  const currency = currencyIn(calculator, typed, picked);
   const [name, setName] = useState('');
   const used = useRef(false);
-  const answer = answerTo(calculator, typed, currency, once, name);
+  const answer = answerTo(calculator, typed, currency, once, name, facts);
   // The page is the slow part, so it follows a letter behind the answer.
   const later = useDeferredValue({ recipe: answer.page, name });
   const panel = useRef<HTMLElement>(null);
@@ -89,7 +111,10 @@ export function ToolDesk({
   };
   const type = (id: string, value: string) => {
     touched();
-    setTyped((was) => ({ ...was, [id]: value }));
+    const next = { ...typed, [id]: value };
+    // Another country can mean other money.
+    const same = currencyIn(calculator, next, picked) === currency;
+    setTyped(same ? next : withoutMoney(calculator, next));
   };
 
   const whose = (
@@ -151,13 +176,24 @@ export function ToolDesk({
               whatever wraps. */}
           <div className="grid gap-x-4 gap-y-1.5 min-[360px]:grid-cols-2">
             {calculator.fields.map((field) => (
-              <ToolField
-                key={field.id}
-                field={field}
-                sign={TOOL_CURRENCIES[currency].sign}
-                value={typed[field.id] ?? startOf(field, currency)}
-                onChange={(value) => type(field.id, value)}
-              />
+              <Fragment key={field.id}>
+                <ToolField
+                  field={field}
+                  sign={TOOL_CURRENCIES[currency].sign}
+                  value={typed[field.id] ?? startOf(field, currency)}
+                  onChange={(value) => type(field.id, value)}
+                />
+                {calculator.reads?.field === field.id ? (
+                  <ReadIt
+                    {...calculator.reads}
+                    typed={typed[field.id] ?? ''}
+                    onRead={(checks) => {
+                      touched();
+                      setTyped((was) => ({ ...was, ...checks }));
+                    }}
+                  />
+                ) : null}
+              </Fragment>
             ))}
             {calculator.currencies ? (
               <CurrencyField
@@ -166,16 +202,7 @@ export function ToolDesk({
                 onChange={(next) => {
                   touched();
                   setCurrency(next);
-                  // An amount in one currency means nothing in another.
-                  setTyped((was) =>
-                    Object.fromEntries(
-                      Object.entries(was).filter(
-                        ([id]) =>
-                          calculator.fields.find((one) => one.id === id)
-                            ?.kind !== 'money'
-                      )
-                    )
-                  );
+                  setTyped((was) => withoutMoney(calculator, was));
                 }}
               />
             ) : null}
@@ -251,7 +278,8 @@ export function ToolDesk({
                   <span
                     className={cn(
                       'font-semibold tabular-nums',
-                      last && !answer.advice ? 'text-title' : 'text-lead'
+                      last && !answer.advice ? 'text-title' : 'text-lead',
+                      answer.advice && 'max-w-[8.5rem] text-right sm:max-w-none'
                     )}
                   >
                     {step.value}
@@ -266,6 +294,68 @@ export function ToolDesk({
         </ol>
       </div>
     </>
+  );
+}
+
+const NOT_READ: Record<string, string> = {
+  address: 'That isn’t a page’s address. It looks like yourname.example.com.',
+  refused: 'That site doesn’t let us read the page. Tick what’s true below.',
+  rate_limited: 'That’s a lot of pages. Try again in a minute.',
+};
+
+/** Asks this site to read a page and fill in the form (Calculator.reads). */
+function ReadIt({
+  from,
+  button,
+  note,
+  typed,
+  onRead,
+}: NonNullable<Calculator['reads']> & {
+  typed: string;
+  onRead: (answers: Record<string, string>) => void;
+}) {
+  const [state, setState] = useState<'' | 'reading' | 'read' | string>('');
+  const read = async () => {
+    setState('reading');
+    try {
+      const answer = await fetch(from, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: typed }),
+      });
+      const { checks, error } = (await answer.json()) as {
+        checks?: Record<string, string>;
+        error?: string;
+      };
+      if (checks) onRead(checks);
+      setState(
+        checks
+          ? 'read'
+          : (NOT_READ[error ?? ''] ??
+              'We couldn’t read that page. Tick what’s true below.')
+      );
+    } catch {
+      setState('We couldn’t read that page. Tick what’s true below.');
+    }
+  };
+  return (
+    <div className={cn('mb-3 flex flex-col items-start gap-2', WIDE)}>
+      <Button
+        onClick={read}
+        disabled={!typed.trim()}
+        loading={state === 'reading'}
+      >
+        {state === 'reading' ? 'Reading…' : button}
+      </Button>
+      <p className="text-small text-lv-text-2 m-0">{note}</p>
+      <p role="status" className="text-small m-0 font-semibold empty:hidden">
+        {state === 'read'
+          ? 'Done. Change a tick if we got it wrong.'
+          : state === 'reading'
+            ? ''
+            : state}
+      </p>
+    </div>
   );
 }
 
@@ -328,7 +418,14 @@ function ToolField({
           className="accent-lv-primary size-[22px] shrink-0"
         />
         <FieldLabel htmlFor={id} className="flex min-h-11 items-center">
-          {field.label}
+          <span>
+            {field.label}
+            {value === 'unsure' ? (
+              <span className="text-small text-lv-text-2 block font-normal">
+                Couldn’t tell. Tick it if it’s true.
+              </span>
+            ) : null}
+          </span>
         </FieldLabel>
       </Field>
     );

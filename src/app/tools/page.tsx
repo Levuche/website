@@ -7,7 +7,7 @@ import { SiteShell } from '@/components/site-shell';
 import { ToolPicture } from '@/components/tools/tool-picture';
 import { pageMetadata } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
-import { answerTo, type Calculator } from '@/lib/tools/calculator';
+import { answerTo, currencyFor, type Calculator } from '@/lib/tools/calculator';
 import { CALCULATORS } from '@/lib/tools/calculators';
 import { toolsHere } from '@/lib/tools/here';
 import { TOOL_GROUPS, TOOLS, type ToolGroup } from '@/lib/tools/pages';
@@ -68,7 +68,7 @@ export default async function ToolsPage() {
                 const { big } = answerTo(
                   calculator,
                   {},
-                  calculator.ours ? once.currency : currency,
+                  currencyFor(calculator, currency, once),
                   once
                 );
                 return (

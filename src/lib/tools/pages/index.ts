@@ -1,10 +1,13 @@
 import { artCommissionPage } from './art-commission.ts';
 import { cakePage } from './cake.ts';
+import { etsyFeesPage } from './etsy-fees.ts';
 import { handmadePage } from './handmade.ts';
+import { linkCheckerPage } from './link-checker.ts';
 import { mediaKitPage } from './media-kit.ts';
 import { pageMakerPage } from './page-maker.ts';
 import { payOncePage } from './pay-once.ts';
 import { priceListPage } from './price-list.ts';
+import { sellingFeesPage } from './selling-fees.ts';
 import { tattooPage } from './tattoo.ts';
 import type { ToolPage } from './types.ts';
 import { whatsappLinkPage } from './whatsapp-link.ts';
@@ -25,6 +28,9 @@ export const TOOLS: readonly ToolPage[] = [
   whatsappLinkPage,
   pageMakerPage,
   mediaKitPage,
+  linkCheckerPage,
+  etsyFeesPage,
+  sellingFeesPage,
   payOncePage,
 ];
 

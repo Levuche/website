@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { test } from './fixtures';
 import { expectCleanLayout } from './layout';
+import { standIn } from './stand-in-content';
 
 // The free tools (/tools, src/lib/tools). Their sums are tested in
 // src/lib/tools/tools.test.ts: here, that the pages join up.
@@ -15,6 +16,9 @@ const TOOLS = [
   ['whatsapp-link-maker', 'wa.me'],
   ['link-in-bio-page-maker', '.levuche.page'],
   ['media-kit-maker', '16.3K'],
+  ['link-in-bio-checker', '7 of 10'],
+  ['etsy-fee-calculator', standIn ? '$29.10' : '$'],
+  ['selling-fees-compared', standIn ? '$181.20' : '$'],
   ['monthly-or-pay-once', '$144'],
 ] as const;
 
@@ -37,7 +41,8 @@ test('every tool is on /tools with a sample answer, and in the footer', async ({
     const card = main.getByRole('listitem').filter({
       has: page.locator(`a[href="/tools/${slug}"]`),
     });
-    await expect(card).toContainText(answer);
+    // The hub knows no other company's fees, so these two have words there.
+    if (!/fee/.test(slug)) await expect(card).toContainText(answer);
   }
   // The footer has the first eight, and a link to all of them.
   await expect(footer.locator('a[href^="/tools/"]')).toHaveCount(8);
@@ -219,6 +224,72 @@ test('a media kit has short numbers and says what it leaves out', async ({
   await expect(answer).toContainText('1M');
   await expect(answer).toContainText('On request');
   await expect(page.locator('.tool-phone')).toContainText('On request');
+});
+
+test('one Etsy sale follows the country and the ad', async ({ page }) => {
+  test.skip(!standIn, 'needs the made-up fees in e2e/stand-in');
+  await page.goto('/tools/etsy-fee-calculator');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('$12.10 after your own costs');
+  await page.getByLabel(/Etsy ad on another site/).selectOption('yes');
+  await expect(answer).toContainText('$22.10');
+  // Another country brings its own money and its own first numbers.
+  await page.getByLabel('Price of the item').fill('99');
+  await page.getByLabel('Where your bank account is').selectOption('India');
+  await expect(page.getByLabel('Price of the item')).toHaveValue('1500');
+  await expect(answer).toContainText('₹');
+  await expect(answer).not.toContainText('$');
+});
+
+test('selling fees put the best place first, whoever that is', async ({
+  page,
+}) => {
+  test.skip(!standIn, 'needs the made-up fees in e2e/stand-in');
+  await page.goto('/tools/selling-fees-compared');
+  const lines = page
+    .getByRole('region', { name: 'Your answer' })
+    .getByRole('listitem');
+  await expect(lines.first()).toContainText('Levuche');
+  await page.getByLabel('What you pay a month now').fill('1');
+  await expect(lines.first()).toContainText('What you use now');
+});
+
+test('the checker reads one page when asked, and can be done by hand', async ({
+  page,
+}) => {
+  let sent = '';
+  await page.route('**/api/tools/page-check', async (route) => {
+    sent = route.request().postData() ?? '';
+    await route.fulfill({
+      json: { checks: { price: 'yes', share: 'yes', pictures: 'unsure' } },
+    });
+  });
+  await page.goto('/tools/link-in-bio-checker');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('7 of 10');
+  const check = page.getByRole('button', { name: 'Check this page' });
+  await expect(check).toBeDisabled();
+  await page.getByLabel('Address of your page').fill('asha.example.com');
+  expect(sent).toBe('');
+  await check.click();
+  await expect(answer).toContainText('9 of 9');
+  expect(JSON.parse(sent)).toEqual({ address: 'asha.example.com' });
+  await expect(page.getByText('Couldn’t tell.')).toBeVisible();
+  await page.getByLabel(/Pictures have words/).check();
+  await expect(answer).toContainText('10 of 10');
+
+  await page.unroute('**/api/tools/page-check');
+  await page.getByLabel('Address of your page').fill('127.0.0.1');
+  await check.click();
+  await expect(page.getByText('That isn’t a page’s address')).toBeVisible();
+});
+
+test('a page of another site can’t ask for a check', async ({ request }) => {
+  const answer = await request.post('/api/tools/page-check', {
+    headers: { Origin: 'https://example.com', 'Sec-Fetch-Site': 'cross-site' },
+    data: { address: 'example.com' },
+  });
+  expect(answer.status()).toBe(403);
 });
 
 test('a tool that isn’t there answers 404', async ({ request }) => {

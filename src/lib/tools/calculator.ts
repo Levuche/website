@@ -2,6 +2,7 @@ import type { GroupId } from '../home/niches/index.ts';
 import type { Made } from '../home/demo.ts';
 import type { LayoutId } from '../home/layouts.ts';
 import type { LookId, PersonId, SectionId } from '../home/people.ts';
+import { NO_FACTS, type Facts } from './facts.ts';
 import {
   amountIn,
   TOOL_CURRENCIES,
@@ -41,7 +42,7 @@ export type Field = {
   max?: number;
   add?: string;
   /** The keys a phone shows, when not letters. */
-  keys?: 'tel' | 'email';
+  keys?: 'tel' | 'email' | 'url';
   /** What someone may type at most. */
   longest?: number;
   /** The whole width of the form. The others go two to a row. */
@@ -141,6 +142,8 @@ export type Input = {
   rows: (id: string) => Row[];
   /** What they called themselves, or empty. */
   name: string;
+  /** Other companies' fees, for a tool that needs them. */
+  facts: Facts;
   money: (amount: number) => string;
   currency: ToolCurrency;
   once: Once;
@@ -162,6 +165,17 @@ export type Calculator = {
   currencies: boolean;
   /** Works in the currency of Levuche's own price instead. */
   ours?: true;
+  /** Works in this one only. */
+  only?: ToolCurrency;
+  /** Something someone picks says which: the country they sell from. */
+  currencyOf?: (text: (id: string) => string) => ToolCurrency | undefined;
+  /**
+   * Fills in the form by asking this site: what is in `field` goes to
+   * `from`, and nothing else does. `note` says so beside the button.
+   */
+  reads?: { field: string; from: string; button: string; note: string };
+  /** What changes once the facts it needs are known. */
+  given?: (facts: Facts) => Partial<Calculator>;
   /** The preview's ground and the words on it, from that person's page. */
   panel: { ground: string; ink: string };
   work: (input: Input) => Answer;
@@ -170,13 +184,39 @@ export type Calculator = {
 export const startOf = (field: Field, currency: ToolCurrency): string =>
   typeof field.start === 'string' ? field.start : field.start[currency];
 
+/** The currency a tool starts in, from the visitor's own and Levuche's. */
+export const currencyFor = (
+  { ours, only }: Calculator,
+  theirs: ToolCurrency,
+  once: Once
+): ToolCurrency => only ?? (ours ? once.currency : theirs);
+
+/** The tool as it is with these facts. */
+export const withFacts = (calculator: Calculator, facts: Facts): Calculator =>
+  calculator.given ? { ...calculator, ...calculator.given(facts) } : calculator;
+
+/** The currency its amounts are in: the one picked, or the one it follows. */
+export function currencyIn(
+  { fields, currencyOf }: Calculator,
+  typed: Readonly<Record<string, string>>,
+  picked: ToolCurrency
+): ToolCurrency {
+  if (!currencyOf) return picked;
+  const text = (id: string) => {
+    const field = fields.find((one) => one.id === id);
+    return typed[id] ?? (field ? startOf(field, picked) : '');
+  };
+  return currencyOf(text) ?? picked;
+}
+
 /** The answer to what is in the form: typed, or as each field starts. */
 export function answerTo(
   { fields, work }: Calculator,
   typed: Readonly<Record<string, string>>,
   currency: ToolCurrency,
   once: Once,
-  name = ''
+  name = '',
+  facts = NO_FACTS
 ): Answer {
   const text = (id: string) => {
     const field = fields.find((one) => one.id === id);
@@ -189,6 +229,7 @@ export function answerTo(
     on: (id) => text(id) === 'yes',
     rows: (id) => readRows(text(id)),
     name: name.trim(),
+    facts,
     money: (amount) => writeMoney(amount, currency),
     currency,
     once,

@@ -394,7 +394,13 @@ plus a sum, never a page of its own.
   after the `#`.
 - **Words:** for that trade, never one text with the trade's name swapped. A
   price is a place to start: no promise of income, no tax advice. No other
-  company is named, in the words or the code.
+  company is named, in the words or the code, but for Etsy in its own tool and
+  WhatsApp in its. Their fees, and every other company's name, are Buildbase
+  records (docs/BUILDBASE.md, owner, 30 Dec 2026).
+- **A tool can need facts** from there: `factsFor` reads them, `given` changes
+  the form once they're known, and with none it asks. `reads` fills a form in
+  by asking this site, only on a press: the link in bio checker reads one page
+  (`page-check.ts`, `read-page.ts`), keeps nothing, and /privacy says so.
 - **More than a price** (31 Dec 2026): a form can also hold a list someone adds
   to (`rows`, with its columns), a long text with ready words (`long`,
   `ideas`) and a grouped choice (`groups`). An answer can be words (`words`),
@@ -1137,7 +1143,7 @@ inside the form finds nothing once the form is gone.
   thanks page and wins over the catch-all.
 - Rate-limit `namespace_id`s are unique across the Cloudflare account; the
   app's Worker uses 47103-47105 and 47203-47205, this one 47101-47102,
-  47121 and 47201-47202, 47221.
+  47121, 47122 and 47201-47202, 47221, 47222.
 
 ## Contact addresses
 
