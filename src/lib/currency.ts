@@ -84,7 +84,7 @@ const LIVE_HOST = 'levuche.com';
  * for each currency (page-cache.ts), so a page that starts to read
  * `pricesHere` must be added here, or one visitor would get another's price.
  */
-const PRICE_PATHS = new Set(['/', '/pricing', '/get-found']);
+const PRICE_PATHS = new Set(['/', '/pricing', '/get-found', '/affiliates']);
 
 export const showsPrices = (pathname: string): boolean =>
   PRICE_PATHS.has(pathname);
@@ -119,6 +119,16 @@ export function withCurrency(
   headers.set(CURRENCY_HEADER, currency);
   return new Request(request, { headers });
 }
+
+/** "US dollars", "Indian rupees": a currency's name in a sentence. */
+export const currencyName = (currency: string): string =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency.toUpperCase(),
+    currencyDisplay: 'name',
+  })
+    .formatToParts(2)
+    .find((part) => part.type === 'currency')?.value ?? currency.toUpperCase();
 
 /** "$9" for whole amounts, "$12.50" otherwise. */
 export function formatPrice(minor: number, currency: string): string {

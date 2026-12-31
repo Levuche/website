@@ -480,8 +480,8 @@ Worker near each visitor (below) keeps a second copy; the rules are in
   one copy. The address keeps them for the page's script. A parameter the
   server reads must never be on that list.
 
-- **Prices by country:** `/`, `/pricing` and `/get-found` have a copy for each
-  currency (`src/lib/currency.ts`). `near/` reads the visitor's country, since
+- **Prices by country:** `/`, `/pricing`, `/get-found` and `/affiliates` have a
+  copy for each currency (`src/lib/currency.ts`). `near/` reads the visitor's country, since
   only it runs where they are, and passes the currency on in
   `x-levuche-currency`; it overwrites whatever a visitor sends.
 

@@ -17,6 +17,9 @@ test('the affiliate page shows what each add-on earns', async ({ page }) => {
   for (const row of await rows.all())
     await expect(row.getByRole('cell').nth(1)).toContainText('$');
   await expect(table).toContainText('Every extra we launch later');
+  await expect(page.locator('[data-affiliate-currency]')).toContainText(
+    'You earn 30% of what they paid, and we pay you in US dollars.'
+  );
   // Joining happens on the app's affiliate screen.
   await expect(page.locator('[data-affiliate-join]').first()).toHaveAttribute(
     'href',
@@ -27,6 +30,27 @@ test('the affiliate page shows what each add-on earns', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Affiliate terms'
   );
+});
+
+// The Workers put the visitor's currency on the request (currency.ts); here
+// the header says it. A deployed site's Workers write their own.
+test.describe('from India', () => {
+  test.skip(Boolean(process.env.E2E_BASE_URL), 'the Workers set the header');
+  test.use({ extraHTTPHeaders: { 'x-levuche-currency': 'inr' } });
+
+  test('prices and earnings are in rupees', async ({ page }) => {
+    await page.goto('/affiliates');
+    const row = page.locator('[data-commission-row="levuche"]');
+    await expect(row).toContainText('₹900');
+    await expect(row).toContainText('₹270');
+    await expect(page.getByRole('table')).not.toContainText('$');
+    await expect(page.locator('[data-affiliate-example]')).not.toContainText(
+      '$'
+    );
+    await expect(page.locator('[data-affiliate-currency]')).toContainText(
+      'These prices are in Indian rupees'
+    );
+  });
 });
 
 test('the questions say what earns nothing (#303, #572)', async ({ page }) => {
