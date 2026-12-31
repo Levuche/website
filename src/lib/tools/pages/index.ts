@@ -52,6 +52,16 @@ import { faqWriterPage } from './faq-writer.ts';
 import { salonPricePage } from './salon-price.ts';
 import { gigPricePage } from './gig-price.ts';
 import { artPrintPricePage } from './art-print-price.ts';
+import { workshopPricePage } from './workshop-price.ts';
+import { bookingDepositPage } from './booking-deposit.ts';
+import { membershipPricePage } from './membership-price.ts';
+import { newsletterIncomePage } from './newsletter-income.ts';
+import { podcastIncomePage } from './podcast-income.ts';
+import { affiliateIncomePage } from './affiliate-income.ts';
+import { followersNeededPage } from './followers-needed.ts';
+import { launchIncomePage } from './launch-income.ts';
+import { artistBioPage } from './artist-bio.ts';
+import { freebieIdeasPage } from './freebie-ideas.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -113,6 +123,16 @@ export const TOOLS: readonly ToolPage[] = [
   salonPricePage,
   gigPricePage,
   artPrintPricePage,
+  workshopPricePage,
+  bookingDepositPage,
+  membershipPricePage,
+  newsletterIncomePage,
+  podcastIncomePage,
+  affiliateIncomePage,
+  followersNeededPage,
+  launchIncomePage,
+  artistBioPage,
+  freebieIdeasPage,
 ];
 
 export const toolBySlug = (slug: string) =>

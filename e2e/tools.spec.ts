@@ -62,6 +62,16 @@ const TOOLS = [
   ['salon-price-calculator', '$49'],
   ['gig-price-calculator', '$675'],
   ['art-print-price-calculator', '$35'],
+  ['workshop-price-calculator', '$55'],
+  ['booking-deposit-calculator', '$150'],
+  ['membership-price-calculator', '$8'],
+  ['newsletter-income-calculator', '$260'],
+  ['podcast-income-calculator', '$116.80'],
+  ['affiliate-income-calculator', '$15.55'],
+  ['followers-needed-calculator', '27,000'],
+  ['launch-income-planner', '$776.61'],
+  ['artist-bio-writer', '4 lengths', 'Quiet songs about loud cities'],
+  ['free-download-ideas', '5 for your trade', 'The five-dinner list'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
