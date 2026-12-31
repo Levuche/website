@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
@@ -34,6 +34,8 @@ import {
 } from './facts.ts';
 import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
+import { TOOL_NAMES } from './names.ts';
+import { TOOLS } from './pages/index.ts';
 import { shortAddress, webAddress } from './web-address.ts';
 import {
   amountIn,
@@ -1538,6 +1540,18 @@ test('an email to a brand: short, and nothing for an empty box', () => {
   }).copy;
   assert.doesNotMatch(bareOne, /My idea|\.\.|\n{3}| {2}/);
   assert.ok(answer.copy.split(/\s+/).length < 100);
+});
+
+test('the footer names each tool, without the words of its page', () => {
+  assert.deepEqual(
+    TOOL_NAMES,
+    TOOLS.map(({ slug, name }) => [slug, name])
+  );
+  // The footer is on the error page, so what it imports is on every page.
+  assert.doesNotMatch(
+    readFileSync('src/components/site-footer.tsx', 'utf8'),
+    /lib\/tools\/(pages|calculators)/
+  );
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
