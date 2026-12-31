@@ -18,6 +18,7 @@ import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
 import { asTitle } from './calculators/podcast-names.ts';
+import { lasting } from './calculators/words-to-minutes.ts';
 import {
   etsyCountries,
   isOld,
@@ -897,6 +898,206 @@ test('a UPI code: whose, how much and what for', () => {
   assert.equal(pay({ id: 'asha@okbank' }, '').link, undefined);
   for (const wrong of ['asha', 'asha@gmail.com', 'a b@bank', 'asha@bank&am=1'])
     assert.equal(pay({ id: wrong }).link, undefined, wrong);
+});
+
+test('margin: what is left, the markup, and the price for more', () => {
+  const answer = ask('profit-margin-calculator');
+  assert.equal(answer.big, '57.5%');
+  assert.equal(answer.under, '$13.80 of $24 is yours');
+  assert.equal(valueOf(answer.rows!, 'Markup on what it costs you'), '166.7%');
+  assert.equal(valueOf(answer.rows!, 'Price for a margin of 60%'), '$26');
+  // The price it names does give that margin.
+  assert.equal(
+    ask('profit-margin-calculator', { price: '26', cost: '9', fees: '5' }).big,
+    '60.4%'
+  );
+  const lost = ask('profit-margin-calculator', { price: '9', fees: '10' });
+  assert.equal(lost.big, 'A loss');
+  assert.equal(lost.under, 'Each one you sell costs you $0.90');
+  const never = ask('profit-margin-calculator', { want: '95' });
+  assert.match(never.note, /No price gives you that/);
+});
+
+test('breaking even: whole sales, weeks, and a tenth more', () => {
+  const answer = ask('break-even-calculator');
+  assert.equal(answer.big, '28 sales');
+  assert.equal(answer.under, 'Each one after that leaves you $14.75');
+  assert.equal(valueOf(answer.rows!, 'At 6 a week'), '5 weeks');
+  assert.equal(valueOf(answer.rows!, 'At $27.50, a tenth more'), '24 sales');
+  // Exactly even is even: no sale too many for a crumb of binary.
+  const exact = { spent: '30', price: '0.4', cost: '0.1', fees: '0' };
+  assert.equal(ask('break-even-calculator', exact).big, '100 sales');
+  const never = ask('break-even-calculator', { price: '9' });
+  assert.equal(never.big, 'Not at this price');
+  assert.equal(never.copy, '');
+});
+
+test('a discount: two of them, and the sales that make up for it', () => {
+  const answer = ask('discount-calculator');
+  assert.equal(answer.big, '$45');
+  assert.equal(answer.under, '$15 off $60');
+  assert.equal(valueOf(answer.rows!, 'You still earn on each'), '$23');
+  assert.equal(
+    valueOf(answer.rows!, 'Sales for the same money, for every 10 before'),
+    '17'
+  );
+  const both = ask('discount-calculator', {
+    price: '100',
+    off: '20',
+    again: '10',
+  });
+  assert.equal(both.big, '$72');
+  assert.equal(valueOf(both.rows!, 'Both together'), '28% off');
+  const loss = ask('discount-calculator', { off: '70' });
+  assert.equal(valueOf(loss.rows!, 'You lose on each'), '$4');
+});
+
+test('a Wi-Fi code: what a phone reads, whatever is in the name', () => {
+  const join = (typed = {}, name = 'Asha’s') =>
+    ask('wifi-qr-code-maker', typed, 'usd', ONCE, name);
+  assert.equal(join().link, undefined);
+  const mine = join({ network: 'Asha; Guests', password: 'a:b,c"d\\e1' });
+  assert.equal(
+    mine.link!.href,
+    'WIFI:T:WPA;S:Asha\\; Guests;P:a\\:b\\,c\\"d\\\\e1;;'
+  );
+  assert.match(mine.print!.line!, /Password: /);
+  assert.doesNotMatch(
+    join({ network: 'A', password: 'longenough', show: 'no' }).print!.line!,
+    /longenough/
+  );
+  assert.equal(
+    join({ network: 'Open', open: 'yes', password: 'ignored1' }).link!.href,
+    'WIFI:T:nopass;S:Open;;'
+  );
+  assert.equal(
+    join({ network: 'X', password: '12345678', hidden: 'yes' }).link!.href,
+    'WIFI:T:WPA;S:X;P:12345678;H:true;;'
+  );
+  // Too short for any network, so there is no code to print.
+  assert.equal(join({ network: 'X', password: '1234567' }).link, undefined);
+  // The password is never on the page they can keep.
+  assert.doesNotMatch(
+    JSON.stringify(join({ network: 'Netz', password: 'longenough' }).page),
+    /longenough|Netz/
+  );
+});
+
+test('usernames: only what an app takes, the short ones apart', () => {
+  const names = (typed = {}) => {
+    const { lists } = ask('username-ideas', typed);
+    return lists!.flatMap(({ items }) => items.map(({ label }) => label));
+  };
+  const all = names();
+  assert.equal(all.length, 12);
+  assert.equal(all[0], 'ashacakes');
+  for (const typed of [
+    {},
+    { who: 'आशा', does: 'yoga', place: 'Pune' },
+    { who: 'Zoë O’Neill & Sons', does: 'crème brûlée' },
+    { who: '🍰', does: '' },
+    { who: 'x'.repeat(24), does: 'y'.repeat(16) },
+  ]) {
+    const some = names(typed);
+    assert.equal(new Set(some).size, some.length);
+    for (const one of some) assert.match(one, /^[a-z0-9._]{1,30}$/, one);
+  }
+  assert.ok(names({ who: 'आशा', does: 'yoga' }).includes('ashayoga'));
+  assert.ok(names({ place: 'Pune' }).includes('asha.pune'));
+  const { lists } = ask('username-ideas', { does: 'photography' });
+  for (const { label } of lists![0].items) assert.ok(label.length <= 15);
+});
+
+test('slogans: ten for each trade, and no gap for an empty box', () => {
+  for (const trade of [
+    'bakery',
+    'food',
+    'hair',
+    'craft',
+    'photo',
+    'teach',
+    'home',
+    'pets',
+  ]) {
+    const answer = ask('slogan-ideas', { trade });
+    const all = answer.copy.split('\n');
+    assert.equal(new Set(all).size, 10, trade);
+    for (const one of all) assert.match(one, /^[A-Z].*[.”]$/, one);
+  }
+  const some = ask('slogan-ideas', { what: 'dog walks.', who: '' });
+  assert.equal(some.lists![1].items.length, 3);
+  assert.equal(some.lists![1].items[1].label, 'Dog walks, without the fuss.');
+  assert.equal(ask('slogan-ideas', { what: '' }).lists!.length, 1);
+});
+
+test('a script: by its words, with the pauses, and what fits', () => {
+  assert.equal(lasting(45), '45 sec');
+  assert.equal(lasting(59.7), '1 min');
+  assert.equal(lasting(321), '5 min 21 sec');
+  assert.equal(lasting(7500), '2 h 5 min');
+  const answer = ask('words-to-minutes-calculator');
+  assert.equal(answer.big, '5 min 21 sec');
+  assert.equal(valueOf(answer.rows!, 'Words that fit in 5 min'), '700');
+  assert.match(answer.note, /50 words too many/);
+  const pasted = ask('words-to-minutes-calculator', {
+    text: 'Hello there,\n  it’s me – again. ',
+    pause: '10',
+  });
+  assert.equal(pasted.copy, '5 words: about 12 sec');
+});
+
+test('a lesson: all of the time, and the ones that fall out', () => {
+  const answer = ask('tutoring-rate-calculator');
+  assert.equal(answer.big, '$50');
+  assert.equal(answer.under, 'For 60 min, and 100 min of your day');
+  assert.equal(valueOf(answer.rows!, 'Half as long, 30 min'), '$35');
+  assert.equal(valueOf(answer.rows!, 'Each of 3 in a group'), '$25');
+  assert.equal(ask('tutoring-rate-calculator', {}, 'inr').big, '₹775');
+  const online = ask('tutoring-rate-calculator', { travel: '0', group: '1' });
+  assert.equal(online.big, '$40');
+  assert.equal(online.rows!.length, 1);
+});
+
+test('one post for a brand: the work, the views and what else', () => {
+  const answer = ask('sponsored-post-rate-calculator');
+  assert.equal(answer.big, '$300');
+  assert.equal(valueOf(answer.rows!, 'A story on its own'), '$120');
+  assert.equal(valueOf(answer.rows!, 'Three posts together'), '$810');
+  const more = ask('sponsored-post-rate-calculator', {
+    ads: 'yes',
+    only: 'yes',
+  });
+  assert.equal(more.big, '$465');
+  assert.match(more.copy, /as your ad/);
+});
+
+test('a testimonial: their words as they are, and two messages', async () => {
+  const answer = ask(
+    'testimonial-maker',
+    {
+      quote: ' “Loved it.  Would order again!” ',
+      who: 'Priya S.',
+      what: 'Red velvet',
+    },
+    'usd',
+    ONCE,
+    'Asha Bakes'
+  );
+  assert.equal(answer.big, '“Loved it.”');
+  assert.equal(
+    answer.copy,
+    '“Loved it. Would order again!”\nPriya S., Red velvet'
+  );
+  const [, may] = answer.lists![1].items;
+  assert.match(may.label, /^Hi Priya! .*on my page, Asha Bakes, with/);
+  await fetchPage('food', 'cake-maker');
+  const said = JSON.stringify(blocksOf(demoOf(answer.page, 'Asha Bakes')));
+  assert.match(said, /"testimonials"/);
+  assert.match(said, /Would order again!/);
+  // With no words there is nothing to show, and still something to send.
+  const none = ask('testimonial-maker', { quote: '' });
+  assert.equal(none.copy, '');
+  assert.equal(none.lists!.length, 1);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

@@ -22,7 +22,7 @@ export const businessNamesPage: ToolPage = {
   lead: 'Pick what you do and add a word that is yours: your name, your street, your dog. You get ten names and how each would read as an address.',
   how: {
     title: 'Where the names come from',
-    text: 'Each trade has its own list, written by hand, because a name that fits a bakery sounds wrong on a kennel. Your word goes into half of them. The other half stand alone, so you can see which kind you like.',
+    text: 'Each trade has its own list, because a name that fits a bakery sounds wrong on a kennel. Your word goes into half of them. The other half stand alone, so you can see which kind you like.',
   },
   guide: {
     before: 'A name needs somewhere to live.',
