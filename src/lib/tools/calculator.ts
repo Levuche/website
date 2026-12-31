@@ -137,6 +137,8 @@ export type Answer = {
 /** What someone typed, as a sum reads it. */
 export type Input = {
   text: (id: string) => string;
+  /** What someone typed or ticked, or undefined while it's still the start. */
+  chosen: (id: string) => string | undefined;
   number: (id: string) => number;
   on: (id: string) => boolean;
   rows: (id: string) => Row[];
@@ -225,6 +227,7 @@ export function answerTo(
   };
   return work({
     text: (id) => text(id).trim(),
+    chosen: (id) => typed[id],
     number: (id) => amountIn(text(id)),
     on: (id) => text(id) === 'yes',
     rows: (id) => readRows(text(id)),

@@ -321,6 +321,7 @@ test('a media kit: short numbers, true prices', () => {
 test('a page of links: what passes, and three things to fix', () => {
   const answer = ask('link-in-bio-checker');
   assert.equal(answer.big, '7 of 10');
+  assert.equal(answer.label, 'A sample page has');
   assert.equal(answer.lists![0].items.length, 3);
   // What can't be told from outside isn't counted.
   const drawn = ask('link-in-bio-checker', {
@@ -329,11 +330,25 @@ test('a page of links: what passes, and three things to fix', () => {
     share: 'yes',
   });
   assert.equal(drawn.big, '7 of 8');
+  assert.equal(drawn.label, 'Your page has');
   assert.match(drawn.note, /couldn’t tell 2 of them/);
+  // What to do is about what failed, then what can't be told, and no other.
+  assert.deepEqual(
+    drawn.steps.map(({ title }) => title),
+    [
+      'Pictures have words for people who can’t see them',
+      'A price is beside what you sell',
+      'Eight links or fewer, or in groups',
+    ]
+  );
   const all = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'yes']));
   const good = ask('link-in-bio-checker', all);
   assert.equal(good.big, '10 of 10');
   assert.equal(good.under, 'Nothing to fix here');
+  assert.deepEqual(
+    good.steps.map(({ title }) => title),
+    ['All ten are there']
+  );
   const none = Object.fromEntries(PAGE_CHECKS.map((id) => [id, 'unsure']));
   assert.equal(ask('link-in-bio-checker', none).big, '0 of 0');
   // The page has what was missing.

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { LinkCode, PrintLists } from '@/components/tools/answer-extras';
 import { KeepMade, MadePage, useMadePage } from '@/components/tools/made-page';
@@ -93,6 +94,7 @@ export function ToolDesk({
   // The page is the slow part, so it follows a letter behind the answer.
   const later = useDeferredValue({ recipe: answer.page, name });
   const panel = useRef<HTMLElement>(null);
+  const reader = useRef<HTMLButtonElement>(null);
   const [ready, bring] = useMadePage(answer.page, panel);
 
   // A list grows, so the answer and the page keep in view beside it.
@@ -182,10 +184,16 @@ export function ToolDesk({
                   sign={TOOL_CURRENCIES[currency].sign}
                   value={typed[field.id] ?? startOf(field, currency)}
                   onChange={(value) => type(field.id, value)}
+                  onEnter={
+                    calculator.reads?.field === field.id
+                      ? () => reader.current?.click()
+                      : undefined
+                  }
                 />
                 {calculator.reads?.field === field.id ? (
                   <ReadIt
                     {...calculator.reads}
+                    press={reader}
                     typed={typed[field.id] ?? ''}
                     onRead={(checks) => {
                       touched();
@@ -309,8 +317,11 @@ function ReadIt({
   button,
   note,
   typed,
+  press,
   onRead,
 }: NonNullable<Calculator['reads']> & {
+  /** Enter in the field presses the button. */
+  press: Ref<HTMLButtonElement>;
   typed: string;
   onRead: (answers: Record<string, string>) => void;
 }) {
@@ -341,6 +352,7 @@ function ReadIt({
   return (
     <div className={cn('mb-3 flex flex-col items-start gap-2', WIDE)}>
       <Button
+        ref={press}
         onClick={read}
         disabled={!typed.trim()}
         loading={state === 'reading'}
@@ -395,11 +407,13 @@ function ToolField({
   sign,
   value,
   onChange,
+  onEnter,
 }: {
   field: FieldOf;
   sign: string;
   value: string;
   onChange: (value: string) => void;
+  onEnter?: () => void;
 }) {
   const id = `tool-${field.id}`;
   const unit = useId();
@@ -515,6 +529,10 @@ function ToolField({
             autoComplete="off"
             aria-describedby={about}
             onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing)
+                onEnter?.();
+            }}
             className={cn(
               field.kind === 'money' && 'pl-8',
               field.unit === '%' && 'pr-9',

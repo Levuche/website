@@ -22,7 +22,7 @@ export const linkCheckerPage: ToolPage = {
   lead: 'Type the address of the page in your bio, made with any tool. You get ten checks and the three things to fix first.',
   how: {
     title: 'What to do about each one',
-    text: 'These are the checks your page doesn’t pass yet, the most useful first. Beside each is what does it on a Levuche page.',
+    text: 'These are the checks your page doesn’t pass yet, the most useful first, then any we couldn’t tell. Beside each is what does it on a Levuche page.',
   },
   guide: {
     before: 'If your page sells something, go one step further.',

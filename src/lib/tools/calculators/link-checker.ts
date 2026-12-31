@@ -140,11 +140,14 @@ export const linkChecker: Calculator = {
     },
     ...CHECKS.map(tick),
   ],
-  work({ text, money, currency }) {
+  work({ text, chosen, money, currency }) {
     const known = CHECKS.filter(({ id }) => text(id) !== 'unsure');
     const passed = known.filter(({ id }) => text(id) === 'yes');
     const missing = known.filter(({ id }) => text(id) !== 'yes');
-    const unsure = CHECKS.length - known.length;
+    const unsure = CHECKS.filter(({ id }) => text(id) === 'unsure');
+    // Nothing is read or ticked yet, so the answer isn't about their page.
+    const sample = CHECKS.every(({ id }) => chosen(id) === undefined);
+    const todo = [...missing, ...unsure];
     const three = missing.slice(0, 3);
     const sections: SectionId[] = [
       'profile',
@@ -153,12 +156,14 @@ export const linkChecker: Calculator = {
     for (const more of ['links', 'gallery'] as const)
       if (sections.length < 4 && !sections.includes(more)) sections.push(more);
     return {
-      label: 'Your page has',
+      label: sample ? 'A sample page has' : 'Your page has',
       big: `${passed.length} of ${known.length}`,
       under: !known.length
         ? 'Tick what’s true to get an answer'
         : !missing.length
-          ? 'Nothing to fix here'
+          ? unsure.length
+            ? 'Nothing to fix in those'
+            : 'Nothing to fix here'
           : three.length === 1
             ? 'One thing to fix'
             : `${three.length} things to fix first`,
@@ -174,8 +179,8 @@ export const linkChecker: Calculator = {
             },
           ]
         : [],
-      note: unsure
-        ? `We couldn’t tell ${unsure === 1 ? 'one of them' : `${unsure} of them`} from outside, since the page draws itself after it opens. Tick what’s true.`
+      note: unsure.length
+        ? `We couldn’t tell ${unsure.length === 1 ? 'one of them' : `${unsure.length} of them`} from outside, since the page draws itself after it opens. Tick what’s true.`
         : 'It looks at how the page is built, not at how good your work is. Change a tick if we got it wrong.',
       copy: [
         `${passed.length} of ${known.length}`,
@@ -183,9 +188,18 @@ export const linkChecker: Calculator = {
       ].join('\n'),
       copyLabel: 'Copy what to fix',
       advice: true,
-      steps: (missing.length ? missing : CHECKS.slice(0, 3)).map(
-        ({ label, fix, helps }) => ({ title: label, how: fix, value: helps })
-      ),
+      steps: todo.length
+        ? todo.map(({ label, fix, helps }) => ({
+            title: label,
+            how: fix,
+            value: helps,
+          }))
+        : [
+            {
+              title: 'All ten are there',
+              how: 'Come back when you change the page, or when you add something to sell.',
+            },
+          ],
       page: {
         group: null,
         person: 'salon',
