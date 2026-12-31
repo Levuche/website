@@ -117,7 +117,7 @@ export const podcastIncome: Calculator = {
           value: money(fromAds),
         },
         {
-          title: 'And the listeners',
+          title: 'With the listeners',
           how: `${writeNumber(helpers)} of them at ${money(price)}, before fees.`,
           value: money(total),
         },
