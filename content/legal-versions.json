@@ -275,6 +275,21 @@
       "slug": "terms",
       "version": "1.5",
       "sha256": "7ad4553c7626192fa212181434195c190857bf2738487f1b62aa561245f02bce"
+    },
+    {
+      "slug": "terms",
+      "version": "1.6",
+      "sha256": "8d9c0d501dec077276937c25b91d7443e75134ccb67d85c0648f5199cc4786d2"
+    },
+    {
+      "slug": "privacy",
+      "version": "2.2",
+      "sha256": "17e75062c23ff7fc6f6723cfd375d522ee363a425a02dc0e4b1e11ce4ef68049"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.8",
+      "sha256": "1ce96845f2499d9b070022d4935c3bad5c144cd48c65f04e8286cf448dbb8b25"
     }
   ]
 }
