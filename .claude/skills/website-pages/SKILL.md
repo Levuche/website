@@ -422,8 +422,8 @@ plus a sum, never a page of its own.
   after the `#`.
 - **Words:** for that trade, never one text with the trade's name swapped. A
   price is a place to start: no promise of income, no tax advice. No other
-  company is named, in the words or the code, but for Etsy in its own tool and
-  WhatsApp in its. Their fees, and every other company's name, are Buildbase
+  company is named, in the words or the code, but for Etsy, WhatsApp,
+  YouTube, Instagram and Google, each in its own tool (owner, 31 Dec 2026). Their fees, and every other company's name, are Buildbase
   records (docs/BUILDBASE.md, owner, 30 Dec 2026).
 - **A tool can need facts** from there: `factsFor` reads them, `given` changes
   the form once they're known, and with none it asks. `reads` fills a form in

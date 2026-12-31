@@ -681,10 +681,13 @@ function AnswerCard({
                   key={i}
                   className={cn(
                     'flex justify-between gap-4 py-1.5',
-                    item.copy && 'items-center py-0.5'
+                    item.copy && 'items-center py-0.5',
+                    // Lines of its own need to be told from the next one's.
+                    items.some(({ label }) => label.includes('\n')) &&
+                      'border-t border-white/25 py-3 first:border-t-0'
                   )}
                 >
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="min-w-0 [overflow-wrap:anywhere] whitespace-pre-line">
                     {item.label}
                     {item.note ? (
                       <span className="text-small block text-white/80">

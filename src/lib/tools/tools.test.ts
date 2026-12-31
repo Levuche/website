@@ -13,6 +13,7 @@ import {
   type Calculator,
   type Once,
 } from './calculator.ts';
+import { reviewLink } from './calculators/google-review.ts';
 import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
@@ -586,6 +587,75 @@ test('podcast names: ten, all different, with the topic as a title', () => {
   // Which ones a phone cuts.
   const long = ask('podcast-name-ideas', { topic: 'competitive dog grooming' });
   assert.match(long.lists![0].items[0].note!, /letters, so it’s cut/);
+});
+
+test('a month of YouTube ads, and the sales that match it', () => {
+  const pay = (typed = {}) => ask('youtube-money-calculator', typed);
+  assert.equal(pay().big, '$155');
+  assert.equal(valueOf(pay().rows!, 'In a year'), '$1,860');
+  assert.equal(valueOf(pay().rows!, 'Sales a month at $19 to match'), '9');
+  assert.match(pay().note, /one sale in every 16,666 views/);
+  assert.equal(pay({ shorts: '' }).big, '$150');
+  assert.equal(pay({ shorts: '' }).parts!.length, 1);
+  assert.equal(
+    valueOf(pay({ price: '0' }).rows!, 'Sales a month at $0 to match'),
+    'None yet'
+  );
+});
+
+test('six bios: they fit, and an empty box leaves no gap', () => {
+  const bios = (typed = {}) =>
+    ask('instagram-bio-generator', typed).lists![0].items.map(
+      ({ label }) => label
+    );
+  assert.equal(
+    bios()[0],
+    'I make cakes for small weddings in Leeds.\nBaked the same morning.\nOrder below'
+  );
+  assert.equal(bios()[2], 'Cakes for small weddings · Leeds · Order below');
+  assert.equal(
+    bios({ does: 'teach', what: 'beginners to sew', where: 'online' })[5],
+    'Teaching beginners to sew online\nOrder below'
+  );
+  assert.equal(new Set(bios()).size, 6);
+  for (const bio of bios({ where: '', proof: '', ask: '' }))
+    assert.doesNotMatch(bio, /^\n|\n$|\n\n|· *$|undefined| $/);
+  const long = ask('instagram-bio-generator', {
+    what: 'c'.repeat(70),
+    where: 'w'.repeat(40),
+    proof: 'p'.repeat(60),
+  });
+  assert.match(long.lists![0].items[0].note!, /too many$/);
+  assert.match(long.note, /takes 150 letters/);
+});
+
+test('a Google review link: only Google’s own, and whether it opens the box', () => {
+  const id = 'ChIJgUbEo8cfqokR5lP9_Wh_DaM';
+  const box = `https://search.google.com/local/writereview?placeid=${id}`;
+  for (const same of [id, ` ${id} `, box, box.replace('https://', '')])
+    assert.deepEqual(reviewLink(same), { href: box, writes: true }, same);
+  const short = 'https://g.page/r/CabcD_12-x/review';
+  for (const same of [short, 'g.page/r/CabcD_12-x', `${short.slice(0, -6)}`])
+    assert.deepEqual(reviewLink(same), { href: short, writes: true }, same);
+  assert.equal(reviewLink('https://maps.app.goo.gl/abc')!.writes, false);
+  for (const wrong of [
+    'hello',
+    'https://example.com/g.page/r/x/review',
+    'https://g.page.example.com/r/x/review',
+    'https://www.google.com/url?q=https://example.com',
+    'https://google.com@example.com/maps/x',
+    'javascript:alert(1)',
+    'https://g.page/',
+  ])
+    assert.equal(reviewLink(wrong), null, wrong);
+  const answer = ask('google-review-link-generator', { link: id });
+  assert.equal(answer.link!.href, box);
+  assert.ok(answer.copy.endsWith(`\n${box}`));
+  assert.equal(ask('google-review-link-generator').link, undefined);
+  assert.equal(
+    ask('google-review-link-generator', { link: 'x' }).big,
+    'That isn’t a review link'
+  );
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

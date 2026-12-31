@@ -5,7 +5,9 @@ import { cake } from './cake.ts';
 import { coaching } from './coaching.ts';
 import { digitalProduct } from './digital-product.ts';
 import { etsyFees } from './etsy-fees.ts';
+import { googleReview } from './google-review.ts';
 import { handmade } from './handmade.ts';
+import { instagramBio } from './instagram-bio.ts';
 import { linkChecker } from './link-checker.ts';
 import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
@@ -17,6 +19,7 @@ import { sellingFees } from './selling-fees.ts';
 import { tattoo } from './tattoo.ts';
 import { ugcRate } from './ugc-rate.ts';
 import { whatsappLink } from './whatsapp-link.ts';
+import { youtubeMoney } from './youtube-money.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -38,6 +41,9 @@ export const CALCULATORS = {
   'ugc-rate-calculator': ugcRate,
   'podcast-name-ideas': podcastNames,
   'bio-fonts': bioFonts,
+  'youtube-money-calculator': youtubeMoney,
+  'instagram-bio-generator': instagramBio,
+  'google-review-link-generator': googleReview,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

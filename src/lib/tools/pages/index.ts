@@ -5,7 +5,9 @@ import { cakePage } from './cake.ts';
 import { coachingPage } from './coaching.ts';
 import { digitalProductPage } from './digital-product.ts';
 import { etsyFeesPage } from './etsy-fees.ts';
+import { googleReviewPage } from './google-review.ts';
 import { handmadePage } from './handmade.ts';
+import { instagramBioPage } from './instagram-bio.ts';
 import { linkCheckerPage } from './link-checker.ts';
 import { mediaKitPage } from './media-kit.ts';
 import { pageMakerPage } from './page-maker.ts';
@@ -18,6 +20,7 @@ import { tattooPage } from './tattoo.ts';
 import type { ToolPage } from './types.ts';
 import { ugcRatePage } from './ugc-rate.ts';
 import { whatsappLinkPage } from './whatsapp-link.ts';
+import { youtubeMoneyPage } from './youtube-money.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -45,6 +48,9 @@ export const TOOLS: readonly ToolPage[] = [
   ugcRatePage,
   podcastNamesPage,
   bioFontsPage,
+  youtubeMoneyPage,
+  instagramBioPage,
+  googleReviewPage,
 ];
 
 export const toolBySlug = (slug: string) =>
@@ -60,7 +66,7 @@ const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
   coaching: [coachingPage, priceListPage, linkCheckerPage],
   digital: [digitalProductPage, sellingFeesPage, payOncePage],
   writers: [podcastNamesPage, mediaKitPage, linkCheckerPage],
-  local: [priceListPage, whatsappLinkPage],
+  local: [priceListPage, googleReviewPage, whatsappLinkPage],
   travel: [mediaKitPage, pageMakerPage],
 };
 export const toolsForCategory = (category: CategoryId) =>

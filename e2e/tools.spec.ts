@@ -7,6 +7,7 @@ import { standIn } from './stand-in-content';
 // The free tools (/tools, src/lib/tools). Their sums are tested in
 // src/lib/tools/tools.test.ts: here, that the pages join up.
 
+/** Its answer on /tools, and on its own page where that is another. */
 const TOOLS = [
   ['cake-price-calculator', '$68'],
   ['tattoo-price-calculator', '$375'],
@@ -24,8 +25,11 @@ const TOOLS = [
   ['coaching-price-calculator', '$105'],
   ['digital-product-price-finder', '$27'],
   ['ugc-rate-calculator', '$450'],
-  ['podcast-name-ideas', '10 names'],
-  ['bio-fonts', '12 styles'],
+  ['podcast-name-ideas', '10 names', 'Nobody Asked About Gardening'],
+  ['bio-fonts', '12 styles', '𝗠𝗮𝗱𝗲 𝗯𝘆 𝗵𝗮𝗻𝗱'],
+  ['youtube-money-calculator', '$155'],
+  ['instagram-bio-generator', '6 bios', 'Six bios to copy'],
+  ['google-review-link-generator', 'Link and QR code', 'Paste your link'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -71,7 +75,7 @@ test('the header leads to the free tools at every width', async ({
 
 test.describe('with no script', () => {
   test.use({ javaScriptEnabled: false });
-  for (const [slug, answer] of TOOLS)
+  for (const [slug, sample, answer = sample] of TOOLS)
     test(`${slug} has its answer and the page it becomes`, async ({ page }) => {
       await page.goto(`/tools/${slug}`);
       await expect(
@@ -108,6 +112,25 @@ test('a cake’s price follows what is typed, onto the page they keep', async ({
   expect(JSON.stringify(made.blocks)).toContain('"$87"');
   // What they typed is only ever after the #, which no server is sent.
   expect(page.url()).toMatch(/\/tools\/cake-price-calculator$/);
+});
+
+test('a pasted review link becomes a code, a message and a button to try', async ({
+  page,
+}) => {
+  await page.goto('/tools/google-review-link-generator');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  const box = page.getByLabel('Review link from Google');
+  await box.fill('https://www.google.com/url?q=https://example.com');
+  await expect(answer).toContainText('That isn’t a review link');
+  await expect(answer.getByRole('link', { name: 'Try it' })).toHaveCount(0);
+  await box.fill('g.page/r/CabcD_12-x');
+  await expect(answer.getByRole('link', { name: 'Try it' })).toHaveAttribute(
+    'href',
+    'https://g.page/r/CabcD_12-x/review'
+  );
+  await expect(
+    answer.getByRole('img', { name: 'QR code of this link' })
+  ).toBeVisible();
 });
 
 test('odd numbers still get a calm answer', async ({ page }) => {
