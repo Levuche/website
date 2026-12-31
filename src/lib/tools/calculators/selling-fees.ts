@@ -53,6 +53,8 @@ function leftHere(
   };
 }
 
+const MINE = 'What you use now';
+
 const bestFirst = (all: readonly Left[]) =>
   [...all].sort((a, b) => b.month - a.month);
 /** Everyone level at the top. */
@@ -61,7 +63,10 @@ const best = (all: readonly Left[]) => {
   return all.filter(({ month }) => month === first.month);
 };
 const named = (all: readonly Left[]) =>
-  all.map(({ name, plan }) => (plan ? `${name} (${plan})` : name)).join(', ');
+  all
+    .map(({ name, plan }) => (plan ? `${name} (${plan})` : name))
+    .join(', ')
+    .replace(MINE, MINE.toLowerCase());
 
 /** What a month leaves at each place to sell, the best first. */
 export const sellingFees: Calculator = {
@@ -109,7 +114,7 @@ export const sellingFees: Calculator = {
         ? [
             leftAt(
               {
-                name: 'What you use now',
+                name: MINE,
                 plan: '',
                 monthly: number('monthly'),
                 percent: Math.min(100, number('share')),
@@ -146,7 +151,8 @@ export const sellingFees: Calculator = {
     const checked = oldest(sites.map((site) => site.checked));
     const cardFee = `${writeNumber(card.percent)}% and ${money(card.fixed)}`;
     return {
-      label: `Most left from ${writeNumber(sales)} ${sales === 1 ? 'sale' : 'sales'} a month`,
+      // With nothing to compare it isn't the most of anything.
+      label: `${now.length > 1 ? 'Most left' : 'Left'} from ${writeNumber(sales)} ${sales === 1 ? 'sale' : 'sales'} a month`,
       big: less(list[0].month),
       under:
         top.length > 2
@@ -165,7 +171,7 @@ export const sellingFees: Calculator = {
       note: [
         change
           ? `From ${writeNumber(change)} sales a month, ${named(best(all(change)))} leaves the most.`
-          : sites.length
+          : now.length > 1
             ? 'More sales don’t change who comes first.'
             : 'Type what you use now to see it beside Levuche.',
         checked
@@ -185,8 +191,8 @@ export const sellingFees: Calculator = {
       steps: [
         {
           title: 'What one sale leaves',
-          how: `The price, less the site’s share and the card fee. The card fee here is ${cardFee}, for a US card. Where a site’s share has it inside, it isn’t taken twice.`,
-          value: money(price),
+          how: `With ${named([list[0]])}: the price, less its share and the card fee. The card fee here is ${cardFee}, for a US card. Where a site’s share has it inside, it isn’t taken twice.`,
+          value: less(list[0].sale),
         },
         {
           title: 'Times your sales, less the price a month',

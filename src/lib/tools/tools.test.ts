@@ -445,6 +445,11 @@ test('one Etsy sale: each fee, to the cent, and what is left', () => {
   // With no fees known, they type them.
   const typed = ask('etsy-fee-calculator', { share: '10', fixed: '1' });
   assert.equal(typed.big, '$30.50');
+  assert.equal(typed.label, 'You keep');
+  // Until then, nothing says what they keep.
+  const blank = ask('etsy-fee-calculator');
+  assert.equal(blank.label, 'Before fees');
+  assert.match(blank.under, /^Type your fees/);
 });
 
 test('what a month leaves, the best first, whoever that is', () => {
@@ -462,6 +467,7 @@ test('what a month leaves, the best first, whoever that is', () => {
   const many = month({ sales: '40' });
   assert.equal(values(many)[0], 'Levuche, $9 once $751.58');
   assert.equal(month().under, 'With Levuche ($9 once)');
+  assert.equal(month().steps[0].value, '$18.10');
   // It says so when somewhere else is better, and from when.
   const cheap = {
     ...FEES,
@@ -474,6 +480,12 @@ test('what a month leaves, the best first, whoever that is', () => {
   assert.equal(month({ sales: '20' }, cheap).under, 'With Flat');
   const mine = month({ monthly: '5', share: '2' }, NO_FACTS);
   assert.ok(values(mine).some((one) => one.startsWith('What you use now')));
+  // Alone in the list, Levuche isn't the best of anything.
+  assert.equal(month({}, NO_FACTS).label, 'Left from 10 sales a month');
+  const now = month({ monthly: '0', share: '0' }, NO_FACTS);
+  assert.equal(now.label, 'Most left from 10 sales a month');
+  assert.equal(now.under, 'With what you use now');
+  assert.doesNotMatch(now.note, /Type what you use now/);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
