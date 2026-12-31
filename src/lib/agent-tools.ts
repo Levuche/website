@@ -133,7 +133,8 @@ export function toolGroups(catalog: AgentToolCatalog) {
 /** The short words for what a tool does to the creator's page. */
 export function toolEffect(tool: AgentTool) {
   if (tool.read_only) return 'Reads';
-  if (tool.destructive) return 'Removes';
+  // The app marks a tool that replaces what's live too, such as Publish.
+  if (tool.destructive) return 'Removes or replaces';
   return 'Changes the draft';
 }
 
