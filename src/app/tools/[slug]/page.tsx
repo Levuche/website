@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/json-ld';
 import { Container, Section } from '@/components/marketing';
 import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
-import { ToolDesk } from '@/components/tools/tool-desk';
+import { ToolDesk } from '@/components/tools/desks';
 import { ToolPicture } from '@/components/tools/tool-picture';
 import { Button } from '@/components/ui/button';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
