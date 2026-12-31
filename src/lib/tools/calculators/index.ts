@@ -1,5 +1,6 @@
 import type { Calculator } from '../calculator.ts';
 import { artCommission } from './art-commission.ts';
+import { bioFonts } from './bio-fonts.ts';
 import { cake } from './cake.ts';
 import { coaching } from './coaching.ts';
 import { digitalProduct } from './digital-product.ts';
@@ -10,6 +11,7 @@ import { mediaKit } from './media-kit.ts';
 import { pageMaker } from './page-maker.ts';
 import { payOnce } from './pay-once.ts';
 import { photoSession } from './photo-session.ts';
+import { podcastNames } from './podcast-names.ts';
 import { priceList } from './price-list.ts';
 import { sellingFees } from './selling-fees.ts';
 import { tattoo } from './tattoo.ts';
@@ -34,6 +36,8 @@ export const CALCULATORS = {
   'coaching-price-calculator': coaching,
   'digital-product-price-finder': digitalProduct,
   'ugc-rate-calculator': ugcRate,
+  'podcast-name-ideas': podcastNames,
+  'bio-fonts': bioFonts,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

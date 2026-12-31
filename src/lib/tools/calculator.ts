@@ -117,7 +117,8 @@ export type Answer = {
   /** Lists that are the answer: what someone charges, their numbers. */
   lists?: {
     title?: string;
-    items: { label: string; note?: string; value: string }[];
+    /** `copy` gives a line a button of its own. Its note names it. */
+    items: { label: string; note?: string; value: string; copy?: string }[];
   }[];
   /** A link that is the answer: a button to try it, and its QR code. */
   link?: { href: string; label: string; name: string };

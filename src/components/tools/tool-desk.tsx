@@ -584,6 +584,15 @@ function AnswerCard({
 }) {
   const [copied, setCopied] = useState('');
   const done = Boolean(copied) && copied === answer.copy;
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(text);
+      goal('tool_copied', { tool });
+    } catch {
+      // Copying is not allowed here: the answer is still on screen.
+    }
+  };
   const parts = shaded(answer.parts ?? []);
   const whole = parts.reduce((sum, { amount }) => sum + amount, 0);
   const bars = shaded(answer.bars ?? []);
@@ -668,7 +677,13 @@ function AnswerCard({
             ) : null}
             <ul className="text-body m-0 list-none p-0">
               {items.map((item, i) => (
-                <li key={i} className="flex justify-between gap-4 py-1.5">
+                <li
+                  key={i}
+                  className={cn(
+                    'flex justify-between gap-4 py-1.5',
+                    item.copy && 'items-center py-0.5'
+                  )}
+                >
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {item.label}
                     {item.note ? (
@@ -681,6 +696,16 @@ function AnswerCard({
                     <span className="max-w-[60%] min-w-0 text-right font-semibold [overflow-wrap:anywhere] tabular-nums">
                       {item.value}
                     </span>
+                  ) : null}
+                  {item.copy ? (
+                    <button
+                      type="button"
+                      className="min-h-11 shrink-0 cursor-pointer px-2 font-semibold underline underline-offset-4"
+                      aria-label={`Copy: ${item.note ?? item.label}`}
+                      onClick={() => copy(item.copy ?? '')}
+                    >
+                      {copied === item.copy ? 'Copied' : 'Copy'}
+                    </button>
                   ) : null}
                 </li>
               ))}
@@ -712,20 +737,12 @@ function AnswerCard({
         variant="outline"
         disabled={!answer.copy}
         className="mt-auto w-full border-white/60 text-white hover:border-white"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(answer.copy);
-            setCopied(answer.copy);
-            goal('tool_copied', { tool });
-          } catch {
-            // Copying is not allowed here: the answer is still on screen.
-          }
-        }}
+        onClick={() => copy(answer.copy)}
       >
         {done ? 'Copied' : answer.copyLabel}
       </Button>
       <span role="status" className="sr-only">
-        {done ? 'Copied' : ''}
+        {copied ? 'Copied' : ''}
       </span>
     </section>
   );

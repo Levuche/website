@@ -13,8 +13,10 @@ import {
   type Calculator,
   type Once,
 } from './calculator.ts';
+import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
+import { asTitle } from './calculators/podcast-names.ts';
 import {
   etsyCountries,
   isOld,
@@ -539,6 +541,51 @@ test('videos for a brand: the work, then what they may do with it', () => {
   assert.equal(rate({ ads: 'year' }).big, '$720');
   assert.equal(rate({ raw: 'yes', rush: 'yes' }).big, '$650');
   assert.match(rate().copy, /^3 videos: \$450\nWith 30 days of ads$/);
+});
+
+test('bio fonts: each style, and what has none', () => {
+  const style = (name: string, text: string) =>
+    STYLES.find(([one]) => one === name)![1](text);
+  assert.equal(style('Bold', 'Az 09'), '𝗔𝘇 𝟬𝟵');
+  assert.equal(style('Outlined', 'CHNPQRZ a1'), 'ℂℍℕℙℚℝℤ 𝕒𝟙');
+  assert.equal(style('Small capitals', 'Hey'), 'ʜᴇʏ');
+  assert.equal(style('In circles', 'a01'), 'ⓐ⓪①');
+  assert.equal(style('Wide', 'a b'), 'ａ\u3000ｂ');
+  assert.equal(style('Crossed out', 'ab'), 'a\u0336b\u0336');
+  for (const [name, write] of STYLES) {
+    assert.equal(
+      write('é ñ ह 😀')
+        .replace(/[\u3000\u0336]/g, ' ')
+        .replace(/ +/g, ' '),
+      'é ñ ह 😀',
+      name
+    );
+    // Every letter and number comes out as something, and none is a gap.
+    assert.doesNotMatch(
+      write('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'),
+      /\p{Cn}/u,
+      name
+    );
+  }
+  assert.match(ask('bio-fonts', { words: 'Café' }).note, /stay plain/);
+  assert.doesNotMatch(ask('bio-fonts').note, /stay plain/);
+});
+
+test('podcast names: ten, all different, with the topic as a title', () => {
+  assert.equal(asTitle('the art of  sourdough'), 'The Art of Sourdough');
+  assert.equal(asTitle('F1 and me'), 'F1 and Me');
+  for (const kind of ['clear', 'playful', 'story']) {
+    const [names, hosted] = ask('podcast-name-ideas', { kind }).lists!;
+    assert.equal(new Set(names.items.map(({ label }) => label)).size, 10);
+    assert.ok(names.items.every(({ label }) => label.includes('Gardening')));
+    assert.equal(hosted.items.length, 0);
+  }
+  const mine = ask('podcast-name-ideas', { host: 'asha', topic: 'tea' });
+  assert.equal(mine.lists![1].items[0].label, 'Tea With Asha');
+  assert.equal(mine.under, 'And 12 more below');
+  // Which ones a phone cuts.
+  const long = ask('podcast-name-ideas', { topic: 'competitive dog grooming' });
+  assert.match(long.lists![0].items[0].note!, /letters, so it’s cut/);
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

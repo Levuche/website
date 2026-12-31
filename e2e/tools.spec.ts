@@ -24,6 +24,8 @@ const TOOLS = [
   ['coaching-price-calculator', '$105'],
   ['digital-product-price-finder', '$27'],
   ['ugc-rate-calculator', '$450'],
+  ['podcast-name-ideas', '10 names'],
+  ['bio-fonts', '12 styles'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
