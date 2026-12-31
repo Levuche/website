@@ -105,9 +105,9 @@ test('four answers make a page, with no account', async ({
   await page.getByLabel(en.numberLabel).fill('12345');
   await press(page, en.next);
   await expect(page.getByText(en.numberBad)).toBeVisible();
-  await page.getByLabel(en.numberLabel).fill('98250 55501');
+  await page.getByLabel(en.numberLabel).fill('98765 43210');
   await press(page, en.next);
-  await expect(pageOf(page)).toContainText('98250 55501');
+  await expect(pageOf(page)).toContainText('98765 43210');
   await expect(page.getByRole('heading', { name: en.ready })).toBeVisible();
 
   // A reload loses nothing.
@@ -135,7 +135,7 @@ test('four answers make a page, with no account', async ({
   const html = await seen.text();
   expect(html).toContain('Asha Tiffin');
   expect(html).toContain('₹90');
-  expect(html).toContain('https://wa.me/919825055501');
+  expect(html).toContain('https://wa.me/919876543210');
   expect(html).toContain('noindex');
 
   // Nobody without the key can change it, and its maker can take it down.
@@ -170,7 +170,7 @@ test('the editor gets the page as it was left', async ({ page }) => {
   expect(made.name).toBe('આશા મહેંદી');
   expect(
     made.blocks.find(({ type }) => type === 'action-card')?.props.href
-  ).toBe('https://wa.me/919825055501');
+  ).toBe('https://wa.me/919876543210');
   // The app reads no more than this.
   expect(href.split('#made=')[1].length).toBeLessThan(24_000);
 });
@@ -184,6 +184,25 @@ test('work nobody listed still gets its own page', async ({ page }) => {
   await expect(pageOf(page)).toContainText(en.ownItems[0]);
   // Nothing on it is about the shop it took its colors from.
   await expect(pageOf(page).locator('[data-s="product"]')).toHaveCount(0);
+});
+
+test('the photo button stands by the photo on every screen', async ({
+  page,
+}) => {
+  for (const width of [390, 820, 1100, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 850 });
+    await open(page, '/start/gu?for=tiffin');
+    const name = pageOf(page).locator('[data-s="profile"] [data-edit="name"]');
+    const under = async () => {
+      const at = await name.boundingBox();
+      const button = await page.locator('.st-pic').boundingBox();
+      return (button?.y ?? 9999) - ((at?.y ?? 0) + (at?.height ?? 0));
+    };
+    // Two columns once put it at the foot of the page on a computer.
+    await expect.poll(under, { message: `${width} wide` }).toBeLessThan(160);
+    // Accounts nobody gave would lead nowhere.
+    await expect(pageOf(page).locator('a[href*="/example"]')).toHaveCount(0);
+  }
 });
 
 test('outside India a plumber finds a page, in dollars', async ({ page }) => {
@@ -410,7 +429,7 @@ test('every step holds together', async ({ page, isMobile }, testInfo) => {
   await page.waitForTimeout(1200);
   await shot('5-check');
   await press(page, en.keep);
-  await page.getByLabel(en.numberLabel).fill('98250 55501');
+  await page.getByLabel(en.numberLabel).fill('98765 43210');
   await press(page, en.next);
   await page.waitForTimeout(900);
   await page.locator('.st-ask').getByText(en.online, { exact: true }).click();

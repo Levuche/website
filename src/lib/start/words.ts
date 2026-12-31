@@ -157,7 +157,7 @@ export const START_WORDS: StartWords = {
   readingSite: 'Reading {site}…',
   readingLine: 'Writing your page…',
   right: 'Did we get these right?',
-  rightText: 'Tap any word or price on the page to fix it.',
+  rightText: 'Tap any word or price to fix it.',
   keep: 'Yes, keep them',
   undo: 'Undo',
   noPrices: 'We couldn’t find prices there. Type them here, it’s quick.',

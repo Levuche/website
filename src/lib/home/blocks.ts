@@ -797,7 +797,9 @@ export function piecesOf(
       ...(own && own !== block ? own : {}),
     });
     const piece: Piece = { section: id, type: block.type, props };
-    return id === 'profile' && SOCIAL.includes(demo.layout)
+    // On /start the page is someone's own: accounts they never gave would
+    // lead nowhere.
+    return id === 'profile' && SOCIAL.includes(demo.layout) && !demo.own
       ? [
           piece,
           {

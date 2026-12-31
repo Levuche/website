@@ -46,7 +46,9 @@ function useMarks(words: StartWords) {
     if (section === 'profile' && (mark === 'name' || mark === 'tagline'))
       return {
         label: mark === 'name' ? say.typeName : say.typeTagline,
-        sample: demo[mark].trim() === '',
+        // The work they typed is theirs already.
+        sample:
+          !demo[mark].trim() && !(mark === 'tagline' && demo.own?.as?.tagline),
         put: (text) => change({ type: 'type', field: mark, text }),
       };
     const [, at, part] =

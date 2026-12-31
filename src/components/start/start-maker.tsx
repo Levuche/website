@@ -413,7 +413,7 @@ export function StartMaker({
 
   const examples =
     !demo.name.trim() ||
-    !demo.tagline.trim() ||
+    !(demo.tagline.trim() || own.as?.tagline) ||
     goodsOf(demo).items.some((item) => item.sample) ||
     !own.reach?.href;
 
@@ -1042,7 +1042,7 @@ function Work({
                   loading="lazy"
                   decoding="async"
                 />
-                {person.label}
+                <b>{person.label}</b>
               </button>
             );
           })}
@@ -1055,7 +1055,7 @@ function Work({
             }}
           >
             <span aria-hidden>+</span>
-            {words.workOther}
+            <b>{words.workOther}</b>
           </button>
         </div>
       )}

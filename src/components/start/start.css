@@ -317,7 +317,10 @@ html:has(.st) .st-ask {
   line-height: 1.25;
   text-align: center;
 }
-.st .st-chips button::first-letter {
+.st-chips b {
+  font-weight: inherit;
+}
+.st-chips b::first-letter {
   text-transform: uppercase;
 }
 .st-chips button[aria-pressed='true'] {
@@ -379,7 +382,9 @@ html:has(.st) .st-ask {
 .st-colors {
   display: flex;
   gap: 8px;
-  padding: 6px 3px 3px;
+  /* Room for the ring round the one picked. */
+  margin-inline: -6px;
+  padding: 6px;
   overflow-x: auto;
 }
 .st .st-colors button {
@@ -617,11 +622,14 @@ html:has(.st)
     box-shadow: 0 0 0 2px #14154a;
   }
   .st-chips {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
     overflow: visible;
   }
   .st .st-chips button {
-    width: 90px;
+    width: auto;
+    overflow-wrap: anywhere;
   }
   .st-chips img,
   .st-other span {
@@ -635,7 +643,7 @@ html:has(.st)
   }
   .st-page .pg {
     min-height: calc(100dvh - 30px);
-    padding: 34px 34px 60px;
+    padding: 34px max(34px, calc(50% - 544px)) 60px;
   }
   .st-foot {
     max-width: 1640px;
@@ -645,6 +653,15 @@ html:has(.st)
   html:has(.st) .saas-os-ui > [role='region'].lv-cookie-banner--pinned {
     inset-inline: 34px auto;
     width: 440px;
+  }
+}
+/*
+ * One column while they make it, on any screen: two leave the photo button
+ * far from the photo, and half of the window empty.
+ */
+@media (min-width: 700px) {
+  .st .st-page .pg {
+    padding-inline: max(30px, calc(50% - 320px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

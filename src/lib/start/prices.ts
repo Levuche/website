@@ -25,8 +25,11 @@ export const plainDigits = (text: string) =>
     return code < 128 ? digit : String(code - zero);
   });
 
-/** "120" in the money of the page: ₹120. */
-export const priced = (amount: string, money: string) => `${money}${amount}`;
+/** "1800" in the money of the page: ₹1,800, as the other prices stand. */
+export const priced = (amount: string, money: string) =>
+  `${money}${amount.replace(/^\d{4,}/, (whole) =>
+    Number(whole).toLocaleString(money === '₹' ? 'en-IN' : 'en-US')
+  )}`;
 
 export type Read = {
   items: Item[];

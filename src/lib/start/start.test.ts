@@ -28,6 +28,10 @@ test('a line of things and prices becomes a list', () => {
 });
 
 test('it says when it isn’t sure', () => {
+  // One kind of price on a page, however it was typed.
+  assert.equal(readLine('Battery 1800', '₹').items[0].price, '₹1,800');
+  assert.equal(readLine('Wedding 125000', '₹').items[0].price, '₹1,25,000');
+  assert.equal(readLine('Wedding 12500.50', '$').items[0].price, '$12,500.50');
   assert.equal(readLine('Thali 120, kheer 60', '₹').sure, true);
   assert.equal(readLine('home food in Adajan, thali 120', '₹').sure, false);
   assert.equal(readLine('  ', '₹').sure, false);
@@ -35,10 +39,10 @@ test('it says when it isn’t sure', () => {
 });
 
 test('a number someone types is one a button can open', () => {
-  for (const typed of ['98250 55501', '098250-55501', '+91 98250 55501'])
-    assert.equal(readNumber(typed, true)?.digits, '919825055501', typed);
-  assert.equal(readNumber('૯૮૨૫૦ ૫૫૫૦૧', true)?.shown, '98250 55501');
-  for (const typed of ['12345', 'call me', '98250555', '', '5555501234'])
+  for (const typed of ['98765 43210', '098765-43210', '+91 98765 43210'])
+    assert.equal(readNumber(typed, true)?.digits, '919876543210', typed);
+  assert.equal(readNumber('૯૮૭૬૫ ૪૩૨૧૦', true)?.shown, '98765 43210');
+  for (const typed of ['12345', 'call me', '98765432', '', '5555501234'])
     assert.equal(readNumber(typed, true), null, typed);
   assert.equal(readNumber('(555) 010-0142', false)?.digits, '5550100142');
   assert.equal(readNumber('+44 20 7946 0018', false)?.digits, '+442079460018');
@@ -157,15 +161,15 @@ test('a website’s own data becomes the page', () => {
     <meta name="description" content="Home food in Adajan"></head><body>
     <script type="application/ld+json">{broken</script>
     <script type="application/ld+json">{"@graph":[
-      {"@type":"Restaurant","name":"Asha Tiffin &amp; Co","telephone":"+91 98250 55501",
+      {"@type":"Restaurant","name":"Asha Tiffin &amp; Co","telephone":"+91 98765 43210",
        "hasMenu":{"@type":"Menu","hasMenuItem":[
         {"@type":"MenuItem","name":"Full thali","offers":{"@type":"Offer","price":"120.00","priceCurrency":"INR"}},
         {"@type":"MenuItem","name":"Half thali","offers":[{"price":80,"priceCurrency":"INR"}]}]}}]}</script>
-    <a href="https://wa.me/919825055501?text=Hi">Chat</a>
+    <a href="https://wa.me/919876543210?text=Hi">Chat</a>
     <a href='https://www.instagram.com/ashatiffin/'>Insta</a></body></html>`);
   assert.equal(site.tagline, 'Home food in Adajan');
-  assert.equal(site.phone, '+91 98250 55501');
-  assert.equal(site.chat, '919825055501');
+  assert.equal(site.phone, '+91 98765 43210');
+  assert.equal(site.chat, '919876543210');
   assert.deepEqual(site.links, ['https://www.instagram.com/ashatiffin']);
   assert.deepEqual(
     site.items.map(({ title, price }) => [title, price]),
