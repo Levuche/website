@@ -256,10 +256,9 @@ test.describe('author pages', () => {
     await expect(
       page.getByRole('link', { name: /Placeholder guide for the tests/ })
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute(
-      'href',
-      'https://example.com'
-    );
+    await expect(
+      page.getByRole('link', { name: 'Website', exact: true })
+    ).toHaveAttribute('href', 'https://example.com');
     const types = (await jsonLdOf(page)).map((block) => block['@type']);
     expect(types).toContain('ProfilePage');
     // A person's page, not a website, to link previews (#406).

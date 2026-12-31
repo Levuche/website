@@ -42,7 +42,11 @@ test('says what Levuche is before any script runs', async ({ request }) => {
   expect(html).toContain('href="/agents"');
   expect(html).toContain('href="/examples"');
   expect(html).toContain('href="/components"');
-  expect(html).not.toMatch(/coming soon/i);
+  // The page itself promises nothing for later. The footer names every free
+  // tool, and one of them makes a "coming soon" page.
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  expect(main).toContain(HERO_HEADLINE);
+  expect(main).not.toMatch(/coming soon/i);
 });
 
 test('search engines and AI assistants can read it and go on from it', async ({
