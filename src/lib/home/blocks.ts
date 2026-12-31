@@ -8,10 +8,11 @@ import {
   type LayoutId,
   type Tall,
 } from './layouts.ts';
-import { demoStyle, demoWords, type Demo } from './demo.ts';
+import { demoStyle, demoWords, type Demo, type Made } from './demo.ts';
 import { isOwn, moreOf, ownAlt, personOf } from './everyone.ts';
 import type { More } from './more.ts';
 import type { Person, Picture, SectionId, Theme } from './people.ts';
+import { withOwn } from '../start/own.ts';
 import type { DrawingName } from '@/components/home/drawings';
 
 /*
@@ -101,6 +102,8 @@ type Drawn = {
   theme: Theme;
   words: ReturnType<typeof demoWords>;
   price: string;
+  /** Their own photo, where they gave one. */
+  photo?: string;
 };
 
 /** Words in the heading typeface, at a size of their own. */
@@ -116,7 +119,7 @@ function profile(
   drawn: Drawn,
   { name = 1, ...look }: Props & { name?: number }
 ) {
-  const { person, theme, words } = drawn;
+  const { person, theme, words, photo } = drawn;
   const size = pixels(theme.nameSize, 36) * name * fits(words.name);
   const weight = theme.headingWeight ?? 700;
   return {
@@ -124,7 +127,7 @@ function profile(
     props: {
       name: words.name,
       tagline: words.tagline,
-      avatar: pictureUrl(person.picture),
+      avatar: photo ?? pictureUrl(person.picture),
       avatarSize: 112,
       avatarShape:
         theme.pictureRadius && theme.pictureRadius !== '50%'
@@ -237,7 +240,7 @@ function list(drawn: Drawn, look: Props = {}): MadeBlock {
         title: item.title,
         detail: item.text,
         ...(item.price ? { price: { value: item.price } } : {}),
-        ...LINK,
+        ...(more.goods.still ? {} : LINK),
         ...(look.tone === 'plain'
           ? { surface: { fill: 'solid', color: fill, exact: true, padding: 4 } }
           : {}),
@@ -714,11 +717,17 @@ const kept = (props: Props): Props =>
 export type Piece = MadeBlock & { section: SectionId; under?: true };
 
 /** Whose page it is, with what a free tool worked out in its place. */
-function withMade({ person: id, made }: Demo): { person: Person; more: More } {
+function withMade({ person: id, made: worked, own }: Demo): {
+  person: Person;
+  more: More;
+  made?: Made;
+} {
   const person = personOf(id);
   const more = moreOf(id);
+  const made = withOwn(worked, own);
   if (!made) return { person, more };
   return {
+    made,
     person: {
       ...person,
       booking: made.booking ?? person.booking,
@@ -755,20 +764,21 @@ export function piecesOf(
   demo: Demo,
   sections: readonly SectionId[] = demo.sections
 ): Piece[] {
-  const { person, more } = withMade(demo);
+  const { person, more, made } = withMade(demo);
   const drawn: Drawn = {
     person,
     more,
+    photo: demo.own?.photo,
     theme: demoStyle(demo).theme,
     words: demoWords(demo),
     price:
-      demo.made?.price ??
+      made?.price ??
       (person.money
         ? `${person.money}${demo.price.toLocaleString('en-IN')}`
         : `$${demo.price}`),
   };
   return sections.flatMap((id): Piece[] => {
-    const swapped = demo.made?.swap?.[id];
+    const swapped = made?.swap?.[id];
     if (swapped) return [{ section: id, ...swapped }];
     const hangs = id === 'gallery' && HUNG[demo.layout];
     if (hangs)

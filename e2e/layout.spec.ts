@@ -33,6 +33,10 @@ const FALLBACK = [
   '/india/mr',
   '/india/bn',
   '/india/ta',
+  '/start',
+  '/start/en',
+  '/start/gu',
+  '/start/ta',
   '/blog',
   '/docs',
   '/contact',
@@ -72,7 +76,10 @@ async function pagesToCheck(
     seen.set(kind, count + 1);
   }
   // Opened by ads only, so not in the sitemap.
-  return [...picked, ...FALLBACK.filter((path) => /^\/india/.test(path))];
+  return [
+    ...picked,
+    ...FALLBACK.filter((path) => /^\/(india|start)/.test(path)),
+  ];
 }
 
 test.describe('layout', () => {

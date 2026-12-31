@@ -426,6 +426,7 @@ address:
 | `AUTH_LIMITER`          | `/api/auth/token` and `/api/auth/signout`             | 20 a minute each  |
 | `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?")       | 10 a minute       |
 | `PAGE_CHECK_LIMITER`    | `/api/tools/page-check` and `/api/tools/link-preview` | 10 a minute       |
+| `START_LIMITER`         | `/api/start/read` and `/api/start/link`               | 30 a minute each  |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare
@@ -433,6 +434,15 @@ location. `/api/auth/session` has no limit: it only reads this site's cookie
 and runs on every page load. Nothing needs setting up; the bindings deploy
 with the Worker. Each Worker has its own `namespace_id`, and those numbers
 must not be used by another Worker in the account.
+
+`/start` has two more bindings, on the dev Worker only for now. `START_PAGES`
+is a Workers KV namespace that keeps each private link's page for 30 days
+(`src/lib/start/shelf.ts`). `AI` is Workers AI, which reads a photo of a price
+list (`src/lib/start/ask-ai.ts`): the code stops at 250 readings a day, inside
+the account's free daily amount. Before `/start` goes to levuche.com, make a
+KV namespace for it and add both bindings to the top of `wrangler.jsonc`.
+Without them `/start` still works: no private link is made, and people type
+their prices.
 
 **At the edge (dashboard, once).** A rate limiting rule on the `levuche.com`
 zone blocks a flood before the Worker runs, so it costs nothing. It covers

@@ -68,6 +68,13 @@
       "namespace_id": "47122",
       "simple": { "limit": 10, "period": 60 },
     },
+    // /start: reading a photo, a line or a website, and private links. Phones
+    // in India share addresses, so it is roomier: 30 a minute per address.
+    {
+      "name": "START_LIMITER",
+      "namespace_id": "47123",
+      "simple": { "limit": 30, "period": 60 },
+    },
   ],
   // Production: levuche.com only (no workers.dev address). The levuche.com
   // zone must be on the same Cloudflare account before the first deploy.
@@ -112,7 +119,20 @@
           "namespace_id": "47222",
           "simple": { "limit": 10, "period": 60 },
         },
+        {
+          "name": "START_LIMITER",
+          "namespace_id": "47223",
+          "simple": { "limit": 30, "period": 60 },
+        },
       ],
+      // /start's private links, each forgotten after 30 days
+      // (src/lib/start/shelf.ts), and what reads a photo of a price list
+      // (src/lib/start/ask-ai.ts). levuche.com needs a namespace of its own
+      // and the same two bindings before /start goes there.
+      "kv_namespaces": [
+        { "binding": "START_PAGES", "id": "89be7096f1d341cbb6c4ad9e053a1098" },
+      ],
+      "ai": { "binding": "AI" },
     },
   },
 }

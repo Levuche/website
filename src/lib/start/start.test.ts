@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { GROUPS } from '../home/niches/index.ts';
+import { isPlainLink, placesFor, readOwn } from './own.ts';
+import { readLine } from './prices.ts';
+import { readLink, readNumber } from './reach.ts';
+import { siteOf } from './read-site.ts';
+import { indiaTrade, worldTrade } from './trades.ts';
+
+const said = (typed: string, money = '₹') =>
+  readLine(typed, money).items.map(({ title, price }) => `${title}=${price}`);
+
+test('a line of things and prices becomes a list', () => {
+  assert.deepEqual(said('Thali 120, half thali 80, kheer 60'), [
+    'Thali=₹120',
+    'Half thali=₹80',
+    'Kheer=₹60',
+  ]);
+  assert.deepEqual(said('Chocolate cake 1kg - Rs 1,500; cupcakes ₹300/-'), [
+    'Chocolate cake 1kg=₹1,500',
+    'Cupcakes=₹300',
+  ]);
+  assert.deepEqual(said('haircut for $55 and blowout $45', '$'), [
+    'Haircut=$55',
+    'Blowout=$45',
+  ]);
+  assert.deepEqual(said('કેક ૫૦૦\nરોટલી ૧૦'), ['કેક=₹500', 'રોટલી=₹10']);
+});
+
+test('it says when it isn’t sure', () => {
+  assert.equal(readLine('Thali 120, kheer 60', '₹').sure, true);
+  assert.equal(readLine('home food in Adajan, thali 120', '₹').sure, false);
+  assert.equal(readLine('  ', '₹').sure, false);
+  assert.deepEqual(readLine('120', '₹').items, []);
+});
+
+test('a number someone types is one a button can open', () => {
+  for (const typed of ['98250 55501', '098250-55501', '+91 98250 55501'])
+    assert.equal(readNumber(typed, true)?.digits, '919825055501', typed);
+  assert.equal(readNumber('૯૮૨૫૦ ૫૫૫૦૧', true)?.shown, '98250 55501');
+  for (const typed of ['12345', 'call me', '98250555', '', '5555501234'])
+    assert.equal(readNumber(typed, true), null, typed);
+  assert.equal(readNumber('(555) 010-0142', false)?.digits, '5550100142');
+  assert.equal(readNumber('+44 20 7946 0018', false)?.digits, '+442079460018');
+});
+
+test('a link is a place we know, a website of their own or nothing', () => {
+  assert.deepEqual(
+    readLink('instagram.com/asha.tiffin?igsh=abc&utm_source=qr'),
+    {
+      href: 'https://instagram.com/asha.tiffin',
+      label: 'Instagram',
+      site: false,
+    }
+  );
+  assert.equal(
+    readLink('@ashatiffin')?.href,
+    'https://www.instagram.com/ashatiffin'
+  );
+  assert.equal(readLink('m.facebook.com/asha')?.label, 'Facebook');
+  assert.deepEqual(readLink('http://www.ashatiffin.in/menu'), {
+    href: 'https://www.ashatiffin.in/menu',
+    label: 'ashatiffin.in',
+    site: true,
+  });
+  for (const typed of [
+    'javascript:alert(1)',
+    'https://user:pass@evil.com',
+    'https://127.0.0.1/',
+    'https://site.com:8080/',
+    'two words',
+    '',
+  ])
+    assert.equal(readLink(typed), null, typed);
+});
+
+test('nothing but plain words, small pictures and known links is read back', () => {
+  assert.equal(readOwn({ photo: 'https://evil.com/x.png' }), undefined);
+  assert.equal(readOwn({ photo: 'data:image/svg+xml;base64,AAAA' }), undefined);
+  assert.equal(
+    readOwn({
+      reach: { title: 'a', detail: 'b', button: 'c', href: 'https://evil.com' },
+    }),
+    undefined
+  );
+  assert.equal(isPlainLink('https://a.com/"onclick="x'), false);
+  assert.deepEqual(
+    readOwn({
+      goods: {
+        title: 'Menu',
+        items: [{ title: ' A\u2028 b ', price: 5 }, { price: '₹1' }, null],
+      },
+      links: [{ label: 'x', href: 'javascript:1' }],
+      other: 1,
+    }),
+    { goods: { title: 'Menu', items: [{ title: 'A b', text: '', price: '' }] } }
+  );
+});
+
+test('their number is under their name and made-up goods make way', () => {
+  const goods = { title: 'Menu', items: [{ title: 'A', text: '', price: '' }] };
+  const reach = { title: '', detail: '', button: '', href: '' };
+  assert.deepEqual(
+    placesFor(['profile', 'product', 'shelf', 'faq'], { goods, reach }),
+    ['profile', 'tips', 'list', 'faq']
+  );
+  assert.deepEqual(placesFor(['gallery', 'profile', 'links'], { reach }), [
+    'gallery',
+    'profile',
+    'tips',
+    'links',
+  ]);
+  assert.deepEqual(
+    placesFor(['profile', 'product', 'links', 'faq'], {
+      as: { name: 'x', tagline: '' },
+      goods,
+    }),
+    ['profile', 'list']
+  );
+});
+
+test('people in India find their work, in their own words too', () => {
+  for (const [typed, person, like] of [
+    ['tiffin', 'tiffin', false],
+    ['ઘરનું જમવાનું', 'tiffin', false],
+    ['I am a plumber in Surat', 'welder', true],
+    ['पानी पुरी', 'restaurant', true],
+    ['Beauty Parlour', 'mehendi', true],
+    ['photographers', 'video-editor', true],
+    ['kirana store', 'shop', false],
+    ['garba class', 'yoga', true],
+    ['snake charmer', null, true],
+  ] as const)
+    assert.deepEqual(indiaTrade(typed), { person, like }, typed);
+});
+
+test('people elsewhere find theirs among all the pages', () => {
+  for (const [typed, person, like] of [
+    ['dog trainer', 'dog-trainer', false],
+    ['I’m a wedding planner', 'wedding-planner', false],
+    ['Plumber', 'phone-repair', true],
+    ['florist', 'florist', false],
+    ['underwater basket weaver', null, true],
+  ] as const) {
+    const found = worldTrade(typed, GROUPS);
+    assert.equal(found.person, person, typed);
+    assert.equal(found.like, like, typed);
+  }
+});
+
+test('a website’s own data becomes the page', () => {
+  const site = siteOf(`<html><head><title>Home | Asha Tiffin</title>
+    <meta name="description" content="Home food in Adajan"></head><body>
+    <script type="application/ld+json">{broken</script>
+    <script type="application/ld+json">{"@graph":[
+      {"@type":"Restaurant","name":"Asha Tiffin &amp; Co","telephone":"+91 98250 55501",
+       "hasMenu":{"@type":"Menu","hasMenuItem":[
+        {"@type":"MenuItem","name":"Full thali","offers":{"@type":"Offer","price":"120.00","priceCurrency":"INR"}},
+        {"@type":"MenuItem","name":"Half thali","offers":[{"price":80,"priceCurrency":"INR"}]}]}}]}</script>
+    <a href="https://wa.me/919825055501?text=Hi">Chat</a>
+    <a href='https://www.instagram.com/ashatiffin/'>Insta</a></body></html>`);
+  assert.equal(site.tagline, 'Home food in Adajan');
+  assert.equal(site.phone, '+91 98250 55501');
+  assert.equal(site.chat, '919825055501');
+  assert.deepEqual(site.links, ['https://www.instagram.com/ashatiffin']);
+  assert.deepEqual(
+    site.items.map(({ title, price }) => [title, price]),
+    [
+      ['Full thali', '₹120'],
+      ['Half thali', '₹80'],
+    ]
+  );
+  const bare = siteOf('<title>Petal Shop - Flowers</title>');
+  assert.equal(bare.name, 'Petal Shop');
+  assert.deepEqual(bare.items, []);
+});
