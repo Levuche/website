@@ -29,7 +29,7 @@ const inMemory = (() => {
   } satisfies Shelf;
 })();
 
-/** The Worker's own settings, or null when this isn't the Worker. */
+/** The Worker's own settings, or null where there are none. */
 export function workerEnv(): Record<string, unknown> | null {
   try {
     return getCloudflareContext().env as unknown as Record<string, unknown>;
@@ -40,9 +40,10 @@ export function workerEnv(): Record<string, unknown> | null {
 
 /** Null on a Worker with nowhere to keep them: then no link is made. */
 function shelf(): Shelf | null {
-  const env = workerEnv();
-  if (!env) return inMemory;
-  return (env.START_PAGES as Shelf | undefined) ?? null;
+  const kept = workerEnv()?.START_PAGES as Shelf | undefined;
+  if (kept) return kept;
+  // One Worker's memory is never the next one's, so it keeps no page.
+  return navigator.userAgent === 'Cloudflare-Workers' ? null : inMemory;
 }
 
 export const canKeep = () => shelf() !== null;

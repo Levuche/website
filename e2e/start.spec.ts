@@ -1,6 +1,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expectNoA11yViolations } from './a11y';
 import { expect, test } from './fixtures';
+import { expectCleanLayout } from './layout';
 import { fill } from '../src/lib/home/words';
 import { PACKS } from '../src/lib/india';
 import { INDIA_START } from '../src/lib/start/words-india';
@@ -26,12 +27,12 @@ async function open(page: Page, path: string) {
   ).toBeVisible({ timeout: 20_000 });
 }
 
-/** What the page says, without its scripts and with & as people read it. */
-const wordsIn = (html: string) =>
+/** The page's HTML without its scripts, whose own numbers look like prices. */
+const drawnIn = (html: string) =>
   html
-    .replace(/<script[\s\S]*?<\/script>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&#x27;/g, "'");
+    .split('<script')
+    .map((part, at) => (at ? part.slice(part.indexOf('</script')) : part))
+    .join(' ');
 
 /** Someone else's browser: nothing of this one's is in it. */
 const asStranger = (request: APIRequestContext, address: string) =>
@@ -48,12 +49,12 @@ for (const [path, name] of [
   test(`an ad opens on its own business: ${path}`, async ({ request }) => {
     const answer = await request.get(path);
     expect(answer.status()).toBe(200);
-    const html = wordsIn(await answer.text());
+    const html = drawnIn(await answer.text());
     const [language] = path.slice('/start/'.length).split('?');
     const pack = PACKS.find((one) => one.language === language)!;
     const business = pack.businesses.find(({ id }) => id === name)!;
     // In the HTML, so it is there before any script has come.
-    expect(html).toContain(business.page[0]);
+    expect(html).toContain(business.page[0].replaceAll('&', '&amp;'));
     expect(html).toContain(fill(pack.headline, { price: '₹900' }));
     expect(html).not.toContain('$9');
     expect(answer.headers()['x-robots-tag'] ?? 'noindex').toContain('noindex');
@@ -383,13 +384,15 @@ test('nothing on it stands in the way of anyone', async ({ page }) => {
   await expectNoA11yViolations(page);
 });
 
-test('screens to look at', async ({ page, isMobile }) => {
-  test.skip(!process.env.CI, 'Pictures for the pull request.');
+test('every step holds together', async ({ page, isMobile }, testInfo) => {
   test.setTimeout(150_000);
-  const shot = (name: string) =>
-    page.screenshot({
-      path: `test-results/start-shots/${isMobile ? 'phone' : 'wide'}-${name}.png`,
-    });
+  // No words cut, outside their box or on top of others, and a picture kept
+  // of each for whoever reviews the change.
+  const shot = async (name: string, within?: string) => {
+    const file = `${isMobile ? 'phone' : 'wide'}-${name}`;
+    await page.screenshot({ path: `test-results/start-shots/${file}.png` });
+    await expectCleanLayout(page, testInfo, file, within ? { within } : {});
+  };
   await open(page, '/start/gu?for=tiffin');
   await shot('1-gu-first');
   await open(page, '/start/en');
@@ -410,9 +413,15 @@ test('screens to look at', async ({ page, isMobile }) => {
   await page.getByLabel(en.numberLabel).fill('98250 55501');
   await press(page, en.next);
   await page.waitForTimeout(900);
+  await page.locator('.st-ask').getByText(en.online, { exact: true }).click();
+  await shot('6b-online', '.st-sheet');
+  await press(page, en.keepEditing);
+  await press(page, en.colors);
+  await shot('6c-colors');
+  await press(page, en.done);
   await shot('6-ready');
   await press(page, en.private);
-  await shot('7-link');
+  await shot('7-link', '.st-sheet');
   await press(page, en.linkGo);
   await expect(page.getByRole('textbox', { name: en.private })).toBeVisible();
   const address = await page

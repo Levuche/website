@@ -37,27 +37,27 @@ const INDIA: Record<Kind, readonly [same: string, like?: string]> = {
   ],
   shop: [
     'shop, store, kirana, grocery, general store, provision store, supermarket, mart, किराना, दुकान, जनरल स्टोर, કરિયાણું, કરિયાણા, દુકાન, किराणा, मुदिखाना, মুদি, দোকান, மளிகை, கடை',
-    'medical, medical store, pharmacy, chemist, hardware, hardware shop, stationery, book shop, xerox, mobile shop, electronics, electrical shop, furniture, footwear, shoes, optician, chashma, vegetable, fruit, dairy, milk, pet shop, toys, cycle shop, paan, gift shop, flower, florist, nursery plants, petrol, tyre, auto parts, मेडिकल, हार्डवेयर, स्टेशनरी, मोबाइल, सब्ज़ी, सब्जी, फल, दूध, डेयरी, जूते, मोबाइल दुकान, મેડિકલ, હાર્ડવેર, સ્ટેશનરી, મોબાઇલ, શાકભાજી, દૂધ, ફૂલ, भाजी, दूध डेअरी, ওষুধ, সবজি, মোবাইল, மருந்து, காய்கறி, மொபைல்',
+    'medical, medical store, pharmacy, chemist, hardware, hardware shop, stationery, book shop, xerox, mobile shop, electronics, electrical shop, furniture, footwear, shoes, optician, chashma, vegetable, fruit, dairy, milk, pet shop, toys, cycle shop, paan, gift shop, flower, florist, nursery plants, petrol, tyre, auto parts, मेडिकल, हार्डवेयर, स्टेशनरी, मोबाइल, सब्ज़ी, सब्जी, फल, दूध, डेयरी, जूते, मोबाइल दुकान, મેડિકલ, હાર્ડવેર, સ્ટેશનરી, મોબાઇલ, શાકભાજી, દૂધ, ફૂલ, भाजी, दूध डेअरी, ওষুধ, সবজি, মোবাইল, மருந்து, காய்கறி, மொபைல், fish seller, fish, chicken, mutton, meat, eggs, egg seller, spices, dry fruits, snacks, pooja items, puja, organic, farmer, farm, farming, water supplier, scrap, scrap dealer, kabadi, wedding cards, diamond, tractor rent, rent, rental, tent house, मछली, चिकन, मसाले, किसान, મસાલા, ખેડૂત',
   ],
   welder: [
     'welder, welding, fabrication, fabricator, gate, grill, iron work, steel work, वेल्डर, वेल्डिंग, फैब्रिकेशन, વેલ્ડર, વેલ્ડિંગ, ફેબ્રિકેશન, वेल्डिंग काम, ওয়েল্ডিং, ওয়েল্ডার, வெல்டிங்',
-    'plumber, plumbing, electrician, carpenter, mistri, painter, ac repair, fridge repair, washing machine, appliance repair, mechanic, garage, car repair, bike repair, car wash, driver, taxi, cab, tempo, transport, packers, movers, tiles, mason, contractor, builder, construction, aluminium, glass work, cctv, solar, ro service, water purifier, computer repair, mobile repair, phone repair, watch repair, tailor machine, pest control, cleaning, house cleaning, laundry, dry clean, gardener, security, key maker, printing, borewell, waterproofing, pop ceiling, false ceiling, प्लंबर, इलेक्ट्रीशियन, बढ़ई, मिस्त्री, पेंटर, मैकेनिक, गैरेज, ड्राइवर, टैक्सी, एसी रिपेयर, मोबाइल रिपेयर, सफाई, પ્લમ્બર, ઇલેક્ટ્રિશિયન, સુથાર, મિસ્ત્રી, પેઇન્ટર, મિકેનિક, ગેરેજ, ડ્રાઇવર, ટેક્સી, એસી રિપેર, મોબાઇલ રિપેર, इलेक्ट्रिशियन, सुतार, गवंडी, মিস্ত্রি, ইলেকট্রিশিয়ান, কাঠমিস্ত্রি, গ্যারেজ, பிளம்பர், எலக்ட்ரீஷியன், தச்சர், மெக்கானிக்',
+    'plumber, plumbing, electrician, carpenter, mistri, painter, ac repair, fridge repair, washing machine, appliance repair, mechanic, garage, car repair, bike repair, car wash, driver, taxi, cab, tempo, transport, packers, movers, tiles, mason, contractor, builder, construction, aluminium, glass work, cctv, solar, ro service, water purifier, computer repair, mobile repair, phone repair, watch repair, tailor machine, pest control, cleaning, house cleaning, laundry, dry clean, gardener, security, key maker, printing, borewell, waterproofing, pop ceiling, false ceiling, प्लंबर, इलेक्ट्रीशियन, बढ़ई, मिस्त्री, पेंटर, मैकेनिक, गैरेज, ड्राइवर, टैक्सी, एसी रिपेयर, मोबाइल रिपेयर, सफाई, પ્લમ્બર, ઇલેક્ટ્રિશિયન, સુથાર, મિસ્ત્રી, પેઇન્ટર, મિકેનિક, ગેરેજ, ડ્રાઇવર, ટેક્સી, એસી રિપેર, મોબાઇલ રિપેર, इलेक्ट्रिशियन, सुतार, गवंडी, মিস্ত্রি, ইলেকট্রিশিয়ান, কাঠমিস্ত্রি, গ্যারেজ, பிளம்பர், எலக்ட்ரீஷியன், தச்சர், மெக்கானிக், mobile repairing, laptop repair, laptop repairing, tv repair, tv repairing, repair, repairing, tile work, tile, maid, house maid, jcb, generator, ambulance, courier, courier service, driver on call, bike rent, car rent, car rental, flex banner, banner, sign board, रिपेयर, रिपेयरिंग, રિપેર, રિપેરિંગ',
   ],
   mehendi: [
     'mehendi, mehndi, henna, मेहंदी, मेहँदी, મહેંદી, मेंदी, মেহেন্দি, মেহেদি, மெஹந்தி, மருதாணி',
-    'beauty parlour, beauty parlor, parlour, parlor, salon, saloon, makeup, bridal makeup, hair, hair salon, barber, nails, nail art, spa, facial, threading, waxing, tattoo, tailor, tailoring, boutique, blouse, stitching, embroidery, bangles, rangoli, saree draping, ब्यूटी पार्लर, पार्लर, मेकअप, नाई, सैलून, दर्ज़ी, दर्जी, सिलाई, बुटीक, બ્યુટી પાર્લર, પાર્લર, મેકઅપ, સલૂન, દરજી, સિલાઈ, બુટિક, शिंपी, शिवणकाम, বিউটি পার্লার, দর্জি, মেকআপ, பியூட்டி பார்லர், தையல், மேக்கப்',
+    'beauty parlour, beauty parlor, parlour, parlor, salon, saloon, makeup, bridal makeup, hair, hair salon, barber, nails, nail art, spa, facial, threading, waxing, tattoo, tailor, tailoring, boutique, blouse, stitching, embroidery, bangles, rangoli, saree draping, ब्यूटी पार्लर, पार्लर, मेकअप, नाई, सैलून, दर्ज़ी, दर्जी, सिलाई, बुटीक, બ્યુટી પાર્લર, પાર્લર, મેકઅપ, સલૂન, દરજી, સિલાઈ, બુટિક, शिंपी, शिवणकाम, বিউটি পার্লার, দর্জি, মেকআপ, பியூட்டி பார்லர், தையல், மேக்கப், pet grooming, dog trainer',
   ],
   'online-seller': [
     'online seller, online shop, online store, instagram shop, instagram seller, reseller, whatsapp seller, handmade, bags, meesho, ऑनलाइन दुकान, ऑनलाइन शॉप, ઓનલાઇન દુકાન, ઓનલાઇન શોપ, ऑनलाइन विक्री, অনলাইন দোকান, ஆன்லைன் கடை',
-    'clothes, clothing, cloth, garments, saree, sarees, kurti, dress, fashion, jewellery, jewelry, imitation jewellery, gold, cosmetics, perfume, candles, soap, resin, crochet, knitting, pottery, handicraft, home decor, gifts, gift hamper, rakhi, digital products, ebook, कपड़े, साड़ी, कुर्ती, ज्वेलरी, गहने, गिफ्ट, કપડાં, સાડી, કુર્તી, જ્વેલરી, ઘરેણાં, ગિફ્ટ, कपडे, साडी, दागिने, শাড়ি, কাপড়, গয়না, புடவை, துணி, நகை',
+    'clothes, clothing, cloth, garments, saree, sarees, kurti, dress, fashion, jewellery, jewelry, imitation jewellery, gold, cosmetics, perfume, candles, soap, resin, crochet, knitting, pottery, handicraft, home decor, gifts, gift hamper, rakhi, digital products, ebook, कपड़े, साड़ी, कुर्ती, ज्वेलरी, गहने, गिफ्ट, કપડાં, સાડી, કુર્તી, જ્વેલરી, ઘરેણાં, ગિફ્ટ, कपडे, साडी, दागिने, শাড়ি, কাপড়, গয়না, புடவை, துணி, நகை, candle making, soap making',
   ],
   yoga: [
     'yoga, yoga teacher, yoga class, योग, योगा, યોગ, યોગા, যোগ, যোগব্যায়াম, யோகா',
-    'gym, fitness, personal trainer, zumba, aerobics, pilates, meditation, dance, dance class, garba, garba class, bharatnatyam, kathak, karate, martial arts, swimming, cricket coaching, sports, physiotherapy, physio, dietician, dietitian, nutrition, ayurveda, massage, doctor, clinic, dentist, homeopathy, जिम, फिटनेस, डांस, गरबा, डॉक्टर, क्लिनिक, જિમ, ફિટનેસ, ડાન્સ, ગરબા, ડૉક્ટર, ક્લિનિક, नृत्य, দাঁতের ডাক্তার, নাচ, জিম, ডাক্তার, நடனம், ஜிம், டாக்டர்',
+    'gym, fitness, personal trainer, zumba, aerobics, pilates, meditation, dance, dance class, garba, garba class, bharatnatyam, kathak, karate, martial arts, swimming, cricket coaching, sports, physiotherapy, physio, dietician, dietitian, nutrition, ayurveda, massage, doctor, clinic, dentist, homeopathy, जिम, फिटनेस, डांस, गरबा, डॉक्टर, क्लिनिक, જિમ, ફિટનેસ, ડાન્સ, ગરબા, ડૉક્ટર, ક્લિનિક, नृत्य, দাঁতের ডাক্তার, নাচ, জিম, ডাক্তার, நடனம், ஜிம், டாக்டர், physiotherapist, nurse, old age care, chess coach, coach',
   ],
   tuition: [
     'tuition, tution, coaching, tutor, teacher, classes, maths, science classes, coaching classes, ट्यूशन, कोचिंग, टीचर, ટ્યુશન, કોચિંગ, શિક્ષક, शिकवणी, क्लासेस, টিউশন, কোচিং, শিক্ষক, டியூஷன், ஆசிரியர்',
-    'spoken english, english speaking, abacus, computer class, drawing class, art class, craft class, driving school, music class, school, playschool, preschool, day care, creche, library, ielts, upsc, career, job consultant, consultant, ca, accountant, gst, tax, lawyer, advocate, insurance, lic, loan, astrologer, jyotish, pandit, vastu, travel agent, tours, real estate, property, broker, marriage bureau, स्पोकन इंग्लिश, ड्राइविंग स्कूल, वकील, ज्योतिष, पंडित, बीमा, प्रॉपर्टी, ट्रैवल, વકીલ, જ્યોતિષ, વીમો, પ્રોપર્ટી, ટ્રાવેલ, ડ્રાઇવિંગ સ્કૂલ, वकील, विमा, উকিল, জ্যোতিষ, বীমা, வக்கீல், ஜோதிடர்',
+    'spoken english, english speaking, abacus, computer class, drawing class, art class, craft class, driving school, music class, school, playschool, preschool, day care, creche, library, ielts, upsc, career, job consultant, consultant, ca, accountant, gst, tax, lawyer, advocate, insurance, lic, loan, astrologer, jyotish, pandit, vastu, travel agent, tours, real estate, property, broker, marriage bureau, स्पोकन इंग्लिश, ड्राइविंग स्कूल, वकील, ज्योतिष, पंडित, बीमा, प्रॉपर्टी, ट्रैवल, વકીલ, જ્યોતિષ, વીમો, પ્રોપર્ટી, ટ્રાવેલ, ડ્રાઇવિંગ સ્કૂલ, वकील, विमा, উকিল, জ্যোতিষ, বীমা, வக்கீல், ஜோதிடர், notary, job placement, travel agency, travel, baby sitting, babysitting, pg, pg hostel, hostel, hotel rooms, resort, homestay, guest house, ट्रैवल एजेंसी, हॉस्टल',
   ],
   'video-editor': [
     'video editor, video editing, reels, editor, youtube editor, वीडियो एडिटर, વિડિયો એડિટર, व्हिडिओ एडिटर, ভিডিও এডিটর, வீடியோ எடிட்டர்',
@@ -76,6 +76,13 @@ const tidy = (text: string) =>
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim();
 
+/** Words in many kinds of work: "a tennis coach" is no leadership coach, and a toy shop sells no flour. Alone, they mean their own page. */
+const WIDE = new Set(
+  'coach teacher school studio trainer maker cleaning sports security events shop store artist repair consultant designer driver'.split(
+    ' '
+  )
+);
+
 type Entry = { word: string; trade: Trade };
 
 /** The longest of the words in `typed`, or one it is the start of. */
@@ -84,13 +91,15 @@ function closest(typed: string, entries: readonly Entry[]): Trade | null {
   if (!text) return null;
   const padded = ` ${text} `;
   let best: Entry | null = null;
-  for (const entry of entries)
+  for (const entry of entries) {
+    if (WIDE.has(entry.word) && text !== entry.word) continue;
     if (
       padded.includes(` ${entry.word} `) ||
       // "photographers", "tailors": one letter or two more.
       padded.includes(` ${entry.word}s `)
     )
       if (!best || entry.word.length > best.word.length) best = entry;
+  }
   if (best) return best.trade;
   if (text.length < 3) return null;
   return entries.find(({ word }) => word.startsWith(text))?.trade ?? null;
@@ -115,6 +124,46 @@ let world: readonly Entry[] | null = null;
 
 /** Close to one of the world's pages, for work without one of its own. */
 const NEAR: Record<string, string> = {
+  tutor: 'math-tutor',
+  hvac: 'phone-repair',
+  roofer: 'phone-repair',
+  roofing: 'phone-repair',
+  'home inspector': 'phone-repair',
+  'lawn care': 'florist',
+  'tree service': 'florist',
+  'pool cleaning': 'house-cleaner',
+  'carpet cleaning': 'house-cleaner',
+  'window cleaning': 'house-cleaner',
+  'pressure washing': 'house-cleaner',
+  'junk removal': 'house-cleaner',
+  brewery: 'restaurant',
+  'dog walker': 'dog-trainer',
+  'pet sitter': 'dog-trainer',
+  'dog groomer': 'pet-groomer',
+  'car detailing': 'detailer',
+  veterinarian: 'pet-groomer',
+  vet: 'pet-groomer',
+  chiropractor: 'stretching',
+  'martial arts': 'boxing',
+  'nail salon': 'nails',
+  'hair salon': 'hair-stylist',
+  'yoga studio': 'yoga',
+  'dance studio': 'dance',
+  'swim school': 'swimming',
+  'auto repair': 'bike-repair',
+  'airport shuttle': 'detailer',
+  'financial advisor': 'budgeting',
+  'mortgage broker': 'real-estate',
+  'graphic designer': 'web-designer',
+  'interior designer': 'stylist',
+  'virtual assistant': 'freelancer',
+  copywriter: 'freelancer',
+  boutique: 'stylist',
+  'party rentals': 'party-planner',
+  'bounce house': 'party-planner',
+  magician: 'party-planner',
+  clown: 'party-planner',
+  beekeeper: 'homesteader',
   welder: 'phone-repair',
   plumber: 'phone-repair',
   electrician: 'phone-repair',

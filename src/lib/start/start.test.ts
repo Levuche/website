@@ -129,6 +129,7 @@ test('people in India find their work, in their own words too', () => {
     ['photographers', 'video-editor', true],
     ['kirana store', 'shop', false],
     ['garba class', 'yoga', true],
+    ['laptop repairing', 'welder', true],
     ['snake charmer', null, true],
   ] as const)
     assert.deepEqual(indiaTrade(typed), { person, like }, typed);
@@ -140,6 +141,9 @@ test('people elsewhere find theirs among all the pages', () => {
     ['I’m a wedding planner', 'wedding-planner', false],
     ['Plumber', 'phone-repair', true],
     ['florist', 'florist', false],
+    ['yoga studio', 'yoga', true],
+    ['tennis coach', null, true],
+    ['hair salon', 'hair-stylist', true],
     ['underwater basket weaver', null, true],
   ] as const) {
     const found = worldTrade(typed, GROUPS);
