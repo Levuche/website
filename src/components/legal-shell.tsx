@@ -7,9 +7,16 @@ import { contact } from '@/lib/contact';
  * Sidebar layout for the legal and trust pages (MarketingPages board).
  * The page draws it itself, after it knows the page exists, so an unknown
  * address gets the plain not-found page (one header, one footer, no legal
- * menu) rather than not-found inside this layout (#165).
+ * menu) rather than not-found inside this layout (#165). `slug` is the page
+ * it's on: the box about security issues has no link to the page it's on.
  */
-export function LegalShell({ children }: { children: React.ReactNode }) {
+export function LegalShell({
+  slug,
+  children,
+}: {
+  slug: string;
+  children: React.ReactNode;
+}) {
   const security = contact.security;
   return (
     <SiteShell>
@@ -23,11 +30,18 @@ export function LegalShell({ children }: { children: React.ReactNode }) {
               <a href={`mailto:${security}`} className="text-lv-link">
                 {security}
               </a>
-              . See{' '}
-              <Link href="/security" className="text-lv-link">
-                Security
-              </Link>{' '}
-              for how we handle reports.
+              .{' '}
+              {slug === 'security' ? (
+                'This page says how we handle reports.'
+              ) : (
+                <>
+                  See{' '}
+                  <Link href="/security" className="text-lv-link">
+                    Security
+                  </Link>{' '}
+                  for how we handle reports.
+                </>
+              )}
             </p>
           </div>
         </aside>

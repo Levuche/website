@@ -88,7 +88,7 @@ export default async function LegalPage({ params }: Props) {
     Boolean(body?.html) && (page.slug !== 'fees' || liveSchedule !== null);
 
   return (
-    <LegalShell>
+    <LegalShell slug={page.slug}>
       {whole ? null : <NotKept />}
       <article className="max-w-measure flex flex-col gap-4.5">
         <p className="text-lv-text-3 text-small m-0">

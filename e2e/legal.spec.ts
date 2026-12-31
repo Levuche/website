@@ -131,3 +131,17 @@ test('every link in the legal menu leads to a real page', async ({
     expect(response.status(), href).toBe(200);
   }
 });
+
+test('the box about security issues never links to the page it is on (#325)', async ({
+  page,
+}) => {
+  const box = page.locator('aside', { hasText: 'Found a security issue?' });
+  await page.goto('/terms');
+  await expect(box.getByText('for how we handle reports')).toBeVisible();
+  await expect(box.locator('p a[href="/security"]')).toHaveCount(1);
+  await page.goto('/security');
+  await expect(
+    box.getByText('This page says how we handle reports.')
+  ).toBeVisible();
+  await expect(box.locator('p a[href="/security"]')).toHaveCount(0);
+});
