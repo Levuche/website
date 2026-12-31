@@ -82,6 +82,20 @@ const TOOLS = [
   ['email-sign-up-notice', 'A line and a page', 'I’ll send you new pots'],
   ['ad-and-affiliate-label-maker', 'For a post, a video, a link', 'Ad for'],
   ['brand-pitch-email', 'An email and a reminder', 'An idea for Maple Mugs'],
+  ['coupon-code-maker', '18 codes', 'MAPLE15'],
+  ['quick-replies-for-sellers', '7 answers', 'So glad you like the blue'],
+  ['post-ideas-for-small-businesses', 'One for each day', 'Cut a cake'],
+  ['caption-ideas', '6 captions', 'Forty tulips in an old bucket.'],
+  ['hashtag-ideas', '3 small sets', '#leedsbakery'],
+  ['youtube-title-ideas', '10 titles', 'How to Grow Tomatoes'],
+  ['coming-soon-page-maker', 'A page and 3 messages', 'A small bakery on Mill'],
+  ['event-page-maker', 'A page and an invitation', 'November 18, 19:30'],
+  ['portfolio-page-maker', 'One page, 3 works', 'Illustrator in Leeds'],
+  [
+    'one-page-website-planner',
+    'Part by part, in order',
+    'What it is, a picture',
+  ],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */

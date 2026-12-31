@@ -71,6 +71,16 @@ import { videoHooks } from './video-hooks.ts';
 import { signupNotice } from './signup-notice.ts';
 import { adLabel } from './ad-label.ts';
 import { brandPitch } from './brand-pitch.ts';
+import { couponCodes } from './coupon-codes.ts';
+import { dmReplies } from './dm-replies.ts';
+import { postIdeas } from './post-ideas.ts';
+import { captionIdeas } from './caption-ideas.ts';
+import { hashtagIdeas } from './hashtag-ideas.ts';
+import { youtubeTitles } from './youtube-titles.ts';
+import { comingSoon } from './coming-soon.ts';
+import { eventPage } from './event-page.ts';
+import { portfolioPage } from './portfolio-page.ts';
+import { sitePlanner } from './site-planner.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -146,6 +156,16 @@ export const CALCULATORS = {
   'email-sign-up-notice': signupNotice,
   'ad-and-affiliate-label-maker': adLabel,
   'brand-pitch-email': brandPitch,
+  'coupon-code-maker': couponCodes,
+  'quick-replies-for-sellers': dmReplies,
+  'post-ideas-for-small-businesses': postIdeas,
+  'caption-ideas': captionIdeas,
+  'hashtag-ideas': hashtagIdeas,
+  'youtube-title-ideas': youtubeTitles,
+  'coming-soon-page-maker': comingSoon,
+  'event-page-maker': eventPage,
+  'portfolio-page-maker': portfolioPage,
+  'one-page-website-planner': sitePlanner,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

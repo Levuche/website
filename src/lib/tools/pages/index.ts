@@ -72,6 +72,16 @@ import { videoHooksPage } from './video-hooks.ts';
 import { signupNoticePage } from './signup-notice.ts';
 import { adLabelPage } from './ad-label.ts';
 import { brandPitchPage } from './brand-pitch.ts';
+import { couponCodesPage } from './coupon-codes.ts';
+import { dmRepliesPage } from './dm-replies.ts';
+import { postIdeasPage } from './post-ideas.ts';
+import { captionIdeasPage } from './caption-ideas.ts';
+import { hashtagIdeasPage } from './hashtag-ideas.ts';
+import { youtubeTitlesPage } from './youtube-titles.ts';
+import { comingSoonPage } from './coming-soon.ts';
+import { eventPagePage } from './event-page.ts';
+import { portfolioPagePage } from './portfolio-page.ts';
+import { sitePlannerPage } from './site-planner.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -153,6 +163,16 @@ export const TOOLS: readonly ToolPage[] = [
   signupNoticePage,
   adLabelPage,
   brandPitchPage,
+  couponCodesPage,
+  dmRepliesPage,
+  postIdeasPage,
+  captionIdeasPage,
+  hashtagIdeasPage,
+  youtubeTitlesPage,
+  comingSoonPage,
+  eventPagePage,
+  portfolioPagePage,
+  sitePlannerPage,
 ];
 
 export const toolBySlug = (slug: string) =>
