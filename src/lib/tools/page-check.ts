@@ -58,6 +58,9 @@ export function pageAddress(typed: string): URL | null {
     )
   )
     return null;
+  // Levuche's own site and app share an account with the Worker that asks, so
+  // they aren't a stranger's page to it. Pages people make are levuche.page.
+  if (/(^|\.)levuche\.com$/.test(url.hostname)) return null;
   url.hash = '';
   return url;
 }

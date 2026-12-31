@@ -84,6 +84,7 @@ test('only a public page’s address is read', () => {
     [' https://example.com/asha#top ', 'https://example.com/asha'],
     ['http://example.com/a?b=1', 'https://example.com/a?b=1'],
     ['EXAMPLE.com', 'https://example.com/'],
+    ['asha.levuche.page', 'https://asha.levuche.page/'],
     ['bücher.example.com', 'https://xn--bcher-kva.example.com/'],
   ])
     assert.equal(pageAddress(typed)?.href, read, typed);
@@ -101,6 +102,8 @@ test('only a public page’s address is read', () => {
     'https://user:pass@example.com',
     'https://printer.local',
     'https://db.internal',
+    'https://levuche.com',
+    'https://app.levuche.com/sites',
     'ftp://example.com',
     'file:///etc/passwd',
     'javascript:alert(1)',
