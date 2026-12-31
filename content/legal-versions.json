@@ -290,6 +290,16 @@
       "slug": "cookies",
       "version": "1.8",
       "sha256": "1ce96845f2499d9b070022d4935c3bad5c144cd48c65f04e8286cf448dbb8b25"
+    },
+    {
+      "slug": "privacy",
+      "version": "2.3",
+      "sha256": "d9a0dc5d43f7d8a9a2640bb817db1ed96d220d468eefda8b7c25e56942d48db3"
+    },
+    {
+      "slug": "subprocessors",
+      "version": "1.3",
+      "sha256": "375de7b3ba755c5277c4e89ebbe82d1cf72057bd66b193b0a4aac907cf3225f6"
     }
   ]
 }

@@ -76,6 +76,14 @@
       "simple": { "limit": 30, "period": 60 },
     },
   ],
+  // /start's private links, each forgotten after 30 days
+  // (src/lib/start/shelf.ts), and what reads a photo of a price list
+  // (src/lib/start/ask-ai.ts). Bindings aren't inherited, so env.dev has its
+  // own two.
+  "kv_namespaces": [
+    { "binding": "START_PAGES", "id": "1fc580ada4c44f4c9cc3ecd89c26a9f0" },
+  ],
+  "ai": { "binding": "AI" },
   // Production: levuche.com only (no workers.dev address). The levuche.com
   // zone must be on the same Cloudflare account before the first deploy.
   // www.levuche.com is a 301 redirect rule in the dashboard, not a route.
@@ -125,10 +133,7 @@
           "simple": { "limit": 30, "period": 60 },
         },
       ],
-      // /start's private links, each forgotten after 30 days
-      // (src/lib/start/shelf.ts), and what reads a photo of a price list
-      // (src/lib/start/ask-ai.ts). levuche.com needs a namespace of its own
-      // and the same two bindings before /start goes there.
+      // /start on the dev site, with a store of its own.
       "kv_namespaces": [
         { "binding": "START_PAGES", "id": "89be7096f1d341cbb6c4ad9e053a1098" },
       ],

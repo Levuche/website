@@ -435,14 +435,16 @@ and runs on every page load. Nothing needs setting up; the bindings deploy
 with the Worker. Each Worker has its own `namespace_id`, and those numbers
 must not be used by another Worker in the account.
 
-`/start` has two more bindings, on the dev Worker only for now. `START_PAGES`
-is a Workers KV namespace that keeps each private link's page for 30 days
-(`src/lib/start/shelf.ts`). `AI` is Workers AI, which reads a photo of a price
-list (`src/lib/start/ask-ai.ts`): the code stops at 250 readings a day, inside
-the account's free daily amount. Before `/start` goes to levuche.com, make a
-KV namespace for it and add both bindings to the top of `wrangler.jsonc`.
-Without them `/start` still works: no private link is made, and people type
-their prices.
+`/start` has two more bindings, in both places too. `START_PAGES` is a Workers
+KV namespace that keeps each private link's page for 30 days
+(`src/lib/start/shelf.ts`): `levuche-com-start-pages` for levuche.com and
+`levuche-com-dev-start-pages` for the dev site and previews. `AI` is Workers
+AI, which reads a photo of a price list (`src/lib/start/ask-ai.ts`). Each site
+stops at 250 readings a day: about 8 of the account's 10,000 free daily units
+each (December 2026), so both together stay inside them. Without the two
+bindings `/start` still works: no private link is made, and people type their
+prices. A private link's page (`/see/<id>`) carries no visit counter and no tag,
+and New Relic hides its address, since the address opens the page.
 
 **At the edge (dashboard, once).** A rate limiting rule on the `levuche.com`
 zone blocks a flood before the Worker runs, so it costs nothing. It covers

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GROUPS } from '../home/niches/index.ts';
+import { newRelicBootstrap } from '../new-relic.ts';
 import { isPlainLink, placesFor, readOwn } from './own.ts';
 import { readLine } from './prices.ts';
 import { readLink, readNumber } from './reach.ts';
 import { siteOf } from './read-site.ts';
+import { isPrivatePath, seePath } from './see-path.ts';
+import { newName } from './shared.ts';
 import { indiaTrade, worldTrade } from './trades.ts';
 
 const said = (typed: string, money = '₹') =>
@@ -181,4 +184,22 @@ test('a website’s own data becomes the page', () => {
   const bare = siteOf('<title>Petal Shop - Flowers</title>');
   assert.equal(bare.name, 'Petal Shop');
   assert.deepEqual(bare.items, []);
+});
+
+test('a private link is the only address nobody else is told', () => {
+  assert.equal(isPrivatePath(seePath(newName())), true);
+  for (const path of ['/', '/start', '/start/gu', '/seen', null])
+    assert.equal(isPrivatePath(path), false);
+  const script = newRelicBootstrap({
+    accountId: '1',
+    licenseKey: 'NRJS-a',
+    applicationId: '2',
+    region: 'us',
+  });
+  const [, rule] = /new RegExp\("(.+?)",'g'\)/.exec(script) ?? [];
+  const said = `https://levuche.com${seePath(newName())}`;
+  assert.equal(
+    said.replace(new RegExp(JSON.parse(`"${rule}"`), 'g'), '/see/*'),
+    'https://levuche.com/see/*'
+  );
 });
