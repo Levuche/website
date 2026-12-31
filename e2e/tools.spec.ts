@@ -44,8 +44,10 @@ test('every tool is on /tools with a sample answer, and in the footer', async ({
     // The hub knows no other company's fees, so these two have words there.
     if (!/fee/.test(slug)) await expect(card).toContainText(answer);
   }
-  // The footer has the first eight, and a link to all of them.
-  await expect(footer.locator('a[href^="/tools/"]')).toHaveCount(8);
+  // The footer has the first twelve, and a link to all of them.
+  await expect(footer.locator('a[href^="/tools/"]')).toHaveCount(
+    Math.min(TOOLS.length, 12)
+  );
   await expect(footer.locator('a[href="/tools"]')).toHaveCount(1);
 });
 

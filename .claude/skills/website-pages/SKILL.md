@@ -399,7 +399,7 @@ plus a sum, never a page of its own.
   structured data, sitemap entry and line in `/llms.txt` come from
   `src/lib/tools/seo.ts`; add it to a category in `FOR_CATEGORY`
   (`pages/index.ts`) when one of the example categories suits it. It is live once it is in `TOOLS`: the hub,
-  the footer (the first eight) and the sitemap read that list. `related` may
+  the footer (the first twelve) and the sitemap read that list. `related` may
   name a tool that isn't there yet; it is left out until it is.
 - **The sum** (`work`) is pure and runs on the server too, so the first answer
   is in the HTML. Every field starts with a number, one per currency for

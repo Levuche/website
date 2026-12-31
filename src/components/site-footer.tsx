@@ -32,9 +32,14 @@ const HELP_LINKS: Links = [
   ['/contact', 'Contact'],
 ];
 
-/** The first of the free tools, then all of them (/tools). */
+/**
+ * The first twelve free tools, then all of them (/tools), so a tool has a link
+ * from every page. Twelve fills the same rows as the group beside it.
+ */
 const TOOL_LINKS: Links = [
-  ...TOOLS.slice(0, 8).map(({ slug, name }) => [toolPath(slug), name] as const),
+  ...TOOLS.slice(0, 12).map(
+    ({ slug, name }) => [toolPath(slug), name] as const
+  ),
   [TOOLS_PATH, 'All free tools'],
 ];
 
@@ -64,19 +69,20 @@ function Group({
 }: {
   title: string;
   links: Links;
-  /** In two columns: always, or on a phone only. */
-  wide?: boolean | 'phone';
+  wide?: boolean;
   /** Links and buttons that aren't pages of this site, each in its `<li>`. */
   children?: ReactNode;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3', wide && 'max-md:col-span-2')}>
+    <div
+      className={cn('flex flex-col gap-3', wide && 'col-span-2 lg:col-span-1')}
+    >
       <p className="text-lv-text m-0 font-bold">{title}</p>
       <ul
-        className={cn('m-0 grid list-none gap-x-6 gap-y-1.5 p-0', {
-          'grid-cols-2': wide,
-          'md:grid-cols-1': wide === 'phone',
-        })}
+        className={cn(
+          'm-0 grid list-none gap-x-6 gap-y-1.5 p-0',
+          wide && 'grid-cols-2'
+        )}
       >
         {links.map(([href, name]) => (
           <li key={href}>
@@ -107,7 +113,7 @@ export function SiteFooter({ night }: { night?: boolean }) {
       <div className="text-lv-text-3 max-w-layout px-gutter text-small mx-auto flex flex-col gap-8 py-10">
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1fr_1fr_1.4fr_2fr]"
+          className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1fr_1fr_3.4fr_2.2fr]"
         >
           <Group title="Levuche" links={SITE_LINKS} />
           <Group title="Help" links={HELP_LINKS}>
@@ -125,7 +131,7 @@ export function SiteFooter({ night }: { night?: boolean }) {
               <ChatButton />
             </li>
           </Group>
-          <Group title="Free tools" links={TOOL_LINKS} wide="phone" />
+          <Group title="Free tools" links={TOOL_LINKS} wide />
           <Group title="Rules and policies" links={LEGAL_LINKS} wide>
             <li>
               <CookieSettings />
