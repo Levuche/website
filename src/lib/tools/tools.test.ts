@@ -18,6 +18,11 @@ import { STYLES } from './calculators/bio-fonts.ts';
 import { CALCULATORS, type ToolSlug } from './calculators/index.ts';
 import { SYMBOLS } from './calculators/bio-symbols.ts';
 import { signs } from './calculators/character-count.ts';
+import { onceCodes } from './calculators/coupon-codes.ts';
+import { asTag } from './calculators/hashtag-ideas.ts';
+import { WORK_OPTIONS } from './calculators/trades.ts';
+import { chatName } from './calculators/chat-links.ts';
+import { channelOf, videoOf } from './calculators/youtube-links.ts';
 import { moment } from './calculators/calendar-link.ts';
 import { COUNTRIES } from './calculators/whatsapp-link.ts';
 import { roughly } from './calculators/followers-needed.ts';
@@ -1552,6 +1557,296 @@ test('the footer names each tool, without the words of its page', () => {
     readFileSync('src/components/site-footer.tsx', 'utf8'),
     /lib\/tools\/(pages|calculators)/
   );
+});
+
+test('coupon codes: easy to say, and ten that can’t be misread', () => {
+  const answer = ask('coupon-code-maker', { word: 'Café Olé!', off: '20' });
+  assert.equal(answer.big, 'CAFEOLE20');
+  const [spoken, once] = answer.lists!;
+  assert.equal(new Set(spoken.items.map(({ label }) => label)).size, 8);
+  assert.equal(new Set(once.items.map(({ label }) => label)).size, 10);
+  for (const { label } of once.items)
+    assert.match(label, /^[AC-HJ-NP-RT-Y34679]{4}-[AC-HJ-NP-RT-Y34679]{4}$/);
+  assert.deepEqual(onceCodes('A', 10), onceCodes('A', 10));
+  assert.notDeepEqual(onceCodes('A', 10), onceCodes('B', 10));
+  assert.equal(
+    answer.lists![2].items[0].label,
+    '20% off with the code CAFEOLE20, until Sunday night.'
+  );
+});
+
+test('answers for buyers: seven, with their price, days and link', () => {
+  const answer = ask('quick-replies-for-sellers', {
+    link: 'example.com/shop',
+    days: '1',
+  });
+  assert.equal(answer.lists![0].items.length, 7);
+  assert.match(answer.copy, /example\.com\/shop/);
+  assert.match(answer.copy, /about 1 day\b/);
+  const bareOne = ask('quick-replies-for-sellers', {
+    thing: '',
+    price: '',
+    days: '0',
+  }).copy;
+  assert.doesNotMatch(bareOne, /\$|0 day| {2}/);
+});
+
+test('a week of posts: seven for each kind of work, all different', () => {
+  const seen = new Set<string>();
+  for (const [work] of WORK_OPTIONS) {
+    const { items } = ask('post-ideas-for-small-businesses', { work })
+      .lists![0];
+    assert.equal(items.length, 7, work);
+    for (const { label } of items) {
+      assert.match(label, /^[A-Z].*[.?]$/, label);
+      seen.add(label);
+    }
+  }
+  assert.equal(seen.size, 7 * WORK_OPTIONS.length);
+});
+
+test('captions: six, whatever is left empty, each with an ending', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { see: '', know: '', thing: '' },
+  ])
+    for (const end of ['link', 'ask', 'save', 'send']) {
+      const { items } = ask('caption-ideas', { ...typed, end }).lists![0];
+      assert.equal(new Set(items.map(({ copy }) => copy)).size, 6);
+      for (const { copy } of items) assert.match(copy!, /^[A-Z].*\n\n[A-Z]/);
+    }
+});
+
+test('hashtags: five, letters of any alphabet, never a number alone', () => {
+  assert.equal(asTag('Lemon & cake!'), '#lemoncake');
+  assert.equal(asTag('केक'), '#केक');
+  assert.equal(asTag('2027'), '');
+  const answer = ask('hashtag-ideas');
+  assert.equal(answer.copy.split(' ').length, 5);
+  assert.match(answer.copy, /^#leedsbakery #lemoncakeleeds/);
+  for (const [work] of WORK_OPTIONS)
+    for (const { items } of ask('hashtag-ideas', { work }).lists!.slice(1))
+      for (const { label } of items)
+        assert.match(label, /^#[\p{L}\p{M}\p{N}]+$/u);
+  assert.ok(ask('hashtag-ideas', { thing: '', town: '' }).copy);
+});
+
+test('YouTube titles: ten, with their length, none too long', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { result: '', who: '', count: '0' },
+  ]) {
+    const { items } = ask('youtube-title-ideas', typed).lists![0];
+    assert.equal(items.length, 10);
+    for (const { label } of items) assert.ok(label.length <= 100, label);
+  }
+  assert.equal(
+    ask('youtube-title-ideas', { topic: 'How to fix a bike' }).big,
+    'How to Fix a Bike'
+  );
+});
+
+test('something new: with a day or without one', () => {
+  assert.equal(
+    ask('coming-soon-page-maker').big,
+    'A small bakery on Mill Road, from December 1'
+  );
+  const soon = ask('coming-soon-page-maker', { day: '', why: '' });
+  assert.equal(soon.big, 'A small bakery on Mill Road, soon');
+  assert.doesNotMatch(soon.copy, / {2}|you get|on \./);
+});
+
+test('an event: the invitation line by line, and a free one', () => {
+  const answer = ask('event-page-maker');
+  assert.equal(answer.big, 'Thursday, November 18, 19:30');
+  assert.equal(valueOf(answer.rows!, 'If all of them are sold'), '$320');
+  assert.match(answer.copy, /\$8 a ticket, 40 seats/);
+  const free = ask('event-page-maker', { price: '0', seats: '0', know: '' });
+  assert.match(free.copy, /Mill Road\nFree\n$/);
+  assert.equal(
+    ask('event-page-maker', { day: '' }).big,
+    'Pick a day and a time'
+  );
+});
+
+test('a portfolio: the works as typed, and none is fine', () => {
+  const answer = ask('portfolio-page-maker', {}, 'usd', ONCE, 'Asha');
+  assert.match(answer.copy, /I’m Asha, an illustrator in Leeds\./);
+  assert.equal(answer.lists![1].items.length, 3);
+  const none = ask('portfolio-page-maker', {
+    works: writeRows([{ title: ' ' }]),
+    role: '',
+    place: '',
+    want: '',
+  });
+  assert.equal(none.copy, '');
+  assert.equal(none.under, 'Add your best work');
+});
+
+test('a plan for one page: six or more parts, in order', () => {
+  for (const kind of ['shop', 'book', 'local', 'teach', 'follow', 'work']) {
+    const { items } = ask('one-page-website-planner', { kind }).lists![0];
+    assert.ok(items.length >= 6, kind);
+    items.forEach(({ label }, at) =>
+      assert.ok(label.startsWith(`${at + 1}. `))
+    );
+  }
+});
+
+test('empty lines stay, and each costs one character', () => {
+  const answer = ask('instagram-line-break-maker', {
+    text: 'One  \r\n\r\nTwo\n\n\n\n\nThree\n\n',
+  });
+  assert.equal(answer.copy, 'One\n\u2800\nTwo\n\u2800\n\u2800\nThree');
+  assert.equal(answer.big, '6 lines, 3 of them empty');
+  assert.equal(answer.under, `${150 - signs(answer.copy)} characters left`);
+  assert.equal(ask('instagram-line-break-maker', { text: ' ' }).copy, '');
+});
+
+test('YouTube links: a channel from whatever is pasted, and no other site', () => {
+  for (const typed of [
+    '@code.kitchen',
+    'code.kitchen',
+    'youtube.com/@code.kitchen',
+    'https://m.youtube.com/@code.kitchen/videos?x=1',
+  ])
+    assert.equal(channelOf(typed), 'https://www.youtube.com/@code.kitchen');
+  const id = `UC${'a1_-'.repeat(5)}bc`;
+  assert.equal(
+    channelOf(`https://www.youtube.com/channel/${id}`),
+    `https://www.youtube.com/channel/${id}`
+  );
+  assert.equal(
+    channelOf('youtube.com/c/CodeKitchen'),
+    'https://www.youtube.com/c/CodeKitchen'
+  );
+  for (const typed of ['', 'a', 'javascript:alert(1)', 'example.com/@me', '@-'])
+    assert.equal(channelOf(typed), '', typed);
+  assert.equal(
+    ask('youtube-subscribe-link-maker', { channel: '@me.too' }).copy,
+    'https://www.youtube.com/@me.too?sub_confirmation=1'
+  );
+});
+
+test('YouTube links: a video from any of its links, and the second', () => {
+  const id = 'aB3_-xYz901';
+  for (const typed of [
+    id,
+    `https://youtu.be/${id}?si=abc`,
+    `https://www.youtube.com/watch?v=${id}&t=4s`,
+    `https://m.youtube.com/watch?app=desktop&v=${id}`,
+    `youtube.com/shorts/${id}`,
+    `https://www.youtube.com/live/${id}?feature=share`,
+  ])
+    assert.equal(videoOf(typed), id, typed);
+  for (const typed of ['', 'youtu.be/short', `https://example.com/${id}`])
+    assert.equal(videoOf(typed), '', typed);
+  const at = (minutes: string, seconds: string) =>
+    ask('youtube-time-link-maker', { video: id, minutes, seconds });
+  assert.equal(at('1', '35').copy, `https://youtu.be/${id}?t=95`);
+  assert.equal(at('61', '5').under, 'The video starts at 1:01:05');
+});
+
+test('a place: both links read as one address, and nothing without one', () => {
+  const answer = ask('map-and-directions-link-maker', {
+    place: 'Kettle & Kerb',
+    address: '4 Mill Road, Leeds',
+    by: 'walking',
+  });
+  const [show, way] = answer.lists![0].items.map(({ copy }) => copy!);
+  const to = 'Kettle & Kerb, 4 Mill Road, Leeds';
+  assert.equal(new URL(show).searchParams.get('query'), to);
+  assert.equal(new URL(way).searchParams.get('destination'), to);
+  assert.equal(new URL(way).searchParams.get('travelmode'), 'walking');
+  assert.equal(ask('map-and-directions-link-maker').copy, '');
+});
+
+test('chat links: a username or a link to it, never another address', () => {
+  assert.equal(chatName('https://t.me/clay_club?x=1', 'telegram'), 'clay_club');
+  assert.equal(chatName('facebook.com/clay.club/', 'messenger'), 'clay.club');
+  assert.equal(chatName('evil.com/x', 'telegram'), '');
+  assert.equal(chatName('+44 7700 900123', 'telegram'), '');
+  const url = new URL(
+    ask('telegram-and-messenger-link-maker', {
+      user: '@clay_club',
+      message: '@you & me',
+    }).copy
+  );
+  assert.equal(url.searchParams.get('text'), ' @you & me');
+  assert.equal(
+    ask('telegram-and-messenger-link-maker', {
+      user: 'clay.club',
+      app: 'messenger',
+    }).copy,
+    'https://m.me/clay.club'
+  );
+});
+
+test('names for a channel: ten, each handle one that YouTube takes', () => {
+  for (const kind of ['teach', 'watch', 'talk'])
+    for (const [topic, name] of [
+      ['old bikes', ''],
+      ['crème brûlée for beginners', 'Zoë'],
+    ]) {
+      const { items } = ask(
+        'youtube-channel-name-ideas',
+        { kind, topic },
+        'usd',
+        ONCE,
+        name
+      ).lists![0];
+      assert.equal(new Set(items.map(({ label }) => label)).size, 10);
+      for (const { note } of items) assert.match(note!, /^@[a-z\d]{3,30}$/);
+    }
+});
+
+test('names for a shop: at most 20 letters, without spaces', () => {
+  for (const [make, word] of [
+    ['candles', 'fern'],
+    ['', ''],
+    ['watercolors', 'huckleberry'],
+    ['Töpfe & Co', 'É'],
+  ])
+    for (const { label } of ask('etsy-shop-name-ideas', { make, word })
+      .lists![0].items)
+      assert.match(label, /^[A-Za-z\d]{4,20}$/, label);
+  assert.equal(ask('etsy-shop-name-ideas').lists![0].items.length, 12);
+});
+
+test('texts for a channel: nothing left open where a box is empty', () => {
+  const answer = ask('youtube-channel-description-writer', {
+    who: '',
+    when: '',
+    first: '',
+    link: 'example.com/me',
+  });
+  assert.equal(answer.big, 'Fixing old bikes without a workshop.');
+  assert.match(answer.copy, /example\.com\/me/);
+  assert.doesNotMatch(answer.copy, / {2}|, for\b|\n{3}/);
+});
+
+test('bios for TikTok: six, none over 80 characters', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { what: '', who: '', place: '', offer: '' },
+    { what: 'x'.repeat(40), offer: 'y'.repeat(30) },
+  ]) {
+    const { items } = ask('tiktok-bio-ideas', typed).lists![0];
+    assert.ok(items.length >= 1);
+    for (const { copy } of items) assert.ok(signs(copy!) <= 80, copy);
+  }
+  assert.equal(ask('tiktok-bio-ideas').lists![0].items.length, 6);
+});
+
+test('headlines for LinkedIn: six, under 220, also with empty boxes', () => {
+  for (const typed of [
+    {} as Record<string, string>,
+    { role: '', who: '', result: '', proof: '', look: 'yes' },
+  ]) {
+    const { items } = ask('linkedin-headline-ideas', typed).lists![0];
+    assert.equal(items.length, 6);
+    for (const { label } of items) assert.ok(label.length <= 220, label);
+  }
 });
 
 test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {

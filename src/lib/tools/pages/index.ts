@@ -72,6 +72,26 @@ import { videoHooksPage } from './video-hooks.ts';
 import { signupNoticePage } from './signup-notice.ts';
 import { adLabelPage } from './ad-label.ts';
 import { brandPitchPage } from './brand-pitch.ts';
+import { couponCodesPage } from './coupon-codes.ts';
+import { dmRepliesPage } from './dm-replies.ts';
+import { postIdeasPage } from './post-ideas.ts';
+import { captionIdeasPage } from './caption-ideas.ts';
+import { hashtagIdeasPage } from './hashtag-ideas.ts';
+import { youtubeTitlesPage } from './youtube-titles.ts';
+import { comingSoonPage } from './coming-soon.ts';
+import { eventPagePage } from './event-page.ts';
+import { portfolioPagePage } from './portfolio-page.ts';
+import { sitePlannerPage } from './site-planner.ts';
+import { lineBreaksPage } from './line-breaks.ts';
+import { subscribeLinkPage } from './subscribe-link.ts';
+import { videoTimeLinkPage } from './video-time-link.ts';
+import { mapsLinkPage } from './maps-link.ts';
+import { chatLinksPage } from './chat-links.ts';
+import { channelNamesPage } from './channel-names.ts';
+import { shopNamesPage } from './shop-names.ts';
+import { channelDescriptionPage } from './channel-description.ts';
+import { tiktokBioPage } from './tiktok-bio.ts';
+import { linkedinHeadlinePage } from './linkedin-headline.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -153,6 +173,26 @@ export const TOOLS: readonly ToolPage[] = [
   signupNoticePage,
   adLabelPage,
   brandPitchPage,
+  couponCodesPage,
+  dmRepliesPage,
+  postIdeasPage,
+  captionIdeasPage,
+  hashtagIdeasPage,
+  youtubeTitlesPage,
+  comingSoonPage,
+  eventPagePage,
+  portfolioPagePage,
+  sitePlannerPage,
+  lineBreaksPage,
+  subscribeLinkPage,
+  videoTimeLinkPage,
+  mapsLinkPage,
+  chatLinksPage,
+  channelNamesPage,
+  shopNamesPage,
+  channelDescriptionPage,
+  tiktokBioPage,
+  linkedinHeadlinePage,
 ];
 
 export const toolBySlug = (slug: string) =>
