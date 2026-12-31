@@ -81,6 +81,15 @@ import { comingSoon } from './coming-soon.ts';
 import { eventPage } from './event-page.ts';
 import { portfolioPage } from './portfolio-page.ts';
 import { sitePlanner } from './site-planner.ts';
+import { lineBreaks } from './line-breaks.ts';
+import { subscribeLink, videoTimeLink } from './youtube-links.ts';
+import { mapsLink } from './maps-link.ts';
+import { chatLinks } from './chat-links.ts';
+import { channelNames } from './channel-names.ts';
+import { shopNames } from './shop-names.ts';
+import { channelDescription } from './channel-description.ts';
+import { tiktokBio } from './tiktok-bio.ts';
+import { linkedinHeadline } from './linkedin-headline.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -166,6 +175,16 @@ export const CALCULATORS = {
   'event-page-maker': eventPage,
   'portfolio-page-maker': portfolioPage,
   'one-page-website-planner': sitePlanner,
+  'instagram-line-break-maker': lineBreaks,
+  'youtube-subscribe-link-maker': subscribeLink,
+  'youtube-time-link-maker': videoTimeLink,
+  'map-and-directions-link-maker': mapsLink,
+  'telegram-and-messenger-link-maker': chatLinks,
+  'youtube-channel-name-ideas': channelNames,
+  'etsy-shop-name-ideas': shopNames,
+  'youtube-channel-description-writer': channelDescription,
+  'tiktok-bio-ideas': tiktokBio,
+  'linkedin-headline-ideas': linkedinHeadline,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
