@@ -264,6 +264,12 @@ blog on home).
   never rename one, since an ad may use it. They are `noindex`, no other page
   links to them, and they aren't in the sitemap. The full terms stay in
   English, and the page says those count. Tested in `e2e/india.spec.ts`.
+  At 900px and narrower the cookie question is a strip along the bottom edge
+  there (`home.css`): as a card it lay over the choices and Keep this page on
+  every phone. The phone picture gives up the room (`--ask`), and Reject all
+  and Accept all stay the same. CI has no Buildbase, so the test puts the
+  banner from `/ui` on the page; a longer question or one more button needs
+  that test run again.
 - **The free tools** (`/tools`, `/tools/[slug]`) have a section of their own,
   "The free tools", below.
 - **State:** `HomeDemo` (`src/components/home/home-demo.tsx`) holds the

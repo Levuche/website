@@ -168,3 +168,78 @@ test('the header and the keep dialog fit a small phone, in every language', asyn
     expect(over, pack.language).toBeLessThanOrEqual(0);
   }
 });
+
+test('the cookie question leaves the choices and Keep this page in view on a phone, in every language', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  // Without its entrance, so it is measured where it stays.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // This build may have no Buildbase, so no banner of its own: the one in the
+  // gallery is the same, and is pinned here as components/cookie-banner.tsx
+  // pins it.
+  await page.goto('/ui');
+  const banner = page.getByRole('region', { name: 'Cookie consent' });
+  await expect(banner.first()).toBeVisible();
+  const drawn = await banner
+    .first()
+    .evaluate((el) => el.parentElement!.outerHTML);
+
+  for (const { language, words } of PACKS) {
+    for (const [width, height] of [
+      [360, 640],
+      [390, 664],
+      [412, 732],
+    ]) {
+      const at = `${language} ${width}x${height}`;
+      await page.setViewportSize({ width, height });
+      await page.goto(indiaPath(language));
+      await page.evaluate((html) => {
+        document.querySelector('.lv-cookie-banner')?.parentElement?.remove();
+        document.body.insertAdjacentHTML('beforeend', html);
+        const el = document.querySelector<HTMLElement>('.lv-cookie-banner')!;
+        el.classList.add('lv-cookie-banner--pinned', 'fixed');
+        const bottom = parseFloat(getComputedStyle(el).bottom) || 0;
+        document.documentElement.style.setProperty(
+          '--lv-cookie-banner-space',
+          `${Math.ceil(el.offsetHeight + bottom + 8)}px`
+        );
+      }, drawn);
+
+      // A strip along the bottom edge, its three buttons in one row.
+      const strip = (await banner.boundingBox())!;
+      expect(strip.x, at).toBe(0);
+      expect(strip.width, at).toBe(width);
+      expect(strip.height, at).toBeLessThanOrEqual(140);
+      const [reject, choose, accept] = await Promise.all(
+        ['Reject all', 'Choose', 'Accept all'].map(
+          async (name) =>
+            (await banner.getByRole('button', { name }).boundingBox())!
+        )
+      );
+      expect(choose.y, at).toBeCloseTo(reject.y, 0);
+      expect(accept.y, at).toBeCloseTo(reject.y, 0);
+      // Neither is the easier answer, and both are tall enough to press.
+      expect(accept.width, at).toBeCloseTo(reject.width, 0);
+      expect(accept.height, at).toBeCloseTo(reject.height, 0);
+      expect(reject.height, at).toBeGreaterThanOrEqual(40);
+
+      // What makes the page, and what keeps it, are all above the strip.
+      const main = page.locator('main');
+      for (const it of [
+        main.getByLabel(words.whatYouDo, { exact: true }),
+        main.getByLabel(words.yourName),
+        main.getByRole('link', { name: words.keep }).first(),
+      ])
+        await expect(async () => {
+          const box = (await it.boundingBox())!;
+          expect(box.y, at).toBeGreaterThanOrEqual(0);
+          expect(box.y + box.height, at).toBeLessThanOrEqual(strip.y);
+        }).toPass({ timeout: 5_000 });
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(over, at).toBeLessThanOrEqual(0);
+    }
+  }
+});
