@@ -296,6 +296,42 @@ test('a page of another site can’t ask for a check', async ({ request }) => {
   expect(answer.status()).toBe(403);
 });
 
+test('each tool tells search what it is, with its own picture', async ({
+  page,
+  request,
+}) => {
+  const titles = new Set<string>();
+  for (const path of ['/tools', ...TOOLS.map(([slug]) => `/tools/${slug}`)]) {
+    const html = await (await request.get(path)).text();
+    await page.setContent(html, { waitUntil: 'commit' });
+    const read = (name: string) =>
+      page.locator(`meta[${name}]`).first().getAttribute('content');
+    const title = await page.title();
+    expect(title.length, title).toBeLessThanOrEqual(60);
+    titles.add(title);
+    const about = (await read('name="description"')) ?? '';
+    expect(about.length, about).toBeGreaterThan(100);
+    expect(about.length, about).toBeLessThanOrEqual(160);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+      'href',
+      new RegExp(`${path}$`)
+    );
+    expect(await read('property="og:image"')).toMatch(
+      new RegExp(`/og${path}\\.png$`)
+    );
+    expect(await read('property="og:image:alt"')).toMatch(/drawing/i);
+    expect((await request.get(`/og${path}.png`)).status()).toBe(200);
+    const data = (
+      await page.locator('script[type="application/ld+json"]').allTextContents()
+    ).join();
+    for (const type of path === '/tools'
+      ? ['CollectionPage', 'ItemList', 'BreadcrumbList']
+      : ['WebApplication', 'BreadcrumbList', 'FAQPage'])
+      expect(data, `${path} ${type}`).toContain(`"@type":"${type}"`);
+  }
+  expect(titles.size).toBe(TOOLS.length + 1);
+});
+
 test('a tool that isn’t there answers 404', async ({ request }) => {
   expect((await request.get('/tools/no-such-tool')).status()).toBe(404);
 });

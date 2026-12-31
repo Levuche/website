@@ -252,10 +252,15 @@ export function exampleMeta(example: Example, category: CategoryContent) {
       `${example.name}: link in bio example`,
       example.name
     ),
-    description: fitSentences([
-      example.tagline,
+    // The longest second sentence that fits, so a short tagline is never
+    // all that search shows.
+    description: [
       `An example ${layout.toLowerCase()} page for ${category.people}, in the ${theme.name} theme.`,
-    ]),
+      `An example link in bio page with the ${layout} layout, in the ${theme.name} theme.`,
+      'An example link in bio page made with Levuche.',
+    ]
+      .map((more) => fitSentences([example.tagline, more]))
+      .reduce((a, b) => (a === example.tagline ? b : a)),
   };
 }
 

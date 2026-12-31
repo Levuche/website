@@ -21,6 +21,7 @@ import { factsFor } from '@/lib/tools/facts-here';
 import { toolsHere } from '@/lib/tools/here';
 import { relatedTools, TOOL_GROUPS, toolBySlug } from '@/lib/tools/pages';
 import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
+import { toolImage, toolImageAlt, toolJsonLd } from '@/lib/tools/seo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     path: toolPath(tool.slug),
     title: tool.title,
     description: tool.description,
-    image: `/og/tools/${tool.slug}.png`,
+    image: toolImage(tool),
+    imageAlt: toolImageAlt(tool),
   });
 }
 
@@ -63,6 +65,7 @@ export default async function ToolPage({ params }: Params) {
     // Keep this page is the one action, so the header leaves its own out.
     <SiteShell current="tools" getStarted={false} maybeSignedIn={maybeSignedIn}>
       {price ? null : <NotKept />}
+      <JsonLd data={toolJsonLd(tool)} />
       {faq ? <JsonLd data={faq} /> : null}
       <Container className={`${homeFonts} pb-section pt-6`}>
         <nav aria-label="Breadcrumb" className="text-small text-lv-text-3">

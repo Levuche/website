@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
@@ -473,6 +474,11 @@ test('what a month leaves, the best first, whoever that is', () => {
   assert.equal(month({ sales: '20' }, cheap).under, 'With Flat');
   const mine = month({ monthly: '5', share: '2' }, NO_FACTS);
   assert.ok(values(mine).some((one) => one.startsWith('What you use now')));
+});
+
+test('each tool has its share picture (scripts/share-images/tools.mjs)', () => {
+  for (const slug of ['', ...Object.keys(CALCULATORS).map((one) => `/${one}`)])
+    assert.ok(existsSync(`public/og/tools${slug}.png`), slug);
 });
 
 const ODD = ['', '0', 'abc', '-3', '1,284', '9'.repeat(30), '٣', '100'];

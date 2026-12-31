@@ -6,21 +6,25 @@ import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
 import { ToolPicture } from '@/components/tools/tool-picture';
 import { pageMetadata } from '@/lib/metadata';
-import { absoluteUrl } from '@/lib/site';
 import { answerTo, currencyFor, type Calculator } from '@/lib/tools/calculator';
 import { CALCULATORS } from '@/lib/tools/calculators';
 import { toolsHere } from '@/lib/tools/here';
 import { TOOL_GROUPS, TOOLS, type ToolGroup } from '@/lib/tools/pages';
 import { toolPath, TOOLS_PATH } from '@/lib/tools/paths';
-
-const TITLE = 'Free tools for people who sell from one link';
+import {
+  TOOLS_DESCRIPTION,
+  TOOLS_HEADING,
+  TOOLS_IMAGE,
+  TOOLS_TITLE,
+  toolsJsonLd,
+} from '@/lib/tools/seo';
 
 export const metadata: Metadata = pageMetadata({
   path: TOOLS_PATH,
-  title: TITLE,
-  description:
-    'Free price calculators, a price list maker, a WhatsApp link maker and more. No account. Turn any answer into a page people can order from.',
-  image: '/og/tools.png',
+  title: TOOLS_TITLE,
+  description: TOOLS_DESCRIPTION,
+  image: TOOLS_IMAGE,
+  imageAlt: `${TOOLS_HEADING}. Drawings of four of them.`,
 });
 
 // Its sample answers and Levuche's price are in the visitor's currency.
@@ -32,22 +36,10 @@ export default async function ToolsPage() {
   return (
     <SiteShell current="tools">
       {price ? null : <NotKept />}
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          name: TITLE,
-          itemListElement: TOOLS.map((tool, at) => ({
-            '@type': 'ListItem',
-            position: at + 1,
-            name: tool.name,
-            url: absoluteUrl(toolPath(tool.slug)),
-          })),
-        }}
-      />
+      <JsonLd data={toolsJsonLd()} />
       <Container className="pt-hero pb-section flex flex-col gap-12">
         <div className="flex flex-col gap-4">
-          <h1 className="text-display m-0 max-w-[20ch]">{TITLE}</h1>
+          <h1 className="text-display m-0 max-w-[20ch]">{TOOLS_HEADING}</h1>
           <p className="text-lead text-lv-text-2 max-w-measure m-0">
             Work out a price, make a list or a link, and send it today. You
             don’t need an account, and any answer can become a page of your own.
