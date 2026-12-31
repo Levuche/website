@@ -20,6 +20,10 @@ const TOOLS = [
   ['etsy-fee-calculator', standIn ? '$29.10' : '$'],
   ['selling-fees-compared', standIn ? '$181.20' : '$'],
   ['monthly-or-pay-once', '$144'],
+  ['photo-session-price-calculator', '$270'],
+  ['coaching-price-calculator', '$105'],
+  ['digital-product-price-finder', '$27'],
+  ['ugc-rate-calculator', '$450'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
