@@ -22,7 +22,7 @@ export const ebookRoyaltyPage: ToolPage = {
   lead: 'Type the price and the size of your file. You see what Amazon pays for each Kindle book, and what’s left if the same reader buys it from you.',
   how: {
     title: 'How Amazon works it out',
-    text: 'Between $2.99 and $12.99 you can choose 70% of the price, less 15 cents for each megabyte. At any other price it’s 35%, with nothing taken for delivery. That’s from Amazon’s own help pages, read in December 2026.',
+    text: 'Between $2.99 and $12.99 you can choose 70% of the price, less 15 cents for each megabyte. At any other price it’s 35%, with nothing taken for delivery. That’s from Amazon’s own help pages, read in October 2026.',
   },
   guide: {
     before: 'Amazon brings readers you don’t know. For the ones you do,',

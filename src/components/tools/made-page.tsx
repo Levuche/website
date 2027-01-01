@@ -74,11 +74,16 @@ export function useMadePage(recipe: Recipe, box: RefObject<Element | null>) {
 
 type Shown = { recipe: Recipe; name: string };
 
-/** Each person the server has asked for, so it asks once. */
+/**
+ * Each person the server has asked for, so it asks once. The group is part of
+ * the name: one tool with the wrong group must not keep the person from all
+ * the others.
+ */
 const asked = new Map<string, Promise<void>>();
 const meetOnce = (recipe: Recipe) => {
-  const meeting = asked.get(recipe.person) ?? meetFor(recipe);
-  asked.set(recipe.person, meeting);
+  const who = `${recipe.group}/${recipe.person}`;
+  const meeting = asked.get(who) ?? meetFor(recipe);
+  asked.set(who, meeting);
   return meeting;
 };
 

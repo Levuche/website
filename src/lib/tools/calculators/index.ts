@@ -100,6 +100,11 @@ import { contactQr } from './contact-qr.ts';
 import { phoneMockup } from './phone-mockup.ts';
 import { postFormatter } from './post-formatter.ts';
 import { ebookRoyalty } from './ebook-royalty.ts';
+import { salesChecker } from './sales-checker.ts';
+import { linkWay } from './link-way.ts';
+import { tiktokMoney } from './tiktok-money.ts';
+import { twitchIncome } from './twitch-income.ts';
+import { linkImport } from './link-import.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -205,6 +210,11 @@ export const CALCULATORS = {
   'phone-mockup-maker': phoneMockup,
   'linkedin-text-formatter': postFormatter,
   'ebook-royalty-calculator': ebookRoyalty,
+  'sales-page-checker': salesChecker,
+  'where-does-this-link-go': linkWay,
+  'tiktok-money-calculator': tiktokMoney,
+  'twitch-income-calculator': twitchIncome,
+  'link-in-bio-importer': linkImport,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;
