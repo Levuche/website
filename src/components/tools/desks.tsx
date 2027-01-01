@@ -546,6 +546,31 @@ const DESKS: Record<ToolSlug, ComponentType<DeskProps>> = {
       deskOf('link-in-bio-importer', all.linkImport)
     )
   ),
+  'stripe-fee-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/company-fees').then((all) =>
+      deskOf('stripe-fee-calculator', all.stripeFees)
+    )
+  ),
+  'paypal-fee-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/company-fees').then((all) =>
+      deskOf('paypal-fee-calculator', all.paypalFees)
+    )
+  ),
+  'gumroad-fee-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/company-fees').then((all) =>
+      deskOf('gumroad-fee-calculator', all.gumroadFees)
+    )
+  ),
+  'patreon-and-ko-fi-fee-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/company-fees').then((all) =>
+      deskOf('patreon-and-ko-fi-fee-calculator', all.supporterFees)
+    )
+  ),
+  'topmate-and-instamojo-fee-calculator': dynamic(() =>
+    import('@/lib/tools/calculators/company-fees').then((all) =>
+      deskOf('topmate-and-instamojo-fee-calculator', all.indiaFees)
+    )
+  ),
 };
 
 /** A tool's form, its answer and its page (tool-desk.tsx). */
