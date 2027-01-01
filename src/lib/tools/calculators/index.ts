@@ -105,6 +105,13 @@ import { linkWay } from './link-way.ts';
 import { tiktokMoney } from './tiktok-money.ts';
 import { twitchIncome } from './twitch-income.ts';
 import { linkImport } from './link-import.ts';
+import {
+  gumroadFees,
+  indiaFees,
+  paypalFees,
+  stripeFees,
+  supporterFees,
+} from './company-fees.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -215,6 +222,11 @@ export const CALCULATORS = {
   'tiktok-money-calculator': tiktokMoney,
   'twitch-income-calculator': twitchIncome,
   'link-in-bio-importer': linkImport,
+  'stripe-fee-calculator': stripeFees,
+  'paypal-fee-calculator': paypalFees,
+  'gumroad-fee-calculator': gumroadFees,
+  'patreon-and-ko-fi-fee-calculator': supporterFees,
+  'topmate-and-instamojo-fee-calculator': indiaFees,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

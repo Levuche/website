@@ -114,4 +114,12 @@ export const TOOL_NAMES: readonly (readonly [slug: string, name: string])[] = [
   ['tiktok-money-calculator', 'TikTok money calculator'],
   ['twitch-income-calculator', 'Twitch income calculator'],
   ['link-in-bio-importer', 'Link in bio importer'],
+  ['stripe-fee-calculator', 'Stripe fee calculator'],
+  ['paypal-fee-calculator', 'PayPal fee calculator'],
+  ['gumroad-fee-calculator', 'Gumroad fee calculator'],
+  ['patreon-and-ko-fi-fee-calculator', 'Patreon and Ko-fi fee calculator'],
+  [
+    'topmate-and-instamojo-fee-calculator',
+    'Topmate and Instamojo fee calculator',
+  ],
 ];

@@ -133,6 +133,11 @@ const TOOLS = [
   ['tiktok-money-calculator', '$80 to $200'],
   ['twitch-income-calculator', '$218.55'],
   ['link-in-bio-importer', 'All your links in one go', '3 links'],
+  ['stripe-fee-calculator', standIn ? '$47' : '$'],
+  ['paypal-fee-calculator', standIn ? '$47' : '$'],
+  ['gumroad-fee-calculator', standIn ? '$36' : '$'],
+  ['patreon-and-ko-fi-fee-calculator', standIn ? '$7' : '$'],
+  ['topmate-and-instamojo-fee-calculator', standIn ? '₹750' : '$'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */

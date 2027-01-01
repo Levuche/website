@@ -2,7 +2,9 @@ import { CONTENT, getCollection } from '@/lib/content';
 import { fallbackFeeSchedule, getFeeSchedule } from '@/lib/fees';
 import { readStandIn } from '@/lib/stand-in';
 import type { ToolSlug } from '@/lib/tools/calculators';
+import { COMPANY_TOOLS } from '@/lib/tools/company-tools';
 import {
+  companyFees,
   etsyCountries,
   isOld,
   NO_FACTS,
@@ -13,7 +15,9 @@ import {
 type Raw = Record<string, unknown>;
 
 /** The records, or in the end-to-end tests the made-up ones. */
-async function recordsOf(key: 'toolEtsyFees' | 'toolSellingFees') {
+async function recordsOf(
+  key: 'toolEtsyFees' | 'toolSellingFees' | 'toolCompanyFees'
+) {
   const text = await readStandIn('tool-fees.json');
   if (text) return (JSON.parse(text) as Record<string, Raw[]>)[key] ?? [];
   return getCollection<Raw>(CONTENT.collections[key]);
@@ -43,6 +47,11 @@ export async function factsFor(slug: ToolSlug): Promise<Facts> {
         new Date()
       ),
     };
+  }
+  if (COMPANY_TOOLS.includes(slug)) {
+    const companies = companyFees(await recordsOf('toolCompanyFees'), slug);
+    const days = companies.map(({ checked }) => checked);
+    return { ...NO_FACTS, companies, old: isOld(days, new Date()) };
   }
   return NO_FACTS;
 }
