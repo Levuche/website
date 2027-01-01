@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import {
   Fragment,
   useDeferredValue,
@@ -17,6 +18,7 @@ import {
   SignatureCard,
 } from '@/components/tools/answer-extras';
 import { KeepMade, MadePage, useMadePage } from '@/components/tools/made-page';
+import type { Opened } from '@/components/tools/picture-field';
 import { RowsField } from '@/components/tools/rows-field';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -39,10 +41,18 @@ import {
   type Line,
   type Once,
 } from '@/lib/tools/calculator';
-import { CALCULATORS, type ToolSlug } from '@/lib/tools/calculators';
+import type { ToolSlug } from '@/lib/tools/calculators';
 import type { Facts } from '@/lib/tools/facts';
 import { TOOL_CURRENCIES, type ToolCurrency } from '@/lib/tools/money';
 import { cn } from '@/lib/utils';
+
+// Only the tools that work with pictures need these.
+const PictureField = dynamic(() =>
+  import('@/components/tools/picture-field').then((all) => all.PictureField)
+);
+const Sheets = dynamic(() =>
+  import('@/components/tools/sheets').then((all) => all.Sheets)
+);
 
 const CARD =
   'rounded-card flex min-w-0 flex-col p-5 sm:p-6 border border-transparent';
@@ -61,6 +71,21 @@ const withoutMoney = (
     )
   );
 
+export type DeskProps = {
+  currency: ToolCurrency;
+  once: Once;
+  /** The same as this site shows it, or empty when it isn't known. */
+  price: string;
+  facts: Facts;
+  children: ReactNode;
+};
+
+/** The form of one tool, with its sum already in it (desks.tsx). */
+export const deskOf = (slug: ToolSlug, sum: Calculator) =>
+  function Desk(desk: DeskProps) {
+    return <ToolDesk {...desk} slug={slug} sum={sum} />;
+  };
+
 /**
  * A free tool: the form, the answer and the page it
  * becomes, side by side on a computer, then the sum in words. It has an
@@ -68,34 +93,31 @@ const withoutMoney = (
  * anywhere. `once` is Levuche's own price, for a sum that needs it, and
  * `children` goes beside the sum in words.
  */
-export function ToolDesk({
+function ToolDesk({
   slug,
+  sum,
   currency: theirs,
   once,
   price,
   facts,
   children,
-}: {
-  slug: ToolSlug;
-  currency: ToolCurrency;
-  once: Once;
-  /** The same as this site shows it, or empty when it isn't known. */
-  price: string;
-  facts: Facts;
-  children: ReactNode;
-}) {
-  const calculator = useMemo(
-    () => withFacts(CALCULATORS[slug], facts),
-    [slug, facts]
-  );
+}: DeskProps & { slug: ToolSlug; sum: Calculator }) {
+  const calculator = useMemo(() => withFacts(sum, facts), [sum, facts]);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [picked, setCurrency] = useState(() =>
     currencyFor(calculator, theirs, once)
   );
   const currency = currencyIn(calculator, typed, picked);
   const [name, setName] = useState('');
+  // A tool has one box for pictures at most.
+  const [opened, setOpened] = useState<readonly Opened[]>([]);
+  const pictures = useMemo(() => opened.map(({ canvas }) => canvas), [opened]);
   const used = useRef(false);
-  const answer = answerTo(calculator, typed, currency, once, name, facts);
+  // The same answer until something changes, so nothing is drawn twice.
+  const answer = useMemo(
+    () => answerTo(calculator, typed, currency, once, name, facts),
+    [calculator, typed, currency, once, name, facts]
+  );
   // The page is the slow part, so it follows a letter behind the answer.
   const later = useDeferredValue({ recipe: answer.page, name });
   const panel = useRef<HTMLElement>(null);
@@ -197,6 +219,14 @@ export function ToolDesk({
                   sign={TOOL_CURRENCIES[currency].sign}
                   value={typed[field.id] ?? startOf(field, currency)}
                   onChange={(value) => type(field.id, value)}
+                  opened={opened}
+                  onOpen={(next) => {
+                    setOpened(next);
+                    type(
+                      field.id,
+                      JSON.stringify(next.map(({ seen }) => seen))
+                    );
+                  }}
                   onEnter={
                     calculator.reads?.field === field.id
                       ? () => reader.current?.click()
@@ -234,6 +264,7 @@ export function ToolDesk({
         <AnswerCard
           answer={answer}
           tool={slug}
+          pictures={pictures}
           className={cn(long && 'md:sticky md:top-[var(--tool-top)]')}
         />
 
@@ -422,12 +453,16 @@ function ToolField({
   sign,
   value,
   onChange,
+  opened,
+  onOpen,
   onEnter,
 }: {
   field: FieldOf;
   sign: string;
   value: string;
   onChange: (value: string) => void;
+  opened: readonly Opened[];
+  onOpen: (opened: Opened[]) => void;
   onEnter?: () => void;
 }) {
   const id = `tool-${field.id}`;
@@ -457,6 +492,16 @@ function ToolField({
           </span>
         </FieldLabel>
       </Field>
+    );
+  if (field.kind === 'picture')
+    return (
+      <PictureField
+        id={id}
+        field={field}
+        opened={opened}
+        onChange={onOpen}
+        className={WIDE}
+      />
     );
   if (field.kind === 'rows')
     return (
@@ -596,10 +641,12 @@ function shaded(lines: readonly Line[]) {
 function AnswerCard({
   answer,
   tool,
+  pictures,
   className,
 }: {
   answer: Answer;
   tool: string;
+  pictures: readonly HTMLCanvasElement[];
   className?: string;
 }) {
   const [copied, setCopied] = useState('');
@@ -644,6 +691,13 @@ function AnswerCard({
       </div>
 
       {answer.card ? <LinkCard {...answer.card} /> : null}
+      {answer.sheets?.items.length ? (
+        <Sheets
+          {...answer.sheets}
+          pictures={pictures}
+          onSave={() => goal('tool_copied', { tool })}
+        />
+      ) : null}
       {answer.signature ? <SignatureCard {...answer.signature} /> : null}
 
       {parts.length ? (
@@ -767,14 +821,16 @@ function AnswerCard({
       {answer.print ? (
         <PrintLists print={answer.print} lists={answer.lists ?? []} />
       ) : null}
-      <Button
-        variant="outline"
-        disabled={!answer.copy}
-        className="mt-auto w-full border-white/60 text-white hover:border-white"
-        onClick={() => copy(answer.copy, answer.copyHtml)}
-      >
-        {done ? 'Copied' : answer.copyLabel}
-      </Button>
+      {answer.copyLabel ? (
+        <Button
+          variant="outline"
+          disabled={!answer.copy}
+          className="mt-auto w-full border-white/60 text-white hover:border-white"
+          onClick={() => copy(answer.copy, answer.copyHtml)}
+        >
+          {done ? 'Copied' : answer.copyLabel}
+        </Button>
+      ) : null}
       <span role="status" className="sr-only">
         {copied ? 'Copied' : ''}
       </span>

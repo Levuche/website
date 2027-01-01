@@ -92,6 +92,16 @@ import { shopNamesPage } from './shop-names.ts';
 import { channelDescriptionPage } from './channel-description.ts';
 import { tiktokBioPage } from './tiktok-bio.ts';
 import { linkedinHeadlinePage } from './linkedin-headline.ts';
+import { photoColorsPage } from './photo-colors.ts';
+import { gridPlannerPage } from './grid-planner.ts';
+import { carouselSplitterPage } from './carousel-splitter.ts';
+import { highlightCoversPage } from './highlight-covers.ts';
+import { safeZonesPage } from './safe-zones.ts';
+import { qrTesterPage } from './qr-tester.ts';
+import { contactQrPage } from './contact-qr.ts';
+import { phoneMockupPage } from './phone-mockup.ts';
+import { postFormatterPage } from './post-formatter.ts';
+import { ebookRoyaltyPage } from './ebook-royalty.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -193,6 +203,16 @@ export const TOOLS: readonly ToolPage[] = [
   channelDescriptionPage,
   tiktokBioPage,
   linkedinHeadlinePage,
+  photoColorsPage,
+  gridPlannerPage,
+  carouselSplitterPage,
+  highlightCoversPage,
+  safeZonesPage,
+  qrTesterPage,
+  contactQrPage,
+  phoneMockupPage,
+  postFormatterPage,
+  ebookRoyaltyPage,
 ];
 
 export const toolBySlug = (slug: string) =>
