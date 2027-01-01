@@ -3,7 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { blocksOf } from '../home/blocks.ts';
 import { keepHref, madePage } from '../home/hand-off.ts';
+import { GROUPS } from '../home/niches/index.ts';
 import { fetchPage } from '../home/niches/load.ts';
+import { PEOPLE } from '../home/people.ts';
 import {
   answerTo,
   currencyFor,
@@ -2171,6 +2173,23 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
                 assert.ok(amount >= 0, `${slug} ${said}`);
             }
           }
+  });
+
+for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
+  test(`${slug}: the person on its page is in the group it names`, () => {
+    // A server that hasn't met them yet looks there, and nowhere else.
+    const { fields } = CALCULATORS[slug] as Calculator;
+    const picks = fields.flatMap(({ id, options }) =>
+      (options ?? []).map(([pick]) => ({ [id]: pick }))
+    );
+    for (const typed of [{}, ...picks]) {
+      const { group, person } = ask(slug, typed).page;
+      const near = GROUPS.find(({ id }) => id === group)?.people ?? [];
+      assert.ok(
+        Object.hasOwn(PEOPLE, person) || near.some(({ id }) => id === person),
+        `${person} isn’t in ${group}`
+      );
+    }
   });
 
 for (const slug of Object.keys(CALCULATORS) as ToolSlug[])

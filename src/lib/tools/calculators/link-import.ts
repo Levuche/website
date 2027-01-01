@@ -127,7 +127,7 @@ export const linkImport: Calculator = {
         },
       ],
       page: {
-        group: 'crafts',
+        group: 'money',
         person: 'handmade-seller',
         layout: 'classic',
         sections: ['profile', 'links', 'gallery', 'form'],

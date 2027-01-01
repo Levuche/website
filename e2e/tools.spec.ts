@@ -692,35 +692,49 @@ test('each tool tells search what it is, with its own picture', async ({
   page,
   request,
 }) => {
+  test.slow();
   const titles = new Set<string>();
-  for (const path of ['/tools', ...TOOLS.map(([slug]) => `/tools/${slug}`)]) {
-    const html = await (await request.get(path)).text();
-    await page.setContent(html, { waitUntil: 'commit' });
-    const read = (name: string) =>
-      page.locator(`meta[${name}]`).first().getAttribute('content');
-    const title = await page.title();
-    expect(title.length, title).toBeLessThanOrEqual(60);
-    titles.add(title);
-    const about = (await read('name="description"')) ?? '';
-    expect(about.length, about).toBeGreaterThan(100);
-    expect(about.length, about).toBeLessThanOrEqual(160);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
-      'href',
-      new RegExp(`${path}$`)
+  const check = async (path: string) => {
+    const answer = await request.get(path);
+    expect(answer.status(), path).toBe(200);
+    // Read where nothing it names is loaded.
+    const said = await page.evaluate(
+      (html) => {
+        const made = new DOMParser().parseFromString(html, 'text/html');
+        const meta = (name: string) =>
+          made.querySelector(`meta[${name}]`)?.getAttribute('content') ?? '';
+        return {
+          title: made.title,
+          about: meta('name="description"'),
+          image: meta('property="og:image"'),
+          alt: meta('property="og:image:alt"'),
+          canonical: made
+            .querySelector('link[rel=canonical]')
+            ?.getAttribute('href'),
+          data: [...made.querySelectorAll('script[type="application/ld+json"]')]
+            .map((one) => one.textContent)
+            .join(),
+        };
+      },
+      await answer.text()
     );
-    expect(await read('property="og:image"')).toMatch(
-      new RegExp(`/og${path}\\.png$`)
-    );
-    expect(await read('property="og:image:alt"')).toMatch(/drawing/i);
+    expect(said.title.length, said.title).toBeLessThanOrEqual(60);
+    titles.add(said.title);
+    expect(said.about.length, said.about).toBeGreaterThan(100);
+    expect(said.about.length, said.about).toBeLessThanOrEqual(160);
+    expect(said.canonical).toMatch(new RegExp(`${path}$`));
+    expect(said.image).toMatch(new RegExp(`/og${path}\\.png$`));
+    expect(said.alt).toMatch(/drawing/i);
     expect((await request.get(`/og${path}.png`)).status()).toBe(200);
-    const data = (
-      await page.locator('script[type="application/ld+json"]').allTextContents()
-    ).join();
     for (const type of path === '/tools'
       ? ['CollectionPage', 'ItemList', 'BreadcrumbList']
       : ['WebApplication', 'BreadcrumbList', 'FAQPage'])
-      expect(data, `${path} ${type}`).toContain(`"@type":"${type}"`);
-  }
+      expect(said.data, `${path} ${type}`).toContain(`"@type":"${type}"`);
+  };
+  const paths = ['/tools', ...TOOLS.map(([slug]) => `/tools/${slug}`)];
+  // A few side by side: one after another, 100 pages take half a minute.
+  for (let at = 0; at < paths.length; at += 6)
+    await Promise.all(paths.slice(at, at + 6).map(check));
   expect(titles.size).toBe(TOOLS.length + 1);
 });
 
