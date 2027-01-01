@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DRAWINGS } from '../../../components/home/drawings.ts';
-import { pictureFile } from '../blocks.ts';
+import { pictureFile, piecesOf } from '../blocks.ts';
 import { contrast } from '../color.ts';
 import { startDemo } from '../demo.ts';
 import { isKnown, meet, moreOf, personOf } from '../everyone.ts';
@@ -175,4 +175,24 @@ test('who sells no file says what the buyer gets instead', () => {
     if (/gift|we post|any day|someone checking/i.test(sell[1]))
       assert.ok(next, `${id} sells no file: say what comes next`);
   });
+});
+
+test('a name they type is the shop’s on its address and evenings too', () => {
+  let shops = 0;
+  each(({ id, page: [sample], place }) => {
+    const drawn = (name: string) =>
+      JSON.stringify(
+        piecesOf({ ...startDemo(id, 'sell', name), sections: ['map', 'dates'] })
+      );
+    const before = drawn('');
+    const after = drawn('Asha Tiffin');
+    const shop = place?.[0] === sample;
+    if (shop) shops++;
+    assert.equal(after.includes('"place":"Asha Tiffin"'), shop, id);
+    assert.ok(!after.includes(JSON.stringify(sample).slice(0, -1)), id);
+    // A place with a name of its own keeps it.
+    if (!before.includes(JSON.stringify(sample).slice(0, -1)))
+      assert.equal(after, before, id);
+  });
+  assert.ok(shops >= 10, String(shops));
 });

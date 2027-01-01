@@ -63,6 +63,7 @@ jobs:
       NEXT_PUBLIC_BUILDBASE_ORG_ID: ${{ vars.BUILDBASE_ORG_ID }}
       NEXT_PUBLIC_BUILDBASE_ENVIRONMENT: ${{ vars.BUILDBASE_ENVIRONMENT }}
       NEXT_PUBLIC_BUILDBASE_CLIENT_ID: ${{ vars.BUILDBASE_CLIENT_ID }}
+      NEXT_PUBLIC_AFFILIATE_PROGRAM_ID: ${{ vars.AFFILIATE_PROGRAM_ID }}
       # Web analytics is on for dev, behind the cookie banner. Production keeps
       # the BUILDBASE_ANALYTICS variable, so it stays off until it is set there.
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: 'on'
@@ -179,6 +180,7 @@ jobs:
       # Empty: the org's production environment.
       NEXT_PUBLIC_BUILDBASE_ENVIRONMENT: ''
       NEXT_PUBLIC_BUILDBASE_CLIENT_ID: ${{ vars.BUILDBASE_CLIENT_ID }}
+      NEXT_PUBLIC_AFFILIATE_PROGRAM_ID: ${{ vars.AFFILIATE_PROGRAM_ID }}
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: ${{ vars.BUILDBASE_ANALYTICS }}
       # New Relic Browser and Crisp chat (docs/DEPLOY.md, section 12): the
       # same public ids as dev, from production's own PRODUCTION_* names.

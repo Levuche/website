@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blocksOf, pictureFile } from '../home/blocks.ts';
+import { blocksOf, pictureFile, piecesOf } from '../home/blocks.ts';
 import { contrast } from '../home/color.ts';
 import { addressFor, startDemo } from '../home/demo.ts';
 import { meet, moreOf, personOf } from '../home/everyone.ts';
@@ -104,7 +104,7 @@ test('the same things are said in every language', () => {
 });
 
 test('every price on their pages is in rupees', () => {
-  // Levuche's own price comes from Buildbase, or INDIA_PRICE.
+  // Levuche's own price comes from Buildbase (billing.ts).
   for (const pack of PACKS)
     for (const line of linesOf({ ...pack, businesses: [] }))
       assert.doesNotMatch(line, /[$₹]|\b900\b/, line);
@@ -210,3 +210,23 @@ function linesOf(value: unknown): string[] {
     return Object.values(value).flatMap(linesOf);
   return [];
 }
+
+test('a name they type is the shop’s on its address and evenings too', () => {
+  let shops = 0;
+  each(({ id, page: [sample], place }) => {
+    const drawn = (name: string) =>
+      JSON.stringify(
+        piecesOf({ ...startDemo(id, 'sell', name), sections: ['map', 'dates'] })
+      );
+    const before = drawn('');
+    const after = drawn('Asha Tiffin');
+    const shop = place?.[0] === sample;
+    if (shop) shops++;
+    assert.equal(after.includes('"place":"Asha Tiffin"'), shop, id);
+    assert.ok(!after.includes(JSON.stringify(sample).slice(0, -1)), id);
+    // A place with a name of its own keeps it.
+    if (!before.includes(JSON.stringify(sample).slice(0, -1)))
+      assert.equal(after, before, id);
+  });
+  assert.ok(shops >= 30, String(shops));
+});

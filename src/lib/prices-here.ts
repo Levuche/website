@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { cache } from 'react';
-import { getAddOns } from '@/lib/billing';
+import { getAddOns, soldOrSample } from '@/lib/billing';
 import {
   CURRENCY_HEADER,
   currencyOnSale,
@@ -10,7 +10,7 @@ import {
 
 /**
  * The add-ons on sale, the currency this visitor sees them in, and `words`,
- * which turns copy written with dollar prices into it. Asked once a request.
+ * which fills our prices into copy in it. Asked once a request.
  *
  * Only for a page listed in currency.ts's `showsPrices`: its kept copy has the
  * currency in its key, and the Workers put the visitor's on the request.
@@ -25,6 +25,6 @@ export const pricesHere = cache(async () => {
   return {
     addOns,
     currency,
-    words: (text: string) => wordsIn(text, addOns, currency),
+    words: (text: string) => wordsIn(text, soldOrSample(addOns), currency),
   };
 });

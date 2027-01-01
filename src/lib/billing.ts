@@ -1,6 +1,11 @@
 import { environmentId, type IAddOn } from '@buildbase/sdk';
 import seed from '../../content/buildbase/billing.json';
 import { buildbase } from '@/lib/buildbase-config';
+import {
+  AFFILIATE,
+  type AffiliateTerms,
+  affiliateTermsFrom,
+} from '@/lib/affiliate';
 import { DEFAULT_CURRENCY, formatPrice, wordsIn } from '@/lib/currency';
 import { renderMarkdown } from '@/lib/markdown';
 import { addOnFeatures } from '@/lib/page-choice';
@@ -23,8 +28,12 @@ import { addOnFeatures } from '@/lib/page-choice';
  *
  * Each helper takes the currency to read a price in, dollars unless told. A
  * page that shows a visitor's own gets it from `pricesHere`
- * (src/lib/prices-here.ts); the Markdown twins, llms.txt and the affiliate
- * page, whose payouts are in dollars, stay in dollars.
+ * (src/lib/prices-here.ts); the Markdown twins and llms.txt stay in dollars.
+ *
+ * None of our prices is typed anywhere else. Copy names one ("{price}", see `wordsIn`
+ * in src/lib/currency.ts), and the sample is also what stands in while
+ * Buildbase can't be asked (`soldOrSample`): keep its prices as Buildbase has
+ * them, it is the one copy of them in this repo.
  */
 export const BILLING = {
   pricingGroup: 'levuche',
@@ -115,9 +124,12 @@ const isConfigured = /^[0-9a-f]{24}$/i.test(buildbase.orgId);
 const BILLING_TTL_MS = 5 * 60 * 1000;
 const billingCache = new Map<string, { value: unknown; until: number }>();
 
-async function getPublic<T>(path: string): Promise<T | null> {
+async function getPublic<T>(
+  path: string,
+  route: 'public' | 'guest' = 'public'
+): Promise<T | null> {
   const org = environmentId(buildbase.orgId, buildbase.environment);
-  const url = `${buildbase.serverUrl.replace(/\/$/, '')}/api/v1/public/${org}/${path}`;
+  const url = `${buildbase.serverUrl.replace(/\/$/, '')}/api/v1/${route}/${org}/${path}`;
   const kept = billingCache.get(url);
   if (kept && kept.until > Date.now()) return kept.value as T | null;
   try {
@@ -150,6 +162,32 @@ export async function getAddOns(): Promise<IAddOn[]> {
   if (!isConfigured) return seed.addOns as unknown as IAddOn[];
   const body = await getPublic<{ addOns?: IAddOn[] }>('add-ons');
   return body?.addOns ?? [];
+}
+
+/** The add-ons to say a price from: the sample's while none could be read. */
+export const soldOrSample = (addOns: IAddOn[]): IAddOn[] =>
+  addOns.length ? addOns : (seed.addOns as unknown as IAddOn[]);
+
+/** Fills our prices into copy in dollars, for the pages agents read. */
+export async function dollarWords(): Promise<(text: string) => string> {
+  const addOns = soldOrSample(await getAddOns());
+  return (text) => wordsIn(text, addOns, DEFAULT_CURRENCY);
+}
+
+/**
+ * What the Levuche affiliate program pays, as Buildbase has it now: its rate,
+ * its click window, its hold, how it pays and in which currency. A change to
+ * the program there reaches /affiliates without a deploy. The program is named
+ * by NEXT_PUBLIC_AFFILIATE_PROGRAM_ID (docs/DEPLOY.md); without it, and while
+ * Buildbase doesn't answer, the terms in src/lib/affiliate.ts stand in.
+ */
+export async function getAffiliateTerms(): Promise<AffiliateTerms> {
+  const id = buildbase.affiliateProgramId;
+  if (!isConfigured || !id) return AFFILIATE;
+  const body = await getPublic<unknown>(`affiliate-programs/${id}`, 'guest');
+  const terms = affiliateTermsFrom(body, id);
+  if (!terms) console.warn('Buildbase billing: no affiliate terms to show');
+  return terms ?? AFFILIATE;
 }
 
 export async function getPlanGroup(): Promise<{
@@ -190,6 +228,10 @@ export function pageOnce(addOns: IAddOn[], currency: string): string {
     )?.once ?? ''
   );
 }
+
+/** `pageOnce`, with the sample's price while Buildbase has none to give. */
+export const pageOnceOrSample = (addOns: IAddOn[], currency: string): string =>
+  pageOnce(addOns, currency) || pageOnce(soldOrSample([]), currency);
 
 /** Whether any extra for a bought page is on sale (see publicOffers). */
 export function hasExtras(addOns: IAddOn[]): boolean {

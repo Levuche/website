@@ -64,6 +64,7 @@ jobs:
       NEXT_PUBLIC_BUILDBASE_ORG_ID: ${{ vars.BUILDBASE_ORG_ID }}
       NEXT_PUBLIC_BUILDBASE_ENVIRONMENT: ${{ vars.BUILDBASE_ENVIRONMENT }}
       NEXT_PUBLIC_BUILDBASE_CLIENT_ID: ${{ vars.BUILDBASE_CLIENT_ID }}
+      NEXT_PUBLIC_AFFILIATE_PROGRAM_ID: ${{ vars.AFFILIATE_PROGRAM_ID }}
       # As on the dev site: web analytics on, behind the cookie banner.
       NEXT_PUBLIC_BUILDBASE_ANALYTICS: 'on'
       # Optional: a Cloudflare Access service token, so the checks can see
