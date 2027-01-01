@@ -69,6 +69,7 @@ export const CONTENT = {
     /** Fees for two free tools (src/lib/tools/facts.ts). */
     toolEtsyFees: 'tool-etsy-fees',
     toolSellingFees: 'tool-selling-fees',
+    toolCompanyFees: 'tool-company-fees',
     /** The /showcases case studies (src/lib/showcases.ts). */
     showcases: 'showcases',
   },

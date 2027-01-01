@@ -60,5 +60,115 @@
       "checked": "1 January 2027",
       "order": 3
     }
+  ],
+  "toolCompanyFees": [
+    {
+      "tool": "stripe-fee-calculator",
+      "name": "Stripe",
+      "label": "United States",
+      "currency": "usd",
+      "percent": 5,
+      "fixed": 0.5,
+      "europe": 1,
+      "away": 1,
+      "convert": 1,
+      "checked": "1 January 2027",
+      "order": 1
+    },
+    {
+      "tool": "stripe-fee-calculator",
+      "name": "Stripe",
+      "label": "India",
+      "currency": "inr",
+      "percent": 5,
+      "away": 1,
+      "convert": 1,
+      "checked": "1 January 2027",
+      "order": 2
+    },
+    {
+      "tool": "paypal-fee-calculator",
+      "name": "PayPal",
+      "group": "United States",
+      "label": "The PayPal button",
+      "currency": "usd",
+      "percent": 5,
+      "fixed": 0.5,
+      "away": 1,
+      "checked": "1 January 2027",
+      "order": 3
+    },
+    {
+      "tool": "paypal-fee-calculator",
+      "name": "PayPal",
+      "group": "United States",
+      "label": "A QR code in person",
+      "currency": "usd",
+      "percent": 1,
+      "away": 1,
+      "checked": "1 January 2027",
+      "order": 4
+    },
+    {
+      "tool": "gumroad-fee-calculator",
+      "name": "Gumroad",
+      "label": "Your own link",
+      "currency": "usd",
+      "percent": 20,
+      "fixed": 1,
+      "card_percent": 5,
+      "card_fixed": 0.5,
+      "checked": "1 January 2027",
+      "order": 5
+    },
+    {
+      "tool": "patreon-and-ko-fi-fee-calculator",
+      "name": "Patreon",
+      "group": "Patreon",
+      "label": "Patreon, in US dollars",
+      "currency": "usd",
+      "percent": 20,
+      "card_percent": 5,
+      "card_fixed": 0.5,
+      "convert": 1,
+      "checked": "1 January 2027",
+      "order": 6
+    },
+    {
+      "tool": "patreon-and-ko-fi-fee-calculator",
+      "name": "Ko-fi",
+      "group": "Ko-fi",
+      "label": "Ko-fi, on a monthly plan",
+      "currency": "usd",
+      "percent": 0,
+      "card_percent": 5,
+      "card_fixed": 0.5,
+      "monthly": 20,
+      "checked": "1 January 2027",
+      "order": 7
+    },
+    {
+      "tool": "topmate-and-instamojo-fee-calculator",
+      "name": "Topmate",
+      "group": "Topmate",
+      "label": "Topmate, your own link",
+      "currency": "inr",
+      "percent": 20,
+      "card_percent": 5,
+      "checked": "1 January 2027",
+      "order": 8
+    },
+    {
+      "tool": "topmate-and-instamojo-fee-calculator",
+      "name": "Instamojo",
+      "group": "Instamojo",
+      "label": "Instamojo, a payment link",
+      "currency": "inr",
+      "percent": 5,
+      "fixed": 5,
+      "tax": 10,
+      "checked": "1 January 2027",
+      "order": 9
+    }
   ]
 }
