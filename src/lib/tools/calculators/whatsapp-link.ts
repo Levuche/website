@@ -2,7 +2,7 @@ import type { Calculator } from '../calculator.ts';
 import type { ToolCurrency } from '../money.ts';
 
 /** Where a number is from: its code, and the word people look for. */
-const COUNTRIES = [
+export const COUNTRIES = [
   ['61', 'Australia'],
   ['880', 'Bangladesh'],
   ['55', 'Brazil'],
@@ -39,7 +39,7 @@ const COUNTRIES = [
 const country = (name: (typeof COUNTRIES)[number][1]) =>
   String(COUNTRIES.findIndex((one) => one[1] === name));
 
-const START: Record<ToolCurrency, string> = {
+export const START: Record<ToolCurrency, string> = {
   usd: country('United States'),
   eur: country('Spain'),
   gbp: country('United Kingdom'),

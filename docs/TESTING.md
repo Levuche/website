@@ -94,9 +94,12 @@ locally, `E2E_STAND_IN=1 npm run e2e`.
 
 - **CI, on every pull request and push** (`End-to-end tests` in `ci.yml`):
   a plain production build with no Buildbase values, served by `next start`.
+  Four parts run side by side (`--shard`), and the job with the plain name
+  passes only when all four did.
 - **On each pull request's preview link** (`preview.yml`): after the link
   is posted, the same tests run against the deployed preview, which is the
-  real Worker reading the Buildbase development content.
+  real Worker reading the Buildbase development content. Four parts here too,
+  then Lighthouse.
 
 To make the CI job required, add **End-to-end tests** to the required
 checks of the `dev` and `main` rulesets (docs/BRANCHES.md).

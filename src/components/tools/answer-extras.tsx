@@ -6,7 +6,8 @@ import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import type { Answer, Signature } from '@/lib/tools/calculator';
 
-const save = (blob: Blob, name: string) => {
+/** Gives them a file, as a download. */
+export const saveFile = (blob: Blob, name: string) => {
   const href = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = href;
@@ -27,7 +28,7 @@ async function savePicture(svg: string, name: string) {
   if (!brush) return;
   brush.imageSmoothingEnabled = false;
   brush.drawImage(picture, 0, 0, 1024, 1024);
-  canvas.toBlob((blob) => blob && save(blob, `${name}.png`), 'image/png');
+  canvas.toBlob((blob) => blob && saveFile(blob, `${name}.png`), 'image/png');
 }
 
 /** A link as a chat shows it. Two lines of each, as on most phones. */
@@ -123,7 +124,7 @@ export function LinkCode({
           <Button
             variant="accent"
             onClick={() =>
-              save(new Blob([file.text], { type: file.type }), file.name)
+              saveFile(new Blob([file.text], { type: file.type }), file.name)
             }
           >
             {file.label}
