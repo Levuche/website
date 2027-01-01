@@ -36,11 +36,12 @@ export const NEW_RELIC_CONNECT_ORIGINS = Object.values(NEW_RELIC_BEACONS).map(
 );
 
 /**
- * Text to replace before anything leaves the page. levuche.com has no
- * secrets in its addresses (the agent drops query strings itself), so none
- * yet; the app hides its draft and upload tokens here.
+ * Text to replace before anything leaves the page: a private link's name
+ * (/see/<name>), which opens its page. The agent drops query strings itself.
  */
-const OBFUSCATE: { regex: string; replacement: string }[] = [];
+const OBFUSCATE: { regex: string; replacement: string }[] = [
+  { regex: '/see/[a-z0-9]+', replacement: '/see/*' },
+];
 
 const clean = (value: string | undefined) => value?.trim() || undefined;
 
