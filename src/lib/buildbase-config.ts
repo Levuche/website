@@ -15,6 +15,9 @@ export const buildbase = {
   environment:
     process.env.NEXT_PUBLIC_BUILDBASE_ENVIRONMENT?.trim() || undefined,
   clientId: process.env.NEXT_PUBLIC_BUILDBASE_CLIENT_ID?.trim() ?? '',
+  /** The Levuche affiliate program's id, public, one per environment. */
+  affiliateProgramId:
+    process.env.NEXT_PUBLIC_AFFILIATE_PROGRAM_ID?.trim() ?? '',
   redirectUrl: process.env.NEXT_PUBLIC_BUILDBASE_REDIRECT_URL?.trim() ?? '',
   /** BuildBase web analytics: off unless set to "on". */
   analytics: process.env.NEXT_PUBLIC_BUILDBASE_ANALYTICS === 'on',

@@ -37,7 +37,8 @@ import {
 } from '@/lib/start/own';
 import { readLine } from '@/lib/start/prices';
 import { callHref, chatHref, readLink, readNumber } from '@/lib/start/reach';
-import { isName, seePath } from '@/lib/start/shared';
+import { seePath } from '@/lib/start/see-path';
+import { isName } from '@/lib/start/shared';
 import type { Told } from '@/lib/start/ask-ai';
 import type { StartWords } from '@/lib/start/words';
 

@@ -27,8 +27,6 @@ export const isName = (value: unknown): value is string =>
   typeof value === 'string' &&
   new RegExp(`^[${LETTERS}]{${LONG}}$`).test(value);
 
-export const seePath = (id: string) => `/see/${id}`;
-
 /** The key's print: the key itself stays with who made the page. */
 export async function printOf(key: string): Promise<string> {
   const bytes = await crypto.subtle.digest(

@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { GROUPS } from '../home/niches/index.ts';
+import { newRelicBootstrap } from '../new-relic.ts';
+import { roomToday, type Counts } from './count.ts';
 import { isPlainLink, placesFor, readOwn } from './own.ts';
 import { readLine } from './prices.ts';
 import { readLink, readNumber } from './reach.ts';
 import { siteOf } from './read-site.ts';
+import { isPrivatePath, seePath } from './see-path.ts';
+import { newName } from './shared.ts';
 import { indiaTrade, worldTrade } from './trades.ts';
 
 const said = (typed: string, money = '₹') =>
@@ -181,4 +186,58 @@ test('a website’s own data becomes the page', () => {
   const bare = siteOf('<title>Petal Shop - Flowers</title>');
   assert.equal(bare.name, 'Petal Shop');
   assert.deepEqual(bare.items, []);
+});
+
+test('a private link is the only address nobody else is told', () => {
+  assert.equal(isPrivatePath(seePath(newName())), true);
+  for (const path of ['/', '/start', '/start/gu', '/seen', null])
+    assert.equal(isPrivatePath(path), false);
+  // What New Relic is told to hide, as it stands in the script.
+  const hides = newRelicBootstrap({
+    accountId: '1',
+    licenseKey: 'NRJS-a',
+    applicationId: '2',
+    region: 'us',
+  });
+  assert.ok(hides.includes(`"/see/[a-z0-9]+",'g'),replacement:"/see/*"`));
+  assert.match(seePath(newName()), /^\/see\/[a-z0-9]+$/);
+});
+
+test('a day has room for so many photos and not one more', async () => {
+  const database = new DatabaseSync(':memory:');
+  // The table docs/DEPLOY.md makes in Cloudflare's own SQLite.
+  database.exec(
+    'CREATE TABLE days (day TEXT NOT NULL, name TEXT NOT NULL, so INTEGER NOT NULL, PRIMARY KEY (day, name)) WITHOUT ROWID'
+  );
+  const counts: Counts = {
+    prepare: (sql) => ({
+      bind: (...values) => ({
+        first: async (column) =>
+          (
+            database.prepare(sql).get(...(values as string[])) as
+              Record<string, unknown> | undefined
+          )?.[column] ?? null,
+      }),
+    }),
+  };
+  const today = new Date('2027-01-01T23:59:00Z');
+  // All at once, as a bot would.
+  const asked = await Promise.all(
+    Array.from({ length: 30 }, () => roomToday(counts, 'read', 10, today))
+  );
+  assert.equal(asked.filter(Boolean).length, 10);
+  assert.equal(await roomToday(counts, 'read', 10, today), false);
+  // Another day, and another thing, each start from none.
+  assert.ok(await roomToday(counts, 'read', 10, new Date('2027-01-02')));
+  assert.ok(await roomToday(counts, 'other', 10, today));
+});
+
+test('with nothing to count in, nothing is spent', async () => {
+  assert.equal(await roomToday(undefined, 'read', 10), false);
+  const broken: Counts = {
+    prepare: () => {
+      throw new Error('away');
+    },
+  };
+  assert.equal(await roomToday(broken, 'read', 10), false);
 });

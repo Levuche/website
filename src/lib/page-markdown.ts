@@ -49,6 +49,7 @@ import {
   type Offer,
   addOnOffer,
   compareRows,
+  dollarWords,
   getAddOns,
   hasExtras,
   getPlanGroup,
@@ -143,13 +144,13 @@ const titled = (item: { title?: string; body?: string }) =>
     .join(': ');
 
 /** A Buildbase FAQ collection: each question, then its Markdown answer. */
-function questions(faqs: Faq[]): string[] {
+function questions(faqs: Faq[], words: (text: string) => string): string[] {
   if (!faqs.length) return [];
   return [
     '## Questions',
     ...faqs.flatMap((faq) => [
-      `### ${line(faq.question)}`,
-      (faq.answer ?? '').trim(),
+      `### ${words(line(faq.question))}`,
+      words((faq.answer ?? '').trim()),
     ]),
   ];
 }
@@ -196,8 +197,9 @@ type Item = { title?: string; body?: string; order?: number };
 
 /** The home page (src/app/page.tsx). */
 export async function homeMarkdown(): Promise<string> {
-  const [steps, features, news, addOns, testimonials, faqs, blog] =
+  const [words, steps, features, news, addOns, testimonials, faqs, blog] =
     await Promise.all([
+      dollarWords(),
       getCollection<Item>(CONTENT.collections.homeSteps),
       getCollection<Item>(CONTENT.collections.homeFeatures),
       getCollection(CONTENT.collections.homeNews).then(newsCards),
@@ -216,12 +218,12 @@ export async function homeMarkdown(): Promise<string> {
   return doc([
     `# ${HERO_HEADLINE}`,
     HERO_LINE,
-    HERO_PRICE_LINE,
+    words(HERO_PRICE_LINE),
     `[Get started](${absoluteUrl('/dashboard')})`,
     steps.length > 0 &&
       `## Live in ${count} ${steps.length === 1 ? 'step' : 'steps'}`,
     steps.length > 0 &&
-      steps.map((step, i) => `${i + 1}. ${titled(step)}`).join('\n'),
+      steps.map((step, i) => `${i + 1}. ${words(titled(step))}`).join('\n'),
     '## What a sale looks like',
     `Someone taps the link in your bio, picks what you made and pays by card on Stripe’s page. They get the file right away, and the money goes to your own Stripe account. ${SELLER_FEE_LINE} You can sell if you’re in one of the [${SELLER_COUNTRIES_LINK}](${absoluteUrl('/pricing')}).`,
     '## Example pages to start from',
@@ -245,18 +247,19 @@ export async function homeMarkdown(): Promise<string> {
       return `> ${line(item.content)}\n>\n> ${[item.name, role].filter(Boolean).join(', ')}`;
     }),
     '## Pay once. No monthly fee.',
-    `Building your page is free. $9 once for one page, or $29 once for a site with up to 10, publishes it and keeps it online. Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
+    `${words('Building your page is free. {price} once for one page, or {sitePrice} once for a site with up to 10, publishes it and keeps it online.')} Selling costs nothing to turn on: ${SELLER_FEE_LINE}`,
     offer ? price(offer) : 'See the plans and what each one includes.',
     addOn && points(addOn.description),
     `[Pricing details](${absoluteUrl('/pricing')})`,
-    ...questions(faqs),
+    ...questions(faqs, words),
     ...fromTheBlog(blog.all),
   ]);
 }
 
 /** The pricing page (src/app/pricing/page.tsx). */
 export async function pricingMarkdown(): Promise<string> {
-  const [addOns, group, faqs, blog] = await Promise.all([
+  const [words, addOns, group, faqs, blog] = await Promise.all([
+    dollarWords(),
     getAddOns(),
     getPlanGroup(),
     getFaqs(CONTENT.faqs.pricing),
@@ -316,7 +319,7 @@ export async function pricingMarkdown(): Promise<string> {
         ['Feature', ...columns],
         rows.map((row) => [row.name, ...row.values])
       ),
-    ...questions(faqs),
+    ...questions(faqs, words),
     ...fromTheBlog(blog.all),
   ]);
 }

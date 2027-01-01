@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadPageWords } from '@levuche/ui';
 import '@/components/home/home.css';
@@ -20,6 +19,10 @@ import { cn } from '@/lib/utils';
  * yet, only their own number and links open, and it goes away by itself.
  */
 export const dynamic = 'force-dynamic';
+
+// Plain links from here, so the next page starts afresh: going Back to this
+// one must not find the visit counter and ad tags still running.
+const CONTACT = '/contact';
 
 export const metadata: Metadata = {
   title: 'A page in the making',
@@ -54,12 +57,9 @@ export default async function Page({
       <header className="st-see-bar">
         <LevucheIcon size={26} title="Levuche" />
         <p>This page isn’t online yet. Its maker shared it with you.</p>
-        <Link
-          href={kept.language ? `/start/${kept.language}` : '/start'}
-          prefetch={false}
-        >
+        <a href={kept.language ? `/start/${kept.language}` : '/start'}>
           Make yours
-        </Link>
+        </a>
       </header>
       <main id="main-content" tabIndex={-1} className="outline-none">
         <SeePage demo={demo} niche={niche} words={words} />
@@ -67,9 +67,7 @@ export default async function Page({
       <footer className="st-foot">
         <p>
           Words and prices here can still be examples. Something wrong with it?{' '}
-          <Link href="/contact" prefetch={false}>
-            Tell us
-          </Link>
+          <a href={CONTACT}>Tell us</a>
         </p>
       </footer>
     </div>

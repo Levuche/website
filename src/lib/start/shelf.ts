@@ -52,21 +52,3 @@ export const takePage = async (id: string) =>
 export const keepPage = async (id: string, text: string) =>
   shelf()?.put(`page:${id}`, text, { expirationTtl: LINK_DAYS * DAY });
 export const dropPage = async (id: string) => shelf()?.delete(`page:${id}`);
-
-/**
- * Counts one of today's `name` and says whether that is still under `most`.
- * Counts from several places at once can miss a few, so `most` sits well
- * under what it protects.
- */
-export async function underToday(name: string, most: number): Promise<boolean> {
-  const place = shelf();
-  if (!place) return false;
-  const today = `count:${name}:${new Date().toISOString().slice(0, 10)}`;
-  const so = Number(await place.get(today)) || 0;
-  if (so >= most) return false;
-  // Two in the same second can't both be written: the next one counts on.
-  await place
-    .put(today, String(so + 1), { expirationTtl: 2 * DAY })
-    .catch(() => {});
-  return true;
-}

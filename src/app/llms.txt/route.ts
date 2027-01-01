@@ -1,3 +1,4 @@
+import { dollarWords } from '@/lib/billing';
 import { getContentTree, type ContentTree } from '@/lib/content';
 import { examplesLlms } from '@/lib/examples/catalog';
 import { llmsTxt } from '@/lib/gallery-ai';
@@ -19,12 +20,13 @@ const EMPTY: ContentTree = { folders: [], entries: [], all: [] };
  * Buildbase) those two parts are left out and the rest still answers.
  */
 export async function GET() {
-  const [blog, docs] = await Promise.all([
+  const [words, blog, docs] = await Promise.all([
+    dollarWords(),
     getContentTree('blogs').catch(() => EMPTY),
     getContentTree('docs').catch(() => EMPTY),
   ]);
   const body = [
-    llmsTxt(),
+    llmsTxt(words),
     examplesLlms(),
     toolsLlms(),
     entryListLlms('Blog', blog, '/blog', absoluteUrl),

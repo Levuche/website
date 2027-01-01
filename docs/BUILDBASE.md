@@ -16,6 +16,7 @@ development first, check it on `npm run dev`, then repeat it in production.
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_BUILDBASE_ORG_ID`       | Console, Settings: the Levuche org id (24 hex characters)                                                      |
 | `NEXT_PUBLIC_BUILDBASE_ENVIRONMENT`  | The development environment's key. Empty in production                                                         |
+| `NEXT_PUBLIC_AFFILIATE_PROGRAM_ID`   | The environment's affiliate program: `/affiliates` reads its terms                                             |
 | `NEXT_PUBLIC_BUILDBASE_CLIENT_ID`    | The environment's sign-in client                                                                               |
 | `NEXT_PUBLIC_BUILDBASE_REDIRECT_URL` | A redirect URL registered on that client: `http://localhost:3000` locally, `https://levuche.com` in production |
 | `NEXT_PUBLIC_BUILDBASE_ANALYTICS`    | `on` to turn on Buildbase web analytics. Off by default                                                        |
@@ -245,6 +246,7 @@ preview before setup still matches the boards.
 | Docs home cards and Start here     | Collection     | `docs-home`, below                           |
 | Table of tools on `/blog/compare`  | Collection     | `compare-tools`, below                       |
 | Fees for two free tools            | Collection     | `tool-etsy-fees`, `tool-selling-fees`, below |
+| Fees for five more                 | Collection     | `tool-company-fees`, below                   |
 | Was this helpful? on docs          | Form           | `docs-feedback`, below                       |
 | `/showcases`, `/showcases/<slug>`  | Collection     | `showcases`, below                           |
 | `/showcases` intro                 | Rich content   | `showcases-intro`                            |
@@ -427,6 +429,28 @@ card fee comes on top, `included` when it's inside), `checked` and `order`.
 Levuche's own line comes from `src/lib/seller-fee.ts`, and the card fee from the
 app's fee schedule. The best is always first, even when it isn't Levuche.
 
+### Fees for the tools named after a company (`tool-company-fees`)
+
+Five more tools are named after other companies and say what each takes (owner,
+1 Jan 2027: they may). `src/lib/tools/company-tools.ts` lists them. As above,
+the numbers are here only, and with no records the tools ask for the fee. One
+record per way to be paid, in `order`:
+
+| Field                        | Notes                                                               |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `tool`                       | The tool's address, such as `gumroad-fee-calculator`                |
+| `name`                       | Whose share it is: the company's name                               |
+| `group`                      | Over a few of them in the list: a country or a company, or empty    |
+| `label`                      | What someone picks: `A card from the same country`                  |
+| `currency`                   | `usd`, `eur`, `gbp`, `inr`, `cad` or `aud`. Amounts below are in it |
+| `percent`, `fixed`           | The company's share. `percent` is needed, and can be 0              |
+| `card_percent`, `card_fixed` | For taking the payment, where that comes on top                     |
+| `tax`                        | Percent of the fees themselves, where tax is added to them          |
+| `europe`, `away`             | Percent more for a buyer in Europe, or elsewhere abroad             |
+| `convert`                    | Percent more when they pay in another currency                      |
+| `monthly`                    | What the plan costs a month                                         |
+| `checked`                    | The day the fees were read, as `1 January 2027`                     |
+
 ### Showcases (`showcases` collection)
 
 Made in dev and production on 9 Dec 2026, version 1 live, no records.
@@ -554,12 +578,22 @@ currency, and why the app's code goes first, are in Levuche/app,
 `docs/DEPLOY.md`, "Prices in another currency". It can't be taken back in
 Buildbase.
 
-- Write dollar prices in Content (FAQs, home steps) as before: `$9`, `$29`
-  and any other add-on's price change by themselves.
+- Copy in this repo never types one of our prices. It names it, and `wordsIn`
+  fills it in: `{price}` is one page, `{sitePrice}` a site with several pages,
+  `{domainPrice}` a year of an own domain.
+- Content (FAQs, home steps) can name them the same way, so a new dollar price
+  reaches it too. Written in dollars (`$9`, `$29`) it reads right in every
+  currency, but a new dollar price has to be typed there by hand.
+- `content/buildbase/billing.json` is the one copy of our prices here, for local
+  runs and for while Buildbase can't be asked. Keep it as Buildbase has them.
+- What an affiliate earns is the add-on's price in the visitor's currency times
+  the program's rate, both from Buildbase (`getAffiliateTerms`). Only the least
+  payout is typed (`MIN_PAYOUT_MINOR` in `src/lib/affiliate.ts`): Buildbase's
+  public answer leaves it out.
 - A page that shows a price reads it from `pricesHere()` and is listed in
   `showsPrices` (`src/lib/currency.ts`), so its kept copy is one per currency.
-- The Markdown twins, `llms.txt`, posts, guides and `/affiliates` (payouts are
-  in dollars) stay in dollars.
+- The Markdown twins, `llms.txt`, posts and guides stay in dollars. Affiliates
+  see prices in their own currency and are paid in the program's.
 - On the test site, the cookie `lv-test-country` stands in for the country
   (`IN`). Production never reads it.
 

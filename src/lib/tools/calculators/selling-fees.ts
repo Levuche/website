@@ -108,7 +108,7 @@ export const sellingFees: Calculator = {
     const sales = Math.min(100_000, Math.round(number('sales')));
     const theirs = text('monthly') !== '' || text('share') !== '';
     const all = (at: number): Left[] => [
-      leftHere(price, at, card, once.currency === 'usd' ? once.text : '$9'),
+      leftHere(price, at, card, once.dollars),
       ...sites.map((site) => leftAt(site, price, at, card)),
       ...(theirs
         ? [

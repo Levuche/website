@@ -82,7 +82,12 @@ export function ExampleCard({
               <ExampleDrawn example={example} className="h-full" />
             ) : (
               <ExampleDrawn
-                example={{ ...example, blocks: [] }}
+                example={{
+                  slug: example.slug,
+                  theme: example.theme,
+                  grid: example.grid,
+                  blocks: [],
+                }}
                 className="h-full"
               />
             )}

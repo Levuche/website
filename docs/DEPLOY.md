@@ -95,7 +95,13 @@ In GitHub, `Levuche/website` > **Settings**:
    | `BUILDBASE_ORG_ID`      | Levuche org id                    | Levuche org id                       |
    | `BUILDBASE_ENVIRONMENT` | the development environment's key | not used (production is the default) |
    | `BUILDBASE_CLIENT_ID`   | development sign-in client id     | production sign-in client id         |
+   | `AFFILIATE_PROGRAM_ID`  | development's affiliate program   | production's affiliate program       |
    | `BUILDBASE_ANALYTICS`   | not used (always on)              | `on` when wanted                     |
+
+   `AFFILIATE_PROGRAM_ID` has the same value as in Levuche/app, and Buildbase
+   shows it publicly. With it, `/affiliates` says the rate, click window, hold
+   and payouts the program has now. Without it the page says the terms in
+   `src/lib/affiliate.ts`.
 
    Web analytics is always on for the dev site and preview builds, behind the
    cookie banner, so `BUILDBASE_ANALYTICS` is read only by production.
@@ -435,14 +441,27 @@ and runs on every page load. Nothing needs setting up; the bindings deploy
 with the Worker. Each Worker has its own `namespace_id`, and those numbers
 must not be used by another Worker in the account.
 
-`/start` has two more bindings, on the dev Worker only for now. `START_PAGES`
-is a Workers KV namespace that keeps each private link's page for 30 days
-(`src/lib/start/shelf.ts`). `AI` is Workers AI, which reads a photo of a price
-list (`src/lib/start/ask-ai.ts`): the code stops at 250 readings a day, inside
-the account's free daily amount. Before `/start` goes to levuche.com, make a
-KV namespace for it and add both bindings to the top of `wrangler.jsonc`.
-Without them `/start` still works: no private link is made, and people type
-their prices.
+`/start` has three more bindings, in both places too. `START_PAGES` is a Workers
+KV namespace that keeps each private link's page for 30 days
+(`src/lib/start/shelf.ts`): `levuche-com-start-pages` for levuche.com and
+`levuche-com-dev-start-pages` for the dev site and previews. `AI` is Workers
+AI, which reads a photo of a price list (`src/lib/start/ask-ai.ts`). `COUNTS`
+is a D1 database that counts those readings one by one
+(`src/lib/start/count.ts`): `levuche-com-counts` and `levuche-com-dev-counts`,
+each with this one table:
+
+```sql
+CREATE TABLE days (day TEXT NOT NULL, name TEXT NOT NULL, so INTEGER NOT NULL,
+  PRIMARY KEY (day, name)) WITHOUT ROWID;
+```
+
+Each site stops at 10,000 readings a day, the owner's choice of 1 January 2027.
+A reading is about 9 to 23 of the account's units (neurons), up to about 46 for
+a long list. 10,000 units a day are free and 1,000 more are $0.011, so a full day is
+about $2 and at most about $5. Without the three bindings `/start` still works:
+no private link is made, and people type their prices. A private link's page
+(`/see/<id>`) carries no visit counter and no tag, and New Relic hides its
+address, since the address opens the page.
 
 **At the edge (dashboard, once).** A rate limiting rule on the `levuche.com`
 zone blocks a flood before the Worker runs, so it costs nothing. It covers

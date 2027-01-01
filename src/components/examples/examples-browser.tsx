@@ -45,12 +45,12 @@ type Filters = ReturnType<typeof readFilters>;
 const words = (text: string) =>
   text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
-function matches(card: ExampleCardData & { text: string }, filters: Filters) {
+function matches(card: ExampleCardData, text: string, filters: Filters) {
   if (filters.category && card.category !== filters.category) return false;
   if (filters.goal && !card.goals.includes(filters.goal)) return false;
   if (filters.style && card.scheme !== filters.style) return false;
   const query = words(filters.q).split(/\s+/).filter(Boolean);
-  return query.every((word) => card.text.includes(word));
+  return query.every((word) => text.includes(word));
 }
 
 export function ExamplesBrowser({
@@ -105,8 +105,9 @@ export function ExamplesBrowser({
 
   const cards = useMemo(
     () =>
+      // The card itself, never a copy: a copy would work out its sections.
       examples.map((card) => ({
-        ...card,
+        card,
         text: words(
           [
             card.name,
@@ -154,7 +155,9 @@ export function ExamplesBrowser({
     setQuery(filters.q);
   }
 
-  const found = cards.filter((card) => matches(card, filters));
+  const found = cards
+    .filter(({ card, text }) => matches(card, text, filters))
+    .map(({ card }) => card);
   const filtered = filters.goal || filters.style || filters.q;
   // Another category keeps what was searched and picked.
   const keep = searchOf({ ...filters, category: null });

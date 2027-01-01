@@ -1,4 +1,5 @@
 import type { IAddOn } from '@buildbase/sdk';
+import { DEFAULT_CURRENCY, formatPrice } from './currency.ts';
 
 /**
  * The Levuche affiliate program: anyone with a Levuche account can join,
@@ -6,25 +7,90 @@ import type { IAddOn } from '@buildbase/sdk';
  * they bring pay Levuche, for as long as those customers buy. Separate
  * from creators selling on their own pages.
  *
- * The program's terms live in the Buildbase affiliate program (Billing,
- * Selling, Affiliates) and its legal text in the Buildbase doc
- * `legal/affiliate-terms`; this mirrors the numbers the public page shows.
- * Change them in both places together. The add-ons and their prices come
- * from Buildbase Billing on each request (src/lib/billing.ts), so a new
- * add-on shows up here with what it earns, and no price is kept in code.
+ * The program lives in Buildbase (Billing, Selling, Affiliates), and so do its
+ * terms: `getAffiliateTerms` (src/lib/billing.ts) reads them on each request,
+ * as it reads the add-ons and their prices in every currency. What an add-on
+ * earns is worked out from the two, so a new rate, price or currency there
+ * shows here by itself, and nobody is shown another amount than they're paid.
+ * Its legal text is the Buildbase doc `legal/affiliate-terms`, which has to be
+ * changed by hand, with the notice it promises.
  */
-export const AFFILIATE = {
-  /** Share of what the customer pays, after discounts and before tax. */
-  percent: 30,
+export interface AffiliateTerms {
+  /** Share of what the customer pays, after discounts and before tax, in
+   * hundredths of a percent as Buildbase keeps it: 3000 is 30%. */
+  percentBps: number;
   /** Days a click on an affiliate's link counts before the first purchase. */
-  windowDays: 30,
+  windowDays: number;
   /** Days each commission is held for refunds before it can be paid. */
+  holdDays: number;
+  /** What affiliates are paid in, whatever the customer paid in. */
+  currency: string;
+  /** "PayPal", "Wise". */
+  payoutMethods: readonly string[];
+}
+
+/** What stands in while the program can't be read (a local run, an outage). */
+export const AFFILIATE: AffiliateTerms = {
+  percentBps: 3000,
+  windowDays: 30,
   holdDays: 30,
-  /** The least a payout sends, in minor units of `currency`. */
-  minPayoutMinor: 2500,
   currency: 'usd',
-  payoutMethods: ['PayPal', 'Wise (bank transfer)'],
-} as const;
+  payoutMethods: ['PayPal', 'Wise'],
+};
+
+/**
+ * The least a payout sends, in the smallest unit of what affiliates are paid
+ * in. The one term Buildbase's public answer leaves out: change it here when
+ * it changes there.
+ */
+export const MIN_PAYOUT_MINOR = 2500;
+
+const METHODS: Record<string, string> = {
+  paypal: 'PayPal',
+  wise_export: 'Wise',
+  transfer: 'Stripe',
+  manual: 'bank transfer',
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+/**
+ * The terms in Buildbase's answer, when it is the app's own, active program
+ * with the id asked for and pays a percent; null otherwise.
+ */
+export function affiliateTermsFrom(
+  body: unknown,
+  id: string
+): AffiliateTerms | null {
+  const doc = isRecord(body) && isRecord(body.data) ? body.data : body;
+  if (!isRecord(doc) || doc._id !== id || doc.active !== true) return null;
+  if (!isRecord(doc.owner) || doc.owner.type !== 'app') return null;
+  const { kind, percentBps, windowDays, holdDays, payoutCurrency } = doc;
+  if (kind !== 'percent' || !isCount(percentBps)) return null;
+  if (percentBps < 1 || percentBps > 10000) return null;
+  if (!isCount(windowDays) || !isCount(holdDays)) return null;
+  const methods = Array.isArray(doc.payoutMethods)
+    ? doc.payoutMethods.flatMap((method) => METHODS[String(method)] ?? [])
+    : [];
+  return {
+    percentBps,
+    windowDays,
+    holdDays,
+    currency:
+      typeof payoutCurrency === 'string' && /^[a-z]{3}$/i.test(payoutCurrency)
+        ? payoutCurrency.toLowerCase()
+        : AFFILIATE.currency,
+    payoutMethods: methods.length ? methods : AFFILIATE.payoutMethods,
+  };
+}
+
+/** "30%", "33.34%". */
+export const percentOf = ({ percentBps }: AffiliateTerms) =>
+  `${percentBps / 100}%`;
 
 /** What one add-on earns an affiliate, for the public page's table. */
 export interface CommissionRow {
@@ -41,28 +107,11 @@ export interface CommissionRow {
   renews: boolean;
 }
 
-/** `minor` times the program's share, rounded half up as Buildbase does. */
-export const commissionMinor = (minor: number) =>
-  Math.round((minor * AFFILIATE.percent) / 100);
-
-/**
- * "$9" for whole amounts, "$2.70" otherwise, as src/lib/billing.ts writes
- * prices (kept here without `@/` imports, so the unit test can load it).
- */
-export function money(minor: number, currency = 'usd'): string {
-  const code = currency.toUpperCase();
-  const decimals =
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: code,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
-  const major = minor / 10 ** decimals;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: code,
-    minimumFractionDigits: Number.isInteger(major) ? 0 : decimals,
-  }).format(major);
-}
+/** The program's share of `minor`, rounded half up as Buildbase does. */
+export const commissionMinor = (
+  minor: number,
+  { percentBps }: Pick<AffiliateTerms, 'percentBps'>
+) => Math.round((minor * percentBps) / 10000);
 
 /**
  * One row per add-on on sale in the site's currency: what a customer pays
@@ -71,7 +120,8 @@ export function money(minor: number, currency = 'usd'): string {
  */
 export function commissionRows(
   addOns: readonly IAddOn[],
-  currency: string = AFFILIATE.currency
+  terms: AffiliateTerms,
+  currency: string = DEFAULT_CURRENCY
 ): CommissionRow[] {
   const rows: CommissionRow[] = [];
   for (const addOn of addOns) {
@@ -93,13 +143,13 @@ export function commissionRows(
             ? [prices.monthly, 'a month', true]
             : [null, '', false];
     if (minor == null || minor <= 0) continue;
-    const earnMinor = commissionMinor(minor);
+    const earnMinor = commissionMinor(minor, terms);
     rows.push({
       key: addOn.slug,
       name: addOn.name,
-      price: money(minor, currency),
+      price: formatPrice(minor, currency),
       per,
-      earn: money(earnMinor, currency),
+      earn: formatPrice(earnMinor, currency),
       earnMinor,
       renews,
     });

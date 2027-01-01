@@ -58,6 +58,9 @@ test('prices read as people write them', () => {
   assert.equal(formatPrice(1250, 'usd'), '$12.50');
   assert.equal(formatPrice(90000, 'inr'), '₹900');
   assert.equal(formatPrice(1400, 'jpy'), '¥1,400');
+  // As they're charged, not as Intl would show them.
+  assert.equal(formatPrice(349000, 'huf'), 'HUF\u00a03,490');
+  assert.equal(formatPrice(2750, 'kwd'), 'KWD\u00a02.750');
   assert.equal(currencyName('usd'), 'US dollars');
   assert.equal(currencyName('inr'), 'Indian rupees');
   assert.equal(formatMajor(14400, 'inr'), '₹14,400');
@@ -78,6 +81,38 @@ test('our own prices change in a sentence, other amounts stay', () => {
   assert.equal(rupees(sale), sale);
   assert.equal(rupees('More than $9.50, or $900'), 'More than $9.50, or $900');
   assert.equal(wordsIn('$9 once', addOns, 'usd'), '$9 once');
+});
+
+test('copy names our prices, and each is filled in from Buildbase', () => {
+  const copy = 'Pay {price} once, {sitePrice} for more, {domainPrice} a year.';
+  assert.equal(
+    wordsIn(copy, addOns, 'usd'),
+    'Pay $9 once, $29 for more, $12 a year.'
+  );
+  assert.equal(
+    wordsIn(copy, addOns, 'inr'),
+    'Pay ₹900 once, ₹2,900 for more, ₹1,200 a year.'
+  );
+  // A new dollar price reaches it, and so does a currency added later. "A$12"
+  // has our "$12" in it, and stays as it is.
+  const priced = (page: number, currency: string) =>
+    addOns.map((addOn, i) => ({
+      ...addOn,
+      pricingVariants: [
+        { currency: 'usd', prices: { oneTime: [900, 2900, 1200][i] ?? 100 } },
+        { currency, prices: { oneTime: i ? 9900 : page } },
+      ],
+    })) as unknown as IAddOn[];
+  assert.equal(
+    wordsIn('Pay {price}.', priced(1200, 'aud'), 'aud'),
+    'Pay A$12.'
+  );
+  assert.equal(
+    wordsIn('Pay {price}.', priced(1400, 'jpy'), 'jpy'),
+    'Pay ¥1,400.'
+  );
+  // What isn't one of our prices stays as written.
+  assert.equal(wordsIn('Hi {name}, {price}', [], 'inr'), 'Hi {name}, {price}');
 });
 
 test('the yearly limit on the sales fee stays in dollars everywhere', () => {

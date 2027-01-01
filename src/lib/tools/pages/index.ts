@@ -107,6 +107,11 @@ import { linkWayPage } from './link-way.ts';
 import { tiktokMoneyPage } from './tiktok-money.ts';
 import { twitchIncomePage } from './twitch-income.ts';
 import { linkImportPage } from './link-import.ts';
+import { stripeFeesPage } from './stripe-fees.ts';
+import { paypalFeesPage } from './paypal-fees.ts';
+import { gumroadFeesPage } from './gumroad-fees.ts';
+import { supporterFeesPage } from './supporter-fees.ts';
+import { indiaFeesPage } from './india-fees.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -223,6 +228,11 @@ export const TOOLS: readonly ToolPage[] = [
   tiktokMoneyPage,
   twitchIncomePage,
   linkImportPage,
+  stripeFeesPage,
+  paypalFeesPage,
+  gumroadFeesPage,
+  supporterFeesPage,
+  indiaFeesPage,
 ];
 
 export const toolBySlug = (slug: string) =>

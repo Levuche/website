@@ -10,6 +10,7 @@ import {
   answerTo,
   currencyFor,
   currencyIn,
+  startOf,
   withFacts,
   writeRows,
   type Calculator,
@@ -35,9 +36,11 @@ import { moment } from './calculators/calendar-link.ts';
 import { COUNTRIES } from './calculators/whatsapp-link.ts';
 import { roughly } from './calculators/followers-needed.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
+import { askFor, feeOf } from './calculators/company-fees.ts';
 import { asTitle } from './calculators/podcast-names.ts';
 import { lasting } from './calculators/words-to-minutes.ts';
 import {
+  companyFees,
   etsyCountries,
   isOld,
   NO_FACTS,
@@ -49,6 +52,7 @@ import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
 import { TOOL_NAMES } from './names.ts';
 import { TOOLS } from './pages/index.ts';
+import { COMPANY_TOOLS } from './company-tools.ts';
 import { shortAddress, webAddress } from './web-address.ts';
 import {
   amountIn,
@@ -59,8 +63,18 @@ import {
   type ToolCurrency,
 } from './money.ts';
 
-const ONCE: Once = { amount: 9, text: '$9', currency: 'usd' };
-const RUPEES: Once = { amount: 900, text: '₹900', currency: 'inr' };
+const ONCE: Once = {
+  amount: 9,
+  text: '$9',
+  currency: 'usd',
+  dollars: '$9',
+};
+const RUPEES: Once = {
+  amount: 900,
+  text: '₹900',
+  currency: 'inr',
+  dollars: '$9',
+};
 
 const ask = (
   slug: ToolSlug,
@@ -416,9 +430,25 @@ const FEES: Facts = {
     { name: 'Studio', plan: '$25 a month', monthly: 25, ...DAY },
     { name: 'Market', percent: 12, fixed: 0.5, cards: 'included', ...DAY },
   ]),
+  companies: [],
   card: { percent: 3, fixed: 0.3 },
   old: false,
 };
+const COMPANY = {
+  tool: 'paypal-fee-calculator',
+  name: 'Example',
+  label: 'A button',
+  currency: 'usd',
+  percent: 10,
+  ...DAY,
+};
+const ofCompany = (...records: Record<string, unknown>[]): Facts => ({
+  ...NO_FACTS,
+  companies: companyFees(
+    records.map((record) => ({ ...COMPANY, ...record })),
+    COMPANY.tool
+  ),
+});
 
 test('a fee that can’t be read, or has no date, leaves its record out', () => {
   assert.equal(FEES.etsy.length, 2);
@@ -2140,7 +2170,11 @@ const ODD = ['', '0', 'abc', '-3', '1,284', '9'.repeat(30), '٣', '100'];
 
 for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
   test(`${slug}: any input gives a calm answer in every currency`, () => {
-    for (const facts of [NO_FACTS, FEES])
+    for (const facts of [
+      NO_FACTS,
+      FEES,
+      ofCompany({ card_fixed: 1, monthly: 9, tax: 5, away: 1, convert: 1 }),
+    ])
       for (const { fields } of [withFacts(CALCULATORS[slug], facts)])
         for (const currency of Object.keys(TOOL_CURRENCIES) as ToolCurrency[])
           for (const typed of ODD) {
@@ -2210,3 +2244,92 @@ for (const slug of Object.keys(CALCULATORS) as ToolSlug[])
     // The app takes at most this many letters (its src/lib/home-start.ts).
     assert.ok(keepHref(demo).length < 24000);
   });
+
+test('a company’s fee: its share, the payment’s, and the tax on both', () => {
+  const pay = (typed: Record<string, string>, facts: Facts) =>
+    ask(COMPANY_TOOLS[1], { amount: '100', ...typed }, 'usd', ONCE, '', facts);
+  const plain = pay({}, ofCompany({ fixed: 0.5 }));
+  assert.equal(plain.big, '$89.50');
+  assert.equal(plain.under, 'The fees are $10.50');
+  assert.match(plain.note, /1 January 2027/);
+  const both = pay(
+    {},
+    ofCompany({ card_percent: 3, card_fixed: 0.3, tax: 10 })
+  );
+  assert.equal(both.big, '$85.37');
+  assert.equal(valueOf(both.parts!, 'Example'), '$11');
+  assert.equal(valueOf(both.parts!, 'Taking the payment'), '$3.63');
+  // A plan's price comes off the month once, never off one sale.
+  const plan = pay({ times: '2' }, ofCompany({ monthly: 30 }));
+  assert.equal(plan.big, '$90');
+  assert.equal(valueOf(plan.rows!, 'From 2 a month'), '$150');
+});
+
+test('a company’s fee: where the buyer is, and another currency', () => {
+  const facts = ofCompany({ europe: 1, away: 2, convert: 5 });
+  const kept = (typed: Record<string, string>) =>
+    ask(COMPANY_TOOLS[1], { amount: '100', ...typed }, 'usd', ONCE, '', facts)
+      .big;
+  assert.equal(kept({}), '$90');
+  assert.equal(kept({ buyer: 'europe' }), '$89');
+  assert.equal(kept({ buyer: 'away', convert: 'yes' }), '$83');
+});
+
+test('a company’s ways: each in its own money, the best first', () => {
+  const facts = ofCompany(
+    {},
+    { label: 'A code', percent: 2 },
+    { label: 'At home', currency: 'inr', percent: 1 }
+  );
+  const answer = ask(COMPANY_TOOLS[1], {}, 'usd', ONCE, '', facts);
+  const [{ items }] = answer.lists!;
+  assert.deepEqual(
+    items.map(({ label, value }) => [label, value]),
+    [
+      ['A code', '$490'],
+      ['A button', '$450'],
+    ]
+  );
+  const calculator = withFacts(CALCULATORS[COMPANY_TOOLS[1]], facts);
+  assert.equal(currencyIn(calculator, {}, 'inr'), 'inr');
+  assert.equal(currencyIn(calculator, { way: '0' }, 'inr'), 'usd');
+  // Nobody starts with 1,000 dollars because their own money is the rupee.
+  const dollars = withFacts(CALCULATORS[COMPANY_TOOLS[1]], ofCompany({}));
+  assert.equal(startOf(dollars.fields[0], 'inr'), '50');
+});
+
+test('a company’s record with no fee, no day or another tool is left out', () => {
+  for (const wrong of [
+    { percent: '' },
+    { percent: 'ten' },
+    { card_fixed: -1 },
+    { checked: '' },
+    { currency: 'jpy' },
+    { label: ' ' },
+    { tool: 'stripe-fee-calculator' },
+  ])
+    assert.deepEqual(ofCompany(wrong).companies, []);
+  assert.equal(ofCompany({ percent: '0' }).companies.length, 1);
+});
+
+test('with no record each company’s tool asks for the fee', () => {
+  for (const slug of COMPANY_TOOLS) {
+    assert.equal(ask(slug).label, 'Before fees');
+    assert.equal(ask(slug, { amount: '100', share: '5' }).big, '$95');
+  }
+});
+
+test('the price that covers a fee leaves what it should', () => {
+  for (const rate of [
+    [3, 0.3],
+    [10.5, 0.49],
+    [2, 0],
+  ] as const)
+    for (const keep of [1, 19, 49.99, 1200]) {
+      const price = askFor(keep, rate);
+      const left = price - feeOf(price, rate);
+      assert.ok(left >= keep - 1e-9 && left < keep + 0.02, `${keep}`);
+    }
+  assert.equal(feeOf(0.1, [3, 0.3]), 0.1);
+  assert.equal(askFor(0, [3, 0.3]), 0);
+});
