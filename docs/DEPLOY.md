@@ -435,16 +435,27 @@ and runs on every page load. Nothing needs setting up; the bindings deploy
 with the Worker. Each Worker has its own `namespace_id`, and those numbers
 must not be used by another Worker in the account.
 
-`/start` has two more bindings, in both places too. `START_PAGES` is a Workers
+`/start` has three more bindings, in both places too. `START_PAGES` is a Workers
 KV namespace that keeps each private link's page for 30 days
 (`src/lib/start/shelf.ts`): `levuche-com-start-pages` for levuche.com and
 `levuche-com-dev-start-pages` for the dev site and previews. `AI` is Workers
-AI, which reads a photo of a price list (`src/lib/start/ask-ai.ts`). Each site
-stops at 250 readings a day: about 8 of the account's 10,000 free daily units
-each (December 2026), so both together stay inside them. Without the two
-bindings `/start` still works: no private link is made, and people type their
-prices. A private link's page (`/see/<id>`) carries no visit counter and no tag,
-and New Relic hides its address, since the address opens the page.
+AI, which reads a photo of a price list (`src/lib/start/ask-ai.ts`). `COUNTS`
+is a D1 database that counts those readings one by one
+(`src/lib/start/count.ts`): `levuche-com-counts` and `levuche-com-dev-counts`,
+each with this one table:
+
+```sql
+CREATE TABLE days (day TEXT NOT NULL, name TEXT NOT NULL, so INTEGER NOT NULL,
+  PRIMARY KEY (day, name)) WITHOUT ROWID;
+```
+
+Each site stops at 10,000 readings a day, the owner's choice of 1 January 2027.
+A reading is about 9 to 23 of the account's units (neurons), up to about 46 for
+a long list. 10,000 units a day are free and 1,000 more are $0.011, so a full day is
+about $2 and at most about $5. Without the three bindings `/start` still works:
+no private link is made, and people type their prices. A private link's page
+(`/see/<id>`) carries no visit counter and no tag, and New Relic hides its
+address, since the address opens the page.
 
 **At the edge (dashboard, once).** A rate limiting rule on the `levuche.com`
 zone blocks a flood before the Worker runs, so it costs nothing. It covers
