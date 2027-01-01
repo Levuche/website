@@ -128,6 +128,11 @@ const TOOLS = [
     'of 3,000 characters',
   ],
   ['ebook-royalty-calculator', '$4.59'],
+  ['sales-page-checker', '7 of 10'],
+  ['where-does-this-link-go', 'Before you press it', 'bakery.example'],
+  ['tiktok-money-calculator', '$80 to $200'],
+  ['twitch-income-calculator', '$218.55'],
+  ['link-in-bio-importer', 'All your links in one go', '3 links'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -622,47 +627,114 @@ test('the checker reads one page when asked, and can be done by hand', async ({
   await expect(page.getByText('That isn’t a page’s address')).toBeVisible();
 });
 
+test('a link is followed when asked, and its way is shown', async ({
+  page,
+}) => {
+  await page.route('**/api/tools/link-way', (route) =>
+    route.fulfill({
+      json: {
+        checks: {
+          way: '["https://a.example/x","https://shop.example/tea?utm_source=b"]',
+          end: 'page',
+          title: 'Tea',
+        },
+      },
+    })
+  );
+  await page.goto('/tools/where-does-this-link-go');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('The link you got').fill('a.example/x');
+  await page.getByRole('button', { name: 'See where it goes' }).click();
+  await expect(answer).toContainText('shop.example');
+  await expect(answer).toContainText('1 step on the way');
+  await expect(
+    answer.getByRole('button', { name: 'Copy it without those parts' })
+  ).toBeVisible();
+  // What was found isn't a box to fill in.
+  await expect(page.getByLabel('The way')).toHaveCount(0);
+});
+
+test('links are brought from an old page, names and all', async ({ page }) => {
+  await page.route('**/api/tools/link-import', (route) =>
+    route.fulfill({
+      json: {
+        checks: {
+          links: '[{"label":"Order","url":"https://shop.example.com/a"}]',
+          about: 'Cakes in Leeds',
+        },
+      },
+    })
+  );
+  await page.goto('/tools/link-in-bio-importer');
+  await page
+    .getByLabel('Address of the page you have')
+    .fill('links.example.com/asha');
+  await page.getByRole('button', { name: 'Bring my links' }).click();
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('1 link');
+  await expect(page.getByLabel('What people read')).toHaveValue('Order');
+});
+
 test('a page of another site can’t ask for a check', async ({ request }) => {
-  const answer = await request.post('/api/tools/page-check', {
-    headers: { Origin: 'https://example.com', 'Sec-Fetch-Site': 'cross-site' },
-    data: { address: 'example.com' },
-  });
-  expect(answer.status()).toBe(403);
+  for (const tool of ['page-check', 'sales-check', 'link-way', 'link-import']) {
+    const answer = await request.post(`/api/tools/${tool}`, {
+      headers: {
+        Origin: 'https://example.com',
+        'Sec-Fetch-Site': 'cross-site',
+      },
+      data: { address: 'example.com' },
+    });
+    expect(answer.status(), tool).toBe(403);
+  }
 });
 
 test('each tool tells search what it is, with its own picture', async ({
   page,
   request,
 }) => {
+  test.slow();
   const titles = new Set<string>();
-  for (const path of ['/tools', ...TOOLS.map(([slug]) => `/tools/${slug}`)]) {
-    const html = await (await request.get(path)).text();
-    await page.setContent(html, { waitUntil: 'commit' });
-    const read = (name: string) =>
-      page.locator(`meta[${name}]`).first().getAttribute('content');
-    const title = await page.title();
-    expect(title.length, title).toBeLessThanOrEqual(60);
-    titles.add(title);
-    const about = (await read('name="description"')) ?? '';
-    expect(about.length, about).toBeGreaterThan(100);
-    expect(about.length, about).toBeLessThanOrEqual(160);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
-      'href',
-      new RegExp(`${path}$`)
+  const check = async (path: string) => {
+    const answer = await request.get(path);
+    expect(answer.status(), path).toBe(200);
+    // Read where nothing it names is loaded.
+    const said = await page.evaluate(
+      (html) => {
+        const made = new DOMParser().parseFromString(html, 'text/html');
+        const meta = (name: string) =>
+          made.querySelector(`meta[${name}]`)?.getAttribute('content') ?? '';
+        return {
+          title: made.title,
+          about: meta('name="description"'),
+          image: meta('property="og:image"'),
+          alt: meta('property="og:image:alt"'),
+          canonical: made
+            .querySelector('link[rel=canonical]')
+            ?.getAttribute('href'),
+          data: [...made.querySelectorAll('script[type="application/ld+json"]')]
+            .map((one) => one.textContent)
+            .join(),
+        };
+      },
+      await answer.text()
     );
-    expect(await read('property="og:image"')).toMatch(
-      new RegExp(`/og${path}\\.png$`)
-    );
-    expect(await read('property="og:image:alt"')).toMatch(/drawing/i);
+    expect(said.title.length, said.title).toBeLessThanOrEqual(60);
+    titles.add(said.title);
+    expect(said.about.length, said.about).toBeGreaterThan(100);
+    expect(said.about.length, said.about).toBeLessThanOrEqual(160);
+    expect(said.canonical).toMatch(new RegExp(`${path}$`));
+    expect(said.image).toMatch(new RegExp(`/og${path}\\.png$`));
+    expect(said.alt).toMatch(/drawing/i);
     expect((await request.get(`/og${path}.png`)).status()).toBe(200);
-    const data = (
-      await page.locator('script[type="application/ld+json"]').allTextContents()
-    ).join();
     for (const type of path === '/tools'
       ? ['CollectionPage', 'ItemList', 'BreadcrumbList']
       : ['WebApplication', 'BreadcrumbList', 'FAQPage'])
-      expect(data, `${path} ${type}`).toContain(`"@type":"${type}"`);
-  }
+      expect(said.data, `${path} ${type}`).toContain(`"@type":"${type}"`);
+  };
+  const paths = ['/tools', ...TOOLS.map(([slug]) => `/tools/${slug}`)];
+  // A few side by side: one after another, 100 pages take half a minute.
+  for (let at = 0; at < paths.length; at += 6)
+    await Promise.all(paths.slice(at, at + 6).map(check));
   expect(titles.size).toBe(TOOLS.length + 1);
 });
 

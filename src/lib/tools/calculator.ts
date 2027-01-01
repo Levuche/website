@@ -35,7 +35,9 @@ export type Field = {
     | 'date'
     | 'time'
     /** Pictures of their own, which never leave the browser (pictures.ts). */
-    | 'picture';
+    | 'picture'
+    /** Filled in by reading a page (`reads`), and never shown. */
+    | 'found';
   /** For pictures: how many at most, and what else to look for in them. */
   pictures?: { most?: number; look?: 'colors' | 'code' };
   /** After the box: "hours", "%". */
