@@ -59,7 +59,7 @@ export const indiaFeesPage: ToolPage = {
       {
         question: 'Is there GST on the fee?',
         answer:
-          'Instamojo adds GST to its fee, and it’s in the sum here. Topmate shows its examples before tax, so your own account is the place to check.',
+          'Instamojo adds GST to its fee, so count it in. Topmate shows its examples before tax, so your own account is the place to check.',
       },
       {
         question: 'Can I take UPI without any of these fees?',
@@ -69,7 +69,7 @@ export const indiaFeesPage: ToolPage = {
       {
         question: 'What about buyers outside India?',
         answer:
-          'Taking their payment usually costs more. At Topmate it depends on how they pay, and this sum uses the lowest.',
+          'Taking their payment usually costs more. At Topmate it depends on how they pay, so look at one real payment first.',
       },
       {
         question: 'Is this made by Topmate or Instamojo?',
