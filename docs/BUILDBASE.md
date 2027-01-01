@@ -245,6 +245,7 @@ preview before setup still matches the boards.
 | Docs home cards and Start here     | Collection     | `docs-home`, below                           |
 | Table of tools on `/blog/compare`  | Collection     | `compare-tools`, below                       |
 | Fees for two free tools            | Collection     | `tool-etsy-fees`, `tool-selling-fees`, below |
+| Fees for five more                 | Collection     | `tool-company-fees`, below                   |
 | Was this helpful? on docs          | Form           | `docs-feedback`, below                       |
 | `/showcases`, `/showcases/<slug>`  | Collection     | `showcases`, below                           |
 | `/showcases` intro                 | Rich content   | `showcases-intro`                            |
@@ -426,6 +427,28 @@ or `$12 a month`), `monthly`, `percent`, `fixed`, `cards` (`added` when the
 card fee comes on top, `included` when it's inside), `checked` and `order`.
 Levuche's own line comes from `src/lib/seller-fee.ts`, and the card fee from the
 app's fee schedule. The best is always first, even when it isn't Levuche.
+
+### Fees for the tools named after a company (`tool-company-fees`)
+
+Five more tools are named after other companies and say what each takes (owner,
+1 Jan 2027: they may). `src/lib/tools/company-tools.ts` lists them. As above,
+the numbers are here only, and with no records the tools ask for the fee. One
+record per way to be paid, in `order`:
+
+| Field                        | Notes                                                               |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `tool`                       | The tool's address, such as `gumroad-fee-calculator`                |
+| `name`                       | Whose share it is: the company's name                               |
+| `group`                      | Over a few of them in the list: a country or a company, or empty    |
+| `label`                      | What someone picks: `A card from the same country`                  |
+| `currency`                   | `usd`, `eur`, `gbp`, `inr`, `cad` or `aud`. Amounts below are in it |
+| `percent`, `fixed`           | The company's share. `percent` is needed, and can be 0              |
+| `card_percent`, `card_fixed` | For taking the payment, where that comes on top                     |
+| `tax`                        | Percent of the fees themselves, where tax is added to them          |
+| `europe`, `away`             | Percent more for a buyer in Europe, or elsewhere abroad             |
+| `convert`                    | Percent more when they pay in another currency                      |
+| `monthly`                    | What the plan costs a month                                         |
+| `checked`                    | The day the fees were read, as `1 January 2027`                     |
 
 ### Showcases (`showcases` collection)
 
