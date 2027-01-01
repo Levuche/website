@@ -138,8 +138,26 @@ test('four answers make a page, with no account', async ({
   expect(html).toContain('https://wa.me/919876543210');
   expect(html).toContain('noindex');
 
+  // The address opens the page, so nobody else is told it: no visit counter,
+  // ad tag or error report.
+  const id = address.split('/').pop()!;
+  const told: string[] = [];
+  const own = new URL(address).origin;
+  page.on('request', (sent) => {
+    if (new URL(sent.url()).origin === own) return;
+    const said = decodeURIComponent(sent.url()) + (sent.postData() ?? '');
+    if (said.includes(id)) told.push(sent.url());
+  });
+  const start = page.url();
+  await page.goto(address);
+  await expect(page.getByText('Asha Tiffin').first()).toBeVisible();
+  // The counter and the tags come a moment after a page.
+  await page.waitForTimeout(3000);
+  await page.goto(start);
+  await press(page, en.private);
+  expect(told).toEqual([]);
+
   // Nobody without the key can change it, and its maker can take it down.
-  const id = address.split('/').pop();
   const refused = await stranger.post('/api/start/link', {
     data: { id, key: 'a'.repeat(20), gone: true },
   });

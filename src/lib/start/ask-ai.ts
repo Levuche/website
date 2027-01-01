@@ -1,15 +1,18 @@
 import { readItems, line, type Item } from './own.ts';
-import { underToday, workerEnv } from './shelf.ts';
+import { roomToday, type Counts } from './count.ts';
+import { workerEnv } from './shelf.ts';
 
 /*
  * Reads a photo of a price list, or a sentence, into a list with prices. It
  * runs on Cloudflare's own Workers AI (the AI binding in wrangler.jsonc), so
  * a photo goes to nobody else, and it is kept nowhere. Each account has a
- * free amount a day; MOST_A_DAY stays under it, so this never costs money.
- * Past it, or with no binding, the visitor types their prices instead.
+ * free amount a day, about 500 photos; the rest is paid. MOST_A_DAY is the
+ * owner's choice of 1 January 2027: about $2 on a day that uses all of it,
+ * and about $5 if every list is as long as max_tokens allows. Past it, or
+ * with no binding, the visitor types their prices instead.
  */
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
-const MOST_A_DAY = 250;
+export const MOST_A_DAY = 10_000;
 const SECONDS = 25;
 
 type Ai = { run(model: string, input: object): Promise<unknown> };
@@ -101,9 +104,11 @@ export async function askAi(
   asked: { photo: string } | { words: string },
   money: string
 ): Promise<Told | 'busy' | 'away' | null> {
-  const ai = workerEnv()?.AI as Ai | undefined;
+  const env = workerEnv();
+  const ai = env?.AI as Ai | undefined;
   if (!ai) return 'away';
-  if (!(await underToday('read', MOST_A_DAY))) return 'busy';
+  const counts = env?.COUNTS as Counts | undefined;
+  if (!(await roomToday(counts, 'read', MOST_A_DAY))) return 'busy';
   const content =
     'photo' in asked
       ? [

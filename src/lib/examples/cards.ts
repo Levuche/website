@@ -69,7 +69,24 @@ export function lighterPictures(
   }));
 }
 
-export function exampleCard(example: Example): ExampleCardData {
+/** What was worked out for a theme or a section before: 240 cards share few. */
+const themes = new Map<string, SiteTheme>();
+const names = new Map<string, string>();
+
+function siteTheme(theme: ReturnType<typeof themeById>): SiteTheme {
+  const made = themes.get(theme.id) ?? siteThemeOf(theme);
+  themes.set(theme.id, made);
+  return made;
+}
+
+function sectionName(type: string): string {
+  const name = names.get(type) ?? galleryEntry(type)?.name ?? type;
+  names.set(type, name);
+  return name;
+}
+
+/** An example's card, all but its sections. */
+function cardFacts(example: Example): Omit<ExampleCardData, 'blocks'> {
   const theme = themeById(example.theme);
   return {
     slug: example.slug,
@@ -84,15 +101,30 @@ export function exampleCard(example: Example): ExampleCardData {
     scheme: theme.scheme,
     goals: example.goals,
     sections: [
-      ...new Set(
-        example.blocks.map(
-          (block) => galleryEntry(block.type)?.name ?? block.type
-        )
-      ),
+      ...new Set(example.blocks.map((block) => sectionName(block.type))),
     ],
     href: examplePath(example),
-    theme: siteThemeOf(theme),
-    blocks: lighterPictures(example.blocks),
+    theme: siteTheme(theme),
     ...(example.grid ? { grid: example.grid } : {}),
+  };
+}
+
+export function exampleCard(example: Example): ExampleCardData {
+  return { ...cardFacts(example), blocks: lighterPictures(example.blocks) };
+}
+
+/**
+ * The same card, its sections worked out when they're first read. For the
+ * gallery of all 240 in the browser, which draws only the cards near the
+ * screen. Not for a card the server hands to the browser: that needs plain
+ * data.
+ */
+export function exampleCardWhenDrawn(example: Example): ExampleCardData {
+  let blocks: ExampleBlock[] | undefined;
+  return {
+    ...cardFacts(example),
+    get blocks() {
+      return (blocks ??= lighterPictures(example.blocks));
+    },
   };
 }

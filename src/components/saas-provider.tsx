@@ -6,12 +6,14 @@ import {
   getAnalyticsConsent,
   setAnalyticsConsent,
 } from '@buildbase/sdk/tracking';
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { CookieBanner } from '@/components/cookie-banner';
 import { NewRelicUser } from '@/components/new-relic-user';
 import { useConsentCategories } from '@/hooks/use-consent-categories';
 import { buildbase, isAuthConfigured } from '@/lib/buildbase-config';
 import { answerFromSignal, type WithSignal } from '@/lib/privacy-signal';
+import { isPrivatePath } from '@/lib/start/see-path';
 import { keepNumbersOutOfLinks, type Tagged } from '@/lib/tag-links';
 
 /**
@@ -19,9 +21,13 @@ import { keepNumbersOutOfLinks, type Tagged } from '@/lib/tag-links';
  * through Buildbase's hosted page, with the session kept in an httpOnly
  * cookie by /api/auth/*. Until the org and its sign-in client are set in the
  * environment the site renders without Buildbase instead of throwing.
+ *
+ * A private link's address is its key, so its page has none of this: no visit
+ * is counted there, no tag loads, and nobody signs in.
  */
 export function SaaSProvider({ children }: { children: React.ReactNode }) {
-  if (!isAuthConfigured) return <>{children}</>;
+  const path = usePathname();
+  if (!isAuthConfigured || isPrivatePath(path)) return <>{children}</>;
 
   return (
     <SaaSOSProvider

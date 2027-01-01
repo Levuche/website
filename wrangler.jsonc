@@ -76,6 +76,22 @@
       "simple": { "limit": 30, "period": 60 },
     },
   ],
+  // /start's private links, each forgotten after 30 days
+  // (src/lib/start/shelf.ts), and what reads a photo of a price list
+  // (src/lib/start/ask-ai.ts). Bindings aren't inherited, so env.dev has its
+  // own.
+  "kv_namespaces": [
+    { "binding": "START_PAGES", "id": "1fc580ada4c44f4c9cc3ecd89c26a9f0" },
+  ],
+  // COUNTS holds how many photos were read today (src/lib/start/count.ts).
+  "d1_databases": [
+    {
+      "binding": "COUNTS",
+      "database_name": "levuche-com-counts",
+      "database_id": "6099a6c7-eb79-413f-947b-820cff906bb5",
+    },
+  ],
+  "ai": { "binding": "AI" },
   // Production: levuche.com only (no workers.dev address). The levuche.com
   // zone must be on the same Cloudflare account before the first deploy.
   // www.levuche.com is a 301 redirect rule in the dashboard, not a route.
@@ -125,12 +141,16 @@
           "simple": { "limit": 30, "period": 60 },
         },
       ],
-      // /start's private links, each forgotten after 30 days
-      // (src/lib/start/shelf.ts), and what reads a photo of a price list
-      // (src/lib/start/ask-ai.ts). levuche.com needs a namespace of its own
-      // and the same two bindings before /start goes there.
+      // /start on the dev site, with a store of its own.
       "kv_namespaces": [
         { "binding": "START_PAGES", "id": "89be7096f1d341cbb6c4ad9e053a1098" },
+      ],
+      "d1_databases": [
+        {
+          "binding": "COUNTS",
+          "database_name": "levuche-com-dev-counts",
+          "database_id": "0fe556c0-b289-4510-8d7a-fcc02bc6e20a",
+        },
       ],
       "ai": { "binding": "AI" },
     },
