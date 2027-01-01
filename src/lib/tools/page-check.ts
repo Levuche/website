@@ -75,7 +75,7 @@ const NAMED: Record<string, string> = {
   euro: '€',
   pound: '£',
 };
-const plain = (html: string) =>
+export const plain = (html: string) =>
   html
     .replace(/<[^<>]*>/g, ' ')
     .replace(/&(#x?[0-9a-f]{1,6}|[a-z]{2,8});/gi, (all, name: string) => {
@@ -89,7 +89,7 @@ const plain = (html: string) =>
     .trim();
 
 /** One attribute of a tag, or null when it isn't there. */
-function attribute(tag: string, name: string): string | null {
+export function attribute(tag: string, name: string): string | null {
   const found = new RegExp(
     `\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`,
     'i'
@@ -105,7 +105,7 @@ type Piece = { tag: string; text: string; start: number; end: number };
  * page of a thousand tags that never end must not take a thousand times as
  * long. One inside another of its kind counts with the outer one.
  */
-function pieces(html: string, name: string): Piece[] {
+export function pieces(html: string, name: string): Piece[] {
   const opens = new RegExp(`<(${name})(?=[\\s>/])[^<>]*>`, 'gi');
   const lower = html.toLowerCase();
   const never = new Set<string>();
@@ -133,7 +133,7 @@ function pieces(html: string, name: string): Piece[] {
 }
 
 /** The page without these tags and what is in them. */
-function without(html: string, name: string): string {
+export function without(html: string, name: string): string {
   let kept = '';
   let from = 0;
   for (const { start, end } of pieces(html, name)) {
@@ -157,15 +157,15 @@ function withoutNotes(html: string): string {
 
 const NO_NAME =
   /^(home|homepage|index|untitled|page|website|link in bio|links?)$/i;
-const EMPTY_WORDS =
+export const EMPTY_WORDS =
   /^(click here|here|click|link|links|read more|more|learn more|this)$/i;
 const BARE = /^(https?:\/\/|www\.)\S+$/i;
-const PRICE =
+export const PRICE =
   /(?:[$€£₹¥]|\b(?:rs\.?|inr|usd|eur|gbp|cad|aud))\s?\d|\d\s?(?:[€£₹]|(?:usd|eur|gbp|inr|kr|zł)\b)/i;
-const REACH =
+export const REACH =
   /\b(book|contact|message|e-?mail|call|whatsapp|write to|chat|get in touch|enquire|inquire)\b/i;
 
-const readable = (html: string) =>
+export const readable = (html: string) =>
   without(withoutNotes(html), 'script|style|noscript|template|svg');
 
 /** What a page says of itself: its title, and each meta tag by name. */

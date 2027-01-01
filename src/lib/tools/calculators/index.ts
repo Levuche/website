@@ -41,6 +41,70 @@ import { wordsToMinutes } from './words-to-minutes.ts';
 import { tutoringRate } from './tutoring-rate.ts';
 import { sponsoredPost } from './sponsored-post.ts';
 import { testimonial } from './testimonial.ts';
+import { markup } from './markup.ts';
+import { characterCount } from './character-count.ts';
+import { bioSymbols } from './bio-symbols.ts';
+import { productDescription } from './product-description.ts';
+import { refundPolicy } from './refund-policy.ts';
+import { aboutMe } from './about-me.ts';
+import { faqWriter } from './faq-writer.ts';
+import { salonPrice } from './salon-price.ts';
+import { gigPrice } from './gig-price.ts';
+import { artPrintPrice } from './art-print-price.ts';
+import { workshopPrice } from './workshop-price.ts';
+import { bookingDeposit } from './booking-deposit.ts';
+import { membershipPrice } from './membership-price.ts';
+import { newsletterIncome } from './newsletter-income.ts';
+import { podcastIncome } from './podcast-income.ts';
+import { affiliateIncome } from './affiliate-income.ts';
+import { followersNeeded } from './followers-needed.ts';
+import { launchIncome } from './launch-income.ts';
+import { artistBio } from './artist-bio.ts';
+import { freebieIdeas } from './freebie-ideas.ts';
+import { buttonText } from './button-text.ts';
+import { emailLink } from './email-link.ts';
+import { callLink } from './call-link.ts';
+import { calendarLink } from './calendar-link.ts';
+import { newsletterNames } from './newsletter-names.ts';
+import { courseNames } from './course-names.ts';
+import { videoHooks } from './video-hooks.ts';
+import { signupNotice } from './signup-notice.ts';
+import { adLabel } from './ad-label.ts';
+import { brandPitch } from './brand-pitch.ts';
+import { couponCodes } from './coupon-codes.ts';
+import { dmReplies } from './dm-replies.ts';
+import { postIdeas } from './post-ideas.ts';
+import { captionIdeas } from './caption-ideas.ts';
+import { hashtagIdeas } from './hashtag-ideas.ts';
+import { youtubeTitles } from './youtube-titles.ts';
+import { comingSoon } from './coming-soon.ts';
+import { eventPage } from './event-page.ts';
+import { portfolioPage } from './portfolio-page.ts';
+import { sitePlanner } from './site-planner.ts';
+import { lineBreaks } from './line-breaks.ts';
+import { subscribeLink, videoTimeLink } from './youtube-links.ts';
+import { mapsLink } from './maps-link.ts';
+import { chatLinks } from './chat-links.ts';
+import { channelNames } from './channel-names.ts';
+import { shopNames } from './shop-names.ts';
+import { channelDescription } from './channel-description.ts';
+import { tiktokBio } from './tiktok-bio.ts';
+import { linkedinHeadline } from './linkedin-headline.ts';
+import { photoColors } from './photo-colors.ts';
+import { gridPlanner } from './grid-planner.ts';
+import { carouselSplitter } from './carousel-splitter.ts';
+import { highlightCovers } from './highlight-covers.ts';
+import { safeZones } from './safe-zones.ts';
+import { qrTester } from './qr-tester.ts';
+import { contactQr } from './contact-qr.ts';
+import { phoneMockup } from './phone-mockup.ts';
+import { postFormatter } from './post-formatter.ts';
+import { ebookRoyalty } from './ebook-royalty.ts';
+import { salesChecker } from './sales-checker.ts';
+import { linkWay } from './link-way.ts';
+import { tiktokMoney } from './tiktok-money.ts';
+import { twitchIncome } from './twitch-income.ts';
+import { linkImport } from './link-import.ts';
 
 /** Each tool's sum, by its address. A few KB each, so they come together. */
 export const CALCULATORS = {
@@ -86,6 +150,71 @@ export const CALCULATORS = {
   'tutoring-rate-calculator': tutoringRate,
   'sponsored-post-rate-calculator': sponsoredPost,
   'testimonial-maker': testimonial,
+  'markup-calculator': markup,
+  'character-counter': characterCount,
+  'symbols-for-bios': bioSymbols,
+  'product-description-writer': productDescription,
+  'refund-policy-maker': refundPolicy,
+  'about-me-writer': aboutMe,
+  'faq-writer': faqWriter,
+  'salon-price-calculator': salonPrice,
+  'gig-price-calculator': gigPrice,
+  'art-print-price-calculator': artPrintPrice,
+  'workshop-price-calculator': workshopPrice,
+  'booking-deposit-calculator': bookingDeposit,
+  'membership-price-calculator': membershipPrice,
+  'newsletter-income-calculator': newsletterIncome,
+  'podcast-income-calculator': podcastIncome,
+  'affiliate-income-calculator': affiliateIncome,
+  'followers-needed-calculator': followersNeeded,
+  'launch-income-planner': launchIncome,
+  'artist-bio-writer': artistBio,
+  'free-download-ideas': freebieIdeas,
+  'button-text-ideas': buttonText,
+  'email-link-maker': emailLink,
+  'call-and-text-link-maker': callLink,
+  'add-to-calendar-link-maker': calendarLink,
+  'newsletter-name-ideas': newsletterNames,
+  'course-name-ideas': courseNames,
+  'video-hook-ideas': videoHooks,
+  'email-sign-up-notice': signupNotice,
+  'ad-and-affiliate-label-maker': adLabel,
+  'brand-pitch-email': brandPitch,
+  'coupon-code-maker': couponCodes,
+  'quick-replies-for-sellers': dmReplies,
+  'post-ideas-for-small-businesses': postIdeas,
+  'caption-ideas': captionIdeas,
+  'hashtag-ideas': hashtagIdeas,
+  'youtube-title-ideas': youtubeTitles,
+  'coming-soon-page-maker': comingSoon,
+  'event-page-maker': eventPage,
+  'portfolio-page-maker': portfolioPage,
+  'one-page-website-planner': sitePlanner,
+  'instagram-line-break-maker': lineBreaks,
+  'youtube-subscribe-link-maker': subscribeLink,
+  'youtube-time-link-maker': videoTimeLink,
+  'map-and-directions-link-maker': mapsLink,
+  'telegram-and-messenger-link-maker': chatLinks,
+  'youtube-channel-name-ideas': channelNames,
+  'etsy-shop-name-ideas': shopNames,
+  'youtube-channel-description-writer': channelDescription,
+  'tiktok-bio-ideas': tiktokBio,
+  'linkedin-headline-ideas': linkedinHeadline,
+  'color-palette-from-photo': photoColors,
+  'instagram-grid-planner': gridPlanner,
+  'carousel-splitter': carouselSplitter,
+  'highlight-cover-maker': highlightCovers,
+  'safe-zone-checker': safeZones,
+  'qr-code-tester': qrTester,
+  'contact-qr-code-maker': contactQr,
+  'phone-mockup-maker': phoneMockup,
+  'linkedin-text-formatter': postFormatter,
+  'ebook-royalty-calculator': ebookRoyalty,
+  'sales-page-checker': salesChecker,
+  'where-does-this-link-go': linkWay,
+  'tiktok-money-calculator': tiktokMoney,
+  'twitch-income-calculator': twitchIncome,
+  'link-in-bio-importer': linkImport,
 } satisfies Record<string, Calculator>;
 
 export type ToolSlug = keyof typeof CALCULATORS;

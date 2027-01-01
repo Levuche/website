@@ -12,7 +12,8 @@ export function demoOf(recipe: Recipe, name: string): Demo {
   return {
     ...start,
     layout: recipe.layout ?? start.layout,
-    look: recipe.look ?? start.look,
+    look: recipe.yours ? 'yours' : (recipe.look ?? start.look),
+    yours: recipe.yours ?? null,
     sections: [...sections],
     tagline,
     title: title.slice(0, 80),

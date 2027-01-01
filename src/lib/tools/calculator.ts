@@ -1,6 +1,7 @@
 import type { GroupId } from '../home/niches/index.ts';
 import type { Made } from '../home/demo.ts';
 import type { LayoutId } from '../home/layouts.ts';
+import type { Yours } from '../home/looks.ts';
 import type { LookId, PersonId, SectionId } from '../home/people.ts';
 import { NO_FACTS, type Facts } from './facts.ts';
 import {
@@ -9,6 +10,7 @@ import {
   writeMoney,
   type ToolCurrency,
 } from './money.ts';
+import { readSeen, type Seen, type Sheet } from './pictures.ts';
 
 /*
  * A free tool: what it asks, what it answers, and the page the answer
@@ -21,7 +23,23 @@ export type Field = {
   id: string;
   label: string;
   /** `rows` is a list someone adds to, one line of `columns` each. */
-  kind: 'words' | 'long' | 'number' | 'money' | 'choice' | 'tick' | 'rows';
+  kind:
+    | 'words'
+    | 'long'
+    | 'number'
+    | 'money'
+    | 'choice'
+    | 'tick'
+    | 'rows'
+    /** "2027-12-11" and "10:00", picked in the browser's own way. */
+    | 'date'
+    | 'time'
+    /** Pictures of their own, which never leave the browser (pictures.ts). */
+    | 'picture'
+    /** Filled in by reading a page (`reads`), and never shown. */
+    | 'found';
+  /** For pictures: how many at most, and what else to look for in them. */
+  pictures?: { most?: number; look?: 'colors' | 'code' };
   /** After the box: "hours", "%". */
   unit?: string;
   /** A short line under it. */
@@ -92,6 +110,8 @@ export type Recipe = {
   layout?: LayoutId;
   /** One of the looks a visitor can pick (home/looks.ts). */
   look?: LookId;
+  /** Colors of their own, in place of a look. */
+  yours?: Yours;
   sections: readonly SectionId[];
   tagline: string;
   title?: string;
@@ -131,6 +151,8 @@ export type Answer = {
   }[];
   /** A link as a chat shows it: a picture, a title, words and its site. */
   card?: { host: string; title: string; text: string; picture: string };
+  /** Pictures the tool made, `across` to a row, each with its own Save. */
+  sheets?: { items: Sheet[]; across: number };
   /** A signature under an email, as people get it. */
   signature?: Signature;
   /**
@@ -149,7 +171,10 @@ export type Answer = {
    */
   print?: { title: string; line?: string; code?: string; wide?: number };
   note: string;
-  /** What Copy takes, and what the button says. Nothing yet turns it off. */
+  /**
+   * What Copy takes, and what the button says. Nothing yet turns it off, and
+   * no words on it leave it out.
+   */
   copy: string;
   /** The same with its looks, for a program that takes them. */
   copyHtml?: string;
@@ -169,6 +194,8 @@ export type Input = {
   number: (id: string) => number;
   on: (id: string) => boolean;
   rows: (id: string) => Row[];
+  /** The pictures they opened, in their order. */
+  seen: (id: string) => Seen[];
   /** What they called themselves, or empty. */
   name: string;
   /** Other companies' fees, for a tool that needs them. */
@@ -266,6 +293,7 @@ export function answerTo(
     number: (id) => amountIn(text(id)),
     on: (id) => text(id) === 'yes',
     rows: (id) => readRows(text(id)),
+    seen: (id) => readSeen(text(id)),
     name: name.trim(),
     facts,
     money: (amount) => writeMoney(amount, currency),
