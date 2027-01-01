@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { SideGroup } from '@/components/side-list';
 import { EXAMPLES } from '@/lib/examples';
-import { exampleCard } from '@/lib/examples/cards';
+import { exampleCardWhenDrawn } from '@/lib/examples/cards';
 import { newestFirst } from '@/lib/examples/newest';
 import { ExamplesBrowser } from './examples-browser';
 
@@ -14,7 +14,10 @@ import { ExamplesBrowser } from './examples-browser';
  * few to ExamplesBrowser instead.
  */
 export function ExamplesGallery({ groups }: { groups: SideGroup[] }) {
-  const examples = useMemo(() => newestFirst(EXAMPLES).map(exampleCard), []);
+  const examples = useMemo(
+    () => newestFirst(EXAMPLES).map(exampleCardWhenDrawn),
+    []
+  );
   return (
     <ExamplesBrowser
       examples={examples}
