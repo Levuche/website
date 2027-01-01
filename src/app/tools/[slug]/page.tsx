@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/json-ld';
 import { Container, Section } from '@/components/marketing';
 import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
-import { ToolDesk } from '@/components/tools/tool-desk';
+import { ToolDesk } from '@/components/tools/desks';
 import { ToolPicture } from '@/components/tools/tool-picture';
 import { Button } from '@/components/ui/button';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
@@ -129,15 +129,19 @@ export default async function ToolPage({ params }: Params) {
       </Section>
 
       <Section aria-labelledby="examples">
-        <Container className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[1.1fr_2fr]">
-          <div className="flex flex-col items-start gap-4">
+        <Container className="grid items-center gap-x-12 gap-y-8 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.1fr_2fr]">
+          <div className="flex min-w-0 flex-col items-start gap-4">
             <h2 id="examples" className="text-title m-0">
               {tool.examples.title}
             </h2>
             <p className="text-lead text-lv-text-2 max-w-form m-0">
               {tool.examples.text}
             </p>
-            <Button asChild variant="outline">
+            <Button
+              asChild
+              variant="outline"
+              className="max-w-full py-2 text-center whitespace-normal"
+            >
               <Link href={tool.examples.all.href}>
                 {tool.examples.all.label}
               </Link>

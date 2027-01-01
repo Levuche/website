@@ -5,7 +5,10 @@ import { MOST_PHOTO } from '@/lib/start/own';
  * before it goes anywhere, which also leaves out where it was taken.
  */
 
-async function load(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
+/** A file as a picture the browser can draw. */
+export async function load(
+  file: Blob
+): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === 'function')
     try {
       return await createImageBitmap(file);
@@ -42,7 +45,7 @@ function draw(
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-const sizeOf = (picture: ImageBitmap | HTMLImageElement) =>
+export const sizeOf = (picture: ImageBitmap | HTMLImageElement) =>
   picture instanceof HTMLImageElement
     ? [picture.naturalWidth, picture.naturalHeight]
     : [picture.width, picture.height];

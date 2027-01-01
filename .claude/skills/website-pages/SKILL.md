@@ -457,7 +457,8 @@ plus a sum, never a page of its own.
   `webAddress` (`web-address.ts`) before it is a link or a code. `advice` marks steps that are
   no sum. A list grows, so the answer and the page stay in view beside it.
   On the page, `Made.links` names the links, and `Made.swap` puts a finished
-  section, such as a media kit, in place of one of the person's own.
+  section, such as a media kit or a quote (`testimonials`), in place of one
+  of the person's own. A new kind goes into `SECTIONS` in `real-page.tsx`.
 - **What a page leaves out is said** where someone types it: an email for
   brands stays in the tool, because the app takes no real address.
 - **The hub** has a grid for each of `TOOL_GROUPS` beside the `SideList`

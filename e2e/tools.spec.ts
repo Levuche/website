@@ -42,6 +42,92 @@ const TOOLS = [
   ['freelance-rate-calculator', '$50'],
   ['course-price-calculator', '$59'],
   ['business-name-ideas', '10 names', 'Maple Bakes'],
+  ['profit-margin-calculator', '57.5%'],
+  ['break-even-calculator', '28 sales'],
+  ['discount-calculator', '$45'],
+  ['wifi-qr-code-maker', 'Scan and join', 'One scan, and they’re online'],
+  ['username-ideas', '12 usernames', 'ashacakes'],
+  ['slogan-ideas', '10 slogans', 'Baked at five. Gone by noon.'],
+  ['words-to-minutes-calculator', '5 min 21 sec'],
+  ['tutoring-rate-calculator', '$50'],
+  ['sponsored-post-rate-calculator', '$300'],
+  ['testimonial-maker', 'Ready to show', 'The cake was gone in ten minutes'],
+  ['markup-calculator', '$13.20'],
+  ['character-counter', 'Does it fit?', '90 characters'],
+  ['symbols-for-bios', '30 symbols', '✦ Birthday cakes in Leeds'],
+  ['product-description-writer', '3 lengths', 'It smells of oats'],
+  ['refund-policy-maker', 'In plain sentences', 'Changed your mind?'],
+  ['about-me-writer', '4 lengths', 'I’m a home baker in Leeds.'],
+  ['faq-writer', '5 answers', 'How far ahead do I have to order?'],
+  ['salon-price-calculator', '$49'],
+  ['gig-price-calculator', '$675'],
+  ['art-print-price-calculator', '$35'],
+  ['workshop-price-calculator', '$55'],
+  ['booking-deposit-calculator', '$150'],
+  ['membership-price-calculator', '$8'],
+  ['newsletter-income-calculator', '$260'],
+  ['podcast-income-calculator', '$116.80'],
+  ['affiliate-income-calculator', '$15.55'],
+  ['followers-needed-calculator', '27,000'],
+  ['launch-income-planner', '$776.61'],
+  ['artist-bio-writer', '4 lengths', 'Quiet songs about loud cities'],
+  ['free-download-ideas', '5 for your trade', 'The five-dinner list'],
+  ['button-text-ideas', '8 to pick from', 'Get the candy box'],
+  ['email-link-maker', 'mailto:'],
+  ['call-and-text-link-maker', 'tel: and sms:'],
+  ['add-to-calendar-link-maker', 'A link and a file', 'December 11, 2027'],
+  ['newsletter-name-ideas', '10 names', 'The Small Gardens Letter'],
+  ['course-name-ideas', '10 names', 'Your First Loaf'],
+  ['video-hook-ideas', '10 first lines', 'Most people stop kneading'],
+  ['email-sign-up-notice', 'A line and a page', 'I’ll send you new pots'],
+  ['ad-and-affiliate-label-maker', 'For a post, a video, a link', 'Ad for'],
+  ['brand-pitch-email', 'An email and a reminder', 'An idea for Maple Mugs'],
+  ['coupon-code-maker', '18 codes', 'MAPLE15'],
+  ['quick-replies-for-sellers', '7 answers', 'So glad you like the blue'],
+  ['post-ideas-for-small-businesses', 'One for each day', 'Cut a cake'],
+  ['caption-ideas', '6 captions', 'Forty tulips in an old bucket.'],
+  ['hashtag-ideas', '3 small sets', '#leedsbakery'],
+  ['youtube-title-ideas', '10 titles', 'How to Grow Tomatoes'],
+  ['coming-soon-page-maker', 'A page and 3 messages', 'A small bakery on Mill'],
+  ['event-page-maker', 'A page and an invitation', 'November 18, 19:30'],
+  ['portfolio-page-maker', 'One page, 3 works', 'Illustrator in Leeds'],
+  [
+    'one-page-website-planner',
+    'Part by part, in order',
+    'What it is, a picture',
+  ],
+  ['instagram-line-break-maker', 'For a bio or a caption', '6 lines'],
+  ['youtube-subscribe-link-maker', 'And a code to print', 'Type your @name'],
+  ['youtube-time-link-maker', 'For a message or a website', '1:35'],
+  ['map-and-directions-link-maker', 'From your address', 'Type your address'],
+  ['telegram-and-messenger-link-maker', 't.me or m.me', 't.me/'],
+  ['youtube-channel-name-ideas', 'For any topic', 'Old Bikes Made Easy'],
+  ['etsy-shop-name-ideas', 'From two words', 'FernCandles'],
+  [
+    'youtube-channel-description-writer',
+    'A short one and a long one',
+    'Fixing old bikes',
+  ],
+  ['tiktok-bio-ideas', 'With a line for your link', 'Cakes that go wrong'],
+  [
+    'linkedin-headline-ideas',
+    'With what shows beside a comment',
+    'Bookkeeper for cafes',
+  ],
+  ['color-palette-from-photo', '5 colors from one photo', '#E8872B'],
+  ['instagram-grid-planner', 'Up to 12 pictures', 'Pick your next pictures'],
+  ['carousel-splitter', 'One photo, 2 to 10 parts', '4 pictures'],
+  ['highlight-cover-maker', 'One color, one sign each', '4 covers'],
+  ['safe-zone-checker', 'TikTok, Reels, Shorts, stories', '38%'],
+  ['qr-code-tester', 'Before you print 500', 'Pick a picture of your code'],
+  ['contact-qr-code-maker', 'One scan, and it rings', 'Type your number'],
+  ['phone-mockup-maker', 'From a screenshot', 'Pick a screenshot'],
+  [
+    'linkedin-text-formatter',
+    'With *stars* and _lines_',
+    'of 3,000 characters',
+  ],
+  ['ebook-royalty-calculator', '$4.59'],
 ] as const;
 
 /** The page behind Keep this page, as the app reads it. */
@@ -148,6 +234,110 @@ test('a card is saved as a file, and its code goes on paper', async ({
   const sheet = page.locator('.tool-sheet');
   await expect(sheet).toContainText('Asha Rao');
   await expect(sheet.locator('.tool-sheet-code svg')).toBeVisible();
+});
+
+test('a Wi-Fi code goes on paper, with the password only if asked', async ({
+  page,
+}) => {
+  await page.goto('/tools/wifi-qr-code-maker');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('Network name').fill('Asha Guests');
+  await expect(answer).toContainText('Now add the password');
+  await page.getByLabel('Wi-Fi password').fill('three plain words');
+  await expect(answer).toContainText('Joins Asha Guests');
+  await expect(answer.getByRole('img', { name: 'QR code' })).toBeVisible();
+  const sheet = page.locator('.tool-sheet');
+  await expect(sheet).toContainText('three plain words');
+  await page.getByLabel('Print the password under the code').uncheck();
+  await expect(sheet).not.toContainText('three plain words');
+  // Neither is on the page they keep.
+  const keep = page.getByRole('link', { name: 'Keep this page' });
+  await expect(keep).toHaveAttribute('href', /#made=/);
+  const made = kept((await keep.getAttribute('href'))!);
+  expect(JSON.stringify(made)).not.toMatch(/Asha Guests|three plain/);
+});
+
+test('kind words go on the page as they were written', async ({ page }) => {
+  await page.goto('/tools/testimonial-maker');
+  await page
+    .getByLabel('Their words', { exact: true })
+    .fill('“So soft! My son won’t take it off.”');
+  await page.getByLabel('Who said it').fill('Meera');
+  await expect(page.getByRole('region', { name: 'Your answer' })).toContainText(
+    '“So soft!”'
+  );
+  await expect(page.locator('.tool-phone')).toContainText(
+    'So soft! My son won’t take it off.'
+  );
+});
+
+test('a photo stays in the browser, is cut in parts and saved', async ({
+  page,
+}) => {
+  await page.goto('/tools/carousel-splitter');
+  const sent: string[] = [];
+  page.on('request', (one) => {
+    if (one.method() !== 'GET') sent.push(one.postData() ?? '');
+  });
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page
+    .getByLabel('A wide photo')
+    .setInputFiles('public/og/tools/carousel-splitter.png');
+  await expect(answer.getByText('Ready to post, in this order')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Picture 1' })).toBeVisible();
+  await page.getByLabel('Parts').fill('2');
+  await expect(answer.getByText('3 pictures')).toBeVisible();
+  // Drawn: its middle has a color.
+  await expect
+    .poll(() =>
+      answer
+        .getByRole('img', { name: 'Part 1 of 2' })
+        .evaluate(
+          (one: HTMLCanvasElement) =>
+            one
+              .getContext('2d')!
+              .getImageData(one.width / 2, one.height / 2, 1, 1).data[3]
+        )
+    )
+    .toBe(255);
+  const saving = page.waitForEvent('download');
+  await answer.getByRole('button', { name: 'Save picture 2' }).click();
+  expect((await saving).suggestedFilename()).toBe('part-2.jpg');
+  expect(sent.join('')).not.toMatch(/image\//);
+});
+
+test('the code tester reads the code that the code maker saves', async ({
+  page,
+}, about) => {
+  await page.goto('/tools/link-qr-code-maker');
+  await page.getByLabel('Address the code opens').fill('example.com/menu');
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the code' }).click();
+  const file = about.outputPath('code.png');
+  await (await saving).saveAs(file);
+
+  await page.goto('/tools/qr-code-tester');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await page.getByLabel('A picture of the QR code').setInputFiles(file);
+  await expect(answer.getByText('It’s good to print')).toBeVisible();
+  await expect(answer.getByText('https://example.com/menu')).toBeVisible();
+});
+
+test('a date is saved as a file for any calendar', async ({ page }) => {
+  await page.goto('/tools/add-to-calendar-link-maker');
+  await page.getByLabel('What it is').fill('Bowls & tea');
+  await page.getByLabel('Day', { exact: true }).fill('2028-02-29');
+  await page.getByLabel('Starts at').fill('18:30');
+  const answer = page.getByRole('region', { name: 'Your answer' });
+  await expect(answer).toContainText('Tuesday, February 29, 2028, 18:30');
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    answer.getByRole('button', { name: 'Save the file' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe('event.ics');
+  const text = await readFile(await file.path(), 'utf8');
+  expect(text).toContain('DTSTART:20280229T183000');
+  expect(text).toContain('SUMMARY:Bowls & tea');
 });
 
 test('a signature is copied with its looks, and as plain lines', async ({
