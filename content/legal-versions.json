@@ -305,6 +305,16 @@
       "slug": "accessibility",
       "version": "1.0",
       "sha256": "a74a1e65b0bf9e831352b5ff282c31ad1a9289339a265b55c5196a00aa47ffe2"
+    },
+    {
+      "slug": "privacy",
+      "version": "2.4",
+      "sha256": "adb4e450eeb600b69c7c936de85573990306e220dbc12bff81fc7fe5daef62a9"
+    },
+    {
+      "slug": "cookies",
+      "version": "1.9",
+      "sha256": "0d73b49e64333b569023b1c0c846cfbde425081eac2b78bd3e9cc47e3ca15fa7"
     }
   ]
 }
