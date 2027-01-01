@@ -167,6 +167,18 @@ test('four answers make a page, with no account', async ({
   await stranger.dispose();
 });
 
+test('their name is on the card with the address too', async ({ page }) => {
+  await open(page, '/start/en?for=cafe');
+  await expect(pageOf(page)).toContainText('Opposite the college gate');
+  await expect(pageOf(page)).toContainText('Second Chai');
+  await press(page, 'café owner');
+  await page.getByLabel(en.nameLabel).fill('Asha Tiffin');
+  await expect(
+    pageOf(page).getByRole('heading', { name: 'Asha Tiffin', level: 3 })
+  ).toBeVisible();
+  await expect(pageOf(page)).not.toContainText('Second Chai');
+});
+
 test('the editor gets the page as it was left', async ({ page }) => {
   await open(page, '/start/gu?for=mehendi');
   const gu = INDIA_START.gu;

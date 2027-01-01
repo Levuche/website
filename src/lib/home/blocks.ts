@@ -106,6 +106,12 @@ type Drawn = {
   photo?: string;
 };
 
+/** Where the page's made-up name stands for the place too, theirs does. */
+const named = ({ person, words }: Drawn, text: string) =>
+  text === person.name || text.startsWith(`${person.name}, `)
+    ? words.name + text.slice(person.name.length)
+    : text;
+
 /** Words in the heading typeface, at a size of their own. */
 const heading = ({ theme, person }: Drawn, size: number) => ({
   family: 'heading',
@@ -392,7 +398,7 @@ function plain(id: SectionId, drawn: Drawn, layout: LayoutId): MadeBlock {
       return {
         type: 'map-card',
         props: {
-          place: more.place.title,
+          place: named(drawn, more.place.title),
           address: more.place.text,
           hours: more.place.hours,
           textStyles: { title: heading(drawn, 20) },
@@ -431,7 +437,7 @@ function plain(id: SectionId, drawn: Drawn, layout: LayoutId): MadeBlock {
           data: more.dates.map((date) => ({
             title: date.title,
             date: `${date.month} ${date.day}`,
-            venue: date.text,
+            venue: named(drawn, date.text),
           })),
         },
       };
