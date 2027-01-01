@@ -90,7 +90,13 @@ export function readRows(text: string): Row[] {
 }
 
 /** Levuche's price for one page, as this visitor is asked to pay it. */
-export type Once = { amount: number; text: string; currency: ToolCurrency };
+export type Once = {
+  amount: number;
+  text: string;
+  currency: ToolCurrency;
+  /** The same page in dollars ("$9"), for a sum that is in dollars. */
+  dollars: string;
+};
 
 /** One line with an amount: in the bar, under the answer or in the sum. */
 export type Line = {

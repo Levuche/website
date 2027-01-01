@@ -424,8 +424,11 @@ export function llmsIntro(): string {
   ].join('\n');
 }
 
-/** /llms.txt: a short map of the site for AI agents (llmstxt.org). */
-export function llmsTxt(): string {
+/**
+ * /llms.txt: a short map of the site for AI agents (llmstxt.org). `words` fills
+ * our prices in (`dollarWords` in billing.ts).
+ */
+export function llmsTxt(words: (text: string) => string): string {
   const groups = GALLERY_GROUPS.map((group) => {
     const lines = GALLERY.filter((entry) => entry.group === group.id).map(
       (entry) =>
@@ -444,7 +447,7 @@ export function llmsTxt(): string {
     `- [What AI assistants can do](${absoluteUrl('/agents/tools')}): every tool on the MCP server, its arguments as JSON Schema and an example call.`,
     `- [Every section, as JSON](${absoluteUrl('/components.json')}): each section’s type, what it’s for, its settings and an example for add_section.`,
     `- [Component gallery](${absoluteUrl('/components')}): every section drawn in each variation, look and colour.`,
-    `- [Pricing](${absoluteUrl('/pricing')}): $9 once for one page, or $29 once for a site with up to 10, with no monthly fee.`,
+    `- [Pricing](${absoluteUrl('/pricing')}): ${words('{price} once for one page, or {sitePrice} once for a site with up to 10, with no monthly fee.')}`,
     `- [Fees](${absoluteUrl('/fees')}): ${SELLER_FEE_WITH_REFUND}`,
     `- [Help docs](${absoluteUrl('/docs')}): how to build, publish and share a page.`,
     `- [Blog](${absoluteUrl('/blog')}): guides, use cases and product news, newest first; every post as RSS at ${absoluteUrl('/blog/rss.xml')}.`,

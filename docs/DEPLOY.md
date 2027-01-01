@@ -95,7 +95,13 @@ In GitHub, `Levuche/website` > **Settings**:
    | `BUILDBASE_ORG_ID`      | Levuche org id                    | Levuche org id                       |
    | `BUILDBASE_ENVIRONMENT` | the development environment's key | not used (production is the default) |
    | `BUILDBASE_CLIENT_ID`   | development sign-in client id     | production sign-in client id         |
+   | `AFFILIATE_PROGRAM_ID`  | development's affiliate program   | production's affiliate program       |
    | `BUILDBASE_ANALYTICS`   | not used (always on)              | `on` when wanted                     |
+
+   `AFFILIATE_PROGRAM_ID` has the same value as in Levuche/app, and Buildbase
+   shows it publicly. With it, `/affiliates` says the rate, click window, hold
+   and payouts the program has now. Without it the page says the terms in
+   `src/lib/affiliate.ts`.
 
    Web analytics is always on for the dev site and preview builds, behind the
    cookie banner, so `BUILDBASE_ANALYTICS` is read only by production.
