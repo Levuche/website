@@ -16,7 +16,7 @@ export const usernamesPage: ToolPage = {
       accent: '#2F6B12',
     },
   },
-  title: 'Username ideas from your name and your work',
+  title: 'Username generator: your name and your work',
   description:
     'Type your name and one word for what you do. Get usernames sorted by length, so you see which ones fit in every app, each ready to copy. Free, no account.',
   lead: 'Type your name and one word for what you do. You get usernames sorted by length, because the good short ones fit in every app and the long ones don’t.',

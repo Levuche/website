@@ -16,7 +16,7 @@ export const whatsappLinkPage: ToolPage = {
       accent: '#1B6E43',
     },
   },
-  title: 'WhatsApp link maker, with a ready message',
+  title: 'WhatsApp link generator, with a ready message',
   description:
     'Turn your number into a link that opens a WhatsApp chat, with the first message already written and a QR code to print. Free, no account.',
   lead: 'Turn your number into a link that opens a chat with you, with the first message already written.',

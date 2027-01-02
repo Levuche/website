@@ -16,7 +16,7 @@ export const salesCheckerPage: ToolPage = {
       accent: '#A83A1C',
     },
   },
-  title: 'Sales page checker: ten things that help it sell',
+  title: 'Sales and landing page checker: what to fix',
   description:
     'Type your sales page’s address and see which of ten things it has: a clear promise, a price, proof, answers and more. With what to fix first. Free, no account.',
   lead: 'Type the address of your sales page, or tick what it has. You see what’s missing, the three things to fix first, and a page that has them all.',

@@ -16,9 +16,9 @@ export const bioFontsPage: ToolPage = {
       accent: '#8F1F0A',
     },
   },
-  title: 'Fonts for your bio: copy and paste 12 styles',
+  title: 'Instagram fonts for your bio, to copy and paste',
   description:
-    'Type your bio and copy it in bold, italic, handwriting, small capitals and eight more styles that stay when you paste them. Free, no account.',
+    'Type your Instagram bio and copy it in bold, italic, handwriting, small capitals and eight more styles that stay when you paste them. Free, no account.',
   lead: 'Type a few words and copy them in the style you like. It stays bold where you paste it, because these are letters of their own.',
   how: {
     title: 'How to use them well',

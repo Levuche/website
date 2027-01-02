@@ -16,7 +16,7 @@ export const captionIdeasPage: ToolPage = {
       accent: '#26614A',
     },
   },
-  title: 'Instagram caption ideas that end with your link',
+  title: 'Instagram caption generator, with your link',
   description:
     'Say what’s in the picture and one thing it can’t show. Get six captions, from plain to funny, each ending with what people should do next. Free to copy.',
   lead: 'Say what’s in the picture, one thing it can’t show and what you sell. You get six captions, each in another tone, and each ends by saying what to do next.',

@@ -16,7 +16,7 @@ export const brandPitchPage: ToolPage = {
       accent: '#7D3C1E',
     },
   },
-  title: 'Brand pitch email writer for creators',
+  title: 'Brand collaboration email writer for creators',
   description:
     'Name the brand, what you make, one thing that worked and one idea. Get a short collaboration email, a subject for it and a kind reminder. Free to copy.',
   lead: 'Name the brand, what you make and one idea for them. You get a short email with a subject, and a kind reminder to send a week later if nobody answers.',

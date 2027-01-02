@@ -16,7 +16,7 @@ export const emailSignaturePage: ToolPage = {
       accent: '#1B5FA8',
     },
   },
-  title: 'Email signature maker, free to copy and paste',
+  title: 'Email signature generator, free to copy',
   description:
     'Make an email signature with your name, number and one link that gets pressed. Copy it with its colors and paste it into your email. Free, no account.',
   lead: 'Type who you are and pick one thing you want people to press. Copy the signature with its colors, and paste it into the settings of your email.',

@@ -16,7 +16,7 @@ export const subscribeLinkPage: ToolPage = {
       accent: '#B81D12',
     },
   },
-  title: 'YouTube subscribe link maker',
+  title: 'YouTube subscribe link generator',
   description:
     'Type your channel’s @name and get a link that opens your channel and asks people to subscribe. With a line to copy for under your videos. Free.',
   lead: 'Type your channel’s @name. You get a link that opens your channel and asks “Subscribe?”, a line to put under your videos, and a button to try it.',

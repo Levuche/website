@@ -16,7 +16,7 @@ export const buttonTextPage: ToolPage = {
       accent: '#8E0036',
     },
   },
-  title: 'Call to action ideas: words for your button',
+  title: 'Call to action generator: words for your button',
   description:
     'Pick what should happen when someone presses it. Get up to eight button texts with your own words and price in them, and a line to put under it. Free.',
   lead: 'Pick what should happen when someone presses the button, and say what it’s about. You get up to eight texts to choose from, and one on your own page to look at.',

@@ -16,7 +16,7 @@ export const productDescriptionPage: ToolPage = {
       accent: '#FFB88A',
     },
   },
-  title: 'Product description writer for small shops',
+  title: 'Product description generator for small shops',
   description:
     'Say what it is, what people notice, what it’s made of, its size and who it’s for. Get a short, a middle and a long description to copy. Nothing made up.',
   lead: 'Fill in five plain facts about one thing you sell. You get a description in three lengths, with only what you typed in it, so you can stand behind each word.',

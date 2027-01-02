@@ -16,7 +16,7 @@ export const wifiQrPage: ToolPage = {
       accent: '#0B6478',
     },
   },
-  title: 'Wi-Fi QR code maker for guests, to print',
+  title: 'Wi-Fi QR code generator for guests, to print',
   description:
     'Make a QR code that joins your Wi-Fi with one scan. Print it with the network’s name for a table, a wall or a guest room. We never see your password.',
   lead: 'Type your network’s name and its password. You get a code to print, and nobody has to ask for the password, or type it, again.',

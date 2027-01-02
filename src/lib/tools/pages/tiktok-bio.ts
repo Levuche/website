@@ -16,7 +16,7 @@ export const tiktokBioPage: ToolPage = {
       accent: '#A3124F',
     },
   },
-  title: 'TikTok bio ideas that fit in 80 characters',
+  title: 'TikTok bio generator, 80 characters or fewer',
   description:
     'Say what you post, what you are and what’s behind your link. Get six TikTok bios that fit in 80 characters, each with its length, ready to copy. Free.',
   lead: 'Say what you post, what you are and what’s behind your link. You get six bios, each short enough for TikTok, with a last line that points to the link.',

@@ -255,9 +255,48 @@ const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
 export const toolsForCategory = (category: CategoryId) =>
   FOR_CATEGORY[category];
 
-/** Up to three others, the closest first. */
-export const relatedTools = ({ related }: ToolPage): ToolPage[] =>
-  related.flatMap((slug) => toolBySlug(slug) ?? []).slice(0, 3);
+/** How many other tools should lead to each tool, so search engines find it. */
+const LINKS_IN = 3;
+/** How many tools a page adds to its own three to get there. */
+const ADDED = 2;
+
+/**
+ * Each tool's three, and up to two more that few others lead to. A tool that
+ * is short of links is added to the tools it names itself, then to those that
+ * name the same ones, then to others of its kind, so the two fit together.
+ */
+const RELATED: ReadonlyMap<string, readonly string[]> = (() => {
+  const lists = new Map<string, string[]>(
+    TOOLS.map(({ slug, related }) => [slug, related.slice(0, 3)])
+  );
+  const linksIn = (slug: string) =>
+    [...lists.values()].filter((list) => list.includes(slug)).length;
+  for (let goal = 1; goal <= LINKS_IN; goal += 1) {
+    for (const tool of TOOLS) {
+      const sameKind = TOOLS.filter(({ group }) => group === tool.group);
+      const near = [
+        ...tool.related,
+        ...[...sameKind, ...TOOLS]
+          .filter(({ related }) =>
+            related.some((slug) => tool.related.includes(slug))
+          )
+          .map(({ slug }) => slug),
+        ...sameKind.map(({ slug }) => slug),
+      ];
+      for (const slug of near) {
+        if (linksIn(tool.slug) >= goal) break;
+        const list = lists.get(slug);
+        if (!list || slug === tool.slug || list.includes(tool.slug)) continue;
+        if (list.length < 3 + ADDED) list.push(tool.slug);
+      }
+    }
+  }
+  return lists;
+})();
+
+/** Up to five others, the closest first. */
+export const relatedTools = ({ slug }: ToolPage): ToolPage[] =>
+  (RELATED.get(slug) ?? []).flatMap((other) => toolBySlug(other) ?? []);
 
 const bySlugs = (slugs: readonly string[]): ToolPage[] =>
   slugs.flatMap((slug) => toolBySlug(slug) ?? []);

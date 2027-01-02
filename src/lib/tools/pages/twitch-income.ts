@@ -16,7 +16,7 @@ export const twitchIncomePage: ToolPage = {
       accent: '#6A00F4',
     },
   },
-  title: 'Twitch income calculator for streamers',
+  title: 'Twitch money calculator for streamers',
   description:
     'Type your subs, Prime subs, Bits, ads and tips and see what a month on Twitch brings, what it is for each hour live, and what one more sub adds. Free.',
   lead: 'Type your subs, Bits, ads and tips. You see what the month brings, what that is for each hour live, and what a bigger share would change.',

@@ -16,7 +16,7 @@ export const refundPolicyPage: ToolPage = {
       accent: '#146C43',
     },
   },
-  title: 'Refund policy maker for small sellers',
+  title: 'Refund policy generator for small sellers',
   description:
     'Pick what you sell and how many days people have. Get a refund policy in a few plain sentences, for files, parcels, bookings or food. Free to copy.',
   lead: 'Pick what you sell, how long people have and how much they get back. You get your refund rules in a few plain sentences, ready to put beside the button.',

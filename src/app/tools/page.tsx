@@ -40,8 +40,10 @@ const GROUPS: SideGroup[] = (Object.keys(TOOL_GROUPS) as ToolGroup[]).map(
       title: TOOL_GROUPS[id],
       href: `#tools-${id}`,
       count: tools.length,
-      items: tools.map(({ slug, name }) => ({
+      items: tools.map(({ slug, name, title }) => ({
         label: name,
+        // "Slogan generator" finds Slogan ideas.
+        also: title,
         href: toolPath(slug),
         current: false,
       })),
