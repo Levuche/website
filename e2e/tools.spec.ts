@@ -783,3 +783,34 @@ for (const [slug] of TOOLS)
       await expectCleanLayout(page, testInfo, `${slug}-${width}`);
     }
   });
+
+// On the narrowest phone, and where a long address sits beside a short word.
+for (const [slug, width] of [
+  ['topmate-and-instamojo-fee-calculator', 320],
+  ['selling-fees-compared', 320],
+  ['where-does-this-link-go', 1280],
+] as const)
+  test(`/tools/${slug} keeps each amount on one line at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/tools/${slug}`);
+    const split = await page
+      .getByRole('region', { name: 'Your answer' })
+      .locator('li > span:last-child')
+      .evaluateAll(async (values) => {
+        await document.fonts.ready;
+        return values
+          .filter(({ textContent }) => (textContent ?? '').length <= 16)
+          .filter((value) => {
+            const range = document.createRange();
+            range.selectNodeContents(value);
+            const tops = [...range.getClientRects()].map(({ top }) =>
+              Math.round(top)
+            );
+            return new Set(tops).size > 1;
+          })
+          .map(({ textContent }) => textContent);
+      });
+    expect(split).toEqual([]);
+  });

@@ -782,7 +782,15 @@ function AnswerCard({
                     ) : null}
                   </span>
                   {item.value ? (
-                    <span className="max-w-[60%] min-w-0 text-right font-semibold [overflow-wrap:anywhere] tabular-nums">
+                    <span
+                      className={cn(
+                        'text-right font-semibold tabular-nums',
+                        // An amount stays on one line: "$89", never "$8" and "9".
+                        item.value.length <= 16
+                          ? 'shrink-0 whitespace-nowrap'
+                          : 'max-w-[60%] min-w-0 [overflow-wrap:anywhere]'
+                      )}
+                    >
                       {item.value}
                     </span>
                   ) : null}
