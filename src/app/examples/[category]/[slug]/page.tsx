@@ -9,6 +9,7 @@ import { ExamplePage } from '@/components/examples/example-page';
 import { JsonLd } from '@/components/json-ld';
 import { Container } from '@/components/marketing';
 import { SiteShell } from '@/components/site-shell';
+import { ToolList } from '@/components/tools/tool-list';
 import {
   EXAMPLES,
   categoryById,
@@ -30,6 +31,8 @@ import {
 import { themeById } from '@/lib/examples/themes';
 import { galleryEntry, galleryInfo } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/metadata';
+import { toolsForExample } from '@/lib/tools/pages';
+import { TOOLS_PATH } from '@/lib/tools/paths';
 
 type Params = { category: string; slug: string };
 
@@ -301,6 +304,19 @@ export default async function ExampleDetailPage({
             className="text-lv-link font-semibold"
           >
             All {category.title.toLowerCase()} examples
+          </Link>
+        </section>
+
+        <section aria-labelledby="tools" className="flex flex-col gap-5">
+          <h2 id="tools" className="text-title m-0">
+            Free tools for a page like this
+          </h2>
+          <ToolList
+            tools={toolsForExample(example)}
+            className="grid grid-cols-1 gap-6 md:grid-cols-3"
+          />
+          <Link href={TOOLS_PATH} className="text-lv-link font-semibold">
+            See all free tools
           </Link>
         </section>
 

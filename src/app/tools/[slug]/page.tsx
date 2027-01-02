@@ -10,7 +10,7 @@ import { Container, Section } from '@/components/marketing';
 import { NotKept } from '@/components/not-kept';
 import { SiteShell } from '@/components/site-shell';
 import { ToolDesk } from '@/components/tools/desks';
-import { ToolPicture } from '@/components/tools/tool-picture';
+import { ToolList } from '@/components/tools/tool-list';
 import { Button } from '@/components/ui/button';
 import { SESSION_COOKIE_NAME } from '@/lib/buildbase';
 import { exampleBySlug } from '@/lib/examples';
@@ -167,30 +167,7 @@ export default async function ToolPage({ params }: Params) {
             <h2 id="more-tools" className="text-title m-0">
               More free tools
             </h2>
-            <ul className="m-0 flex list-none flex-col gap-5 p-0">
-              {related.map((other) => (
-                <li
-                  key={other.slug}
-                  className="group relative grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4"
-                >
-                  <ToolPicture
-                    tool={other}
-                    className="rounded-tile aspect-[7/5]"
-                  />
-                  <div>
-                    <Link
-                      href={toolPath(other.slug)}
-                      className="text-lead text-lv-text font-semibold no-underline group-hover:underline after:absolute after:inset-0"
-                    >
-                      {other.name}
-                    </Link>
-                    <p className="text-body text-lv-text-2 m-0 mt-0.5">
-                      {other.line}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <ToolList tools={related} />
             <p className="m-0">
               <Link
                 href={TOOLS_PATH}
