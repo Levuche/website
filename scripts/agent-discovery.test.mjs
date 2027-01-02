@@ -8,7 +8,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { AI_BOT_USER_AGENTS } from '@buildbase/sdk';
+import {
+  AI_BOT_USER_AGENTS,
+  platformAuthorizationServerMetadata,
+} from '@buildbase/sdk';
 import {
   AGENT_SKILL_NAME,
   AGENT_SKILL_PATH,
@@ -25,6 +28,7 @@ import {
   mcpServerCard,
   personalAgentManifest,
   robotsText,
+  signInMetadata,
 } from '../src/lib/agent-discovery.ts';
 
 const siteUrl = 'https://levuche.com';
@@ -169,8 +173,20 @@ describe('/.well-known/ai-catalog.json', () => {
   });
 });
 
+/** Buildbase's metadata, with the ways to register the console has on. */
+const buildbaseMetadata = (switches, environment) =>
+  platformAuthorizationServerMetadata(
+    `https://api.console.buildbase.app/org/0123456789abcdef01234567${environment ? `-${environment}` : ''}`,
+    switches
+  );
+const NOW_ON = {
+  dynamicClientRegistration: true,
+  clientIdMetadataDocuments: true,
+};
+
 describe('/auth.md', () => {
-  const text = authMd({ siteUrl, appUrl, signIn });
+  const metadata = buildbaseMetadata(NOW_ON);
+  const text = authMd({ siteUrl, appUrl, signIn, metadata });
 
   test('its first heading names the file, as auth.md readers expect', () => {
     assert.match(text, /^# Levuche auth\.md\n/);
@@ -206,10 +222,32 @@ describe('/auth.md', () => {
       siteUrl: 'https://dev.levuche.com',
       appUrl: 'https://app-dev.levuche.com',
       signIn: { ...signIn, environment: 'abcdefgh' },
+      metadata: buildbaseMetadata(NOW_ON, 'abcdefgh'),
     });
     assert.match(dev, /register\?org=0123456789abcdef01234567-abcdefgh`/);
     assert.match(dev, /https:\/\/app-dev\.levuche\.com\/mcp/);
     assert.doesNotMatch(dev, /https:\/\/app\.levuche\.com/);
+  });
+
+  test('follows the switches in the Buildbase console', () => {
+    const withSwitches = (switches) =>
+      authMd({
+        siteUrl,
+        appUrl,
+        signIn,
+        metadata: buildbaseMetadata(switches),
+      });
+    assert.doesNotMatch(text, /Only the person's email address/);
+    assert.match(
+      withSwitches({ ...NOW_ON, agentRegistration: true }),
+      /Only the person's email address[\s\S]*\/oauth2\/agent\/identity\?org=/
+    );
+    const off = withSwitches({});
+    assert.doesNotMatch(off, /register\?org=|Metadata Document\./);
+    assert.match(
+      off,
+      /Register as the authorization server metadata describes/
+    );
   });
 
   test('says what a guest needs first, and offers no anonymous sign-in', () => {
@@ -223,12 +261,51 @@ describe('/auth.md', () => {
       siteUrl,
       appUrl,
       signIn: { ...signIn, orgId: '' },
+      metadata: null,
     });
     assert.doesNotMatch(bare, /\/org\/|register\?org=|undefined|null/);
     assert.match(
       bare,
       /https:\/\/app\.levuche\.com\/\.well-known\/oauth-authorization-server/
     );
+  });
+});
+
+describe('Buildbase’s sign-in metadata', () => {
+  const answer =
+    (body, status = 200) =>
+    async () =>
+      new Response(JSON.stringify(body), { status });
+
+  test('is read from the org’s own address', async () => {
+    const asked = [];
+    const metadata = buildbaseMetadata(NOW_ON);
+    const read = await signInMetadata(signIn, async (url) => {
+      asked.push(url);
+      return Response.json(metadata);
+    });
+    assert.deepEqual(read, metadata);
+    assert.deepEqual(asked, [
+      'https://api.console.buildbase.app/.well-known/oauth-authorization-server/org/0123456789abcdef01234567',
+    ]);
+  });
+
+  test('is null when Buildbase is down, refuses or answers for another org', async () => {
+    const down = async () => {
+      throw new Error('down');
+    };
+    assert.equal(await signInMetadata(signIn, down), null);
+    assert.equal(await signInMetadata(signIn, answer({}, 503)), null);
+    assert.equal(await signInMetadata(signIn, answer(null)), null);
+    assert.equal(
+      await signInMetadata(signIn, answer(buildbaseMetadata({}, 'abcdefgh'))),
+      null
+    );
+  });
+
+  test('asks nothing on a build with no org id', async () => {
+    const never = async () => assert.fail('asked');
+    assert.equal(await signInMetadata({ ...signIn, orgId: '' }, never), null);
   });
 });
 

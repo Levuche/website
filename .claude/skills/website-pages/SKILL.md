@@ -1454,9 +1454,10 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   (`authMdRegistrationSteps`) and a **Guests** part. Agents and
   isitagentready.com look for it on the site they were given. It passes the
   scanner on its own, by naming a `POST` registration address and the access
-  token. `REGISTRATION_SWITCHES` mirrors the console's Authentication >
-  Agent readiness (self-registration and metadata documents are on):
-  **change it when a switch there changes.** Permissions and disconnecting
+  token. The steps come from Buildbase's live metadata (`signInMetadata()`),
+  so the page follows the console's Authentication > Agent readiness by
+  itself: **never copy those switches here.** With no answer from Buildbase
+  it points at the metadata's address, uncached. Permissions and disconnecting
   stay in the app's own `/auth.md`, which this one links.
 - **Guests and agents**: a person can use Levuche as a guest, but the app
   gives no agent a token for a guest (app#1108, `isGuestGrant`), and

@@ -22,7 +22,6 @@ import {
   formatLinkHeader,
   markdownTwinPath,
   mcpServerCardJson,
-  platformAuthorizationServerMetadata,
   robotsTxt,
   siteDiscoveryLinks,
 } from '@buildbase/sdk';
@@ -343,35 +342,61 @@ interface SignInServer {
   environment?: string;
 }
 
+/** Buildbase's address for this org's sign-in, or null with no org id. */
+const signInIssuer = ({ serverUrl, orgId, environment }: SignInServer) =>
+  orgId
+    ? `${serverUrl.replace(/\/+$/, '')}/org/${environmentId(orgId, environment)}`
+    : null;
+
 /**
- * The ways an agent may register that are switched on in the Buildbase
- * console (Authentication > Agent readiness), in production and development.
- * Buildbase's own metadata is the truth: change this when a switch changes.
+ * Buildbase's own sign-in metadata (RFC 8414), read live. It says which ways
+ * of registering an agent are switched on in the console (Authentication >
+ * Agent readiness), so no copy of those switches is kept here. Null with no
+ * org id, and when Buildbase doesn't answer in time or answers for another
+ * org.
  */
-const REGISTRATION_SWITCHES = {
-  dynamicClientRegistration: true,
-  clientIdMetadataDocuments: true,
-} as const;
+export async function signInMetadata(
+  signIn: SignInServer,
+  get: typeof fetch = fetch
+): Promise<Record<string, unknown> | null> {
+  const issuer = signInIssuer(signIn);
+  const url = issuer && authorizationServerMetadataUrl(issuer);
+  if (!url) return null;
+  try {
+    const response = await get(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(4000),
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    const metadata = (await response.json()) as Record<string, unknown> | null;
+    return metadata?.issuer === issuer ? metadata : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * /auth.md: how an agent signs in to work on a creator's page. Agents look
  * for it on the site they were given, so levuche.com has one, though the
  * sign-in itself is the app's. The registration steps are Buildbase's own
- * (`authMdRegistrationSteps`); without an org id they are left to the
- * metadata. Its first heading names the file, as readers of auth.md expect.
+ * (`authMdRegistrationSteps`), from its live metadata; without that they
+ * are left to the metadata's address. Its first heading names the file, as readers of auth.md expect.
  */
 export function authMd({
   siteUrl,
   appUrl,
   signIn,
+  metadata,
 }: {
   siteUrl: string;
   appUrl: string;
   signIn: SignInServer;
+  /** What signInMetadata() read. */
+  metadata: Record<string, unknown> | null;
 }): string {
-  const issuer = signIn.orgId
-    ? `${signIn.serverUrl}/org/${environmentId(signIn.orgId, signIn.environment)}`
-    : null;
+  const issuer = signInIssuer(signIn);
+  const steps = metadata ? authMdRegistrationSteps(metadata) : '';
   return [
     '# Levuche auth.md',
     '',
@@ -395,11 +420,7 @@ export function authMd({
     '',
     '## Registering your agent',
     '',
-    issuer
-      ? authMdRegistrationSteps(
-          platformAuthorizationServerMetadata(issuer, REGISTRATION_SWITCHES)
-        )
-      : 'Register as the authorization server metadata describes.',
+    steps || 'Register as the authorization server metadata describes.',
     '',
     '## Guests',
     '',
