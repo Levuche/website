@@ -7,6 +7,7 @@ import { SaaSProvider } from '@/components/saas-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LevucheWebMcpTools } from '@/components/web-mcp-tools';
 import { ToastProvider } from '@/components/ui/toaster';
+import { agentSearchMeta } from '@/lib/agent-search';
 import { buildbase } from '@/lib/buildbase-config';
 import { isIndexable, site, siteUrl } from '@/lib/site';
 import { sora } from './fonts';
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
   robots: isIndexable
     ? { index: true, follow: true }
     : { index: false, follow: false },
+  // Where AI agents can search the site. A page that sets `other` itself
+  // replaces these.
+  other: agentSearchMeta(siteUrl),
 };
 
 export const viewport: Viewport = {

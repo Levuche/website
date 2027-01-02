@@ -13,6 +13,7 @@ import {
   galleryInfo,
   variations,
 } from './gallery';
+import { agentSearchEntries, MAX_RESULTS } from './agent-search';
 import { GOALS, guideFor } from './gallery-guide';
 import { sectionParts } from './section-parts';
 import { examplesUsing, howToAdd } from './section-use';
@@ -421,6 +422,8 @@ export function llmsIntro(): string {
     '> Levuche is one page for everything a creator shares and sells: their link in bio for Instagram, TikTok, YouTube, their newsletter and anywhere they post, where they can also sell prompts, guides and other products. Creators, and AI agents they connect, build a page from sections.',
     '',
     `An AI agent connects to Levuche’s MCP server at ${MCP_URL} (MCP over HTTP, OAuth sign-in) and edits the creator’s draft with add_section, update_section, remove_section and reorder_sections. Anything beyond the draft, such as publish_draft, asks the creator first in Levuche unless they allow it without asking; buying always waits for them.`,
+    '',
+    `To find something on this site, search it: GET ${agentSearchEntries(siteUrl).endpoint} with the URL-encoded words to look for answers with the ${MAX_RESULTS} best matching pages as Markdown.`,
   ].join('\n');
 }
 

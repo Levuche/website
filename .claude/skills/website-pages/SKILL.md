@@ -30,7 +30,7 @@ share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`, to `/new?example=` for an example, to
 `/new?showcase=example-…&quick=1` for a copy of one of Levuche's own pages), `robots.txt/route.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `.well-known/api-catalog`,
-`.well-known/ai-catalog.json`, the Markdown twins `index.md/`, `pricing.md/`,
+`.well-known/ai-catalog.json`, `.well-known/search`, `.well-known/poppy.json`, `auth.md/`, the Markdown twins `index.md/`, `pricing.md/`,
 `agents.md/` and `agents/tools.md/` (all four: "What AI agents find",
 below), `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -1418,8 +1418,9 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
 - **Link header** on every page (`headers()` in `next.config.ts`):
   `/llms.txt` (`service-doc` and `llms-txt`), `/sitemap.xml` (levuche.com
   only), `/llms-full.txt` (`llms-full-txt`),
-  `/.well-known/api-catalog` (`api-catalog`) and the app's server card
-  (`appUrl` + `/mcp/server-card`, `mcp-server`). The rule skips paths
+  `/.well-known/api-catalog` (`api-catalog`), the app's server card
+  (`appUrl` + `/mcp/server-card`, `mcp-server`), the app's sign-in metadata
+  (`oauth-protected-resource`) and `/auth.md` (`describedby`). The rule skips paths
   ending in `.md`, so a twin keeps its own `rel="canonical"` Link.
 - **llms.txt and llms-full.txt** (llmstxt.org), both `force-dynamic`
   like the sitemap and sent with `Cache-Control: public, max-age=600` like
@@ -1448,6 +1449,33 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `/mcp`) and its server card. The AI catalog's sample asks are /agents'
   "What to ask" (`ASK_EXAMPLES`). The MCP server and its OAuth metadata
   are the app's; this site only points at them.
+- **auth.md** (`authMd()`, `src/app/auth.md/route.ts`): how an agent signs
+  in to the app's `/mcp`, with Buildbase's own registration steps
+  (`authMdRegistrationSteps`) and a **Guests** part. Agents and
+  isitagentready.com look for it on the site they were given. It passes the
+  scanner on its own, by naming a `POST` registration address and the access
+  token. The steps come from Buildbase's live metadata (`signInMetadata()`),
+  so the page follows the console's Authentication > Agent readiness by
+  itself: **never copy those switches here.** With no answer from Buildbase
+  it points at the metadata's address, uncached. Permissions and disconnecting
+  stay in the app's own `/auth.md`, which this one links.
+- **Guests and agents**: a person can use Levuche as a guest, but the app
+  gives no agent a token for a guest (app#1108, `isGuestGrant`), and
+  Buildbase has no anonymous registration (`anonymous_not_enabled`). So
+  auth.md says so and never lists `anonymous`. If the app starts to allow
+  it, change the Guests part here.
+- **Personal Agent Protocol** (`personalAgentManifest()`,
+  `/.well-known/poppy.json`): website-only (`web: {}`), version 1.0
+  written over Buildbase's draft number 0.1.
+- **No OAuth metadata on levuche.com, on purpose**:
+  `/.well-known/oauth-protected-resource`, `oauth-authorization-server` and
+  `openid-configuration` answer 404 (an e2e checks it). RFC 9728 metadata
+  at a host names that host's API, and levuche.com takes no agent's token;
+  a copy naming the app's address must be refused by clients, one naming
+  levuche.com would hand out tokens that open nothing. It would also fail
+  the Personal Agent Protocol check, which wants a 404 there until
+  Buildbase's metadata lists levuche.com in `protected_resources`. Both
+  checks pass on app.levuche.com, where the API is.
 - **Server card copy**: `/.well-known/mcp/server-card.json` serves a copy
   of the app's card (`mcpServerCard()`, endpoint still the app's `/mcp`).
   Cloudflare's isitagentready.com scores the card only on the host it
@@ -1509,12 +1537,33 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `help` (its twin, how to add it, the editing guide, example pages).
   `howToAdd` and `SectionUse` say the same thing twice: change both.
   Tests: `e2e/twins.spec.ts`.
+- **Search for Agents** (website#774): `/.well-known/search?q=…` answers
+  the ten best matching public pages as `text/markdown`, its first line
+  `# Search results` (isitagentready.com tells it from a page by that: never
+  reword it). Ranking and the answer are in `src/lib/agent-search.ts` (no
+  imports; BM25, so a whole question works, where the docs search needs every
+  word), and what can be found in `src/lib/agent-search-pages.ts`. **A new
+  kind of public page needs a line there**, as in the sitemap; nothing that
+  isn't in the sitemap may be there, which `check:indexing` checks on the
+  levuche.com build. The index is kept five minutes on each server, finished
+  ones only. `SEARCH_LIMITER`: 60 a minute per address. An empty search is a
+  400 with how to ask. The answer never repeats the query: a link could then
+  put its words on levuche.com for an agent to read. It's advertised by the
+  four `agent:` meta tags of the root layout's `metadata.other` (a page that
+  sets `other` replaces them), a front matter block that `markdownResponse`
+  puts on every twin, so a twin's title isn't its first line
+  (`e2e/without-search-block.ts`), and a line in `llmsIntro()`. No
+  `Accept-Query` header: it would promise the QUERY method, which Next.js
+  route handlers can't take. `@buildbase/sdk` 1.26 and Buildbase Content have
+  no search to use here. Cloudflare's own Search for Agents (a zone setting,
+  billed as AI Search since Dec 2026) does the same: never have both on.
+  Tests: `agent-search.test.ts`, `e2e/agent-search.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that
-  fails fails the job, except `EXPECTED_FAILURES` (OAuth discovery, OAuth
-  protected resource and auth.md are the app's; WebMCP needs a browser the
-  CI run doesn't have), each with its reason. When one of those
+  fails fails the job, except `EXPECTED_FAILURES` (OAuth discovery and OAuth
+  protected resource are the app's; auth.md needs the Buildbase org id and
+  WebMCP a browser, which the CI run doesn't have), each with its reason. When one of those
   starts to pass, the script prints a `note`: take it off the list.
 
 ## Showcases (/showcases)

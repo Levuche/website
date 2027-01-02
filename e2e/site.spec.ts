@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
+import { withoutSearchBlock } from './without-search-block';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -410,6 +411,42 @@ test.describe('what AI agents find', () => {
       expect(link, path).toMatch(
         /<https:\/\/[^>]+\/mcp\/server-card>; rel="mcp-server"/
       );
+      expect(link, path).toContain('</auth.md>; rel="describedby"');
+    }
+  });
+
+  test('auth.md says how an agent signs in, and what a guest needs', async ({
+    request,
+  }) => {
+    const response = await request.get('/auth.md');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+    const text = await response.text();
+    expect(text).toMatch(/^# Levuche auth\.md\n/);
+    expect(text).toMatch(
+      /https:\/\/[^/\s]+\/\.well-known\/oauth-protected-resource\/mcp/
+    );
+    expect(text).toContain('Continue as guest');
+  });
+
+  test('the Personal Agent Protocol manifest offers signed-out browsing', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/poppy.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const manifest = await response.json();
+    expect(manifest.protocol_version).toBe('1.0');
+    expect(manifest.organization.name).toBe('Levuche');
+    expect(manifest.web).toEqual({});
+    // No sign-in is offered here, so these must not answer: agents sign in
+    // at the app, whose own metadata auth.md names.
+    for (const path of [
+      '/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-authorization-server',
+      '/.well-known/openid-configuration',
+    ]) {
+      expect((await request.get(path)).status(), path).toBe(404);
     }
   });
 
@@ -556,8 +593,10 @@ test.describe('what AI agents find', () => {
       expect(markdown.headers()['content-type']).toContain('text/markdown');
       expect(markdown.headers()['vary']).toMatch(/\baccept\b/i);
       const text = await markdown.text();
-      // The twin starts with the page's own title.
-      expect(text.split('\n')[0]).toBe(`# ${title?.trim()}`);
+      // The twin says where to search, then starts with the page's own title.
+      expect(withoutSearchBlock(text).split('\n')[0]).toBe(
+        `# ${title?.trim()}`
+      );
       // The guide and pricing show the same sections either way.
       if (path === '/agents' || path === '/pricing') {
         for (const heading of await page.locator('main h2').allTextContents())
