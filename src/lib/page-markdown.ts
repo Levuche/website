@@ -380,7 +380,7 @@ export function agentsMarkdown(): string {
 
 /** One tool, as /agents/tools shows it. */
 function toolMarkdown(tool: AgentTool): string {
-  const { description, asksFirst } = toolWords(tool);
+  const { description, details, asksFirst } = toolWords(tool);
   const args = Object.entries(tool.input_schema.properties ?? {});
   const required = new Set(tool.input_schema.required ?? []);
   const needs = tool.scopes.length
@@ -389,6 +389,7 @@ function toolMarkdown(tool: AgentTool): string {
   return doc([
     `### ${code(tool.name)} · ${line(tool.title)}`,
     line(description),
+    ...(details ? [`**For the AI app:** ${line(details)}`] : []),
     `**${toolEffect(tool)}**${tool.open_world ? ', reaches the web' : ''}${asksFirst ? ' · **Asks first**' : ''}${needs}`,
     args.length
       ? table(
