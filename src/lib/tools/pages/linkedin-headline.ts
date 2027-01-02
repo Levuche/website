@@ -16,7 +16,7 @@ export const linkedinHeadlinePage: ToolPage = {
       accent: '#0A5C9E',
     },
   },
-  title: 'LinkedIn headline ideas for freelancers',
+  title: 'LinkedIn headline generator for freelancers',
   description:
     'Say what you are, who you work for and what’s different afterwards. Get six LinkedIn headlines, and see how much of each shows beside a comment. Free.',
   lead: 'Say what you are, who for and what changes because of you. You get six headlines, and beside each one the part that shows under a comment.',

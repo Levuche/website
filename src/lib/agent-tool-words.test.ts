@@ -101,6 +101,51 @@ test('each way the app says that a tool waits counts as asking first', () => {
     );
 });
 
+test('the words for people stand apart from the ones for the AI app', () => {
+  const link =
+    'They get a link from the AI app that shows what will change: Confirm does it, Decline stops it, and with no answer nothing changes.';
+  const waits =
+    'while it waits, the answer has status waiting_for_creator and confirm_url, the page to confirm on. get_request says what came of it.';
+  const paying =
+    'After Confirm they see the checkout page, and nothing is charged until they pay there themselves.';
+  assert.deepEqual(
+    toolWords({
+      name: 'delete_site',
+      description: `Deletes a whole site. Levuche first asks the creator (the person the AI app works for). ${link} If they chose “Allow without asking” in Levuche, it is done right away.\n\nDetails: ${waits} Allowed without asking, the answer has status done. restore_site brings it back.`,
+    }),
+    {
+      description: 'Deletes a whole site.',
+      details: 'restore_site brings it back.',
+      asksFirst: true,
+    }
+  );
+  assert.deepEqual(
+    toolWords({
+      name: 'buy_site',
+      description: `Asks the creator to buy the site. Levuche always asks the creator first (the person the AI app works for). ${link} ${paying}\n\nDetails: ${waits} takes a site_id.`,
+    }),
+    {
+      description: `Asks the creator to buy the site. ${paying}`,
+      details: 'takes a site_id.',
+      asksFirst: true,
+    }
+  );
+  // The app's own plain words win over the ones kept here.
+  assert.deepEqual(
+    toolWords({
+      name: 'set_design',
+      description:
+        'Changes how the site looks. Levuche doesn’t ask first, because visitors see no change until the site is published.\n\nDetails: takes only what changes.',
+    }),
+    {
+      description:
+        'Changes how the site looks. Levuche doesn’t ask first, because visitors see no change until the site is published.',
+      details: 'takes only what changes.',
+      asksFirst: false,
+    }
+  );
+});
+
 test('what only the agent needs is left out, without saying it asks', () => {
   assert.deepEqual(
     toolWords({

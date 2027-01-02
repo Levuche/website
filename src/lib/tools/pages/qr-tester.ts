@@ -16,7 +16,7 @@ export const qrTesterPage: ToolPage = {
       accent: '#0B6478',
     },
   },
-  title: 'QR code tester: read a code from a picture',
+  title: 'QR code reader: test a code from a picture',
   description:
     'Pick a picture of a QR code and see what’s in it, if its colors are strong enough and how big to print it. It’s read in your browser and never sent. Free.',
   lead: 'Pick a picture of your QR code. You see what it opens, what could go wrong on paper, and how big it has to be.',

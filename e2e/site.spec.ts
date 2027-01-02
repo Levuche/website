@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
+import { withoutSearchBlock } from './without-search-block';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -410,6 +411,42 @@ test.describe('what AI agents find', () => {
       expect(link, path).toMatch(
         /<https:\/\/[^>]+\/mcp\/server-card>; rel="mcp-server"/
       );
+      expect(link, path).toContain('</auth.md>; rel="describedby"');
+    }
+  });
+
+  test('auth.md says how an agent signs in, and what a guest needs', async ({
+    request,
+  }) => {
+    const response = await request.get('/auth.md');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+    const text = await response.text();
+    expect(text).toMatch(/^# Levuche auth\.md\n/);
+    expect(text).toMatch(
+      /https:\/\/[^/\s]+\/\.well-known\/oauth-protected-resource\/mcp/
+    );
+    expect(text).toContain('Continue as guest');
+  });
+
+  test('the Personal Agent Protocol manifest offers signed-out browsing', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/poppy.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const manifest = await response.json();
+    expect(manifest.protocol_version).toBe('1.0');
+    expect(manifest.organization.name).toBe('Levuche');
+    expect(manifest.web).toEqual({});
+    // No sign-in is offered here, so these must not answer: agents sign in
+    // at the app, whose own metadata auth.md names.
+    for (const path of [
+      '/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-authorization-server',
+      '/.well-known/openid-configuration',
+    ]) {
+      expect((await request.get(path)).status(), path).toBe(404);
     }
   });
 
@@ -461,6 +498,34 @@ test.describe('what AI agents find', () => {
     const card = await response.json();
     expect(card.serverInfo.name).toBe('levuche');
     expect(card.transport.endpoint).toMatch(/^https:\/\/[^/]+\/mcp$/);
+  });
+
+  test('the bot key file is signed and shows no private key, or isn’t there', async ({
+    request,
+  }) => {
+    const response = await request.get(
+      '/.well-known/http-message-signatures-directory'
+    );
+    // Without the secret (CI, previews) there is no file.
+    if (response.status() === 404) {
+      // On Cloudflare, OpenNext writes its own longer line on a 404.
+      expect(response.headers()['cache-control']).toContain('no-store');
+      expect(await response.text()).toBe('No key file here yet.\n');
+      return;
+    }
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe(
+      'application/http-message-signatures-directory+json'
+    );
+    expect(response.headers()['signature-input']).toContain(
+      'tag="http-message-signatures-directory"'
+    );
+    expect(response.headers()['signature']).toMatch(/^sig1=:/);
+    const { keys } = await response.json();
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(Object.keys(key).sort()).toEqual(['crv', 'kty', 'x']);
+    }
   });
 
   test('the Agent Skills index lists a skill whose digest matches', async ({
@@ -528,8 +593,10 @@ test.describe('what AI agents find', () => {
       expect(markdown.headers()['content-type']).toContain('text/markdown');
       expect(markdown.headers()['vary']).toMatch(/\baccept\b/i);
       const text = await markdown.text();
-      // The twin starts with the page's own title.
-      expect(text.split('\n')[0]).toBe(`# ${title?.trim()}`);
+      // The twin says where to search, then starts with the page's own title.
+      expect(withoutSearchBlock(text).split('\n')[0]).toBe(
+        `# ${title?.trim()}`
+      );
       // The guide and pricing show the same sections either way.
       if (path === '/agents' || path === '/pricing') {
         for (const heading of await page.locator('main h2').allTextContents())

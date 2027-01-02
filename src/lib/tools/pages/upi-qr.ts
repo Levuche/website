@@ -16,7 +16,7 @@ export const upiQrPage: ToolPage = {
       accent: '#7A3E00',
     },
   },
-  title: 'UPI QR code maker with name and amount',
+  title: 'UPI QR code generator with name and amount',
   description:
     'Make a UPI QR code from your own UPI ID, with a fixed amount or without one. Print it for your counter or stall. No sign-up, and we never see your ID.',
   lead: 'Type your UPI ID and your name. You get a code that any UPI app can pay, with the amount filled in if you want. Print it or save it.',

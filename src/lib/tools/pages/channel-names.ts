@@ -16,7 +16,7 @@ export const channelNamesPage: ToolPage = {
       accent: '#C1121F',
     },
   },
-  title: 'YouTube channel name ideas, with a handle',
+  title: 'YouTube channel name generator, with a handle',
   description:
     'Type your topic and what kind of videos you make. Get ten YouTube channel names, each with a handle that fits YouTube’s rules, ready to copy and check.',
   lead: 'Say what your channel is about and what kind of videos you make. You get ten names, and the handle that would go with each.',

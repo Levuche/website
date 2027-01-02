@@ -16,7 +16,7 @@ export const slogansPage: ToolPage = {
       accent: '#8A2A0A',
     },
   },
-  title: 'Slogan ideas for a small business, by trade',
+  title: 'Slogan generator for a small business, by trade',
   description:
     'Pick your trade and say what you sell. Get ten slogans: five written for your kind of work and five with your own words, each ready to copy. Free.',
   lead: 'Pick your trade, and say what you sell and who it’s for. You get ten lines for under your name: five written for your kind of work, and five with your own words in them.',

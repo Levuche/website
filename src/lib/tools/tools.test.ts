@@ -52,7 +52,8 @@ import {
 import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
 import { TOOL_NAMES } from './names.ts';
-import { TOOLS, toolsForExample } from './pages/index.ts';
+import { relatedTools, TOOLS, toolsForExample } from './pages/index.ts';
+import { TITLE_LIMIT } from '../seo-fit.ts';
 import { COMPANY_TOOLS } from './company-tools.ts';
 import { shortAddress, webAddress } from './web-address.ts';
 import {
@@ -2369,4 +2370,24 @@ test('an example page always has tools: its trade first, then its kind', () => {
     'google-review-link-generator',
   ]);
   assert.equal(tools('art', 'Nothing that says what.').length, 3);
+});
+
+test('each tool has its own title that fits in Google, and three tools lead to it', () => {
+  const titles = new Set<string>();
+  const linksIn = new Map<string, number>();
+  for (const tool of TOOLS) {
+    assert.ok(`${tool.title} | Levuche`.length <= TITLE_LIMIT, tool.title);
+    assert.ok(tool.description.length <= 165, tool.slug);
+    titles.add(tool.title);
+    const others = relatedTools(tool).map(({ slug }) => slug);
+    assert.ok(others.length >= 3 && others.length <= 5, tool.slug);
+    assert.equal(new Set(others).size, others.length, tool.slug);
+    assert.ok(!others.includes(tool.slug), tool.slug);
+    // Its own three stay first.
+    assert.deepEqual(others.slice(0, 3), tool.related.slice(0, 3));
+    for (const slug of others) linksIn.set(slug, (linksIn.get(slug) ?? 0) + 1);
+  }
+  assert.equal(titles.size, TOOLS.length);
+  for (const { slug } of TOOLS)
+    assert.ok((linksIn.get(slug) ?? 0) >= 3, `few tools lead to ${slug}`);
 });

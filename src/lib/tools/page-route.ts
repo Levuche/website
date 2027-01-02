@@ -1,11 +1,20 @@
 import { refuseCrossSitePost } from '@levuche/kit/server';
 import { NextResponse } from 'next/server';
+import { signedFetch } from '@/lib/bot-keys';
 import { rateLimited } from '@/lib/rate-limit';
+import { siteUrl } from '@/lib/site';
 import { wayOf } from './link-way.ts';
 import { readPage } from './read-page.ts';
 
 const answer = (body: object, status = 200) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+/** Signed, so a site can check that Levuche is asking (bot-keys.ts). */
+const ask: typeof fetch = (input, init) =>
+  signedFetch({ siteUrl, secret: process.env.WEB_BOT_AUTH_PRIVATE_KEY })(
+    input,
+    init
+  );
 
 /** The address someone typed, or the answer when it can't be read now. */
 async function typedAddress(request: Request): Promise<string | NextResponse> {
@@ -32,7 +41,7 @@ export const pageRoute =
   async (request: Request) => {
     const address = await typedAddress(request);
     if (typeof address !== 'string') return address;
-    const page = await readPage(address);
+    const page = await readPage(address, ask);
     if ('error' in page)
       return answer(page, page.error === 'address' ? 400 : 422);
     return answer({ checks: look(page.html, page.url) });
@@ -46,7 +55,7 @@ export async function wayRoute(request: Request) {
   const address = await typedAddress(request);
   if (typeof address !== 'string') return address;
   const way: string[] = [];
-  const page = await readPage(address, fetch, way, 8);
+  const page = await readPage(address, ask, way, 8);
   if (!way.length) return answer({ error: 'address' }, 400);
   return answer({ checks: wayOf(way, page) });
 }

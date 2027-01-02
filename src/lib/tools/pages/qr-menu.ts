@@ -16,7 +16,7 @@ export const qrMenuPage: ToolPage = {
       accent: '#8C3B12',
     },
   },
-  title: 'QR code menu maker for cafes and kitchens',
+  title: 'Free QR code menu maker for cafes and kitchens',
   description:
     'Type your dishes and prices to get a menu you can print, send or open from a QR code on the table. No PDF and no app for your guests. Free, no account.',
   lead: 'Type what you serve and what it costs. You get a menu to print and to send, and a page that a code on the table can open.',

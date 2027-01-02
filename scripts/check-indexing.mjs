@@ -4,7 +4,8 @@
 //
 // production: levuche.com is open to search engines. robots.txt allows
 // crawling and names the sitemap, the sitemap lists levuche.com pages, and
-// pages say index with canonical links on levuche.com.
+// pages say index with canonical links on levuche.com. The search for AI
+// agents finds only pages the sitemap lists (src/lib/agent-search-pages.ts).
 //
 // private: the dev site and preview links. robots.txt disallows everything
 // and names no sitemap, /sitemap.xml is 404, and every page and file sends
@@ -154,6 +155,27 @@ if (isAccessGate(home.response)) {
       expect(
         originOf(canonical(body)) === 'https://levuche.com',
         `${page} canonical is on levuche.com`
+      );
+    }
+    const listed = new Set(
+      [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url)
+    );
+    // Words from every kind of page, and from ones that must stay out.
+    for (const words of [
+      'levuche pricing',
+      'yoga teacher',
+      'price calculator',
+      'draft preview',
+      'india start share',
+    ]) {
+      const { response, body } = await get(
+        `/.well-known/search?q=${encodeURIComponent(words)}`
+      );
+      const found = [...body.matchAll(/^URL: (\S+)$/gm)].map(([, url]) => url);
+      const unlisted = found.filter((url) => !listed.has(url));
+      expect(
+        response.status === 200 && found.length > 0 && unlisted.length === 0,
+        `the agents' search for "${words}" finds only pages in the sitemap${unlisted.length ? ` (not ${unlisted.join(', ')})` : ''}`
       );
     }
   }

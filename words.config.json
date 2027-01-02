@@ -24,6 +24,14 @@
       "path": "src/lib/agent-discovery.ts",
       "why": "AI apps read it, not people."
     },
+    {
+      "path": "src/lib/agent-search.ts",
+      "why": "AI apps read it, not people."
+    },
+    {
+      "path": "src/lib/agent-search-pages.ts",
+      "why": "AI apps read it, not people."
+    },
     { "path": "src/lib/agent-tools.ts", "why": "AI apps read it, not people." },
     {
       "path": "src/lib/examples/catalog.ts",

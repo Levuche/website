@@ -29,6 +29,7 @@ import {
   APP_SETUP,
   ASK_EXAMPLES,
   CAN_DO,
+  GLAMA_URL,
   MCP_URL,
   mcpInstallLinks,
 } from '@/lib/agents-guide';
@@ -99,13 +100,18 @@ import {
 } from '@/lib/section-help';
 import { GET_FOUND_PATH, OWN_DOMAIN_ROW } from '@/lib/get-found';
 import { newsCards } from '@/lib/home/news';
-import { absoluteUrl } from '@/lib/site';
+import { agentSearchFrontMatter } from '@/lib/agent-search';
+import { absoluteUrl, siteUrl } from '@/lib/site';
 import { SELLER_COUNTRIES_LINK } from '@/lib/seller-countries';
 import { SELLER_FEE_LINE } from '@/lib/seller-fee';
 
-/** A twin's answer: Markdown that may differ by Accept, pointing at its page. */
+/**
+ * A twin's answer: Markdown that may differ by Accept, pointing at its page.
+ * It opens with a front matter block that says where agents can search the
+ * site (src/lib/agent-search.ts), as the tags in an HTML page's head do.
+ */
 export function markdownResponse(markdown: string, page: string): Response {
-  return new Response(markdown, {
+  return new Response(`${agentSearchFrontMatter(siteUrl)}${markdown}`, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       Vary: 'Accept',
@@ -373,12 +379,13 @@ export function agentsMarkdown(): string {
     fence('json', APP_SETUP.vscode),
     '### Any other app',
     `Any app that takes connectors, also called MCP servers, over HTTP and signs in with OAuth works: give it the address above. See [every tool, with its arguments and an example call](${absoluteUrl('/agents/tools')}), and what a developer needs, on a page of their own.`,
+    `Levuche is also listed on [Glama](${GLAMA_URL}), a directory of services that AI apps can connect to.`,
   ]);
 }
 
 /** One tool, as /agents/tools shows it. */
 function toolMarkdown(tool: AgentTool): string {
-  const { description, asksFirst } = toolWords(tool);
+  const { description, details, asksFirst } = toolWords(tool);
   const args = Object.entries(tool.input_schema.properties ?? {});
   const required = new Set(tool.input_schema.required ?? []);
   const needs = tool.scopes.length
@@ -387,6 +394,7 @@ function toolMarkdown(tool: AgentTool): string {
   return doc([
     `### ${code(tool.name)} · ${line(tool.title)}`,
     line(description),
+    ...(details ? [`**For the AI app:** ${line(details)}`] : []),
     `**${toolEffect(tool)}**${tool.open_world ? ', reaches the web' : ''}${asksFirst ? ' · **Asks first**' : ''}${needs}`,
     args.length
       ? table(

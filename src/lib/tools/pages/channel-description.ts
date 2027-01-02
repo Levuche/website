@@ -16,7 +16,7 @@ export const channelDescriptionPage: ToolPage = {
       accent: '#B3261E',
     },
   },
-  title: 'YouTube channel description writer',
+  title: 'YouTube channel description generator',
   description:
     'Say what your videos are about, who they’re for and when a new one comes. Get a short and a long channel description, and a text to start each video with.',
   lead: 'Say what you make videos about, who for and when. You get the text for your channel’s page, short and long, and a start for the text under each video.',

@@ -16,7 +16,7 @@ export const linkImportPage: ToolPage = {
       accent: '#B3174A',
     },
   },
-  title: 'Link in bio importer: move your links to a new page',
+  title: 'Link in bio importer: bring your links with you',
   description:
     'Type the address of the link page you have now. Get all your links with their names to copy, and see them on a new page you can keep. No account, nothing saved.',
   lead: 'Type the address of the page your bio links to now. Your links come over with their names, onto a page you can change and keep.',

@@ -119,7 +119,7 @@ In GitHub, `Levuche/website` > **Settings**:
 
 ## 4. Runtime secrets on each Worker
 
-These four are read on each request and must never be in the repo. The first
+These are read on each request and must never be in the repo. The first
 deploy creates both Workers; after that, set each secret from your computer in
 the repo folder (Wrangler asks for the value, so it stays out of your shell
 history):
@@ -141,6 +141,7 @@ the second is production. Or add them in the dashboard: the Worker >
 | `BUILDBASE_WEBHOOK_SECRET`        | The content webhook's signing secret      |
 | `BUILDBASE_CONTACT_FORM_ID`       | The Contact form's public id              |
 | `BUILDBASE_DOCS_FEEDBACK_FORM_ID` | The Docs feedback form's public id        |
+| `WEB_BOT_AUTH_PRIVATE_KEY`        | Optional: the bot key (below)             |
 
 `BUILDBASE_API_TOKEN` is the one Buildbase org API key per environment that
 every Levuche Worker and workflow shares: the dev key (made in Buildbase's
@@ -154,6 +155,33 @@ Until a value is set, the matching part of the site switches itself off: no
 sign-in, sample content from `content/buildbase` on the home and pricing
 pages, a contact form that says it isn't open yet, and a "Was this page
 helpful?" form that says answers aren't open yet.
+
+### The bot key (Web Bot Auth)
+
+`https://levuche.com/.well-known/http-message-signatures-directory` shows the
+public half of a key, so another site can check that a request signed with
+the private half came from Levuche. Until the secret is set it answers 404.
+The free tools and `/start` sign with it when they read a page someone typed
+(`src/lib/tools/page-route.ts`). Without the key they read unsigned, as before.
+
+Make the key and save it in one line, in the repo folder. It goes straight to
+the Worker and never shows on screen, and nobody can read it back:
+
+```sh
+node -p "JSON.stringify(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({ format: 'jwk' }))" | npx wrangler secret put WEB_BOT_AUTH_PRIVATE_KEY
+```
+
+Only production needs it: the dev site is behind a sign-in, so no other site
+can read its file. Then open the address above: it shows one key with an `x`
+and no `d`.
+
+- **Another Worker that signs** (the app) gets a key of its own, never a copy
+  of this one. Its public half must then be listed in this file too.
+- **A key that may have leaked:** run the line again. The old key is gone
+  from the file at once, and copies of the file are kept for a minute.
+- **Cloudflare's list of known bots** is a form in the Cloudflare dashboard
+  that takes the address above. Until it is sent and accepted, sites behind
+  Cloudflare treat the signed requests like any other bot's.
 
 ## 5. Deploying
 
@@ -433,6 +461,7 @@ address:
 | `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?")                                                         | 10 a minute       |
 | `PAGE_CHECK_LIMITER`    | `/api/tools/page-check`, `link-preview`, `sales-check`, `link-way` and `link-import`, `/api/start/site` | 10 a minute       |
 | `START_LIMITER`         | `/api/start/read` and `/api/start/link`                                                                 | 30 a minute each  |
+| `SEARCH_LIMITER`        | `/.well-known/search`, the search for AI agents                                                         | 60 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare

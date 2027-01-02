@@ -16,7 +16,7 @@ export const artistBioPage: ToolPage = {
       accent: '#FF8FB8',
     },
   },
-  title: 'Artist and musician bio writer, in 4 lengths',
+  title: 'Artist bio generator, and one for musicians',
   description:
     'Say what you are, what your work is like and what’s next. Get a bio in four lengths, for a poster, a program, a gallery wall and the press. Free to copy.',
   lead: 'Answer six short questions about you and your work. You get a bio in four lengths, in the third person, ready for a poster, a program, a festival and the press.',

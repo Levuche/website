@@ -16,7 +16,7 @@ export const videoHooksPage: ToolPage = {
       accent: '#B0126B',
     },
   },
-  title: 'Video hook ideas: ten first lines to say',
+  title: 'Hook generator: ten first lines for a video',
   description:
     'Type your topic, who it’s for and what people get wrong. Get ten hooks for a short video, and two last lines that send people to your link. Free to copy.',
   lead: 'Say what your video is about, who it’s for and what people get wrong. You get ten first lines, each of another kind, and two last lines that lead to your page.',

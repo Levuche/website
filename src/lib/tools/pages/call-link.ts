@@ -16,7 +16,7 @@ export const callLinkPage: ToolPage = {
       accent: '#9A4B00',
     },
   },
-  title: 'Click to call and text link maker, with QR code',
+  title: 'Click to call link generator, with a QR code',
   description:
     'Type your number and get two links: one calls you, the other opens a text with your words in it. With a QR code to print on a van or a card. Free.',
   lead: 'Type your number. You get a link that calls you, one that opens a text with the first words written, and a code to print on a van, a door or a card.',

@@ -10,6 +10,7 @@ import {
   APP_SETUP,
   ASK_EXAMPLES,
   CAN_DO,
+  GLAMA_URL,
   MCP_URL,
   mcpInstallLinks,
 } from '@/lib/agents-guide';
@@ -264,6 +265,13 @@ export default function AgentsPage() {
               every tool, with its arguments and an example call
             </Link>
             , and what a developer needs, on a page of their own.
+          </p>
+          <p className={p}>
+            Levuche is also listed on{' '}
+            <a href={GLAMA_URL} className="text-lv-link font-semibold">
+              Glama
+            </a>
+            , a directory of services that AI apps can connect to.
           </p>
         </Part>
       </Container>

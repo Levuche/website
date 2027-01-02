@@ -16,7 +16,7 @@ export const aboutMePage: ToolPage = {
       accent: '#A8401C',
     },
   },
-  title: 'About me writer: four lengths to copy',
+  title: 'About me generator: four lengths to copy',
   description:
     'Answer six small questions about you and your work. Get an about me text in four lengths, from one line under your name to a whole page. Free, no account.',
   lead: 'Answer six small questions: what you are, where, for whom, how it started and what you do on a day off. You get it back in four lengths, from one line to an about page.',

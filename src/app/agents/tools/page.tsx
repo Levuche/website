@@ -83,7 +83,7 @@ function Arguments({ tool, schema }: { tool: string; schema: JsonSchema }) {
 }
 
 function Tool({ tool }: { tool: AgentTool }) {
-  const { description, asksFirst } = toolWords(tool);
+  const { description, details, asksFirst } = toolWords(tool);
   return (
     <article
       id={tool.name}
@@ -95,6 +95,11 @@ function Tool({ tool }: { tool: AgentTool }) {
         <span className="text-lv-text-2 font-normal"> · {tool.title}</span>
       </h3>
       <p className={p}>{description}</p>
+      {details ? (
+        <p className="text-lv-text-2 text-small m-0">
+          <strong>For the AI app:</strong> {details}
+        </p>
+      ) : null}
       <p className="text-small m-0">
         <strong>{toolEffect(tool)}</strong>
         {tool.open_world ? ', reaches the web' : ''}
