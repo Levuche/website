@@ -198,7 +198,9 @@ Meta pixel:
    too, so a visitor who clicks an ad on levuche.com and signs up in the app
    is one conversion. On the Meta Pixel row, turn on **Server-side
    conversions** with the Conversions API token, so Buildbase also sends
-   purchases from its servers (Levuche/app, docs/DEPLOY.md "Meta ads").
+   purchases from its servers (Levuche/app, docs/DEPLOY.md "Meta ads"). Since
+   `@buildbase/sdk` 1.19 a new sign-up on this site is sent that way too,
+   under the browser's event id, so Meta counts it once.
 4. Update the **Cookies** and **Privacy** docs: name each vendor, and list
    `bb_attr` (ad click IDs and campaign tags, 90 days, kept only after a yes
    to marketing). **Settings > Tracking & tags** writes the vendor paragraph
