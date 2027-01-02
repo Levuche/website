@@ -433,6 +433,7 @@ address:
 | `DOCS_FEEDBACK_LIMITER` | `/api/docs-feedback` ("Was this page helpful?")                                                         | 10 a minute       |
 | `PAGE_CHECK_LIMITER`    | `/api/tools/page-check`, `link-preview`, `sales-check`, `link-way` and `link-import`, `/api/start/site` | 10 a minute       |
 | `START_LIMITER`         | `/api/start/read` and `/api/start/link`                                                                 | 30 a minute each  |
+| `SEARCH_LIMITER`        | `/.well-known/search`, the search for AI agents                                                         | 60 a minute       |
 
 Over the limit, the route answers 429 and the contact form says "Too many
 messages just now". The counts are approximate and kept per Cloudflare

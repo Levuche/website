@@ -574,6 +574,30 @@ export async function getLegalDoc(slug: string): Promise<LegalDoc | null> {
   return doc ? legalDocOf(doc) : null;
 }
 
+/**
+ * The published docs of these legal and trust pages, by slug, from one list
+ * read (cached like the others), for searching them all. A page with no
+ * published doc is left out.
+ */
+export async function getLegalDocs(
+  slugs: string[]
+): Promise<Map<string, LegalDoc>> {
+  const docs = new Map<string, LegalDoc>();
+  if (!client) {
+    await Promise.all(
+      slugs.map(async (slug) => {
+        const doc = await getLegalDoc(slug);
+        if (doc) docs.set(slug, doc);
+      })
+    );
+    return docs;
+  }
+  for (const item of (await listEntries('docs')) as DocPage[])
+    if (slugs.includes(item.slug) && isLive(item) && isLegalDoc(item))
+      docs.set(item.slug, legalDocOf(item));
+  return docs;
+}
+
 /** A tag as the site shows it: its name and the slug its search link uses. */
 export interface TagLink {
   id: string;
@@ -634,10 +658,12 @@ export async function getEntryBodies(
   );
 }
 
-/** Markdown as plain words: no links' addresses, markup or HTML. */
+/** Markdown as plain words: no links' addresses, markup, HTML or notes. */
 export function plainText(markdown: string | undefined): string {
   return (
     withoutFrontMatter(markdown)
+      // An MDX note ({/* … */}), which no page shows.
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
       .replace(/```[^\n]*/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')

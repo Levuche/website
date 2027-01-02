@@ -75,6 +75,13 @@
       "namespace_id": "47123",
       "simple": { "limit": 30, "period": 60 },
     },
+    // The search for AI agents (/.well-known/search): 60 a minute per
+    // address, since many people's assistants can share one.
+    {
+      "name": "SEARCH_LIMITER",
+      "namespace_id": "47124",
+      "simple": { "limit": 60, "period": 60 },
+    },
   ],
   // /start's private links, each forgotten after 30 days
   // (src/lib/start/shelf.ts), and what reads a photo of a price list
@@ -139,6 +146,11 @@
           "name": "START_LIMITER",
           "namespace_id": "47223",
           "simple": { "limit": 30, "period": 60 },
+        },
+        {
+          "name": "SEARCH_LIMITER",
+          "namespace_id": "47224",
+          "simple": { "limit": 60, "period": 60 },
         },
       ],
       // /start on the dev site, with a store of its own.
