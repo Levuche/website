@@ -2,7 +2,8 @@
  * What levuche.com tells crawlers and AI agents about itself (#173): the
  * robots.txt rules with their Content Signals, the Link header every page
  * sends, the two catalogs under /.well-known that point at the app's MCP
- * server, and which pages answer `Accept: text/markdown` with a Markdown
+ * server, how an agent signs in (auth.md), the Personal Agent Protocol
+ * manifest, and which pages answer `Accept: text/markdown` with a Markdown
  * twin. Built with @buildbase/sdk's discovery builders.
  *
  * Every address is passed in and the SDK's root is the only import, so
@@ -14,6 +15,10 @@ import {
   aiCatalogIdentifier,
   aiCatalogJson,
   apiCatalogJson,
+  authMdRegistrationSteps,
+  authorizationServerMetadataUrl,
+  buildPersonalAgentManifest,
+  environmentId,
   formatLinkHeader,
   markdownTwinPath,
   mcpServerCardJson,
@@ -36,6 +41,14 @@ const SERVER_CARD_TYPE = 'application/mcp-server-card+json';
 
 /** The app's MCP server: the app's address plus /mcp. */
 export const mcpUrl = (appUrl: string) => `${appUrl}/mcp`;
+
+/**
+ * The MCP server's sign-in metadata (RFC 9728), which the app serves. Only
+ * the app may: the metadata at a host's own address names that host's API,
+ * and levuche.com has none that takes an agent's token.
+ */
+export const protectedResourceUrl = (appUrl: string) =>
+  `${appUrl}/.well-known/oauth-protected-resource/mcp`;
 
 /** The server card the app serves next to its MCP server. */
 export const mcpServerCardUrl = (appUrl: string) =>
@@ -86,7 +99,7 @@ export function robotsText({
 /**
  * The Link header (RFC 8288) every page sends: llms.txt, the sitemap (not
  * on the dev site and previews, which have none), llms-full.txt, the API
- * catalog and the app's MCP server card.
+ * catalog, the app's MCP server card and its sign-in metadata, and auth.md.
  */
 export function discoveryLinkHeader({
   appUrl,
@@ -107,6 +120,12 @@ export function discoveryLinkHeader({
       rel: 'mcp-server',
       type: SERVER_CARD_TYPE,
     },
+    {
+      href: protectedResourceUrl(appUrl),
+      rel: 'oauth-protected-resource',
+      type: 'application/json',
+    },
+    { href: '/auth.md', rel: 'describedby', type: 'text/markdown' },
   ]);
 }
 
@@ -139,7 +158,7 @@ export function apiCatalog({
         },
       ],
       serviceMeta: {
-        href: `${appUrl}/.well-known/oauth-protected-resource/mcp`,
+        href: protectedResourceUrl(appUrl),
         type: 'application/json',
         title: 'OAuth protected resource metadata',
       },
@@ -313,6 +332,136 @@ export function agentSkillMd({
     `The setup guide for each AI app is at ${siteUrl}/agents. Never ask the creator for passwords or payment details: buying always happens on their own checkout page.`,
     '',
   ].join('\n');
+}
+
+/** Where Buildbase signs people in: public settings, as in buildbase-config. */
+interface SignInServer {
+  serverUrl: string;
+  /** Empty on a build with no Buildbase settings. */
+  orgId: string;
+  environment?: string;
+}
+
+/** Buildbase's address for this org's sign-in, or null with no org id. */
+const signInIssuer = ({ serverUrl, orgId, environment }: SignInServer) =>
+  orgId
+    ? `${serverUrl.replace(/\/+$/, '')}/org/${environmentId(orgId, environment)}`
+    : null;
+
+/**
+ * Buildbase's own sign-in metadata (RFC 8414), read live. It says which ways
+ * of registering an agent are switched on in the console (Authentication >
+ * Agent readiness), so no copy of those switches is kept here. Null with no
+ * org id, and when Buildbase doesn't answer in time or answers for another
+ * org.
+ */
+export async function signInMetadata(
+  signIn: SignInServer,
+  get: typeof fetch = fetch
+): Promise<Record<string, unknown> | null> {
+  const issuer = signInIssuer(signIn);
+  const url = issuer && authorizationServerMetadataUrl(issuer);
+  if (!url) return null;
+  try {
+    const response = await get(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(4000),
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    const metadata = (await response.json()) as Record<string, unknown> | null;
+    return metadata?.issuer === issuer ? metadata : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * /auth.md: how an agent signs in to work on a creator's page. Agents look
+ * for it on the site they were given, so levuche.com has one, though the
+ * sign-in itself is the app's. The registration steps are Buildbase's own
+ * (`authMdRegistrationSteps`), from its live metadata; without that they
+ * are left to the metadata's address. Its first heading names the file, as readers of auth.md expect.
+ */
+export function authMd({
+  siteUrl,
+  appUrl,
+  signIn,
+  metadata,
+}: {
+  siteUrl: string;
+  appUrl: string;
+  signIn: SignInServer;
+  /** What signInMetadata() read. */
+  metadata: Record<string, unknown> | null;
+}): string {
+  const issuer = signInIssuer(signIn);
+  const steps = metadata ? authMdRegistrationSteps(metadata) : '';
+  return [
+    '# Levuche auth.md',
+    '',
+    "How an AI agent signs in to Levuche to work on a creator's page for them.",
+    '',
+    `The pages on ${siteUrl} are open to read, with no sign-in. Agents sign in only to the Levuche MCP server, which is in the app:`,
+    '',
+    `- MCP server: ${mcpUrl(appUrl)} (Streamable HTTP)`,
+    `- Protected resource metadata (RFC 9728): ${protectedResourceUrl(appUrl)}`,
+    issuer
+      ? `- Authorization server metadata (RFC 8414): ${authorizationServerMetadataUrl(issuer)}`
+      : `- Authorization server metadata (RFC 8414): ${appUrl}/.well-known/oauth-authorization-server`,
+    '',
+    '## Signing in',
+    '',
+    `1. Call ${mcpUrl(appUrl)} without a token. It answers 401 and names the protected resource metadata.`,
+    '2. Read that metadata: it lists the permissions and names the authorization server, which is Buildbase.',
+    `3. Register your agent (below), then start an OAuth 2.1 authorization code flow with PKCE (S256) and \`${mcpUrl(appUrl)}\` as the \`resource\`.`,
+    '4. The creator signs in and allows what you ask for. You can never do more than they can.',
+    `5. Exchange the code for an access token and send it with every call. It works only for ${mcpUrl(appUrl)} and lasts an hour.`,
+    '',
+    '## Registering your agent',
+    '',
+    steps || 'Register as the authorization server metadata describes.',
+    '',
+    '## Guests',
+    '',
+    'A person can try Levuche without giving an email: **Continue as guest** on the sign-in page. A guest can make a page and change it, but can’t connect an agent yet, so no token is given for a guest. Ask them to press **Save my page** in Levuche and add their email. They keep the page, and you can connect after that.',
+    '',
+    'An agent can’t sign in as a guest itself, or without a person: every agent acts for someone who signed in and allowed it.',
+    '',
+    '## More',
+    '',
+    `- What each permission allows, and how a creator disconnects an agent: ${appUrl}/auth.md`,
+    `- Every tool: ${siteUrl}/agents/tools.md`,
+    `- Setup steps for each AI app: ${siteUrl}/agents.md`,
+    '',
+  ].join('\n');
+}
+
+/**
+ * /.well-known/poppy.json, the Personal Agent Protocol manifest
+ * (personalagentprotocol.org): who runs this site, and that a personal
+ * agent may browse it signed out. It offers no sign-in, so the protocol has
+ * /.well-known/oauth-protected-resource answer 404 here. Offering it needs
+ * Buildbase's metadata to list levuche.com in `protected_resources` first.
+ *
+ * Buildbase's builder writes it; its draft version number is replaced by
+ * 1.0, which reads a website-only manifest the same way.
+ */
+export function personalAgentManifest({
+  siteUrl,
+  signIn,
+}: {
+  siteUrl: string;
+  signIn: SignInServer;
+}): Record<string, unknown> {
+  const built = buildPersonalAgentManifest({
+    serverUrl: signIn.serverUrl,
+    orgId: signIn.orgId,
+    siteUrl,
+    site: { name: MCP_SERVER.title },
+  });
+  if (!built) throw new Error(`No host in the site address: ${siteUrl}`);
+  return { ...JSON.parse(built.body), protocol_version: '1.0' };
 }
 
 /** The SHA-256 of a text, as an Agent Skills index digest (`sha256:{hex}`). */

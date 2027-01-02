@@ -21,7 +21,8 @@ export const EXPECTED_FAILURES = {
     'agents sign in at the app, next to its MCP server, so its sign-in metadata is there',
   oauthProtectedResource:
     'the MCP server is in the app, so its protected-resource metadata is there',
-  authMd: 'how an agent signs in is described by the app, where it signs in',
+  authMd:
+    'auth.md names where an agent registers from the Buildbase org id, which the CI build has none of (scripts/agent-discovery.test.mjs checks it with one)',
   webMcp:
     'the tools register in the browser (src/components/web-mcp-tools.tsx), so this check needs one, and the CI run has none',
 };
