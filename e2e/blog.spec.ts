@@ -73,6 +73,17 @@ test.describe('a blog post', () => {
     await expectNoA11yViolations(page, 'main');
   });
 
+  test('leads to the free tools it is about, or to none', async ({ page }) => {
+    await page.goto('/blog/archive/archive-note-22');
+    const tools = page.getByRole('region', { name: 'Free tools for this' });
+    await expect(
+      tools.getByRole('link', { name: 'QR code maker for your link' })
+    ).toHaveAttribute('href', '/tools/link-qr-code-maker');
+    await expectNoA11yViolations(page, 'main');
+    await page.goto(POST);
+    await expect(tools).toHaveCount(0);
+  });
+
   test('describes itself to search engines and AI', async ({ page }) => {
     await page.goto(POST);
     const blocks = await jsonLdOf(page);
