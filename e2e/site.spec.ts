@@ -463,6 +463,34 @@ test.describe('what AI agents find', () => {
     expect(card.transport.endpoint).toMatch(/^https:\/\/[^/]+\/mcp$/);
   });
 
+  test('the bot key file is signed and shows no private key, or isn’t there', async ({
+    request,
+  }) => {
+    const response = await request.get(
+      '/.well-known/http-message-signatures-directory'
+    );
+    // Without the secret (CI, previews) there is no file.
+    if (response.status() === 404) {
+      // On Cloudflare, OpenNext writes its own longer line on a 404.
+      expect(response.headers()['cache-control']).toContain('no-store');
+      expect(await response.text()).toBe('No key file here yet.\n');
+      return;
+    }
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe(
+      'application/http-message-signatures-directory+json'
+    );
+    expect(response.headers()['signature-input']).toContain(
+      'tag="http-message-signatures-directory"'
+    );
+    expect(response.headers()['signature']).toMatch(/^sig1=:/);
+    const { keys } = await response.json();
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(Object.keys(key).sort()).toEqual(['crv', 'kty', 'x']);
+    }
+  });
+
   test('the Agent Skills index lists a skill whose digest matches', async ({
     request,
   }) => {

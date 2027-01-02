@@ -1459,6 +1459,15 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   (`src/lib/agent/catalog.ts`): **change the version in both**. The card's
   icon is `public/levuche-icon-512.png`, which the app's MCP Registry entry
   also points at on levuche.com: don't move or rename it.
+- **Bot key file** (Web Bot Auth, website#775):
+  `/.well-known/http-message-signatures-directory`, built per request in
+  `src/lib/bot-keys.ts` with the SDK's `signWebBotAuthDirectory` from the
+  Worker secret `WEB_BOT_AUTH_PRIVATE_KEY` (`docs/DEPLOY.md`, section 4).
+  404 until the secret is set, 500 when it can't be used; the log never
+  quotes it, since JSON.parse's own error does. It only helps requests that
+  are signed (`signWebBotAuthRequest`), and none are yet: what reads other
+  sites here is `src/lib/tools/read-page.ts`. Scanners call a missing file
+  informational: it never lowers the score.
 - **Agent Skill**: `/.well-known/agent-skills/index.json` (Agent Skills
   Discovery RFC v0.2.0, `$schema` and `skills[]` with `name`, `type` (`skill-md`), `description`, `url`, `digest: sha256:<hex>`) lists one skill,
   `levuche-connect`, served at
