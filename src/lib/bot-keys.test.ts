@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, webcrypto } from 'node:crypto';
 import { describe, mock, test } from 'node:test';
 import { webBotAuthKeyId } from '@buildbase/sdk';
-import { botKeyFile } from './bot-keys.ts';
+import { botKeyFile, signedFetch } from './bot-keys.ts';
+import { readPage } from './tools/read-page.ts';
 
 const siteUrl = 'https://levuche.com';
 
@@ -127,5 +128,92 @@ describe('the bot key file', () => {
     logged.mock.restore();
     assert.equal(lines.length, Object.keys(broken).length);
     assert.ok(lines.every((line) => !line.includes(good.d)));
+  });
+});
+
+describe('signed requests', () => {
+  /** Stands in for the web: keeps what was asked, answers in turn. */
+  const web = (answers: Response[]) => {
+    const asked: { url: string; headers: Headers }[] = [];
+    const ask = (async (input, init) => {
+      asked.push({ url: String(input), headers: new Headers(init?.headers) });
+      return answers.shift()!;
+    }) as typeof fetch;
+    return { asked, ask };
+  };
+  const page = () =>
+    new Response('Hi', { headers: { 'content-type': 'text/html' } });
+  const moved = (to: string) =>
+    new Response(null, { status: 302, headers: { location: to } });
+
+  /** Checks a request the way the site that gets it does. */
+  async function fromLevuche(headers: Headers, x: string, host: string) {
+    const params = headers.get('signature-input')!.replace(/^sig1=/, '');
+    assert.match(params, /^\("@authority" "signature-agent"\);created=\d+;/);
+    assert.ok(params.includes(';tag="web-bot-auth"'));
+    const key = await webcrypto.subtle.importKey(
+      'jwk',
+      { kty: 'OKP', crv: 'Ed25519', x },
+      { name: 'Ed25519' },
+      false,
+      ['verify']
+    );
+    return webcrypto.subtle.verify(
+      { name: 'Ed25519' },
+      key,
+      Buffer.from(headers.get('signature')!.slice(6, -1), 'base64'),
+      Buffer.from(
+        `"@authority": ${host}\n"signature-agent": "https://levuche.com"\n"@signature-params": ${params}`
+      )
+    );
+  }
+
+  test('each site on the way gets a signature of its own', async () => {
+    const key = newKey();
+    const { asked, ask } = web([moved('https://b.example/y'), page()]);
+    const secret = JSON.stringify(key);
+    const read = await readPage(
+      'a.example.com/x',
+      signedFetch({ siteUrl, secret }, ask)
+    );
+    assert.deepEqual(read, { html: 'Hi', url: 'https://b.example/y' });
+    assert.equal(asked.length, 2);
+    const [a, b] = asked.map(({ headers }) => headers);
+    assert.equal(a.get('signature-agent'), '"https://levuche.com"');
+    assert.match(a.get('user-agent')!, /^LevuchePageCheck/);
+    assert.equal(await fromLevuche(a, key.x, 'a.example.com'), true);
+    assert.equal(await fromLevuche(b, key.x, 'b.example'), true);
+    assert.equal(await fromLevuche(a, key.x, 'b.example'), false);
+    for (const { headers } of asked)
+      assert.ok(!JSON.stringify([...headers]).includes(key.d));
+  });
+
+  test('the first of two keys signs', async () => {
+    const keys = [newKey(), newKey()];
+    const { asked, ask } = web([page()]);
+    const secret = JSON.stringify(keys);
+    await signedFetch({ siteUrl, secret }, ask)('https://example.com/');
+    assert.equal(
+      await fromLevuche(asked[0].headers, keys[0].x, 'example.com'),
+      true
+    );
+  });
+
+  test('with no key, or a broken one, the page is still read, unsigned', async () => {
+    const logged = mock.method(console, 'error', () => {});
+    for (const secret of [undefined, '', 'not a key', '[]', '{}']) {
+      const { asked, ask } = web([page()]);
+      const read = await readPage(
+        'example.com',
+        signedFetch({ siteUrl, secret }, ask)
+      );
+      assert.ok('html' in read, String(secret));
+      assert.equal(asked[0].headers.has('signature'), false);
+      assert.equal(asked[0].headers.has('signature-agent'), false);
+    }
+    const lines = logged.mock.calls.map((call) => call.arguments.join(' '));
+    logged.mock.restore();
+    assert.equal(lines.length, 3);
+    assert.ok(lines.every((line) => !line.includes('not a key')));
   });
 });

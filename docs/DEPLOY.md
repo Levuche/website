@@ -161,8 +161,8 @@ helpful?" form that says answers aren't open yet.
 `https://levuche.com/.well-known/http-message-signatures-directory` shows the
 public half of a key, so another site can check that a request signed with
 the private half came from Levuche. Until the secret is set it answers 404.
-Nothing signs with the key yet: the page checker in `/tools` is the first
-place for it.
+The free tools and `/start` sign with it when they read a page someone typed
+(`src/lib/tools/page-route.ts`). Without the key they read unsigned, as before.
 
 Make the key and save it in one line, in the repo folder. It goes straight to
 the Worker and never shows on screen, and nobody can read it back:
@@ -180,7 +180,8 @@ and no `d`.
 - **A key that may have leaked:** run the line again. The old key is gone
   from the file at once, and copies of the file are kept for a minute.
 - **Cloudflare's list of known bots** is a form in the Cloudflare dashboard
-  that takes the address above. Send it only once requests are signed.
+  that takes the address above. Until it is sent and accepted, sites behind
+  Cloudflare treat the signed requests like any other bot's.
 
 ## 5. Deploying
 
