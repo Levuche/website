@@ -29,6 +29,7 @@ import {
   APP_SETUP,
   ASK_EXAMPLES,
   CAN_DO,
+  GLAMA_URL,
   MCP_URL,
   mcpInstallLinks,
 } from '@/lib/agents-guide';
@@ -373,6 +374,7 @@ export function agentsMarkdown(): string {
     fence('json', APP_SETUP.vscode),
     '### Any other app',
     `Any app that takes connectors, also called MCP servers, over HTTP and signs in with OAuth works: give it the address above. See [every tool, with its arguments and an example call](${absoluteUrl('/agents/tools')}), and what a developer needs, on a page of their own.`,
+    `Levuche is also listed on [Glama](${GLAMA_URL}), a directory of services that AI apps can connect to.`,
   ]);
 }
 
