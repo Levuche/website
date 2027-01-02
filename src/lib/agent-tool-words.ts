@@ -62,7 +62,7 @@ export function sentenceCase(title: string): string {
 
 /** What /agents/tools says once, above the tools. */
 export const ASKS_FIRST_NOTE =
-  'A tool marked “Asks first” is for something you’ve asked your assistant to do. Unless you allow that kind of step without asking, it waits for you to confirm it in Levuche. Buying always waits.';
+  'A tool marked “Asks first” waits for your yes. Your assistant gives you a link to a page in Levuche that shows what will change. Confirm does it, Decline stops it, and if you don’t answer, nothing changes. You can choose to allow that kind of step without being asked, but buying always asks.';
 
 /** The sentences those tools all repeat for the agent. */
 const REPEATED = [
@@ -72,7 +72,15 @@ const REPEATED = [
   /\s*By default it returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche\. Where the creator has chosen in Levuche to allow it without asking, it happens at once \(status done\)\./g,
   /\s*A new request always returns status waiting_for_creator with a confirm_url, and nothing happens until the creator confirms it in Levuche\./g,
   /\s*It always waits for someone who may decide to confirm it in Levuche \(status waiting_for_creator, or [^)]*\)\./g,
+  // Since Levuche/app#2007, in the part for people and the one for the app.
+  /\s*Levuche (?:first asks the creator|always asks the creator first|always asks someone who may decide first)(?: \([^)]*\))?\. They get a link from the AI app [^.]*\./g,
+  /\s*If they chose “Allow without asking” in Levuche, it is done right away\./g,
+  /(?<=Details:)\s*while it waits, the answer has status waiting_for_creator[^.]*\. get_request says what came of it\./g,
+  /\s*Allowed without asking, the answer has status done\./g,
 ];
+
+/** What the app puts between a tool's words for people and for the AI app. */
+const DETAILS = /\s*\n\nDetails:\s*/;
 
 /**
  * A sentence that tells the agent when to use a tool that doesn't ask first
@@ -89,18 +97,26 @@ const PLAIN: Record<string, string> = {
     'Changes how the site shows up elsewhere: its title and description in search results and apps, the picture beside its link, its icon, and the colour of the browser bar on phones. It can also tag links to other sites, so those sites see that visitors came from this page. Pictures are addresses from upload_picture. Send only what to change; null goes back to the usual one. Saved in the draft; the creator publishes.',
 };
 
-/** A tool's description for people, and whether it asks the creator first. */
+/**
+ * A tool's description for people, what only the AI app needs (since
+ * Levuche/app#2007, where the app says it apart), and whether the tool asks
+ * the creator first.
+ */
 export function toolWords(tool: { name: string; description: string }): {
   description: string;
+  details?: string;
   asksFirst: boolean;
 } {
   const own = REPEATED.reduce(
     (text, sentence) => text.replace(sentence, ''),
     tool.description
   ).trim();
+  const asksFirst = own !== tool.description.trim();
+  const [people, details] = own.split(DETAILS);
+  if (details) return { description: people, details, asksFirst };
   return {
     description: PLAIN[tool.name] ?? own.replace(TO_THE_AGENT, '').trim(),
-    asksFirst: own !== tool.description.trim(),
+    asksFirst,
   };
 }
 
