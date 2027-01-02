@@ -854,7 +854,11 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   can use are left out, titles are in sentence case, the two sentences
   twenty tools repeat become an "Asks first" mark and one note above the
   list, a sentence only the agent needs is dropped (`TO_THE_AGENT`), and
-  `set_design` and `set_sharing` have plainer words. An argument
+  `set_design` and `set_sharing` have plainer words. Since Levuche/app#2007
+  the app writes each tool's words for people first and the AI app's after
+  "Details:": `toolWords` shows the two apart, and `REPEATED` takes out the
+  app's sentences about asking (`waitingWords` in its `held.ts`) by their
+  words, so change both repos together. An argument
   the app doesn't describe gets its text from `ARGUMENTS` there;
   `agent-tool-words.test.ts` fails when a tool in the saved copy has an
   argument with no text, so add a line when you refresh the copy. The app's
