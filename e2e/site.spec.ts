@@ -410,6 +410,42 @@ test.describe('what AI agents find', () => {
       expect(link, path).toMatch(
         /<https:\/\/[^>]+\/mcp\/server-card>; rel="mcp-server"/
       );
+      expect(link, path).toContain('</auth.md>; rel="describedby"');
+    }
+  });
+
+  test('auth.md says how an agent signs in, and what a guest needs', async ({
+    request,
+  }) => {
+    const response = await request.get('/auth.md');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+    const text = await response.text();
+    expect(text).toMatch(/^# Levuche auth\.md\n/);
+    expect(text).toMatch(
+      /https:\/\/[^/\s]+\/\.well-known\/oauth-protected-resource\/mcp/
+    );
+    expect(text).toContain('Continue as guest');
+  });
+
+  test('the Personal Agent Protocol manifest offers signed-out browsing', async ({
+    request,
+  }) => {
+    const response = await request.get('/.well-known/poppy.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const manifest = await response.json();
+    expect(manifest.protocol_version).toBe('1.0');
+    expect(manifest.organization.name).toBe('Levuche');
+    expect(manifest.web).toEqual({});
+    // No sign-in is offered here, so these must not answer: agents sign in
+    // at the app, whose own metadata auth.md names.
+    for (const path of [
+      '/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-authorization-server',
+      '/.well-known/openid-configuration',
+    ]) {
+      expect((await request.get(path)).status(), path).toBe(404);
     }
   });
 

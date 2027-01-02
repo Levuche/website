@@ -1,6 +1,7 @@
 /**
  * Tests for src/lib/agent-discovery.ts: robots.txt, the Link header, the
- * two catalogs under /.well-known and the Markdown twins' rewrites. Run
+ * two catalogs under /.well-known, auth.md, the Personal Agent Protocol
+ * manifest and the Markdown twins' rewrites. Run
  * with `npm run test:unit` (Node 22 reads the TypeScript file as it is).
  */
 import assert from 'node:assert/strict';
@@ -19,13 +20,20 @@ import {
   agentSkillsIndex,
   aiCatalog,
   apiCatalog,
+  authMd,
   discoveryLinkHeader,
   mcpServerCard,
+  personalAgentManifest,
   robotsText,
 } from '../src/lib/agent-discovery.ts';
 
 const siteUrl = 'https://levuche.com';
 const appUrl = 'https://app.levuche.com';
+/** Made-up Buildbase settings: no real org id belongs in a test. */
+const signIn = {
+  serverUrl: 'https://api.console.buildbase.app',
+  orgId: '0123456789abcdef01234567',
+};
 
 describe('robots.txt', () => {
   const production = robotsText({ siteUrl, indexable: true });
@@ -100,6 +108,19 @@ describe('the Link header', () => {
     );
   });
 
+  test('names how an agent signs in: auth.md and the app’s metadata', () => {
+    const header = discoveryLinkHeader({ appUrl, indexable: true });
+    assert.match(
+      header,
+      /<\/auth\.md>; rel="describedby"; type="text\/markdown"/
+    );
+    // The app's own address: levuche.com serves no such metadata.
+    assert.match(
+      header,
+      /<https:\/\/app\.levuche\.com\/\.well-known\/oauth-protected-resource\/mcp>; rel="oauth-protected-resource"/
+    );
+  });
+
   test('leaves out the sitemap where there is none', () => {
     const header = discoveryLinkHeader({ appUrl, indexable: false });
     assert.doesNotMatch(header, /sitemap/);
@@ -145,6 +166,87 @@ describe('/.well-known/ai-catalog.json', () => {
     assert.equal(entry.displayName, 'Levuche');
     assert.equal(entry.url, 'https://app.levuche.com/mcp/server-card');
     assert.deepEqual(entry.representativeQueries, queries);
+  });
+});
+
+describe('/auth.md', () => {
+  const text = authMd({ siteUrl, appUrl, signIn });
+
+  test('its first heading names the file, as auth.md readers expect', () => {
+    assert.match(text, /^# Levuche auth\.md\n/);
+  });
+
+  test('sends agents to the app’s MCP server and its metadata', () => {
+    assert.ok(text.includes('https://app.levuche.com/mcp (Streamable HTTP)'));
+    assert.ok(
+      text.includes(
+        'https://app.levuche.com/.well-known/oauth-protected-resource/mcp'
+      )
+    );
+    assert.ok(
+      text.includes(
+        'https://api.console.buildbase.app/.well-known/oauth-authorization-server/org/0123456789abcdef01234567'
+      )
+    );
+  });
+
+  // isitagentready.com passes an auth.md that stands on its own when it
+  // names where to register and the credential an agent then holds.
+  test('names where to register and the credential', () => {
+    assert.match(
+      text,
+      /`POST https:\/\/api\.console\.buildbase\.app\/api\/v1\/auth\/oauth2\/register\?org=0123456789abcdef01234567`/
+    );
+    assert.match(text, /A Client ID Metadata Document/);
+    assert.match(text, /access token/);
+  });
+
+  test('the dev site names the development environment', () => {
+    const dev = authMd({
+      siteUrl: 'https://dev.levuche.com',
+      appUrl: 'https://app-dev.levuche.com',
+      signIn: { ...signIn, environment: 'abcdefgh' },
+    });
+    assert.match(dev, /register\?org=0123456789abcdef01234567-abcdefgh`/);
+    assert.match(dev, /https:\/\/app-dev\.levuche\.com\/mcp/);
+    assert.doesNotMatch(dev, /https:\/\/app\.levuche\.com/);
+  });
+
+  test('says what a guest needs first, and offers no anonymous sign-in', () => {
+    assert.match(text, /\*\*Continue as guest\*\*/);
+    assert.match(text, /\*\*Save my page\*\*/);
+    assert.doesNotMatch(text, /anonymous|identity_types_supported/i);
+  });
+
+  test('a build with no Buildbase settings names no made-up address', () => {
+    const bare = authMd({
+      siteUrl,
+      appUrl,
+      signIn: { ...signIn, orgId: '' },
+    });
+    assert.doesNotMatch(bare, /\/org\/|register\?org=|undefined|null/);
+    assert.match(
+      bare,
+      /https:\/\/app\.levuche\.com\/\.well-known\/oauth-authorization-server/
+    );
+  });
+});
+
+describe('/.well-known/poppy.json', () => {
+  test('says who runs the site, for signed-out browsing only', () => {
+    assert.deepEqual(personalAgentManifest({ siteUrl, signIn }), {
+      protocol_version: '1.0',
+      organization: { name: 'Levuche', domain: 'levuche.com' },
+      web: {},
+    });
+  });
+
+  test('its domain is the host that serves it', () => {
+    const { organization } = personalAgentManifest({
+      siteUrl: 'https://dev.levuche.com',
+      signIn: { ...signIn, orgId: '' },
+    });
+    assert.equal(organization.domain, 'dev.levuche.com');
   });
 });
 
