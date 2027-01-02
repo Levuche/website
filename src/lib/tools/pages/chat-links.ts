@@ -16,7 +16,7 @@ export const chatLinksPage: ToolPage = {
       accent: '#0B5E8A',
     },
   },
-  title: 'Telegram link maker, and one for Messenger',
+  title: 'Telegram link generator, and one for Messenger',
   description:
     'Type your username and get a t.me or m.me link that opens a chat with you, your channel or your page. On Telegram with the first words written. Free.',
   lead: 'Type your username on Telegram or your page’s name on Messenger. You get a link that opens the chat, for a button, a post or a printed code.',

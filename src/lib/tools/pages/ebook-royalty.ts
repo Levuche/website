@@ -16,7 +16,7 @@ export const ebookRoyaltyPage: ToolPage = {
       accent: '#A23B2A',
     },
   },
-  title: 'Kindle ebook royalty calculator',
+  title: 'KDP royalty calculator for Kindle ebooks',
   description:
     'Type your ebook’s price and file size and see what Amazon pays you at 70% and 35%, the delivery cost, and what the same book leaves you on your own page.',
   lead: 'Type the price and the size of your file. You see what Amazon pays for each Kindle book, and what’s left if the same reader buys it from you.',

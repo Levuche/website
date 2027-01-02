@@ -173,10 +173,18 @@ test('the side list finds a tool and leads to each kind', async ({
 }) => {
   await page.goto('/tools');
   if (isMobile) await page.getByTestId('side-list-button').click();
-  await page
+  const find = page
     .getByRole('searchbox', { name: 'Find a tool' })
-    .filter({ visible: true })
-    .fill('qr');
+    .filter({ visible: true });
+  // By the words people type, not only by the tool's own name.
+  await find.fill('slogan generator');
+  await expect(
+    page
+      .getByRole('link', { name: 'Slogan ideas' })
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+  await find.fill('qr');
   await page
     .getByRole('link', { name: 'Google review link and QR code' })
     .filter({ visible: true })
@@ -774,4 +782,36 @@ for (const [slug] of TOOLS)
       await page.setViewportSize({ width, height: 900 });
       await expectCleanLayout(page, testInfo, `${slug}-${width}`);
     }
+  });
+
+// On the narrowest phone, and where a long address sits beside a short word.
+for (const [slug, width] of [
+  ['topmate-and-instamojo-fee-calculator', 320],
+  ['selling-fees-compared', 320],
+  ['membership-price-calculator', 320],
+  ['where-does-this-link-go', 1280],
+] as const)
+  test(`/tools/${slug} keeps each amount on one line at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/tools/${slug}`);
+    const split = await page
+      .getByRole('region', { name: 'Your answer' })
+      .locator('li > span:last-child, dd')
+      .evaluateAll(async (values) => {
+        await document.fonts.ready;
+        return values
+          .filter(({ textContent }) => (textContent ?? '').length <= 16)
+          .filter((value) => {
+            const range = document.createRange();
+            range.selectNodeContents(value);
+            const tops = [...range.getClientRects()].map(({ top }) =>
+              Math.round(top)
+            );
+            return new Set(tops).size > 1;
+          })
+          .map(({ textContent }) => textContent);
+      });
+    expect(split).toEqual([]);
   });

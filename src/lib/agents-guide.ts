@@ -12,6 +12,14 @@ import { appUrl } from '@/lib/site';
 /** Levuche's MCP server: the app's address plus /mcp (docs/AGENTS.md in the app). */
 export const MCP_URL = mcpUrl(appUrl);
 
+/**
+ * Levuche's listing on Glama, a directory of MCP servers. Keep a plain link
+ * to it on /agents (no nofollow): punkpeye/awesome-remote-mcp-servers only
+ * lists a server whose own site links back to its Glama listing.
+ */
+export const GLAMA_URL =
+  'https://glama.ai/mcp/connectors/com.levuche.app/levuche';
+
 /** The apps the guide has steps for. */
 export const AGENT_APPS = [
   'Claude',

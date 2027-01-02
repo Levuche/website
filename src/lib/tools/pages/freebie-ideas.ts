@@ -16,7 +16,7 @@ export const freebieIdeasPage: ToolPage = {
       accent: '#B3370F',
     },
   },
-  title: 'Free download ideas to grow your email list',
+  title: 'Lead magnet ideas: free downloads for your list',
   description:
     'Pick your trade and get five lead magnet ideas you can finish in an afternoon, with words for the page and for the message after. Free, no account.',
   lead: 'Pick your kind of work and say what you sell. You get five small things to give away for an email address, the words for the page, and a message for three days later.',

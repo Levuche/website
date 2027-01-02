@@ -16,7 +16,7 @@ export const calendarLinkPage: ToolPage = {
       accent: '#B5179E',
     },
   },
-  title: 'Add to calendar link maker, with a file',
+  title: 'Add to calendar link generator, with a file',
   description:
     'Type your event and get a Google Calendar link and an .ics file for every other calendar, with the place and a note in it. Right in any time zone. Free.',
   lead: 'Type what it is, the day and the hour. You get a link that opens the date in Google Calendar, a file for every other calendar, and a code to print on the poster.',

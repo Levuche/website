@@ -16,7 +16,7 @@ export const photoColorsPage: ToolPage = {
       accent: '#A5401A',
     },
   },
-  title: 'Color palette from a photo',
+  title: 'Color palette from an image or a photo',
   description:
     'Pick a photo and get its five main colors with their codes, which of them are easy to read together, and a page in those colors. Your photo is never sent. Free.',
   lead: 'Pick a photo of your work. You get its five main colors to copy, the pairs that are easy to read, and a page already wearing them.',

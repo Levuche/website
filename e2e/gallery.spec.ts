@@ -292,6 +292,13 @@ test('the agents guide gives the server address and each app’s steps', async (
     'href',
     /^https:\/\/vscode\.dev\/redirect\?url=vscode%3Amcp%2Finstall/
   );
+  // The list of servers on GitHub asks for a plain link to the listing.
+  const glama = page.getByRole('link', { name: 'Glama', exact: true });
+  await expect(glama).toHaveAttribute(
+    'href',
+    'https://glama.ai/mcp/connectors/com.levuche.app/levuche'
+  );
+  await expect(glama).not.toHaveAttribute('rel', /nofollow/);
 });
 
 test('the tools page lists every tool, its arguments and an example call', async ({

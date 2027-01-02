@@ -16,7 +16,7 @@ export const emailLinkPage: ToolPage = {
       accent: '#7A3E1D',
     },
   },
-  title: 'Email link maker (mailto) with subject and text',
+  title: 'Mailto link generator, with a subject and text',
   description:
     'Make a mailto link that opens an email to you, with the subject and your questions already written. Get the link, the code for a website and a QR code.',
   lead: 'Type your address, a subject and the questions you always ask. You get a link that opens an email to you with all of it written, plus the code for a website and one to scan.',

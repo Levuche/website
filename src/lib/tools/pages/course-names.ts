@@ -16,7 +16,7 @@ export const courseNamesPage: ToolPage = {
       accent: '#0C6B48',
     },
   },
-  title: 'Course name ideas that say what people get',
+  title: 'Course name generator: say what people get',
   description:
     'Type what you teach, what people have at the end, how long it takes and who it’s for. Get ten course names and a line to put under them. Free to copy.',
   lead: 'Say what you teach, what people have at the end and how long it takes. You get ten names for your course, and one line to put under it on the page.',

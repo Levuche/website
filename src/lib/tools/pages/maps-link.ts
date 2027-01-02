@@ -16,7 +16,7 @@ export const mapsLinkPage: ToolPage = {
       accent: '#B3401E',
     },
   },
-  title: 'Google Maps link maker for your place',
+  title: 'Google Maps link generator for your place',
   description:
     'Type your address and get a link that shows your place on Google Maps, one that leads people there, and a message to send with the last ten meters in words.',
   lead: 'Type your address. You get a link that shows your place, one that starts the directions, and a message with the last few steps in your own words.',

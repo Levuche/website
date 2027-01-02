@@ -16,7 +16,7 @@ export const lineBreaksPage: ToolPage = {
       accent: '#B4235A',
     },
   },
-  title: 'Instagram line breaks for your bio and captions',
+  title: 'Instagram line break generator for your bio',
   description:
     'Write your Instagram bio or caption with empty lines, copy it, and paste it into the app. The lines stay where you put them. Free, with a character count.',
   lead: 'Write your bio or caption the way it should look, with empty lines. Copy it here and paste it into Instagram, and the lines stay.',
