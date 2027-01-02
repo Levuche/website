@@ -325,6 +325,11 @@
       "slug": "subprocessors",
       "version": "1.5",
       "sha256": "e4b68f9276621c2d1f916fd30d8a0c03fe90ad171278f7ae022d665be96fd2e1"
+    },
+    {
+      "slug": "cookies",
+      "version": "2.0",
+      "sha256": "39c24d33d4ac1b67706093652293421f4f3b0aab956bd697bcbeaa8276ba0eef"
     }
   ]
 }
