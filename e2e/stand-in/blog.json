@@ -79,7 +79,7 @@
     },
     {
       "_id": "p00000000000000000000002",
-      "title": "Second placeholder post, about QR codes",
+      "title": "Second placeholder post",
       "slug": "second-placeholder",
       "description": "Another placeholder post for the tests.",
       "content": "Second placeholder post for the end-to-end tests, in the same folder, so the first one has a post to read next.\n\n## Only section\n\nPlaceholder text.\n\n| Tool | Who owned it | What happened | Where people went | How we know |\n| --- | --- | --- | --- | --- |\n| Koji | Placeholder owner, which announced buying it | Placeholder text that runs long enough to wrap onto more than one line in a cell. | Placeholder place | Placeholder source |\n",
@@ -166,7 +166,7 @@
     },
     {
       "_id": "p00000000000000000000122",
-      "title": "Archive note 22",
+      "title": "Archive note 22, about QR codes",
       "slug": "archive-note-22",
       "description": "Placeholder post 22 of 22 for the paging tests. Not real content.",
       "content": "Placeholder for the paging tests (#203). Not real content.",

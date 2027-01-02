@@ -74,7 +74,7 @@ test.describe('a blog post', () => {
   });
 
   test('leads to the free tools it is about, or to none', async ({ page }) => {
-    await page.goto('/blog/guides/second-placeholder');
+    await page.goto('/blog/archive/archive-note-22');
     const tools = page.getByRole('region', { name: 'Free tools for this' });
     await expect(
       tools.getByRole('link', { name: 'QR code maker for your link' })
