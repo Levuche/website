@@ -682,3 +682,13 @@ test('the gallery’s filters are links before scripts run (#341)', async ({
   const food = await (await request.get('/examples/food')).text();
   expect(food).toContain('href="/examples/food/crumb-theory"');
 });
+
+test('an example page leads to free tools for its own trade', async ({
+  page,
+}) => {
+  await page.goto('/examples/art/kavi-tattoo-art');
+  const tools = page.getByRole('region', { name: 'Free tools for a page' });
+  await expect(tools.locator('a[href^="/tools/"]')).toHaveCount(3);
+  await tools.getByRole('link', { name: 'Tattoo price calculator' }).click();
+  await expect(page).toHaveURL(/\/tools\/tattoo-price-calculator$/);
+});
