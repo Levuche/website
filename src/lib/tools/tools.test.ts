@@ -36,6 +36,7 @@ import { moment } from './calculators/calendar-link.ts';
 import { COUNTRIES } from './calculators/whatsapp-link.ts';
 import { roughly } from './calculators/followers-needed.ts';
 import { countIn, shortCount } from './calculators/media-kit.ts';
+import { TOOLS_ABOUT, toolsAbout } from './about.ts';
 import { askFor, feeOf } from './calculators/company-fees.ts';
 import { asTitle } from './calculators/podcast-names.ts';
 import { lasting } from './calculators/words-to-minutes.ts';
@@ -51,7 +52,7 @@ import {
 import { demoOf } from './keep.ts';
 import { PAGE_CHECKS } from './page-check.ts';
 import { TOOL_NAMES } from './names.ts';
-import { TOOLS } from './pages/index.ts';
+import { TOOLS, toolsForExample } from './pages/index.ts';
 import { COMPANY_TOOLS } from './company-tools.ts';
 import { shortAddress, webAddress } from './web-address.ts';
 import {
@@ -2332,4 +2333,40 @@ test('the price that covers a fee leaves what it should', () => {
     }
   assert.equal(feeOf(0.1, [3, 0.3]), 0.1);
   assert.equal(askFor(0, [3, 0.3]), 0);
+});
+
+test('a post or an example leads to tools that fit its words', () => {
+  const slugs = TOOLS.map(({ slug }) => slug as string);
+  for (const slug of TOOLS_ABOUT) assert.ok(slugs.includes(slug), slug);
+  for (const [words, first] of [
+    ['Tattoo booking form with a deposit', 'tattoo-price-calculator'],
+    ['Link in bio for small business: a café’s page', 'qr-code-menu-maker'],
+    ['Do QR codes expire?', 'link-qr-code-maker'],
+    ['Stop answering ‘how much?’ in your DMs', 'price-list-maker'],
+    ['$29 a month before your first sale', 'monthly-or-pay-once'],
+    [
+      'Murals for cafés, schools and offices.',
+      'art-commission-price-calculator',
+    ],
+  ])
+    assert.equal(toolsAbout(words)[0], first, words);
+  // Three at most, none twice, and none at all when nothing fits.
+  const many = toolsAbout('Sell a tattoo, a cake, a podcast and an ebook');
+  assert.equal(many.length, 3);
+  assert.equal(new Set(many).size, 3);
+  assert.deepEqual(toolsAbout('Your page now tells you what happened'), []);
+  assert.deepEqual(toolsAbout('One book a month, read together.'), []);
+});
+
+test('an example page always has tools: its trade first, then its kind', () => {
+  const tools = (category: 'local' | 'art', tagline: string) =>
+    toolsForExample({ category, name: 'A name', tagline }).map(
+      ({ slug }) => slug
+    );
+  assert.deepEqual(tools('local', 'Fresh bread from our bakery.'), [
+    'cake-price-calculator',
+    'price-list-maker',
+    'google-review-link-generator',
+  ]);
+  assert.equal(tools('art', 'Nothing that says what.').length, 3);
 });

@@ -112,6 +112,7 @@ import { paypalFeesPage } from './paypal-fees.ts';
 import { gumroadFeesPage } from './gumroad-fees.ts';
 import { supporterFeesPage } from './supporter-fees.ts';
 import { indiaFeesPage } from './india-fees.ts';
+import { toolsAbout } from '../about.ts';
 
 export { TOOL_GROUPS } from './types.ts';
 export type { ToolGroup, ToolPage } from './types.ts';
@@ -241,7 +242,7 @@ export const toolBySlug = (slug: string) =>
 /** The tools for each category of example pages (/examples/<category>). */
 const FOR_CATEGORY: Record<CategoryId, readonly ToolPage[]> = {
   food: [cakePage, qrMenuPage, priceListPage],
-  fitness: [priceListPage, whatsappLinkPage, wordsToMinutesPage],
+  fitness: [workshopPricePage, membershipPricePage, whatsappLinkPage],
   music: [gigPricePage, pageMakerPage, mediaKitPage],
   art: [artCommissionPage, photoSessionPage, artPrintPricePage, tattooPage],
   beauty: [salonPricePage, priceListPage, whatsappLinkPage],
@@ -257,3 +258,22 @@ export const toolsForCategory = (category: CategoryId) =>
 /** Up to three others, the closest first. */
 export const relatedTools = ({ related }: ToolPage): ToolPage[] =>
   related.flatMap((slug) => toolBySlug(slug) ?? []).slice(0, 3);
+
+const bySlugs = (slugs: readonly string[]): ToolPage[] =>
+  slugs.flatMap((slug) => toolBySlug(slug) ?? []);
+
+/** The tools for a blog post, by its title. None when nothing fits. */
+export const toolsForPost = (title: string) => bySlugs(toolsAbout(title));
+
+/** The tools for an example page: its own trade first, then its category's. */
+export const toolsForExample = (example: {
+  category: CategoryId;
+  name: string;
+  tagline: string;
+}) =>
+  bySlugs(
+    toolsAbout(
+      `${example.name}. ${example.tagline}`,
+      FOR_CATEGORY[example.category].map(({ slug }) => slug)
+    )
+  );
