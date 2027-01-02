@@ -16,7 +16,7 @@ export const pageMakerPage: ToolPage = {
       accent: '#3B3DBF',
     },
   },
-  title: 'Link in bio page maker, no account needed',
+  title: 'Free link in bio page maker, no account needed',
   description:
     'Type your name, what you do and your links, and see your page as you type. No account to try it, free to build, and you pay once to publish.',
   lead: 'Type your name, what you do and your links, and watch the page fill in. It’s free to build, and you pay once when you publish it.',

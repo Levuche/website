@@ -16,7 +16,7 @@ export const youtubeTitlesPage: ToolPage = {
       accent: '#C40C0C',
     },
   },
-  title: 'YouTube title ideas, with their length',
+  title: 'YouTube title generator, with each length',
   description:
     'Type what your video is about, what people have at the end and who it’s for. Get ten YouTube titles with their length, and a first line for the description.',
   lead: 'Say what your video is about, what people have at the end and who it’s for. You get ten titles, each with its length, and a first line to put under the video.',

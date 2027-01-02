@@ -173,10 +173,18 @@ test('the side list finds a tool and leads to each kind', async ({
 }) => {
   await page.goto('/tools');
   if (isMobile) await page.getByTestId('side-list-button').click();
-  await page
+  const find = page
     .getByRole('searchbox', { name: 'Find a tool' })
-    .filter({ visible: true })
-    .fill('qr');
+    .filter({ visible: true });
+  // By the words people type, not only by the tool's own name.
+  await find.fill('slogan generator');
+  await expect(
+    page
+      .getByRole('link', { name: 'Slogan ideas' })
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+  await find.fill('qr');
   await page
     .getByRole('link', { name: 'Google review link and QR code' })
     .filter({ visible: true })

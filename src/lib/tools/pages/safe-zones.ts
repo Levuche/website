@@ -16,7 +16,7 @@ export const safeZonesPage: ToolPage = {
       accent: '#5A17C4',
     },
   },
-  title: 'Safe zone checker for TikTok, Reels, Shorts and stories',
+  title: 'Safe zone checker for TikTok, Reels and Shorts',
   description:
     'Pick a frame of your video and see what TikTok, Reels, Shorts or a story covers with buttons and captions. Save a frame to lay over it while you edit. Free.',
   lead: 'Pick a frame of your video and an app. You see in red what its buttons and captions cover, and get a frame to lay over your video.',

@@ -16,7 +16,7 @@ export const faqWriterPage: ToolPage = {
       accent: '#0B7A5A',
     },
   },
-  title: 'FAQ writer for small businesses',
+  title: 'FAQ generator for small businesses',
   description:
     'Pick how you sell and type your days, your place and how people pay. Get the five questions buyers ask, answered with your own rules. Free to copy.',
   lead: 'Pick how you sell, then type how long it takes, where and how people pay. You get the five questions buyers ask before they order, each with an answer that has your rules in it.',

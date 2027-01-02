@@ -16,7 +16,7 @@ export const businessNamesPage: ToolPage = {
       accent: '#A33A12',
     },
   },
-  title: 'Business name ideas for bakeries, salons and more',
+  title: 'Business name generator for bakeries and salons',
   description:
     'Pick your trade and add a word of your own to get ten business names, each with the web address it would make. How to check one, too. Free, no account.',
   lead: 'Pick what you do and add a word that is yours: your name, your street, your dog. You get ten names and how each would read as an address.',

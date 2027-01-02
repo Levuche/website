@@ -16,7 +16,7 @@ export const hashtagIdeasPage: ToolPage = {
       accent: '#2E6B14',
     },
   },
-  title: 'Hashtag ideas for small and local businesses',
+  title: 'Hashtag generator for small, local businesses',
   description:
     'Say what’s in your post, your trade and your town. Get five hashtags to use together and more for your town, your topic and your trade. Free to copy.',
   lead: 'Say what’s in your post, what you do and where. You get five hashtags to use together, picked so that people near you can find it, and more to swap in.',

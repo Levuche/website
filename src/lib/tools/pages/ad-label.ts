@@ -16,7 +16,7 @@ export const adLabelPage: ToolPage = {
       accent: '#3D5A2A',
     },
   },
-  title: 'Affiliate disclosure and ad label maker',
+  title: 'Affiliate disclosure generator, and ad labels',
   description:
     'Pick if you’re paid, got it for free or earn from the link. Get clear words for the start of a post, for the video, to say out loud and beside a link. Free.',
   lead: 'Pick what’s behind the post: a payment, a gift, a link you earn from or your own shop. You get the words for four places, clear enough that nobody has to ask.',

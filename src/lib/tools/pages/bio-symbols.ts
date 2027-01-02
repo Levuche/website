@@ -16,7 +16,7 @@ export const bioSymbolsPage: ToolPage = {
       accent: '#74508A',
     },
   },
-  title: 'Symbols for your bio to copy and paste',
+  title: 'Aesthetic symbols for your bio, to copy and paste',
   description:
     'Thirty stars, arrows, dots, flowers and dividers, each with a button to copy it. Type your bio and see them in place. They work in any app. Free.',
   lead: 'Pick a kind of symbol and type your lines. You get your bio with them in place, thirty symbols to copy one by one, and four dividers.',
