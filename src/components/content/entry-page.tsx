@@ -16,6 +16,7 @@ import {
   authorPath,
 } from '@/components/content/post-parts';
 import { TagList } from '@/components/content/tag-list';
+import { ToolList } from '@/components/tools/tool-list';
 import type { AuthorLink, EntryLink, TagLink } from '@/lib/content';
 import { withoutFrontMatter } from '@/lib/front-matter';
 import { cn } from '@/lib/utils';
@@ -25,13 +26,16 @@ import { questionsOf } from '@/lib/post';
 import { withoutRepeatedLead } from '@/lib/repeated-lead';
 import { variedExamples } from '@/lib/section-use';
 import { absoluteUrl, site } from '@/lib/site';
+import type { ToolPage } from '@/lib/tools/pages';
 
-/** What a blog post adds to the page: its authors and posts to read next. */
+/** What a blog post adds to the page: its authors, posts to read next and free tools. */
 export interface PostExtras {
   /** The post as the blog's list has it (folder, reading time). */
   link: EntryLink | null;
   authors: AuthorLink[];
   related: EntryLink[];
+  /** Free tools that go with it, or none. */
+  tools: readonly ToolPage[];
 }
 
 export interface Crumb {
@@ -327,6 +331,14 @@ export function EntryPage({
       <ArticleHtml html={body.html} />
       <TagList tags={tags} base={base} />
       <WrittenBy authors={authors} />
+      {post?.tools.length ? (
+        <section aria-labelledby="post-tools" className="flex flex-col gap-4">
+          <h2 id="post-tools" className="text-h3 m-0">
+            Free tools for this
+          </h2>
+          <ToolList tools={post.tools} />
+        </section>
+      ) : null}
       {post ? <PostCta /> : null}
       {post ? <RelatedPosts items={post.related} /> : null}
       {turn ? <PageTurnLinks turn={turn} /> : null}

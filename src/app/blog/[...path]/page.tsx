@@ -33,6 +33,7 @@ import {
 import { relatedPosts } from '@/lib/post';
 import { readTogether } from '@/lib/read-all';
 import { absoluteUrl } from '@/lib/site';
+import { toolsForPost } from '@/lib/tools/pages';
 
 export const dynamic = 'force-dynamic';
 
@@ -157,7 +158,7 @@ export default async function BlogEntry({ params, searchParams }: Props) {
           base="/blog"
           crumbs={folderCrumbs('/blog', 'Blog', parents)}
           tags={tags}
-          post={{ link, authors, related }}
+          post={{ link, authors, related, tools: toolsForPost(item.title) }}
         />
       </SiteShell>
     );
