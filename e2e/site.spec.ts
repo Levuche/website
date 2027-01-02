@@ -471,7 +471,9 @@ test.describe('what AI agents find', () => {
     );
     // Without the secret (CI, previews) there is no file.
     if (response.status() === 404) {
-      expect(response.headers()['cache-control']).toBe('no-store');
+      // On Cloudflare, OpenNext writes its own longer line on a 404.
+      expect(response.headers()['cache-control']).toContain('no-store');
+      expect(await response.text()).toBe('No key file here yet.\n');
       return;
     }
     expect(response.status()).toBe(200);
