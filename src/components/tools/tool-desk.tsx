@@ -629,6 +629,10 @@ const Address = ({ text }: { text: string }) =>
   ));
 
 /** The bar's shades on navy, the lightest first. Theirs is the amber one. */
+/** An amount stays on one line: "$89", never "$8" with "9" under it. */
+const oneLine = (value: string) =>
+  value.length <= 16 && 'shrink-0 whitespace-nowrap';
+
 const SHADES = ['bg-white', 'bg-white/70', 'bg-white/45', 'bg-white/25'];
 
 function shaded(lines: readonly Line[]) {
@@ -785,10 +789,8 @@ function AnswerCard({
                     <span
                       className={cn(
                         'text-right font-semibold tabular-nums',
-                        // An amount stays on one line: "$89", never "$8" and "9".
-                        item.value.length <= 16
-                          ? 'shrink-0 whitespace-nowrap'
-                          : 'max-w-[60%] min-w-0 [overflow-wrap:anywhere]'
+                        oneLine(item.value) ||
+                          'max-w-[60%] min-w-0 [overflow-wrap:anywhere]'
                       )}
                     >
                       {item.value}
@@ -818,7 +820,14 @@ function AnswerCard({
           {answer.rows.map(({ label, value }) => (
             <div key={label} className="flex justify-between gap-4 py-1.5">
               <dt>{label}</dt>
-              <dd className="m-0 font-semibold tabular-nums">{value}</dd>
+              <dd
+                className={cn(
+                  'm-0 text-right font-semibold tabular-nums',
+                  oneLine(value)
+                )}
+              >
+                {value}
+              </dd>
             </div>
           ))}
         </dl>

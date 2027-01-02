@@ -788,6 +788,7 @@ for (const [slug] of TOOLS)
 for (const [slug, width] of [
   ['topmate-and-instamojo-fee-calculator', 320],
   ['selling-fees-compared', 320],
+  ['membership-price-calculator', 320],
   ['where-does-this-link-go', 1280],
 ] as const)
   test(`/tools/${slug} keeps each amount on one line at ${width}`, async ({
@@ -797,7 +798,7 @@ for (const [slug, width] of [
     await page.goto(`/tools/${slug}`);
     const split = await page
       .getByRole('region', { name: 'Your answer' })
-      .locator('li > span:last-child')
+      .locator('li > span:last-child, dd')
       .evaluateAll(async (values) => {
         await document.fonts.ready;
         return values
