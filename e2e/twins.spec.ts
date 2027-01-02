@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { standIn } from './stand-in-content';
+import { withoutSearchBlock } from './without-search-block';
 
 /*
  * Docs and section pages as Markdown (#208): each answers an agent's
@@ -28,7 +29,7 @@ async function checkTwin(
   expect(asked.headers()['content-type']).toContain('text/markdown');
   expect(asked.headers()['link']).toContain(`${path}>; rel="canonical"`);
   const text = await asked.text();
-  expect(text.split('\n')[0]).toBe(`# ${title}`);
+  expect(withoutSearchBlock(text).split('\n')[0]).toBe(`# ${title}`);
 
   const own = await request.get(`${path}.md`);
   expect(own.status()).toBe(200);

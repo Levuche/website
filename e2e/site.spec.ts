@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from './fixtures';
 import { expectNoA11yViolations } from './a11y';
 import { legalPages } from '../src/lib/legal';
+import { withoutSearchBlock } from './without-search-block';
 
 /*
  * The marketing pages. Content comes from Buildbase where it is set up, so
@@ -592,8 +593,10 @@ test.describe('what AI agents find', () => {
       expect(markdown.headers()['content-type']).toContain('text/markdown');
       expect(markdown.headers()['vary']).toMatch(/\baccept\b/i);
       const text = await markdown.text();
-      // The twin starts with the page's own title.
-      expect(text.split('\n')[0]).toBe(`# ${title?.trim()}`);
+      // The twin says where to search, then starts with the page's own title.
+      expect(withoutSearchBlock(text).split('\n')[0]).toBe(
+        `# ${title?.trim()}`
+      );
       // The guide and pricing show the same sections either way.
       if (path === '/agents' || path === '/pricing') {
         for (const heading of await page.locator('main h2').allTextContents())

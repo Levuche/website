@@ -30,7 +30,7 @@ share images are photographed from, below), `dashboard/route.ts` (307 to
 the app with `?ref=`, to `/new?example=` for an example, to
 `/new?showcase=example-…&quick=1` for a copy of one of Levuche's own pages), `robots.txt/route.ts`, `sitemap.ts`,
 `.well-known/security.txt`, `.well-known/api-catalog`,
-`.well-known/ai-catalog.json`, `.well-known/poppy.json`, `auth.md/`, the Markdown twins `index.md/`, `pricing.md/`,
+`.well-known/ai-catalog.json`, `.well-known/search`, `.well-known/poppy.json`, `auth.md/`, the Markdown twins `index.md/`, `pricing.md/`,
 `agents.md/` and `agents/tools.md/` (all four: "What AI agents find",
 below), `not-found.tsx`, `error.tsx`. APIs:
 `api/auth/*`, `api/contact` (+ `challenge`), `api/csp-report`,
@@ -1542,6 +1542,27 @@ the SDK's root, and every address is passed in, so `next.config.ts` and
   `help` (its twin, how to add it, the editing guide, example pages).
   `howToAdd` and `SectionUse` say the same thing twice: change both.
   Tests: `e2e/twins.spec.ts`.
+- **Search for Agents** (website#774): `/.well-known/search?q=…` answers
+  the ten best matching public pages as `text/markdown`, its first line
+  `# Search results` (isitagentready.com tells it from a page by that: never
+  reword it). Ranking and the answer are in `src/lib/agent-search.ts` (no
+  imports; BM25, so a whole question works, where the docs search needs every
+  word), and what can be found in `src/lib/agent-search-pages.ts`. **A new
+  kind of public page needs a line there**, as in the sitemap; nothing that
+  isn't in the sitemap may be there, which `check:indexing` checks on the
+  levuche.com build. The index is kept five minutes on each server, finished
+  ones only. `SEARCH_LIMITER`: 60 a minute per address. An empty search is a
+  400 with how to ask. The answer never repeats the query: a link could then
+  put its words on levuche.com for an agent to read. It's advertised by the
+  four `agent:` meta tags of the root layout's `metadata.other` (a page that
+  sets `other` replaces them), a front matter block that `markdownResponse`
+  puts on every twin, so a twin's title isn't its first line
+  (`e2e/without-search-block.ts`), and a line in `llmsIntro()`. No
+  `Accept-Query` header: it would promise the QUERY method, which Next.js
+  route handlers can't take. `@buildbase/sdk` 1.26 and Buildbase Content have
+  no search to use here. Cloudflare's own Search for Agents (a zone setting,
+  billed as AI Search since Dec 2026) does the same: never have both on.
+  Tests: `agent-search.test.ts`, `e2e/agent-search.spec.ts`.
 - **CI gate**: the levuche.com build in **Search indexing** runs
   `npx @buildbase/sdk agent-ready check http://localhost:3200 --json` and
   `node scripts/check-agent-ready.mjs` on its report. A scored check that
