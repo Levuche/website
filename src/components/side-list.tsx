@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils';
 /** A row inside a group: a niche, a layout, a section. */
 export interface SideItem {
   label: string;
+  /** Other words people type for it, for the find box. */
+  also?: string;
   href: string;
   current: boolean;
 }
@@ -165,7 +167,7 @@ function Found({
   };
   const foundGroups = groups.filter((group) => has(group.title));
   const foundItems = groups.flatMap((group) =>
-    group.items.filter((item) => has(item.label))
+    group.items.filter(({ label, also = '' }) => has(`${label} ${also}`))
   );
   if (!foundGroups.length && !foundItems.length)
     return (

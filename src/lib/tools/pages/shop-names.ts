@@ -16,7 +16,7 @@ export const shopNamesPage: ToolPage = {
       accent: '#B0470F',
     },
   },
-  title: 'Etsy shop name ideas that fit in 20 letters',
+  title: 'Etsy shop name generator, up to 20 letters',
   description:
     'Type what you make and a word you like. Get twelve Etsy shop names without spaces and no longer than Etsy’s 20 letters, ready to check and copy. Free.',
   lead: 'Type what you make and one word you like. You get names that Etsy takes as they are: no spaces, no marks and 20 letters at most.',

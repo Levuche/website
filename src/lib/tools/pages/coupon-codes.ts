@@ -16,7 +16,7 @@ export const couponCodesPage: ToolPage = {
       accent: '#A3243B',
     },
   },
-  title: 'Coupon code maker for small shops',
+  title: 'Coupon code generator for small shops',
   description:
     'Type your shop’s word and how much off. Get eight coupon codes that are easy to say, ten that work once each, and the sentence to put beside them. Free.',
   lead: 'Type a word people know you by and how much you take off. You get eight codes that are easy to say and print, ten for a single use, and a sentence to put beside them.',

@@ -870,6 +870,9 @@ id, settings)`: `/components/<id>?settings=<base64url JSON>`. The editor's
   list updates itself, that text doesn't. The Cursor and VS Code parts have
   one-click **Add to Cursor** and **Add to VS Code** links from the SDK's
   `buildMcpInstallLinks` (`mcpInstallLinks()`), above the JSON to paste.
+  The link to Levuche's Glama listing (`GLAMA_URL`) stays on `/agents`, with
+  no `nofollow`: punkpeye/awesome-remote-mcp-servers on GitHub only lists a
+  server whose own site links back to its Glama listing.
 - A section whose editor name isn't what people search has a `title` in
   `src/lib/gallery.ts` ("FAQ (questions and answers)"): the H1 and search
   title of its page, its card and its Markdown twin, with a line saying what

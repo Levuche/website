@@ -16,7 +16,7 @@ export const linkWayPage: ToolPage = {
       accent: '#0B6478',
     },
   },
-  title: 'Where does this link go? See it before you press',
+  title: 'Link expander: see where a short link goes',
   description:
     'Paste a short or strange link and see each stop on its way, the page at the end and its real address, without opening it yourself. Free, and we keep nothing.',
   lead: 'Paste a link you’re not sure about. We follow it for you, and show each stop and where it ends, so you can decide without opening it.',

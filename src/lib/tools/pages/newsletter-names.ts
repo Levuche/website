@@ -16,7 +16,7 @@ export const newsletterNamesPage: ToolPage = {
       accent: '#AD3B21',
     },
   },
-  title: 'Newsletter name ideas: ten for your topic',
+  title: 'Newsletter name generator: ten for your topic',
   description:
     'Type what your newsletter is about and how it should sound. Get ten names, some with your own name or town in them, each ready to copy. Free, no account.',
   lead: 'Say what your letter is about and how it should sound: plain, warm or a little odd. You get ten names with your topic in them, and two that only you can use.',

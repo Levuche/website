@@ -16,7 +16,7 @@ export const linkQrPage: ToolPage = {
       accent: '#0F6C8C',
     },
   },
-  title: 'QR code maker for a link, free and no expiry',
+  title: 'QR code generator for a link, free and no expiry',
   description:
     'Turn your page, shop or profile link into a QR code you can print. It says how wide the code has to be, and it never expires. Free, no account.',
   lead: 'Paste your link and say how far away people will stand. You get a code to save or print, and the size that still scans from there.',

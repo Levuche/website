@@ -16,7 +16,7 @@ export const videoTimeLinkPage: ToolPage = {
       accent: '#C3261A',
     },
   },
-  title: 'YouTube link that starts at a certain time',
+  title: 'YouTube timestamp link: start at a certain time',
   description:
     'Paste a YouTube link, type the minute and second, and get a link that starts the video right there. Also as code for a website. Free, no account needed.',
   lead: 'Paste the link to a video and type when it should start. You get a short link to that second, one with words around it, and the code for a website.',
